@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QI3gWIJ5hVh4c743y9Un78Wwl8x10/Vj1kpzkW3y3QM=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nogfxCTL9eZZgppDeCmK5ediYPOevX7YzRV98ahFU80=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -162,6 +162,7 @@ table.t td.act{white-space:nowrap;text-align:right}
 .ltxt{font-size:14px;color:#333;background:#fff;padding:5px 12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
 .ltxt:empty{display:none}
 .btn.busy{opacity:.75;cursor:progress}
+a.btn{text-decoration:none}
 .spin{width:38px;height:38px;border:4px solid #eee;border-top-color:var(--merah);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#f3efe8;border-radius:99px;padding:3px 6px 3px 10px;margin:2px;font-size:13px}
@@ -212,7 +213,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.9.0';
+var APP_VERSION = '1.10.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -506,7 +507,7 @@ var PAGES = [
   { id:'periode', label:'Tahun Ajaran', ico:'📅', grp:'Data Master', admin:true, render: pagePeriode },
   { id:'pengguna', label:'Pengguna', ico:'🔑', grp:'Sistem', admin:true, render: pagePengguna },
   { id:'pengaturan', label:'Pengaturan Rapor', ico:'⚙', grp:'Sistem', admin:true, render: pagePengaturan },
-  { id:'backup', label:'Backup Excel', ico:'⇩', grp:'Sistem', admin:true, render: pageBackup },
+  { id:'backup', label:'Backup & Pulihkan', ico:'⇩', grp:'Sistem', admin:true, render: pageBackup },
   { id:'log', label:'Riwayat Aktivitas', ico:'🕘', grp:'Sistem', admin:true, render: pageLog },
   { id:'akun', label:'Akun Saya', ico:'👤', grp:'Akun', render: pageAkun }
 ];
@@ -1829,15 +1830,113 @@ async function pagePengaturan(main){
    HALAMAN: BACKUP, LOG, AKUN
    ===================================================================== */
 async function pageBackup(main){
-  main.appendChild(h('h2', null, 'Backup Database ke Excel'));
-  main.appendChild(h('div', { class:'card' },
-    h('p', null, 'File Excel berisi seluruh data: siswa, detail syair, nilai, predikat, penguji, pengguna (tanpa password), dan riwayat.'),
+  main.appendChild(h('h2', null, 'Backup & Pulihkan Data'));
+  // 1. Unduh backup Excel
+  main.appendChild(h('div', { class:'card mb' },
+    h('h3', null, '⇩ Backup ke file Excel'),
+    h('p', null, 'File Excel berisi seluruh data: siswa, detail syair, nilai, predikat, pengaturan, logo & tanda tangan, pengguna (tanpa password), dan riwayat. File ini juga bisa dipakai untuk ', h('b', null, 'memulihkan'), ' data.'),
     h('p', null, h('b', null, 'Sheet "Rapor Mandarin" & "Rapor Inggris": '), 'cukup pilih ', h('b', null, 'Tahun Ajaran, Kelas, dan Nama Siswa'), ' di kolom kuning, rapor langsung terisi dan siap dicetak dari Excel (File → Print).'),
-    h('p', { class:'muted small' }, 'Disarankan backup setiap selesai ujian dan simpan di Google Drive / flashdisk sekolah.'),
     h('button', { class:'btn primary', onclick: sibuk(async function(){
       loading(true, 'Mengambil seluruh data…');
       try { var d = await api('backupData', {}, { silent:true }); loading(true, 'Menyusun file Excel…'); loading(false); await buatBackupExcel(d); toast('Backup berhasil diunduh.'); }
       finally { loading(false); } }, 'Menyiapkan backup…') }, '⇩ Unduh Backup Excel')));
+  // 2. Pulihkan dari file Excel
+  main.appendChild(h('div', { class:'card mb' },
+    h('h3', null, '⇧ Pulihkan dari file Excel backup'),
+    h('p', null, 'Mengembalikan data (tahun ajaran, siswa, detail syair, nilai, predikat, pengaturan rapor, logo & tanda tangan) persis seperti saat file backup dibuat. ',
+      h('b', null, 'Akun & password pengguna tidak ikut diubah.')),
+    h('p', { class:'small muted' }, 'Sebelum memulihkan, data saat ini otomatis disalin dulu ke Google Drive (cadangan "sebelum pulih"), jadi masih bisa dikembalikan bila salah pilih file. Hanya file backup dari versi 1.10 ke atas yang bisa dipulihkan.'),
+    h('button', { class:'btn', onclick: sibuk(pulihkanDariExcel, 'Membaca file…') }, '⇧ Pilih File Backup Excel…')));
+  // 3. Google Drive
+  var driveBox = h('div', { class:'card' }, h('h3', null, '☁ Backup otomatis Google Drive'), h('div', { class:'muted small' }, 'Memuat…'));
+  main.appendChild(driveBox);
+  var info = null;
+  try { info = await api('infoBackupDrive', {}, { silent:true }); }
+  catch (e) {
+    clear(driveBox).appendChild(h('h3', null, '☁ Backup otomatis Google Drive'));
+    driveBox.appendChild(h('div', { class:'note' }, 'Fitur Google Drive belum bisa dipakai: ' + e.message + ' — pemilik script perlu menjalankan fungsi IZINKAN_BACKUP_DRIVE sekali dari editor Apps Script (lihat Panduan bagian K).'));
+    return;
+  }
+  function gambarDrive(){
+    clear(driveBox);
+    driveBox.appendChild(h('h3', null, '☁ Backup otomatis Google Drive'));
+    var simpan = sel([{ value:3, label:'3 backup otomatis terakhir (±3 bulan)' }, { value:6, label:'6 backup otomatis terakhir (±6 bulan)' }, { value:12, label:'12 backup otomatis terakhir (±1 tahun)' }], info.simpan,
+      async function(v){ info = await api('aturBackupDrive', { simpan: Number(v) }, { pesan:'Menyimpan…' }); gambarDrive(); toast('Disimpan.'); });
+    driveBox.appendChild(h('div', { class:'row mb' },
+      info.aktif ? h('span', { class:'badge ok', style:{ fontSize:'14px', padding:'6px 10px' } }, '● Aktif') : h('span', { class:'badge', style:{ fontSize:'14px', padding:'6px 10px' } }, '○ Tidak aktif'),
+      h('span', null, info.aktif ? 'Backup dibuat otomatis setiap tanggal 1, sekitar pukul 01.00 WIB.' : 'Backup bulanan belum diaktifkan.'),
+      h('span', { class:'spacer' }),
+      h('button', { class:'btn ' + (info.aktif ? '' : 'primary'), onclick: sibuk(async function(){
+        info = await api('aturBackupDrive', { aktif: !info.aktif }, { pesan: info.aktif ? 'Mematikan…' : 'Mengaktifkan & membuat backup pertama…' }); gambarDrive();
+        toast(info.aktif ? 'Backup otomatis bulanan aktif.' : 'Backup otomatis dimatikan.'); }, 'Memproses…') }, info.aktif ? 'Matikan' : 'Aktifkan backup bulanan')));
+    driveBox.appendChild(h('div', { class:'row mb' }, field('Simpan di Drive', simpan),
+      h('div', { class:'small muted grow', style:{ minWidth:'220px' } }, 'Backup yang lebih lama otomatis dipindah ke Sampah Drive (terhapus permanen setelah 30 hari). Backup manual disimpan ' + info.simpanLain.manual + ' terakhir, cadangan "sebelum pulih" ' + info.simpanLain['sebelum-pulih'] + ' terakhir.')));
+    driveBox.appendChild(h('div', { class:'row mb' },
+      h('button', { class:'btn', onclick: sibuk(async function(){ info = await api('backupDriveSekarang', {}, { pesan:'Menyalin database ke Google Drive…' }); gambarDrive(); toast('Backup tersimpan di Google Drive.'); }, 'Membuat backup…') }, '☁ Backup ke Drive sekarang'),
+      h('a', { href: info.folderUrl, target:'_blank', rel:'noopener noreferrer', class:'btn' }, '📁 Buka folder di Google Drive'),
+      info.terakhir ? h('span', { class:'small muted' }, 'Backup otomatis terakhir: ' + fmtWaktu(info.terakhir)) : null));
+    if (!info.daftar.length) { driveBox.appendChild(h('div', { class:'empty' }, 'Belum ada backup di Google Drive.')); return; }
+    var jenisLbl = { otomatis:'Otomatis', manual:'Manual', 'sebelum-pulih':'Sebelum pulih' };
+    var tbody = h('tbody');
+    info.daftar.forEach(function(b){
+      tbody.appendChild(h('tr', null, h('td', null, fmtWaktu(b.dibuat)), h('td', null, h('span', { class:'badge ' + (b.jenis === 'otomatis' ? 'blue' : b.jenis === 'manual' ? 'ok' : 'warn') }, jenisLbl[b.jenis] || b.jenis)),
+        h('td', { class:'small muted' }, b.nama),
+        h('td', { class:'act' }, h('a', { href: b.url, target:'_blank', rel:'noopener noreferrer', class:'btn sm' }, 'Buka'), ' ',
+          h('button', { class:'btn sm danger', onclick: sibuk(async function(){
+            var r = await konfirmasiPulih('backup Google Drive tanggal ' + fmtWaktu(b.dibuat) + ' (' + (jenisLbl[b.jenis] || b.jenis) + ')', null);
+            if (!r) return;
+            var x = await api('pulihkanDrive', { id: b.id, password: r }, { pesan:'Memulihkan data… jangan tutup halaman' });
+            await setelahPulih(x);
+          }, 'Memulihkan…') }, 'Pulihkan'))));
+    });
+    driveBox.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tanggal'), h('th', null, 'Jenis'), h('th', null, 'Nama file'), h('th', null, ''))), tbody)));
+  }
+  gambarDrive();
+}
+
+/** Dialog konfirmasi pemulihan: ringkasan + password Admin. Mengembalikan password atau null. */
+async function konfirmasiPulih(sumber, ringkas){
+  var pw = h('input', { type:'password', autocomplete:'current-password' });
+  var setuju = h('input', { type:'checkbox' });
+  var res = await modal('Pulihkan data', h('div', null,
+    h('div', { class:'note mb' }, h('b', null, '⚠ Data sekarang akan DIGANTI'), ' dengan isi ' + sumber + '. Nilai yang diinput setelah backup itu dibuat akan hilang dari aplikasi (tetapi tersimpan di cadangan "sebelum pulih" di Google Drive).'),
+    ringkas ? h('div', { class:'row mb' }, ringkas.map(function(x){ return h('span', { class:'badge blue' }, x); })) : null,
+    h('p', { class:'small muted' }, 'Akun & password pengguna tidak berubah. Sebaiknya lakukan di luar jam ujian.'),
+    field('Password Anda (Admin)', pw),
+    h('label', { class:'row small', style:{ gap:'6px' } }, setuju, 'Saya mengerti data sekarang akan diganti.')),
+    [{ label:'Batal', value:null }, { label:'Pulihkan', cls:'primary', action: function(){
+      if (!setuju.checked) { toast('Centang dulu pernyataan di atas.', true); return false; }
+      if (!pw.value) { toast('Masukkan password Anda.', true); return false; }
+      return pw.value; } }]);
+  return res || null;
+}
+async function setelahPulih(x){
+  hapusPaket();
+  await modal('Data berhasil dipulihkan', h('div', null,
+    h('p', null, 'Dipulihkan: ', h('b', null, x.jumlah.periode + ' tahun ajaran, ' + x.jumlah.siswa + ' siswa, ' + x.jumlah.detail + ' detail syair, ' + x.jumlah.nilai + ' lembar nilai'), '.'),
+    h('p', { class:'small muted' }, 'Data sebelum dipulihkan tersimpan di Google Drive sebagai "' + x.cadangan.nama + '". Penguji lain sebaiknya memuat ulang halaman (F5).')));
+  await mulai();
+}
+async function pulihkanDariExcel(){
+  var file = await pilihFile('.xlsx'); if (!file) return;
+  var mentah;
+  loading(true, 'Membaca file backup…');
+  try {
+    var X = await loadExcelJS();
+    var wb = new X.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+    var ws = wb.getWorksheet('_data');
+    if (!ws || cellText(ws.getCell(1, 1)) !== 'UJIAN_SYAIR_DATA_V1') throw new Error('File ini bukan file backup aplikasi, atau dibuat sebelum fitur Pulihkan ada (versi 1.10). Unduh backup baru lalu coba lagi.');
+    var nPotong = Number(ws.getCell(2, 1).value) || 0, js = '';
+    for (var i = 0; i < nPotong; i++) js += cellText(ws.getCell(3 + i, 1));
+    try { mentah = JSON.parse(js); } catch (e) { throw new Error('Isi file backup rusak atau terpotong.'); }
+  } catch (e) { toast(e.message, true); return; }
+  finally { loading(false); }
+  var t = mentah.tabel || {};
+  var ringkas = [(t.Periode || []).length + ' tahun ajaran', (t.Siswa || []).length + ' siswa', (t.Detail || []).length + ' detail syair', (t.Nilai || []).length + ' lembar nilai'];
+  var pw = await konfirmasiPulih('file backup "' + file.name + '" (dibuat ' + fmtWaktu(mentah.dibuat) + ')', ringkas);
+  if (!pw) return;
+  var x = await api('pulihkanExcel', { mentah: mentah, password: pw }, { pesan:'Memulihkan data… jangan tutup halaman' });
+  await setelahPulih(x);
 }
 
 async function pageLog(main){
@@ -2258,6 +2357,14 @@ async function buatBackupExcel(d){
   wb.views = [{ activeTab: raporSheets.length ? 1 : 0 }];
 
   var tg = new Date(); var nm = 'Backup_Ujian_Syair_' + tg.getFullYear() + '-' + ('0' + (tg.getMonth() + 1)).slice(-2) + '-' + ('0' + tg.getDate()).slice(-2) + '.xlsx';
+  // Data mentah untuk fitur Pulihkan (sheet tersembunyi, dipotong per 30.000 karakter)
+  if (d.mentah) {
+    var wsData = wb.addWorksheet('_data', { state:'veryHidden' });
+    var js = JSON.stringify(d.mentah), potong = 30000;
+    wsData.getCell(1, 1).value = 'UJIAN_SYAIR_DATA_V1';
+    wsData.getCell(2, 1).value = Math.ceil(js.length / potong);
+    for (var q = 0, baris = 3; q < js.length; q += potong, baris++) wsData.getCell(baris, 1).value = js.slice(q, q + potong);
+  }
   await unduhWorkbook(wb, nm);
 }
 
