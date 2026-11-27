@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qWL3B9DhqdTT6p/gFt3f9A+Lp7xlePLIO7DUd5lHnvc=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QI3gWIJ5hVh4c743y9Un78Wwl8x10/Vj1kpzkW3y3QM=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -158,6 +158,10 @@ table.t td.act{white-space:nowrap;text-align:right}
 #toast div{background:#1f2328;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;white-space:pre-line}
 #toast div.err{background:#9b1c1c}
 .loading{position:fixed;inset:0;background:rgba(255,255,255,.55);z-index:150;display:flex;align-items:center;justify-content:center}
+.lbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ltxt{font-size:14px;color:#333;background:#fff;padding:5px 12px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.ltxt:empty{display:none}
+.btn.busy{opacity:.75;cursor:progress}
 .spin{width:38px;height:38px;border:4px solid #eee;border-top-color:var(--merah);border-radius:50%;animation:sp 0.8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#f3efe8;border-radius:99px;padding:3px 6px 3px 10px;margin:2px;font-size:13px}
@@ -208,7 +212,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.8.0';
+var APP_VERSION = '1.9.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -265,10 +269,23 @@ function toast(msg, err){
   setTimeout(function(){ d.remove(); }, err ? 7000 : 3000);
 }
 var loadingCount = 0, loadingEl = null;
-function loading(on){
+function loading(on, pesan){
   loadingCount += on ? 1 : -1;
-  if (loadingCount > 0 && !loadingEl) { loadingEl = h('div', { class:'loading' }, h('div', { class:'spin' })); document.body.appendChild(loadingEl); }
+  if (loadingCount > 0 && !loadingEl) { loadingEl = h('div', { class:'loading' }, h('div', { class:'lbox' }, h('div', { class:'spin' }), h('div', { class:'ltxt' }))); document.body.appendChild(loadingEl); }
+  if (on && pesan && loadingEl) loadingEl.querySelector('.ltxt').textContent = pesan;
   if (loadingCount <= 0 && loadingEl) { loadingEl.remove(); loadingEl = null; loadingCount = 0; }
+}
+/** Tombol yang sedang diproses: tampil "⏳ …", tidak bisa diklik lagi sampai selesai. */
+function sibuk(fn, teks){
+  return async function(ev){
+    var btn = ev && ev.currentTarget;
+    if (btn && (btn.disabled || btn.classList.contains('busy'))) return;
+    var asli = btn ? [].slice.call(btn.childNodes) : null;
+    if (btn) { btn.disabled = true; btn.classList.add('busy'); clear(btn); btn.appendChild(document.createTextNode('⏳ ' + (teks || 'Memproses…'))); }
+    try { return await fn.call(this, ev); }
+    catch (e) { if (e && e.message) toast(e.message, true); }
+    finally { if (btn) { clear(btn); asli.forEach(function(n){ btn.appendChild(n); }); btn.disabled = false; btn.classList.remove('busy'); } }
+  };
 }
 function modal(title, body, buttons, wide){
   return new Promise(function(resolve){
@@ -346,14 +363,15 @@ function gs(fn){
 }
 async function api(action, payload, opts){
   opts = opts || {};
-  if (!opts.silent) loading(true);
+  if (!opts.silent) loading(true, opts.pesan);
   try {
     var r = await gs('api', S.token, action, payload || {}, APP_VERSION);
     if (!r.ok) {
-      if (r.code === 'AUTH') { logoutLocal(); toast(r.error, true); throw new Error(r.error); }
-      if (r.code === 'VERSION') { versiBaru(); throw new Error(r.error); }
-      if (r.code === 'MUST_CHANGE') { viewGantiPassword(true); throw new Error(r.error); }
-      throw new Error(r.error);
+      var err = new Error(r.error); err.code = r.code;
+      if (r.code === 'AUTH') { logoutLocal(); toast(r.error, true); }
+      if (r.code === 'VERSION') versiBaru();
+      if (r.code === 'MUST_CHANGE' && S.user) viewGantiPassword(true);
+      throw err;
     }
     return r.data;
   } finally { if (!opts.silent) loading(false); }
@@ -399,10 +417,11 @@ function viewLogin(){
       e.preventDefault(); msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
       try {
         var uname = u.value.trim().toLowerCase();
-        var r = await gs('login', u.value, p.value, APP_VERSION, devGet(uname));
+        hapusPaket();
+        var r = await gs('login', u.value, p.value, APP_VERSION, devGet(uname), opsiMulai());
         if (!r.ok) { if (r.code === 'VERSION') versiBaru(); msg.textContent = r.error; return; }
         S.token = r.data.token; S.user = r.data.user; store('tk', S.token); devSet(uname, r.data.device);
-        if (S.user.mustChange) { S.oldPw = p.value; viewGantiPassword(true); } else await mulai();
+        if (S.user.mustChange) { S.oldPw = p.value; viewGantiPassword(true); } else await mulai(r.data.awal);
       } catch (err) { msg.textContent = err.message; }
       finally { btn.disabled = false; btn.textContent = 'Masuk'; }
     } },
@@ -472,7 +491,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ hadirStop(false); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ hadirStop(false); hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* =====================================================================
    KERANGKA APLIKASI
@@ -492,12 +511,76 @@ var PAGES = [
   { id:'akun', label:'Akun Saya', ico:'👤', grp:'Akun', render: pageAkun }
 ];
 
-async function mulai(){
-  S.boot = await api('bootstrap');
-  S.user = S.boot.user;
-  try { S.images = await api('getLogo', {}, { silent:true }); } catch (e) { S.images = {}; }
+/** Membuka aplikasi dengan SATU permintaan ke server (data awal + logo + paket penilaian). */
+async function mulai(awal){
+  if (!awal) awal = await api('mulai', opsiMulai(), { pesan:'Memuat aplikasi…' });
+  S.boot = awal.boot; S.user = awal.boot.user;
+  var logo = awal.logo;
+  if (logo === null || logo === undefined) logo = logoTersimpan().d || ''; else logoSimpan(awal.logoV, logo);
+  S.images = { logo: logo };
+  if (awal.paket) simpanPaket(awal.paket);
   renderShell();
   go(store('page') || 'penilaian');
+  if (isAdmin()) setTimeout(function(){ loadExcelJS().catch(function(){}); }, 3000);   // siapkan modul Excel di latar belakang
+}
+function opsiMulai(){ return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '' }; }
+function logoTersimpan(){ try { return JSON.parse(localStorage.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
+function logoSimpan(v, d){ try { if (d) localStorage.setItem('logo', JSON.stringify({ v: v, d: d })); else localStorage.removeItem('logo'); } catch (e) {} }
+
+/* ---------- PAKET PENILAIAN: data satu semester disimpan di browser ---------- */
+var PAKET = {};
+function simpanPaket(pk){
+  pk.siswaById = {}; pk.siswa.forEach(function(s){ pk.siswaById[s.id] = s; });
+  if (!pk.diterima) pk.diterima = Date.now();
+  PAKET[pk.periode.id] = pk; simpanPaketSesi(pk);
+  return pk;
+}
+function simpanPaketSesi(pk){ try { sessionStorage.setItem('pk:' + pk.periode.id, JSON.stringify(pk, function(k, v){ return k === 'siswaById' ? undefined : v; })); } catch (e) {} }
+function paketTersimpan(pid){
+  if (PAKET[pid]) return PAKET[pid];
+  try { var t = sessionStorage.getItem('pk:' + pid); if (t) { var pk = JSON.parse(t); pk.diterima = 1; return simpanPaket(pk); } } catch (e) {}
+  return null;
+}
+function hapusPaket(){ PAKET = {}; try { Object.keys(sessionStorage).forEach(function(k){ if (k.indexOf('pk:') === 0) sessionStorage.removeItem(k); }); } catch (e) {} }
+async function muatPaket(pid, diam){ var pk = await api('paketPenilaian', { periodeId: pid }, { silent: !!diam, pesan:'Memuat data penilaian…' }); pk.diterima = Date.now(); return simpanPaket(pk); }
+function paketSiswa(sid){ for (var k in PAKET) if (PAKET[k].siswaById[sid]) return PAKET[k]; return null; }
+function autoBatasJs(max){ return { mode:'auto', b1: Math.floor(max * 0.75) + 1, b2: Math.floor(max * 0.5) + 1, b3: Math.floor(max * 0.25) + 1, maxTotal: max }; }
+function predikatDari(b, total, bt){ var L = S.boot.predikatLabel[b]; return !(total > 0) ? '-' : total >= bt.b1 ? L[0] : total >= bt.b2 ? L[1] : total >= bt.b3 ? L[2] : L[3]; }
+/** Lembar nilai satu siswa dari paket (format sama dengan jawaban server getLembarNilai). */
+function lembarDariPaket(pk, sid){
+  var s = pk.siswaById[sid]; if (!s) return null;
+  var n = pk.nilai[sid] || { d:{}, v:'', o:'' };
+  var out = { siswa: s, periode: pk.periode, bisaEdit: pk.bisaEdit, versi: n.v || '', oleh: n.o || '' };
+  ['Mandarin','Inggris'].forEach(function(b){
+    var det = pk.detail[b + '|' + s.kelas] || [], max = 0;
+    out[b] = { items: det.map(function(d){
+      var v = n.d[d.id]; max += d.maxPoin;
+      return { id:d.id, urut:d.urut, namaSyair:d.namaSyair, maxPoin:d.maxPoin, diuji: !!v, poin: v ? Math.min(Number(v.p) || 0, d.maxPoin) : 0, oleh: v ? v.by : '', waktu: v ? v.t : '' };
+    }) };
+    out[b].batas = pk.batas[b + '|' + s.kelas] || autoBatasJs(max);
+  });
+  return out;
+}
+/** Ringkasan per siswa untuk daftar Penilaian & Rekap (sama dengan perhitungan server). */
+function ringkasDariPaket(pk){
+  return pk.siswa.map(function(s){
+    var lb = lembarDariPaket(pk, s.id), r = { id:s.id, nama:s.nama, kelas:s.kelas, nis:s.nis, bisaEdit: pk.bisaEdit };
+    ['Mandarin','Inggris'].forEach(function(b){
+      var tot = 0, max = 0, di = 0;
+      lb[b].items.forEach(function(it){ max += it.maxPoin; if (it.diuji) { di++; tot += it.poin; } });
+      tot = Math.round(tot * 100) / 100;
+      r[b] = { total: tot, maxTotal: max, diuji: di, jumlahItem: lb[b].items.length, predikat: predikatDari(b, tot, lb[b].batas) };
+    });
+    return r;
+  });
+}
+/** Perbarui paket dengan lembar terbaru dari server (setelah menyimpan / dimuat ulang). */
+function paketDariLembar(lb){
+  var pk = PAKET[lb.periode.id]; if (!pk || !pk.siswaById[lb.siswa.id]) return;
+  var d = {};
+  ['Mandarin','Inggris'].forEach(function(b){ lb[b].items.forEach(function(it){ if (it.diuji) d[it.id] = { p: it.poin, by: it.oleh, t: it.waktu }; }); });
+  pk.nilai[lb.siswa.id] = { d: d, v: lb.versi || '', o: lb.oleh || '' };
+  clearTimeout(paketDariLembar.t); paketDariLembar.t = setTimeout(function(){ simpanPaketSesi(pk); }, 1500);
 }
 
 function renderShell(){
@@ -555,19 +638,34 @@ async function pagePenilaian(main){
   var tb = h('div', { class:'toolbar' }), info = h('div', { class:'muted small mb' }), box = h('div');
   main.appendChild(tb); main.appendChild(info); main.appendChild(box);
 
-  async function load(){ list = await api('listSiswaPenilaian', { periodeId: st.periodeId }); drawToolbar(); draw(); }
+  var kelasSig = '';
+  function tampil(pk){
+    list = ringkasDariPaket(pk);
+    var sig = list.map(function(s){ return s.kelas; }).filter(function(k, i, a){ return a.indexOf(k) === i; }).join('|');
+    if (sig !== kelasSig || !tb.firstChild) { kelasSig = sig; drawToolbar(); }
+    draw();
+  }
+  async function load(paksa){
+    var pk = paksa ? null : paketTersimpan(st.periodeId);
+    if (pk) { tampil(pk); if (Date.now() - pk.diterima > 15000) segarkan(); }
+    else tampil(await muatPaket(st.periodeId));
+  }
+  async function segarkan(){
+    if (segarkan.jalan) return; segarkan.jalan = true;
+    try { var pk = await muatPaket(st.periodeId, true); if (document.body.contains(box)) tampil(pk); } catch (e) {} finally { segarkan.jalan = false; }
+  }
   function drawToolbar(){
     clear(tb);
-    if (bisaPilihSemua) tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
+    if (bisaPilihSemua) tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); kelasSig = ''; load(); })));
     else tb.appendChild(h('div', { class:'badge blue', style:{ padding:'8px 12px' } }, periodeLabel(st.periodeId)));
     var kelas = []; list.forEach(function(s){ if (kelas.indexOf(s.kelas) < 0) kelas.push(s.kelas); });
     if (st.kelas && kelas.indexOf(st.kelas) < 0) st.kelas = '';
     tb.appendChild(field('Kelas', sel([{ value:'', label:'Semua kelas' }].concat(kelas), st.kelas, function(v){ st.kelas = v; store('pkls', v); draw(); })));
     var q = h('input', { type:'text', placeholder:'Ketik nama siswa…', value: st.q, oninput: function(){ st.q = q.value; draw(); } });
     tb.appendChild(h('label', { class:'f grow', style:{ minWidth:'220px' } }, h('span', null, 'Cari siswa'), q));
-    tb.appendChild(h('button', { class:'btn', onclick: load, title:'Muat ulang' }, '⟳'));
-    tb.appendChild(h('button', { class:'btn', title:'Lembar nilai Excel untuk dipakai saat offline', onclick: function(){ unduhLembarOffline(st.periodeId, list, st.kelas); } }, '⇩ Lembar Offline (Excel)'));
-    tb.appendChild(h('button', { class:'btn', title:'Unggah nilai dari lembar offline', onclick: async function(){ if (await uploadNilaiExcel(st.periodeId)) load(); } }, '⇧ Upload Nilai Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(function(){ return load(true); }, 'Memuat…'), title:'Muat ulang' }, '⟳'));
+    tb.appendChild(h('button', { class:'btn', title:'Lembar nilai Excel untuk dipakai saat offline', onclick: sibuk(function(){ return unduhLembarOffline(st.periodeId, list, st.kelas); }, 'Menyiapkan…') }, '⇩ Lembar Offline (Excel)'));
+    tb.appendChild(h('button', { class:'btn', title:'Unggah nilai dari lembar offline', onclick: sibuk(async function(){ if (await uploadNilaiExcel(st.periodeId)) load(true); }, 'Memproses…') }, '⇧ Upload Nilai Excel'));
   }
   function draw(){
     clear(box);
@@ -595,6 +693,8 @@ async function pagePenilaian(main){
   }
   await load();
   hadirMulai('', function(r){
+    var pk = PAKET[st.periodeId];
+    if (pk && r.vNilai && pk.vNilai && r.vNilai !== pk.vNilai) segarkan();   // ada nilai baru dari penguji lain
     var m = {};
     r.lain.forEach(function(x){ (m[x.siswaId] = m[x.siswaId] || []).push(x); });
     var sig = JSON.stringify(r.lain.map(function(x){ return [x.username, x.siswaId, sedangMenilai(x)]; }));
@@ -608,7 +708,8 @@ async function pagePenilaian(main){
    ===================================================================== */
 async function lembarNilai(siswaId, urutan){
   var main = clear($('main'));
-  var data = await api('getLembarNilai', { siswaId: siswaId });
+  var pkL = paketSiswa(siswaId);
+  var data = pkL ? lembarDariPaket(pkL, siswaId) : await api('getLembarNilai', { siswaId: siswaId }, { pesan:'Membuka lembar nilai…' });
   var tab = store('tab') || 'Mandarin';
   if (!data[tab].items.length) { var lain = tab === 'Mandarin' ? 'Inggris' : 'Mandarin'; if (data[lain].items.length) tab = lain; }
   var override = null;            // token izin admin
@@ -666,12 +767,13 @@ async function lembarNilai(siswaId, urutan){
     lainDiSini = r.lain.filter(function(x){ return x.siswaId === siswaId; });
     drawHadir();
     // Nilai siswa ini diubah orang lain → perbarui tampilan (bila tidak ada perubahan kita yang belum tersimpan)
-    if (r.versi && r.versi !== data.versi && !milikSaya(r.oleh) && !saving && !Object.keys(pending).length) {
+    if ((r.versi || '') !== (data.versi || '') && !saving && !Object.keys(pending).length) {
       try {
         var baru = await api('getLembarNilai', { siswaId: siswaId }, { silent:true });
-        if (!saving && !Object.keys(pending).length && document.body.contains(list)) {
+        paketDariLembar(baru);
+        if (!saving && !Object.keys(pending).length && document.body.contains(list) && JSON.stringify(baru) !== JSON.stringify(data)) {
           data = baru; drawHead(); drawTabs(); drawList(); drawSum();
-          toast('Nilai ' + data.siswa.nama + ' baru diubah oleh ' + r.oleh + '. Tampilan diperbarui.');
+          if (!milikSaya(baru.oleh)) toast('Nilai ' + data.siswa.nama + ' baru diubah oleh ' + baru.oleh + '. Tampilan diperbarui.');
         }
       } catch (e) {}
     }
@@ -755,6 +857,7 @@ async function lembarNilai(siswaId, urutan){
     stateEl.textContent = 'Menyimpan…'; stateEl.style.color = '';
     try {
       var r = await api('saveNilai', { siswaId: siswaId, changes: changes, overrideToken: override }, { silent:true });
+      paketDariLembar(r);
       if (!Object.keys(pending).length) {
         data = r; drawTabs(); drawList(); drawSum();
         stateEl.textContent = '✓ Tersimpan ' + fmtWaktu(new Date().toISOString()).slice(-5); stateEl.style.color = '#1d6b38';
@@ -795,6 +898,7 @@ var OFFLINE_TANDA = 'UJIAN_SYAIR_OFFLINE_V1';
 async function unduhLembarOffline(periodeId, list, kelasNow){
   var kelasAda = []; (list || []).forEach(function(s){ if (kelasAda.indexOf(s.kelas) < 0) kelasAda.push(s.kelas); });
   if (!kelasAda.length) { toast('Belum ada data siswa pada periode ini.', true); return; }
+  loadExcelJS().catch(function(){});   // mulai unduh modul Excel selagi memilih
   var kls = sel([{ value:'', label:'Semua kelas (1 sheet per kelas)' }].concat(kelasAda), kelasNow || '');
   var bhs = sel([{ value:'', label:'Mandarin + Inggris' }, { value:'Mandarin', label:'Bahasa Mandarin saja' }, { value:'Inggris', label:'Bahasa Inggris saja' }], '');
   var ok = await modal('Lembar Nilai Offline (Excel)', h('div', null,
@@ -804,11 +908,12 @@ async function unduhLembarOffline(periodeId, list, kelasNow){
     field('Kelas', kls), field('Syair', bhs)),
     [{ label:'Batal', value:false }, { label:'Unduh Excel', cls:'primary', value:true }]);
   if (!ok) return;
-  var d = await api('dataOffline', { periodeId: periodeId, kelas: kls.value });
+  loading(true, 'Menyiapkan lembar Excel…');
+  try {
+  var d = await api('dataOffline', { periodeId: periodeId, kelas: kls.value }, { silent:true });
   if (!d.siswa.length) { toast('Tidak ada siswa untuk pilihan ini.', true); return; }
   var bahasaList = bhs.value ? [bhs.value] : ['Mandarin', 'Inggris'];
   var X = await loadExcelJS();
-  loading(true);
   try {
     var wb = new X.Workbook(); wb.creator = 'Aplikasi Ujian Syair';
     var tgl = fmtWaktu(d.dibuat);
@@ -888,6 +993,7 @@ async function unduhLembarOffline(periodeId, list, kelasNow){
     var nm = 'Lembar Nilai Offline ' + String(d.periode.tahunAjaran).replace('/', '-') + ' Sem ' + d.periode.semester + (kls.value ? ' - ' + kls.value : '') + (bhs.value ? ' - ' + bhs.value : '');
     await unduhWorkbook(wb, namaAman(nm) + '.xlsx');
     toast('Lembar offline diunduh. Bagikan ke penguji sebelum ujian.');
+  } finally {}
   } finally { loading(false); }
 }
 
@@ -905,9 +1011,10 @@ function nilaiSel(c){
 /** Mengunggah lembar offline: dicek dulu (pratinjau), baru disimpan setelah dikonfirmasi. */
 async function uploadNilaiExcel(periodeIdHalaman){
   var file = await pilihFile('.xlsx'); if (!file) return false;
-  var X = await loadExcelJS(), rows = [], info;
-  loading(true);
+  var rows = [], info;
+  loading(true, 'Membaca file Excel…');
   try {
+    var X = await loadExcelJS();
     var wb = new X.Workbook();
     await wb.xlsx.load(await file.arrayBuffer());
     var wi = wb.getWorksheet('_info');
@@ -936,7 +1043,7 @@ async function uploadNilaiExcel(periodeIdHalaman){
   if (!rows.length) { modal('Tidak ada nilai', h('p', null, 'Tidak ada kolom POIN yang diisi di file ini.')); return false; }
   if (info.periodeId !== periodeIdHalaman && !await confirmBox('File ini untuk periode ' + info.label + ', bukan periode yang sedang dibuka. Lanjutkan unggah ke ' + info.label + '?', 'Lanjutkan')) return false;
   var cek;
-  try { cek = await api('cekImportNilai', { periodeId: info.periodeId, rows: rows }); }
+  try { cek = await api('cekImportNilai', { periodeId: info.periodeId, rows: rows }, { pesan:'Memeriksa ' + rows.length + ' nilai…' }); }
   catch (e) { modal('Upload gagal', h('div', { style:{ whiteSpace:'pre-line' } }, e.message)); return false; }
   var j = cek.jumlah;
   var akanDisimpan = j.baru + j.ubah;
@@ -968,7 +1075,7 @@ async function uploadNilaiExcel(periodeIdHalaman){
   if (!ok) return false;
   if (!akanDisimpan && !(j.konflik && timpa.checked)) { toast('Tidak ada nilai baru yang perlu disimpan.'); return false; }
   try {
-    var hasil = await api('importNilai', { periodeId: info.periodeId, rows: rows, timpaKonflik: timpa.checked });
+    var hasil = await api('importNilai', { periodeId: info.periodeId, rows: rows, timpaKonflik: timpa.checked }, { pesan:'Menyimpan nilai…' });
     modal('Nilai tersimpan', h('div', null,
       h('p', null, h('b', null, hasil.disimpan + ' nilai'), ' untuk ', h('b', null, hasil.siswa + ' siswa'), ' berhasil disimpan.'),
       hasil.dilewati ? h('p', { class:'small muted' }, hasil.dilewati + ' nilai konflik tidak diubah (nilai di server dipertahankan).') : null,
@@ -987,7 +1094,14 @@ async function pageRekap(main){
   var list = [];
   var tb = h('div', { class:'toolbar' }), box = h('div');
   main.appendChild(tb); main.appendChild(box);
-  async function load(){ list = await api('rekap', { periodeId: st.periodeId }); drawTb(); draw(); }
+  async function load(){
+    var pk = paketTersimpan(st.periodeId);
+    if (pk) { list = ringkasDariPaket(pk); drawTb(); draw(); }
+    if (!pk || Date.now() - pk.diterima > 15000) {
+      try { pk = await muatPaket(st.periodeId, !!pk); } catch (e) { if (!pk) throw e; return; }
+      if (document.body.contains(box)) { list = ringkasDariPaket(pk); drawTb(); draw(); }
+    }
+  }
   function drawTb(){
     clear(tb);
     tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
@@ -1046,8 +1160,8 @@ async function pageRapor(main){
     if (!st.kelas || kelas.indexOf(st.kelas) < 0) st.kelas = kelas[0] || '';
     tb.appendChild(field('Kelas', sel(kelas.length ? kelas : [{ value:'', label:'(belum ada siswa)' }], st.kelas, function(v){ st.kelas = v; st.pilih = {}; drawPilih(); })));
     tb.appendChild(field('Syair', sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }, { value:'Semua', label:'Mandarin + Inggris' }], st.bahasa, function(v){ st.bahasa = v; })));
-    tb.appendChild(h('button', { class:'btn primary', onclick: tampilkan }, '👁 Tampilkan Rapor'));
-    tb.appendChild(h('button', { class:'btn', onclick: pilihZip, disabled: !siswa.length }, '🗜 Unduh PDF (ZIP per kelas)'));
+    tb.appendChild(h('button', { class:'btn primary', onclick: sibuk(tampilkan, 'Menyiapkan rapor…') }, '👁 Tampilkan Rapor'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(pilihZip, 'Memproses…'), disabled: !siswa.length }, '🗜 Unduh PDF (ZIP per kelas)'));
   }
   async function pilihZip(){
     var nKelas = siswa.filter(function(s){ return s.kelas === st.kelas; }).length, nPilih = Object.keys(st.pilih).length;
@@ -1218,8 +1332,8 @@ async function pageSiswa(main){
     tb.appendChild(field('Cari', q));
     tb.appendChild(h('div', { class:'spacer' }));
     tb.appendChild(h('button', { class:'btn primary', onclick: function(){ formSiswa(null); } }, '+ Tambah Siswa'));
-    tb.appendChild(h('button', { class:'btn', onclick: uploadSiswa }, '⇧ Upload Excel'));
-    tb.appendChild(h('button', { class:'btn', onclick: templateSiswa }, '⇩ Template Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(uploadSiswa, 'Memproses…') }, '⇧ Upload Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(templateSiswa, 'Menyiapkan…') }, '⇩ Template Excel'));
   }
   function draw(){
     clear(box);
@@ -1297,8 +1411,8 @@ async function pageDetail(main){
     tb.appendChild(field('Syair', sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }], st.bahasa, function(v){ st.bahasa = v; store('dbhs', v); draw(); })));
     tb.appendChild(field('Kelas', sel(S.boot.kelasList, st.kelas, function(v){ st.kelas = v; store('dkls', v); draw(); })));
     tb.appendChild(h('div', { class:'spacer' }));
-    tb.appendChild(h('button', { class:'btn', onclick: uploadDetail }, '⇧ Upload Excel'));
-    tb.appendChild(h('button', { class:'btn', onclick: templateDetail }, '⇩ Template Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(uploadDetail, 'Memproses…') }, '⇧ Upload Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(templateDetail, 'Menyiapkan…') }, '⇩ Template Excel'));
     tb.appendChild(h('button', { class:'btn', onclick: salin }, '⧉ Salin dari periode lain'));
   }
   function grup(){ return list.filter(function(d){ return d.bahasa === st.bahasa && d.kelas === st.kelas; }).sort(function(a, b){ return a.urut - b.urut; }); }
@@ -1720,9 +1834,10 @@ async function pageBackup(main){
     h('p', null, 'File Excel berisi seluruh data: siswa, detail syair, nilai, predikat, penguji, pengguna (tanpa password), dan riwayat.'),
     h('p', null, h('b', null, 'Sheet "Rapor Mandarin" & "Rapor Inggris": '), 'cukup pilih ', h('b', null, 'Tahun Ajaran, Kelas, dan Nama Siswa'), ' di kolom kuning, rapor langsung terisi dan siap dicetak dari Excel (File → Print).'),
     h('p', { class:'muted small' }, 'Disarankan backup setiap selesai ujian dan simpan di Google Drive / flashdisk sekolah.'),
-    h('button', { class:'btn primary', onclick: async function(){
-      try { var d = await api('backupData'); loading(true); await buatBackupExcel(d); toast('Backup berhasil diunduh.'); }
-      catch (e) { toast(e.message, true); } finally { loading(false); } } }, '⇩ Unduh Backup Excel')));
+    h('button', { class:'btn primary', onclick: sibuk(async function(){
+      loading(true, 'Mengambil seluruh data…');
+      try { var d = await api('backupData', {}, { silent:true }); loading(true, 'Menyusun file Excel…'); loading(false); await buatBackupExcel(d); toast('Backup berhasil diunduh.'); }
+      finally { loading(false); } }, 'Menyiapkan backup…') }, '⇩ Unduh Backup Excel')));
 }
 
 async function pageLog(main){
@@ -1756,8 +1871,12 @@ async function pageAkun(main){
    ===================================================================== */
 function pilihFile(accept){
   return new Promise(function(res){
-    var i = h('input', { type:'file', accept: accept, style:{ display:'none' } });
-    i.onchange = function(){ res(i.files[0] || null); i.remove(); };
+    var i = h('input', { type:'file', accept: accept, style:{ display:'none' } }), selesai = false;
+    function akhir(f){ if (selesai) return; selesai = true; res(f || null); i.remove(); window.removeEventListener('focus', fokus); }
+    function fokus(){ setTimeout(function(){ if (!i.files || !i.files.length) akhir(null); }, 1200); }
+    i.onchange = function(){ akhir(i.files[0]); };
+    i.addEventListener('cancel', function(){ akhir(null); });   // pengguna menutup jendela pilih file
+    window.addEventListener('focus', fokus);
     document.body.appendChild(i); i.click();
   });
 }
@@ -1787,9 +1906,9 @@ function cellText(c){
 }
 /** Baca sheet pertama yang punya header sesuai pola. */
 async function bacaExcel(file, pola, wajib){
-  var X = await loadExcelJS();
-  loading(true);
+  loading(true, 'Membaca file Excel…');
   try {
+    var X = await loadExcelJS();
     var wb = new X.Workbook();
     await wb.xlsx.load(await file.arrayBuffer());
     for (var w = 0; w < wb.worksheets.length; w++) {
@@ -1853,8 +1972,9 @@ function styleHeader(row){
 function border(){ var t = { style:'thin', color:{ argb:'FF999999' } }; return { top:t, left:t, bottom:t, right:t }; }
 
 async function templateSiswa(){
-  var X = await loadExcelJS(); loading(true);
+  loading(true, 'Menyiapkan template Excel…');
   try {
+    var X = await loadExcelJS();
     var wb = new X.Workbook();
     var ws = wb.addWorksheet('Data Siswa', { views:[{ state:'frozen', ySplit:1 }] });
     ws.columns = [{ header:'No', width:6 }, { header:'Nama Siswa', width:36 }, { header:'Kelas', width:12 }, { header:'NIS (opsional)', width:16 }];
@@ -1878,8 +1998,9 @@ async function templateSiswa(){
 }
 
 async function templateDetail(){
-  var X = await loadExcelJS(); loading(true);
+  loading(true, 'Menyiapkan template Excel…');
   try {
+    var X = await loadExcelJS();
     var wb = new X.Workbook();
     var ws = wb.addWorksheet('Detail Syair', { views:[{ state:'frozen', ySplit:1 }] });
     ws.columns = [{ header:'Bahasa', width:12 }, { header:'Kelas', width:10 }, { header:'No Urut', width:9 }, { header:'Nama / Keterangan Syair', width:70 }, { header:'Max Poin', width:10 }];
@@ -2144,11 +2265,15 @@ async function buatBackupExcel(d){
    START
    ===================================================================== */
 (async function init(){
+  S.images = { logo: logoTersimpan().d || '' };
   var tk = store('tk');
   if (tk) {
     S.token = tk;
-    try { S.user = await api('me', {}, { silent:true }); if (S.user.mustChange) { viewGantiPassword(true); return; } await mulai(); return; }
-    catch (e) { S.token = ''; store('tk', null); }
+    try { await mulai(); return; }
+    catch (e) {
+      if (S.token && e.code === 'MUST_CHANGE') { try { S.user = await api('me', {}, { silent:true }); viewGantiPassword(true); return; } catch (e2) {} }
+      S.token = ''; store('tk', null);
+    }
   }
   viewLogin();
 })();
