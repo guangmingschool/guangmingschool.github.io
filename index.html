@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jgMOiYvFL3xtJfYhnYS78uSRkjxlLtDyh9c730oj60E=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qWL3B9DhqdTT6p/gFt3f9A+Lp7xlePLIO7DUd5lHnvc=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -75,6 +75,13 @@ main{flex:1;padding:18px;min-width:0;max-width:1200px}
 .badge.blue{background:#e0ebff;color:#1e3a8a}
 .empty{padding:30px;text-align:center;color:var(--redup)}
 .note{background:var(--kuning);border:1px solid #f1dfae;padding:10px 12px;border-radius:8px;font-size:14px}
+.hadir{border-radius:8px;padding:8px 12px;font-size:14px;margin-top:8px;border:1px solid #c9d8f5;background:#eef4ff;color:#1e3a8a}
+.hadir.warn{border-color:#f0b45a;background:#fff4e0;color:#7a4b00}
+.hadir b{font-weight:700}
+.sis .hd{margin-top:6px;font-size:12px;color:#7a4b00;background:#fff4e0;border-radius:6px;padding:3px 6px}
+.sis .hd.lihat{color:#1e3a8a;background:#eef4ff}
+table.t tr.konflik td{background:#fff4e0}
+table.t tr.error td{background:#fde2e2}
 
 /* tabel */
 .tblwrap{overflow:auto;border:1px solid var(--garis);border-radius:8px;background:#fff}
@@ -201,7 +208,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.7.0';
+var APP_VERSION = '1.8.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -352,9 +359,31 @@ async function api(action, payload, opts){
   } finally { if (!opts.silent) loading(false); }
 }
 function versiBaru(){
+  if (S.versiDitampilkan) return; S.versiDitampilkan = true;
   modal('Aplikasi telah diperbarui', h('p', null, 'Versi baru aplikasi sudah tersedia. Tutup tab ini lalu buka ulang link aplikasi (atau tekan F5 / tarik layar ke bawah untuk muat ulang).'),
     [{ label:'Muat ulang', value:1, cls:'primary', action: function(){ location.reload(); } }]);
 }
+
+/* ---------- kehadiran: siapa yang sedang membuka siswa yang sama ---------- */
+var HADIR = { timer: null, siswaId: null, cb: null };
+function hadirMulai(siswaId, cb){
+  hadirStop(false);
+  HADIR.siswaId = siswaId || ''; HADIR.cb = cb;
+  hadirKirim(); HADIR.timer = setInterval(hadirKirim, 20000);
+}
+async function hadirKirim(){
+  if (document.hidden || HADIR.siswaId === null || !S.token) return;
+  var sid = HADIR.siswaId, cb = HADIR.cb;
+  try { var r = await api('hadir', { siswaId: sid }, { silent:true }); if (HADIR.siswaId === sid && HADIR.cb === cb && cb) cb(r); } catch (e) {}
+}
+function hadirStop(keluar){
+  var aktif = HADIR.siswaId !== null;
+  clearInterval(HADIR.timer); HADIR.timer = null; HADIR.siswaId = null; HADIR.cb = null;
+  if (keluar && aktif && S.token) api('hadir', { keluar:true }, { silent:true }).catch(function(){});
+}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && HADIR.timer) hadirKirim(); });
+function lamaDetik(d){ return d < 60 ? d + ' detik' : Math.round(d / 60) + ' menit'; }
+function sedangMenilai(x){ return x.ubahDetik !== null && x.ubahDetik <= 300; }
 
 /* =====================================================================
    LOGIN & PASSWORD
@@ -439,10 +468,11 @@ function viewGantiPassword(wajib){
 }
 
 async function logout(){
+  hadirStop(true);
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ hadirStop(false); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* =====================================================================
    KERANGKA APLIKASI
@@ -492,6 +522,7 @@ function renderShell(){
 
 async function go(id, arg){
   var p = PAGES.filter(function(x){ return x.id === id && (!x.admin || isAdmin()); })[0] || PAGES[0];
+  hadirStop(p.id !== 'penilaian');
   S.page = p.id; store('page', p.id);
   document.querySelectorAll('nav.side a').forEach(function(a){ a.classList.remove('on'); });
   var a = $('nav-' + p.id); if (a) a.classList.add('on');
@@ -520,7 +551,7 @@ async function pagePenilaian(main){
   var periodeId = bisaPilihSemua ? pilihPeriodeDefault() : S.boot.periodeAktifId;
   if (!periodeId) { main.appendChild(h('div', { class:'card empty' }, 'Belum ada Tahun Ajaran yang aktif. Hubungi Admin Website.')); return; }
   var st = { periodeId: periodeId, kelas: store('pkls') || '', q:'' };
-  var list = [];
+  var list = [], hadirMap = {}, hadirSig = '';
   var tb = h('div', { class:'toolbar' }), info = h('div', { class:'muted small mb' }), box = h('div');
   main.appendChild(tb); main.appendChild(info); main.appendChild(box);
 
@@ -535,6 +566,8 @@ async function pagePenilaian(main){
     var q = h('input', { type:'text', placeholder:'Ketik nama siswa…', value: st.q, oninput: function(){ st.q = q.value; draw(); } });
     tb.appendChild(h('label', { class:'f grow', style:{ minWidth:'220px' } }, h('span', null, 'Cari siswa'), q));
     tb.appendChild(h('button', { class:'btn', onclick: load, title:'Muat ulang' }, '⟳'));
+    tb.appendChild(h('button', { class:'btn', title:'Lembar nilai Excel untuk dipakai saat offline', onclick: function(){ unduhLembarOffline(st.periodeId, list, st.kelas); } }, '⇩ Lembar Offline (Excel)'));
+    tb.appendChild(h('button', { class:'btn', title:'Unggah nilai dari lembar offline', onclick: async function(){ if (await uploadNilaiExcel(st.periodeId)) load(); } }, '⇧ Upload Nilai Excel'));
   }
   function draw(){
     clear(box);
@@ -549,6 +582,7 @@ async function pagePenilaian(main){
       grid.appendChild(h('div', { class:'sis', onclick: function(){ lembarNilai(s.id, f.map(function(x){ return x.id; })); } },
         h('div', { class:'row' }, h('div', { class:'nm grow' }, s.nama), s.bisaEdit ? h('span', { class:'badge ok', title:'Anda bisa menilai' }, '✎') : h('span', { class:'badge', title:'Hanya lihat' }, '👁')),
         h('div', { class:'muted small', style:{ marginBottom:'8px' } }, s.kelas),
+        (hadirMap[s.id] || []).map(function(x){ return h('div', { class:'hd' + (sedangMenilai(x) ? '' : ' lihat') }, '👤 ' + x.nama + (sedangMenilai(x) ? ' sedang menilai' : ' sedang membuka')); }),
         ['Mandarin','Inggris'].map(function(b){
           var r = s[b];
           return h('div', null,
@@ -560,6 +594,13 @@ async function pagePenilaian(main){
     box.appendChild(grid);
   }
   await load();
+  hadirMulai('', function(r){
+    var m = {};
+    r.lain.forEach(function(x){ (m[x.siswaId] = m[x.siswaId] || []).push(x); });
+    var sig = JSON.stringify(r.lain.map(function(x){ return [x.username, x.siswaId, sedangMenilai(x)]; }));
+    hadirMap = m;
+    if (sig !== hadirSig) { hadirSig = sig; if (document.body.contains(box)) draw(); }
+  });
 }
 
 /* =====================================================================
@@ -580,6 +621,7 @@ async function lembarNilai(siswaId, urutan){
   var bisa = function(){ return data.bisaEdit || !!override; };
 
   var head = h('div', { class:'lembar-head' });
+  var hadirEl = h('div'), lainDiSini = [];
   var tabs = h('div', { class:'tabs' });
   var list = h('div', { class:'card', style:{ padding:0, overflow:'hidden' } });
   var sum = h('div', { class:'sumbar' });
@@ -602,7 +644,38 @@ async function lembarNilai(siswaId, urutan){
     } else if (override) {
       head.appendChild(h('div', { class:'note mt' }, '🔓 Izin admin aktif selama 15 menit untuk siswa ini. Semua perubahan tercatat.'));
     }
+    head.appendChild(hadirEl);
   }
+  function drawHadir(){
+    clear(hadirEl);
+    if (!lainDiSini.length) return;
+    var menilai = lainDiSini.filter(sedangMenilai);
+    hadirEl.appendChild(h('div', { class:'hadir' + (menilai.length ? ' warn' : '') },
+      h('div', null, menilai.length ? '⚠ ' : '👥 ', h('b', null, 'Penguji lain juga sedang membuka lembar nilai ' + data.siswa.nama + ':')),
+      lainDiSini.map(function(x){
+        return h('div', null, '• ', h('b', null, x.nama), sedangMenilai(x)
+          ? ' — sedang menilai (terakhir mengubah nilai ' + lamaDetik(x.ubahDetik) + ' lalu)'
+          : ' — hanya melihat (belum mengubah nilai)');
+      }),
+      h('div', { class:'small', style:{ marginTop:'4px' } }, menilai.length
+        ? 'Pastikan Anda tidak salah memilih siswa. Bila memang menilai bersama, nilai yang diubah orang lain otomatis tampil di sini.'
+        : 'Bila Anda yang sedang menilai, lanjutkan saja; mereka hanya melihat halaman ini.')));
+  }
+  function milikSaya(oleh){ oleh = String(oleh || ''); return oleh === S.user.username || oleh.indexOf(S.user.username + ' (') === 0; }
+  hadirMulai(siswaId, async function(r){
+    lainDiSini = r.lain.filter(function(x){ return x.siswaId === siswaId; });
+    drawHadir();
+    // Nilai siswa ini diubah orang lain → perbarui tampilan (bila tidak ada perubahan kita yang belum tersimpan)
+    if (r.versi && r.versi !== data.versi && !milikSaya(r.oleh) && !saving && !Object.keys(pending).length) {
+      try {
+        var baru = await api('getLembarNilai', { siswaId: siswaId }, { silent:true });
+        if (!saving && !Object.keys(pending).length && document.body.contains(list)) {
+          data = baru; drawHead(); drawTabs(); drawList(); drawSum();
+          toast('Nilai ' + data.siswa.nama + ' baru diubah oleh ' + r.oleh + '. Tampilan diperbarui.');
+        }
+      } catch (e) {}
+    }
+  });
   function drawTabs(){
     clear(tabs);
     ['Mandarin','Inggris'].forEach(function(b){
@@ -713,6 +786,195 @@ async function lembarNilai(siswaId, urutan){
   }
   window.onbeforeunload = function(){ return Object.keys(pending).length ? 'Ada nilai yang belum tersimpan.' : undefined; };
   drawHead(); drawTabs(); drawList(); drawSum();
+}
+
+/* =====================================================================
+   PENILAIAN OFFLINE LEWAT EXCEL (cadangan bila website/internet bermasalah)
+   ===================================================================== */
+var OFFLINE_TANDA = 'UJIAN_SYAIR_OFFLINE_V1';
+async function unduhLembarOffline(periodeId, list, kelasNow){
+  var kelasAda = []; (list || []).forEach(function(s){ if (kelasAda.indexOf(s.kelas) < 0) kelasAda.push(s.kelas); });
+  if (!kelasAda.length) { toast('Belum ada data siswa pada periode ini.', true); return; }
+  var kls = sel([{ value:'', label:'Semua kelas (1 sheet per kelas)' }].concat(kelasAda), kelasNow || '');
+  var bhs = sel([{ value:'', label:'Mandarin + Inggris' }, { value:'Mandarin', label:'Bahasa Mandarin saja' }, { value:'Inggris', label:'Bahasa Inggris saja' }], '');
+  var ok = await modal('Lembar Nilai Offline (Excel)', h('div', null,
+    h('p', { class:'small' }, 'Cadangan bila pada hari ujian website bermasalah atau internet putus. ', h('b', null, 'Unduh SEBELUM ujian'),
+      ' dan simpan di laptop/HP setiap penguji. Penguji cukup mengisi kolom POIN (kuning). Setelah ada sinyal, klik ', h('b', null, '⇧ Upload Nilai Excel'), '.'),
+    h('div', { class:'muted small mb' }, periodeLabel(periodeId)),
+    field('Kelas', kls), field('Syair', bhs)),
+    [{ label:'Batal', value:false }, { label:'Unduh Excel', cls:'primary', value:true }]);
+  if (!ok) return;
+  var d = await api('dataOffline', { periodeId: periodeId, kelas: kls.value });
+  if (!d.siswa.length) { toast('Tidak ada siswa untuk pilihan ini.', true); return; }
+  var bahasaList = bhs.value ? [bhs.value] : ['Mandarin', 'Inggris'];
+  var X = await loadExcelJS();
+  loading(true);
+  try {
+    var wb = new X.Workbook(); wb.creator = 'Aplikasi Ujian Syair';
+    var tgl = fmtWaktu(d.dibuat);
+    // Petunjuk
+    var wp = wb.addWorksheet('Petunjuk', { properties:{ tabColor:{ argb:'FFE8A91C' } } });
+    wp.getColumn(1).width = 110;
+    [['LEMBAR NILAI OFFLINE — UJIAN SYAIR', { bold:true, size:15 }],
+     [d.periode.label + ' · diunduh ' + tgl + ' oleh ' + d.oleh, { italic:true }], [''],
+     ['Cara memakai:', { bold:true }],
+     ['1. Buka sheet kelas (tab di bawah), lalu cari nama siswa (Ctrl+F, atau tombol filter di kolom Nama Siswa).'],
+     ['2. Isi kolom POIN (kotak kuning) untuk setiap syair yang sudah diujikan. Poin tidak boleh lebih dari Max Poin.'],
+     ['3. Isi 0 bila syair sudah diujikan tetapi tidak mendapat poin. Biarkan KOSONG bila belum diuji (nilai di server tidak diubah).'],
+     ['4. Jangan mengubah kolom lain, menghapus baris, atau memindahkan isi ke file baru: ada kolom tersembunyi untuk mencocokkan siswa.'],
+     ['5. Simpan file tetap dalam format Excel (.xlsx). Setiap penguji boleh memakai salinan file ini sendiri-sendiri.'],
+     ['6. Setelah ada internet: login → menu Penilaian → ⇧ Upload Nilai Excel → periksa ringkasan → Simpan Nilai.'],
+     ['7. Kolom "Nilai di server" adalah nilai saat file ini diunduh. Bila sejak itu nilai di server sudah diubah orang lain, aplikasi menandainya "konflik" dan Anda bisa memilih untuk menimpa atau tidak.']
+    ].forEach(function(r, i){ var c = wp.getCell(i + 1, 1); c.value = r[0]; if (r[1]) c.font = r[1]; c.alignment = { wrapText:true, vertical:'top' }; });
+    // Info tersembunyi
+    var wi = wb.addWorksheet('_info', { state:'veryHidden' });
+    wi.getCell('A1').value = OFFLINE_TANDA; wi.getCell('A2').value = d.periode.id; wi.getCell('A3').value = d.periode.label; wi.getCell('A4').value = d.dibuat;
+    var detOf = {};
+    d.detail.forEach(function(x){ (detOf[x.bahasa + '|' + x.kelas] = detOf[x.bahasa + '|' + x.kelas] || []).push(x); });
+    var perKelas = {}, urutKelas = [];
+    d.siswa.forEach(function(x){ if (!perKelas[x.kelas]) { perKelas[x.kelas] = []; urutKelas.push(x.kelas); } perKelas[x.kelas].push(x); });
+    var kuning = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFFFF3C4' } }, abu = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFF1EEE8' } };
+    var tipis = { style:'thin', color:{ argb:'FFBBBBBB' } }, tebal = { style:'medium', color:{ argb:'FF555555' } };
+    for (var k = 0; k < urutKelas.length; k++) {
+      var kelas = urutKelas[k];
+      var ws = wb.addWorksheet(kelas.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31), { views:[{ state:'frozen', xSplit:2, ySplit:4 }] });
+      [5, 30, 10, 5, 46, 8, 12, 14, 10, 10, 10].forEach(function(w, i){ ws.getColumn(i + 1).width = w; });
+      [9, 10, 11].forEach(function(c){ ws.getColumn(c).hidden = true; });
+      ws.mergeCells('A1:H1'); ws.getCell('A1').value = 'LEMBAR NILAI OFFLINE — UJIAN SYAIR — KELAS ' + kelas; ws.getCell('A1').font = { bold:true, size:14 };
+      ws.mergeCells('A2:H2'); ws.getCell('A2').value = d.periode.label + ' · diunduh ' + tgl;
+      ws.mergeCells('A3:H3'); ws.getCell('A3').value = 'Isi kolom POIN (kuning). Kosong = belum diuji (tidak diubah). 0 = sudah diuji, tanpa poin. Jangan ubah kolom lain.';
+      ws.getCell('A3').font = { italic:true, color:{ argb:'FF8A5A00' } };
+      var hr = ws.getRow(4);
+      hr.values = ['No', 'Nama Siswa', 'Syair', 'No.', 'Daftar Syair', 'Max Poin', 'POIN (isi)', 'Nilai di server', 'siswaId', 'detailId', 'awal'];
+      styleHeader(hr); hr.getCell(7).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFE8A91C' } };
+      var r = 5;
+      perKelas[kelas].forEach(function(sw, n){
+        var pertama = true, nilaiS = d.nilai[sw.id] || {}, adaDetail = false;
+        bahasaList.forEach(function(b){
+          var det = detOf[b + '|' + kelas] || [];
+          if (!det.length) return;
+          adaDetail = true;
+          var r0 = r;
+          det.forEach(function(dt, j){
+            var awal = Object.prototype.hasOwnProperty.call(nilaiS, dt.id) ? nilaiS[dt.id] : '';
+            var row = ws.getRow(r);
+            row.values = [pertama ? n + 1 : '', sw.nama, b, j + 1, dt.namaSyair, dt.maxPoin, null, awal === '' ? '' : awal, sw.id, dt.id, awal === '' ? '' : awal];
+            for (var c = 1; c <= 8; c++) { var cl = row.getCell(c); cl.border = { top: pertama ? tebal : tipis, left:tipis, right:tipis, bottom:tipis }; cl.alignment = { vertical:'middle', wrapText: c === 5 }; }
+            row.getCell(2).font = pertama ? { bold:true } : { color:{ argb:'FF9CA3AF' } };
+            [1, 3, 4, 6, 7, 8].forEach(function(c){ row.getCell(c).alignment = { horizontal:'center', vertical:'middle' }; });
+            var g = row.getCell(7);
+            g.fill = kuning; g.protection = { locked:false };
+            g.dataValidation = { type:'decimal', operator:'between', allowBlank:true, formulae:[0, 'F' + r], showErrorMessage:true,
+              errorTitle:'Poin tidak valid', error:'Isi angka 0 sampai Max Poin. Kosongkan bila belum diuji.', showInputMessage:true, promptTitle:'POIN', prompt:'0 – ' + dt.maxPoin };
+            row.getCell(8).font = { color:{ argb:'FF6B7280' } };
+            pertama = false; r++;
+          });
+          var t = ws.getRow(r);
+          t.getCell(5).value = 'Total ' + sw.nama + ' — ' + b; t.getCell(6).value = { formula:'SUM(F' + r0 + ':F' + (r - 1) + ')' };
+          t.getCell(7).value = { formula:'IF(COUNT(G' + r0 + ':G' + (r - 1) + ')=0,"",SUM(G' + r0 + ':G' + (r - 1) + '))' };
+          for (var c2 = 1; c2 <= 8; c2++) { var tc = t.getCell(c2); tc.fill = abu; tc.font = { bold:true }; tc.border = { top:tipis, left:tipis, right:tipis, bottom:tipis }; }
+          t.getCell(6).alignment = t.getCell(7).alignment = { horizontal:'center' };
+          r++;
+        });
+        if (!adaDetail) {
+          var e = ws.getRow(r); e.values = [n + 1, sw.nama, '', '', '(Detail syair untuk kelas ini belum diinput Admin)'];
+          e.getCell(5).font = { italic:true, color:{ argb:'FF9B1C1C' } }; r++;
+        }
+      });
+      ws.autoFilter = { from:'A4', to:'H' + Math.max(4, r - 1) };
+      ws.pageSetup = { orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, printTitlesRow:'4:4' };
+      await ws.protect('', { selectLockedCells:true, selectUnlockedCells:true, autoFilter:true, formatColumns:true, formatRows:true });
+    }
+    var nm = 'Lembar Nilai Offline ' + String(d.periode.tahunAjaran).replace('/', '-') + ' Sem ' + d.periode.semester + (kls.value ? ' - ' + kls.value : '') + (bhs.value ? ' - ' + bhs.value : '');
+    await unduhWorkbook(wb, namaAman(nm) + '.xlsx');
+    toast('Lembar offline diunduh. Bagikan ke penguji sebelum ujian.');
+  } finally { loading(false); }
+}
+
+function nilaiSel(c){
+  var v = c ? c.value : null;
+  if (v && typeof v === 'object') v = v.result !== undefined ? v.result : v.richText ? v.richText.map(function(t){ return t.text; }).join('') : v.text !== undefined ? v.text : '';
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return v;
+  v = String(v).trim();
+  if (v === '') return '';
+  var n = Number(v.replace(',', '.'));
+  return isFinite(n) ? n : v;   // teks bukan angka dikirim apa adanya → ditandai error oleh server
+}
+
+/** Mengunggah lembar offline: dicek dulu (pratinjau), baru disimpan setelah dikonfirmasi. */
+async function uploadNilaiExcel(periodeIdHalaman){
+  var file = await pilihFile('.xlsx'); if (!file) return false;
+  var X = await loadExcelJS(), rows = [], info;
+  loading(true);
+  try {
+    var wb = new X.Workbook();
+    await wb.xlsx.load(await file.arrayBuffer());
+    var wi = wb.getWorksheet('_info');
+    if (!wi || cellText(wi.getCell('A1')) !== OFFLINE_TANDA) throw new Error('File ini bukan Lembar Nilai Offline dari aplikasi. Unduh lembar lewat tombol "⇩ Lembar Offline (Excel)".');
+    info = { periodeId: cellText(wi.getCell('A2')), label: cellText(wi.getCell('A3')) };
+    wb.eachSheet(function(ws){
+      if (ws.name === '_info' || ws.name === 'Petunjuk') return;
+      var hdr = 0, col = {};
+      for (var r = 1; r <= Math.min(12, ws.rowCount) && !hdr; r++) {
+        ws.getRow(r).eachCell(function(c, n){
+          var t = cellText(c).trim();
+          if (t === 'siswaId') { hdr = r; col.sid = n; } else if (t === 'detailId') col.did = n; else if (t === 'awal') col.awal = n; else if (/^POIN/i.test(t)) col.poin = n;
+        });
+      }
+      if (!hdr || !col.sid || !col.did || !col.poin) return;
+      for (var i = hdr + 1; i <= ws.rowCount; i++) {
+        var row = ws.getRow(i), sid = cellText(row.getCell(col.sid)).trim(), did = cellText(row.getCell(col.did)).trim();
+        if (!sid || !did) continue;
+        var v = nilaiSel(row.getCell(col.poin));
+        if (v === '') continue;
+        rows.push({ sheet: ws.name, baris: i, siswaId: sid, detailId: did, poin: v, awal: col.awal ? nilaiSel(row.getCell(col.awal)) : '' });
+      }
+    });
+  } catch (e) { toast(e.message, true); return false; }
+  finally { loading(false); }
+  if (!rows.length) { modal('Tidak ada nilai', h('p', null, 'Tidak ada kolom POIN yang diisi di file ini.')); return false; }
+  if (info.periodeId !== periodeIdHalaman && !await confirmBox('File ini untuk periode ' + info.label + ', bukan periode yang sedang dibuka. Lanjutkan unggah ke ' + info.label + '?', 'Lanjutkan')) return false;
+  var cek;
+  try { cek = await api('cekImportNilai', { periodeId: info.periodeId, rows: rows }); }
+  catch (e) { modal('Upload gagal', h('div', { style:{ whiteSpace:'pre-line' } }, e.message)); return false; }
+  var j = cek.jumlah;
+  var akanDisimpan = j.baru + j.ubah;
+  var timpa = h('input', { type:'checkbox' });
+  var label = { baru:'Baru', ubah:'Diubah', konflik:'Konflik', error:'Tidak bisa dibaca' };
+  var tbody = h('tbody');
+  var urut = { error:0, konflik:1, ubah:2, baru:3 };
+  cek.items.slice().sort(function(a, b){ return urut[a.status] - urut[b.status]; }).slice(0, 400).forEach(function(it){
+    var ket = it.status === 'konflik' ? 'Di server sudah ' + it.sekarang + (it.olehSekarang ? ' (oleh ' + it.olehSekarang + ')' : '') + ' sejak file diunduh'
+      : it.status === 'error' ? it.pesan + ' [' + it.sheet + ' baris ' + it.baris + ']'
+      : it.status === 'ubah' ? 'Sebelumnya ' + it.sekarang : '';
+    tbody.appendChild(h('tr', { class: it.status === 'konflik' ? 'konflik' : it.status === 'error' ? 'error' : '' },
+      h('td', null, it.kelas), h('td', null, it.nama), h('td', null, (it.bahasa ? it.bahasa + ' · ' : '') + it.syair),
+      h('td', { class:'num' }, it.poin === undefined ? (it.isian ? '"' + it.isian + '"' : '') : it.poin + (it.max ? ' / ' + it.max : '')),
+      h('td', null, h('span', { class:'badge ' + (it.status === 'baru' || it.status === 'ubah' ? 'ok' : it.status === 'konflik' ? 'warn' : 'red') }, label[it.status])),
+      h('td', { class:'small' }, ket)));
+  });
+  var ok = await modal('Periksa nilai dari Excel', h('div', null,
+    h('p', null, 'Periode ', h('b', null, cek.periode.label), '. Ditemukan ', h('b', null, rows.length), ' poin terisi:'),
+    h('div', { class:'row mb' },
+      h('span', { class:'badge ok' }, j.baru + ' nilai baru'), h('span', { class:'badge ok' }, j.ubah + ' diubah'),
+      h('span', { class:'badge' }, j.sama + ' sama (dilewati)'), h('span', { class:'badge warn' }, j.konflik + ' konflik'), h('span', { class:'badge red' }, j.error + ' tidak bisa dibaca')),
+    j.konflik ? h('div', { class:'note mb' }, h('label', { class:'row small', style:{ gap:'6px' } }, timpa,
+      h('span', null, h('b', null, 'Timpa juga ' + j.konflik + ' nilai konflik'), ' — nilai di server sudah diubah orang lain setelah file ini diunduh. Bila tidak dicentang, nilai di server dipertahankan.'))) : null,
+    cek.items.length ? h('div', { class:'tblwrap', style:{ maxHeight:'45vh', overflow:'auto' } }, h('table', { class:'t' },
+      h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Nama'), h('th', null, 'Syair'), h('th', null, 'Poin'), h('th', null, 'Status'), h('th', null, 'Keterangan'))), tbody)) : null,
+    cek.items.length > 400 ? h('p', { class:'muted small' }, 'Ditampilkan 400 dari ' + cek.items.length + ' baris.') : null),
+    [{ label:'Batal', value:false }, { label:'Simpan Nilai', cls:'primary', value:true }], true);
+  if (!ok) return false;
+  if (!akanDisimpan && !(j.konflik && timpa.checked)) { toast('Tidak ada nilai baru yang perlu disimpan.'); return false; }
+  try {
+    var hasil = await api('importNilai', { periodeId: info.periodeId, rows: rows, timpaKonflik: timpa.checked });
+    modal('Nilai tersimpan', h('div', null,
+      h('p', null, h('b', null, hasil.disimpan + ' nilai'), ' untuk ', h('b', null, hasil.siswa + ' siswa'), ' berhasil disimpan.'),
+      hasil.dilewati ? h('p', { class:'small muted' }, hasil.dilewati + ' nilai konflik tidak diubah (nilai di server dipertahankan).') : null,
+      h('p', { class:'small muted' }, 'Semua perubahan tercatat di Riwayat Aktivitas dengan keterangan "(Excel)".')));
+    return true;
+  } catch (e) { modal('Gagal menyimpan', h('div', { style:{ whiteSpace:'pre-line' } }, e.message)); return false; }
 }
 
 /* =====================================================================
