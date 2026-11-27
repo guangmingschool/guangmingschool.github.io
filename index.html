@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sR/QCbFIC3sfRmF4SPTMd105GX4PQnPgkNEbClxEYA8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jgMOiYvFL3xtJfYhnYS78uSRkjxlLtDyh9c730oj60E=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -157,8 +157,9 @@ table.t td.act{white-space:nowrap;text-align:right}
 .chip button{border:0;background:none;cursor:pointer;color:#9b1c1c;font-size:15px;padding:0 4px}
 
 /* ============ RAPOR (sama seperti contoh PDF) ============ */
-.rapor-page{background:#fff;width:210mm;min-height:297mm;padding:14mm 16mm 14mm 16mm;margin:0 auto 16px;box-shadow:0 2px 10px rgba(0,0,0,.12);
-  font-family:"Times New Roman",Times,serif;color:#000;font-size:11pt;position:relative}
+.rapor-page{background:#fff;width:210mm;height:297mm;overflow:hidden;padding:14mm 16mm 14mm 16mm;margin:0 auto 16px;box-shadow:0 2px 10px rgba(0,0,0,.12);
+  font-family:"Times New Roman",Times,serif;color:#000;font-size:11pt;position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp-in{transform-origin:top left}
 .rp-kop{position:relative;text-align:center;min-height:30mm;padding-top:2mm}
 .rp-kop img{position:absolute;left:2mm;top:0;width:25mm;height:25mm;object-fit:contain}
 .rp-kop .l1,.rp-kop .l2{font-weight:bold;font-size:13.5pt;letter-spacing:.2px}
@@ -177,9 +178,11 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 .rp-ttd .img{height:22mm;display:flex;align-items:center;justify-content:center}
 .rp-ttd img{max-height:22mm;max-width:50mm}
 #printArea{display:none}
+.pbar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:10px 0}
+.pbar i{display:block;height:100%;width:0;background:var(--merah);transition:width .2s}
 @media print{
-  @page{size:A4;margin:0}
-  body{background:#fff}
+  @page{size:A4 portrait;margin:0}
+  html,body{width:210mm;margin:0;padding:0;background:#fff}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block!important}
   .rapor-page{box-shadow:none;margin:0;page-break-after:always;break-after:page}
@@ -198,7 +201,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.6.0';
+var APP_VERSION = '1.7.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -206,6 +209,11 @@ var JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
 // Sidik jari (SRI) file pustaka: browser menolak menjalankan file bila isinya diubah orang di CDN.
 var EXCELJS_SRI = 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';
 var JSZIP_SRI = 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG';
+// Pembuat PDF rapor (A4) untuk unduhan ZIP per kelas
+var JSPDF_URL = 'https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js';
+var JSPDF_SRI = 'sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+var H2C_URL = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+var H2C_SRI = 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H';
 // Cegah halaman dipasang di dalam bingkai situs lain (clickjacking) saat dibuka dari GitHub Pages.
 if (/\.github\.io$/i.test(location.hostname) && window.top !== window.self) {
   document.documentElement.style.display = 'none';
@@ -777,6 +785,22 @@ async function pageRapor(main){
     tb.appendChild(field('Kelas', sel(kelas.length ? kelas : [{ value:'', label:'(belum ada siswa)' }], st.kelas, function(v){ st.kelas = v; st.pilih = {}; drawPilih(); })));
     tb.appendChild(field('Syair', sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }, { value:'Semua', label:'Mandarin + Inggris' }], st.bahasa, function(v){ st.bahasa = v; })));
     tb.appendChild(h('button', { class:'btn primary', onclick: tampilkan }, '👁 Tampilkan Rapor'));
+    tb.appendChild(h('button', { class:'btn', onclick: pilihZip, disabled: !siswa.length }, '🗜 Unduh PDF (ZIP per kelas)'));
+  }
+  async function pilihZip(){
+    var nKelas = siswa.filter(function(s){ return s.kelas === st.kelas; }).length, nPilih = Object.keys(st.pilih).length;
+    var opsi = [{ value:'semua', label:'Semua kelas (' + siswa.length + ' siswa)' }, { value:'kelas', label:'Kelas ' + st.kelas + ' saja (' + nKelas + ' siswa)' }];
+    if (nPilih) opsi.push({ value:'pilih', label:'Siswa yang dicentang di ' + st.kelas + ' (' + nPilih + ' siswa)' });
+    var cakupan = sel(opsi, 'semua');
+    var bahasa = sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }, { value:'Semua', label:'Mandarin + Inggris (1 PDF berisi 2 halaman)' }], st.bahasa);
+    var ok = await modal('Unduh Rapor PDF (ZIP)', h('div', null,
+      h('div', { class:'muted small mb' }, periodeLabel(st.periodeId)),
+      field('Siswa', cakupan), field('Syair', bahasa),
+      h('p', { class:'small muted' }, 'Hasilnya satu file ZIP berisi folder per kelas. Setiap siswa menjadi 1 file PDF ukuran A4. Untuk banyak siswa prosesnya bisa beberapa menit; jangan tutup atau pindah dari halaman ini sampai selesai.')),
+      [{ label:'Batal', value:false }, { label:'Buat ZIP', cls:'primary', value:true }]);
+    if (!ok) return;
+    var c = cakupan.value;
+    await unduhZipRapor({ periodeId: st.periodeId, kelas: c === 'semua' ? '' : st.kelas, bahasa: bahasa.value, siswaIds: c === 'pilih' ? Object.keys(st.pilih) : [] });
   }
   function drawPilih(){
     clear(pilihBox);
@@ -796,15 +820,18 @@ async function pageRapor(main){
     var d = await api('raporData', { periodeId: st.periodeId, kelas: st.kelas, bahasa: st.bahasa === 'Semua' ? '' : st.bahasa, siswaIds: Object.keys(st.pilih) });
     clear(prev);
     if (!d.pages.length) { prev.appendChild(h('div', { class:'card empty' }, 'Tidak ada rapor: pastikan detail syair kelas ini sudah diinput.')); return; }
-    var area = $('printArea'); clear(area);
-    d.pages.forEach(function(p){ area.appendChild(raporPage(p, d.periode, d.settings, d.images)); });
     prev.appendChild(h('div', { class:'row mb' },
-      h('b', null, d.pages.length + ' halaman rapor siap.'),
+      h('b', null, d.pages.length + ' halaman rapor siap (A4).'),
       h('button', { class:'btn primary', onclick: function(){ window.print(); } }, '⎙ Cetak / Simpan PDF'),
-      h('span', { class:'muted small' }, 'Pada jendela cetak pilih ukuran A4, margin "Tidak ada/None", dan centang "Grafis latar".')));
+      h('span', { class:'muted small' }, 'Ukuran kertas otomatis A4. Bila jendela cetak menampilkan pilihan: margin "Tidak ada/None" dan centang "Grafis latar".')));
     var wrap = h('div', { class:'preview-wrap' });
-    d.pages.forEach(function(p){ wrap.appendChild(raporPage(p, d.periode, d.settings, d.images)); });
+    var pages = d.pages.map(function(p){ return raporPage(p, d.periode, d.settings, d.images); });
+    pages.forEach(function(el){ wrap.appendChild(el); });
     prev.appendChild(wrap);
+    // Pastikan setiap rapor muat di SATU halaman A4, lalu salin ke area cetak
+    pages.forEach(fitPage);
+    var area = $('printArea'); clear(area);
+    pages.forEach(function(el){ area.appendChild(el.cloneNode(true)); });
   }
   await load();
 }
@@ -817,7 +844,7 @@ function raporPage(p, periode, set, img){
   });
   tbody.appendChild(h('tr', { class:'tot' }, h('td', { colspan:2 }, 'TOTAL'), h('td', null, fmtNum(p.total))));
   if (set.tampilkanPredikat === '1') tbody.appendChild(h('tr', { class:'tot' }, h('td', { colspan:2 }, 'PREDIKAT'), h('td', null, p.predikat === '-' ? '-' : p.predikat)));
-  return h('div', { class:'rapor-page' },
+  return h('div', { class:'rapor-page' }, h('div', { class:'rp-in' },
     h('div', { class:'rp-kop' },
       img && img.logo ? h('img', { src: img.logo }) : null,
       h('div', { class:'l1' }, set.yayasan), h('div', { class:'l2' }, set.namaSekolah),
@@ -833,7 +860,80 @@ function raporPage(p, periode, set, img){
       h('div', null, (set.kota || '') + (periode.tanggalRapor ? ', ' + fmtTanggal(periode.tanggalRapor) : '')),
       h('div', null, set.jabatanTtd),
       h('div', { class:'img' }, img && img.ttd ? h('img', { src: img.ttd }) : null),
-      h('div', null, set.namaTtd)));
+      h('div', null, set.namaTtd))));
+}
+
+/** Bila isi rapor lebih panjang dari 1 halaman A4, isinya diperkecil sedikit agar tetap 1 halaman. */
+function fitPage(el){
+  var inn = el.querySelector('.rp-in'); if (!inn) return;
+  inn.style.transform = ''; inn.style.width = '';
+  var cs = getComputedStyle(el);
+  var avail = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  var need = inn.offsetHeight;
+  if (avail > 0 && need > avail) {
+    var sc = Math.max(0.5, avail / need);
+    inn.style.transform = 'scale(' + sc + ')'; inn.style.width = (100 / sc) + '%';
+  }
+}
+function namaAman(s){ return String(s || '').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100) || 'tanpa-nama'; }
+function unduhBlob(blob, nama){
+  var a = h('a', { href: URL.createObjectURL(blob), download: nama });
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function jeda(){ return new Promise(function(res){ var ch = new MessageChannel(); ch.port1.onmessage = function(){ res(); }; ch.port2.postMessage(0); }); }
+function tungguGambar(el){
+  return Promise.all([].slice.call(el.querySelectorAll('img')).map(function(im){
+    return im.complete ? (im.decode ? im.decode().catch(function(){}) : null) : new Promise(function(r){ im.onload = im.onerror = r; });
+  }));
+}
+
+/** Membuat ZIP berisi folder per kelas; tiap siswa 1 file PDF A4 (rapor dirender persis seperti tampilan cetak). */
+async function unduhZipRapor(opt){
+  var d = await api('raporData', { periodeId: opt.periodeId, kelas: opt.kelas, bahasa: opt.bahasa === 'Semua' ? '' : opt.bahasa, siswaIds: opt.siswaIds });
+  if (!d.pages.length) { toast('Tidak ada rapor: pastikan detail syair sudah diinput untuk kelas tersebut.', true); return; }
+  var batal = false, bar = h('i'), info = h('div', { class:'small' }, 'Menyiapkan…');
+  var bg = h('div', { class:'modal-bg' }, h('div', { class:'modal' }, h('h3', null, 'Membuat PDF rapor (A4)'),
+    h('div', { class:'pbar' }, bar), info,
+    h('p', { class:'small muted' }, 'Jangan tutup atau pindah dari halaman ini sampai selesai.'),
+    h('div', { class:'foot' }, h('button', { class:'btn', onclick: function(){ batal = true; info.textContent = 'Membatalkan…'; } }, 'Batal'))));
+  document.body.appendChild(bg);
+  var stage = h('div', { style:{ position:'fixed', left:'0', top:'0', width:'210mm', zIndex:'-1', background:'#fff' } });
+  document.body.appendChild(stage);
+  try {
+    await Promise.all([loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI), loadScript(H2C_URL, 'html2canvas', H2C_SRI), loadScript(JSZIP_URL, 'JSZip', JSZIP_SRI)]);
+    var urutan = [], per = {};
+    d.pages.forEach(function(p){ if (!per[p.siswa.id]) { per[p.siswa.id] = []; urutan.push(p.siswa); } per[p.siswa.id].push(p); });
+    var zip = new window.JSZip(), total = d.pages.length, selesai = 0;
+    var akhiran = opt.bahasa === 'Semua' ? '' : ' - ' + opt.bahasa;
+    for (var i = 0; i < urutan.length; i++) {
+      var s = urutan[i];
+      var doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait', compress:true });
+      var hal = per[s.id];
+      for (var j = 0; j < hal.length; j++) {
+        if (batal) throw new Error('BATAL');
+        info.textContent = 'Halaman ' + (selesai + 1) + ' dari ' + total + ' — ' + s.kelas + ': ' + s.nama;
+        var el = raporPage(hal[j], d.periode, d.settings, d.images);
+        clear(stage); stage.appendChild(el);
+        await tungguGambar(el); fitPage(el);
+        var cv = await window.html2canvas(el, { scale: 2, backgroundColor:'#ffffff', logging:false, scrollX:0, scrollY:0,
+          ignoreElements: function(n){ return n.parentNode === document.body && n !== stage; } });
+        if (j) doc.addPage('a4', 'portrait');
+        doc.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        selesai++; bar.style.width = Math.round(selesai / total * 100) + '%';
+        await jeda();
+      }
+      zip.file(namaAman(s.kelas) + '/' + namaAman(s.nama) + akhiran + '.pdf', doc.output('arraybuffer'));
+    }
+    info.textContent = 'Menyusun file ZIP…';
+    var blob = await zip.generateAsync({ type:'blob', compression:'STORE' });
+    var bhs = opt.bahasa === 'Semua' ? 'Mandarin dan Inggris' : opt.bahasa;
+    var nama = 'Rapor Syair ' + bhs + ' ' + String(d.periode.tahunAjaran).replace('/', '-') + ' Semester ' + d.periode.semester + (opt.kelas ? ' - ' + opt.kelas : '') + '.zip';
+    unduhBlob(blob, namaAman(nama));
+    toast('ZIP berisi ' + urutan.length + ' PDF rapor berhasil dibuat.');
+  } catch (e) {
+    if (e.message === 'BATAL') toast('Pembuatan ZIP dibatalkan.'); else toast('Gagal membuat PDF: ' + e.message, true);
+  } finally { stage.remove(); bg.remove(); }
 }
 
 /* =====================================================================
@@ -1475,6 +1575,8 @@ async function perbaikiPrintArea(buf){
   } catch (e) { return buf; }
 }
 async function unduhWorkbook(wb, nama){
+  // Semua sheet dicetak di kertas A4
+  wb.eachSheet(function(ws){ ws.pageSetup = Object.assign({ orientation:'portrait', margins:{ left:0.5, right:0.5, top:0.6, bottom:0.6, header:0.3, footer:0.3 } }, ws.pageSetup || {}, { paperSize: 9 }); });
   var buf = await perbaikiPrintArea(await wb.xlsx.writeBuffer());
   var blob = new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   var a = h('a', { href: URL.createObjectURL(blob), download: nama });
