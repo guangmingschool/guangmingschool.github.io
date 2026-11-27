@@ -3,6 +3,8 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sR/QCbFIC3sfRmF4SPTMd105GX4PQnPgkNEbClxEYA8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
 <style>
@@ -196,11 +198,19 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.5.0';
+var APP_VERSION = '1.6.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
 var JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+// Sidik jari (SRI) file pustaka: browser menolak menjalankan file bila isinya diubah orang di CDN.
+var EXCELJS_SRI = 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz';
+var JSZIP_SRI = 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG';
+// Cegah halaman dipasang di dalam bingkai situs lain (clickjacking) saat dibuka dari GitHub Pages.
+if (/\.github\.io$/i.test(location.hostname) && window.top !== window.self) {
+  document.documentElement.style.display = 'none';
+  try { window.top.location = window.location.href; } catch (e) {}
+}
 var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 var S = { token:'', user:null, boot:null, page:'', images:null, oldPw:'' };
@@ -283,6 +293,9 @@ function kelasRapor(k){
   return m ? m[2] + ' ' + m[1] : k;
 }
 function store(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+// Kunci perangkat: tanda bahwa perangkat ini pernah berhasil login (bukan password).
+function devGet(u){ try { return localStorage.getItem('dv_' + u) || ''; } catch (e) { return ''; } }
+function devSet(u, t){ try { if (t) localStorage.setItem('dv_' + u, t); } catch (e) {} }
 function isAdmin(){ return S.user && S.user.role === 'Admin'; }
 function fmtUjian(p){
   if (!p || !p.ujianMulai) return '';
@@ -348,9 +361,10 @@ function viewLogin(){
   var form = h('form', { onsubmit: async function(e){
       e.preventDefault(); msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
       try {
-        var r = await gs('login', u.value, p.value, APP_VERSION);
+        var uname = u.value.trim().toLowerCase();
+        var r = await gs('login', u.value, p.value, APP_VERSION, devGet(uname));
         if (!r.ok) { if (r.code === 'VERSION') versiBaru(); msg.textContent = r.error; return; }
-        S.token = r.data.token; S.user = r.data.user; store('tk', S.token);
+        S.token = r.data.token; S.user = r.data.user; store('tk', S.token); devSet(uname, r.data.device);
         if (S.user.mustChange) { S.oldPw = p.value; viewGantiPassword(true); } else await mulai();
       } catch (err) { msg.textContent = err.message; }
       finally { btn.disabled = false; btn.textContent = 'Masuk'; }
@@ -411,7 +425,7 @@ function viewGantiPassword(wajib){
   var app = clear($('app'));
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox', style:{ maxWidth:'420px' } },
     h('h1', null, 'Buat Password Baru'),
-    h('p', { class:'muted small' }, 'Demi keamanan, Anda wajib mengganti password default sebelum memakai aplikasi. Jangan bagikan password ke siapa pun.'),
+    h('p', { class:'muted small' }, 'Demi keamanan, Anda wajib mengganti password sementara sebelum memakai aplikasi. Jangan bagikan password ke siapa pun.'),
     formPassword(S.user.username, !S.oldPw, function(){ mulai(); }),
     h('p', { class:'small mt' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); logout(); } }, 'Keluar')))));
 }
@@ -1222,7 +1236,7 @@ async function pagePeriode(main){
    ===================================================================== */
 async function pagePengguna(main){
   main.appendChild(h('h2', null, 'Pengguna'));
-  main.appendChild(h('div', { class:'note mb' }, 'Akun baru memakai password default 123456789 dan wajib diganti saat login pertama. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Peran: Admin (semua akses) dan Penguji (bisa menilai semua siswa pada semester yang aktif).'));
+  main.appendChild(h('div', { class:'note mb' }, 'Saat akun ditambah atau direset, aplikasi membuat password sementara acak yang hanya ditampilkan sekali. Berikan langsung ke orangnya; password itu wajib diganti saat login pertama dan hanya berlaku 7 hari. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Peran: Admin (semua akses) dan Penguji (bisa menilai semua siswa pada semester yang aktif).'));
   var box = h('div'); main.appendChild(box);
   var users = await api('listUsers');
   function draw(){
@@ -1235,14 +1249,15 @@ async function pagePengguna(main){
         h('td', null, u.username), h('td', null, u.role),
         h('td', null, u.status === 'aktif' ? h('span', { class:'badge ok' }, 'Aktif') : h('span', { class:'badge red' }, 'Diblokir'),
           u.terkunci ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Terkunci') : null,
-          u.mustChange ? h('span', { class:'badge', style:{ marginLeft:'4px' } }, 'Belum ganti password') : null),
+          u.mustChange && !u.pwAwalKedaluwarsa ? h('span', { class:'badge', style:{ marginLeft:'4px' } }, 'Belum ganti password' + (u.pwAwalSampai ? ' (berlaku s/d ' + fmtTanggal(u.pwAwalSampai) + ')' : '')) : null,
+          u.pwAwalKedaluwarsa ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Password sementara kedaluwarsa — reset') : null),
         h('td', { class:'small muted' }, fmtWaktu(u.lastLogin)),
         h('td', { class:'act' },
           h('button', { class:'btn sm', onclick: function(){ ubah(u); } }, 'Ubah'), ' ',
           u.terkunci ? h('button', { class:'btn sm', onclick: async function(){ users = await api('updateUser', { id:u.id, unlock:true }); draw(); toast('Kunci dibuka.'); } }, 'Buka kunci') : null, ' ',
           h('button', { class:'btn sm', onclick: async function(){
-            if (!await confirmBox('Reset password ' + u.nama + ' menjadi 123456789?\nUser wajib membuat password baru saat login.', 'Reset')) return;
-            users = await api('resetPassword', { id:u.id }); draw(); toast('Password direset ke 123456789.'); } }, 'Reset password'), ' ',
+            if (!await confirmBox('Reset password ' + u.nama + '?\nAplikasi akan membuat password sementara baru. Password lama langsung tidak berlaku.', 'Reset')) return;
+            var r = await api('resetPassword', { id:u.id }); users = r.users; draw(); tampilPasswordSementara(r); } }, 'Reset password'), ' ',
           h('button', { class:'btn sm ' + (u.status === 'aktif' ? 'danger' : ''), onclick: async function(){
             var blok = u.status === 'aktif';
             if (!await confirmBox((blok ? 'Blokir ' : 'Aktifkan kembali ') + u.nama + '?', blok ? 'Blokir' : 'Aktifkan', blok)) return;
@@ -1256,9 +1271,19 @@ async function pagePengguna(main){
     nama.oninput = function(){ if (!un.dataset.edit) un.value = nama.value.toLowerCase().trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30); };
     un.oninput = function(){ un.dataset.edit = '1'; };
     await modal('Tambah Pengguna', h('div', null, field('Nama lengkap', nama), field('Username (untuk login)', un), field('Peran', role),
-      h('p', { class:'small muted' }, 'Password awal: 123456789')),
+      h('p', { class:'small muted' }, 'Password sementara dibuat otomatis setelah disimpan.')),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
-        users = await api('addUser', { nama: nama.value, username: un.value, role: role.value }); draw(); toast('Pengguna ditambahkan. Password awal: 123456789'); } }]);
+        var r = await api('addUser', { nama: nama.value, username: un.value, role: role.value }); users = r.users; draw();
+        setTimeout(function(){ tampilPasswordSementara(r); }, 0); } }]);
+  }
+  function tampilPasswordSementara(r){
+    var kotak = h('div', { style:{ fontFamily:'ui-monospace,Consolas,monospace', fontSize:'28px', letterSpacing:'3px', textAlign:'center', padding:'14px', background:'#fff7e0', border:'1px dashed #e8a91c', borderRadius:'8px', margin:'10px 0', userSelect:'all' } }, r.passwordSementara);
+    modal('Password sementara', h('div', null,
+      h('p', null, 'Berikan data login ini langsung kepada ', h('b', null, r.nama), ' (jangan lewat grup):'),
+      h('p', null, 'Username: ', h('b', null, r.username)), kotak,
+      h('p', { class:'small muted' }, 'Password ini hanya ditampilkan sekali, berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ', dan wajib diganti saat login pertama. Bila lupa dicatat, klik Reset password lagi.')),
+      [{ label:'Salin', action: function(){ try { navigator.clipboard.writeText(r.passwordSementara); toast('Password disalin.'); } catch (e) {} return false; } },
+       { label:'Selesai', cls:'primary', value:true }]);
   }
   async function ubah(u){
     var nama = h('input', { type:'text', value: u.nama }), role = sel(S.boot.roles, u.role);
@@ -1379,7 +1404,7 @@ function loadExcelJS(){
   if (window.ExcelJS) return Promise.resolve(window.ExcelJS);
   if (_xl) return _xl;
   _xl = new Promise(function(res, rej){
-    var s = document.createElement('script'); s.src = EXCELJS_URL;
+    var s = document.createElement('script'); s.src = EXCELJS_URL; s.integrity = EXCELJS_SRI; s.crossOrigin = 'anonymous';
     s.onload = function(){ res(window.ExcelJS); };
     s.onerror = function(){ _xl = null; rej(new Error('Gagal memuat modul Excel. Periksa koneksi internet.')); };
     document.head.appendChild(s);
@@ -1427,10 +1452,11 @@ async function bacaExcel(file, pola, wajib){
     throw new Error('Kolom tidak dikenali. Gunakan template Excel dari aplikasi (kolom wajib: ' + wajib.join(', ') + ').');
   } finally { loading(false); }
 }
-function loadScript(url, globalName){
+function loadScript(url, globalName, integrity){
   if (window[globalName]) return Promise.resolve(window[globalName]);
   return new Promise(function(res, rej){
     var s = document.createElement('script'); s.src = url;
+    if (integrity) { s.integrity = integrity; s.crossOrigin = 'anonymous'; }
     s.onload = function(){ res(window[globalName]); };
     s.onerror = function(){ rej(new Error('Gagal memuat ' + url)); };
     document.head.appendChild(s);
@@ -1439,7 +1465,7 @@ function loadScript(url, globalName){
 /** ExcelJS menulis Print_Area sebagai $A1:$D40 (salah). Perbaiki menjadi $A$1:$D$40. */
 async function perbaikiPrintArea(buf){
   try {
-    var JSZip = await loadScript(JSZIP_URL, 'JSZip');
+    var JSZip = await loadScript(JSZIP_URL, 'JSZip', JSZIP_SRI);
     var zip = await JSZip.loadAsync(buf);
     var xml = await zip.file('xl/workbook.xml').async('string');
     var fixed = xml.replace(/(name="_xlnm\.Print_Area"[^>]*>[^<]*!)\$+([A-Z]+)\$*(\d+):\$+([A-Z]+)\$*(\d+)/g, '$1$$$2$$$3:$$$4$$$5');
