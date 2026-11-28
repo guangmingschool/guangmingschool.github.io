@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IUz/BQ0rqdRVrewqMfUZy+Doa00PLDich15IiOdXVug=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4hBPMJBmN6drXbPQTozgMa+/1u4FSdGMx6HVSdk9zEU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -229,7 +229,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.12.0';
+var APP_VERSION = '1.12.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -339,6 +339,11 @@ function fmtWaktu(iso){
   return d.getDate() + ' ' + BULAN[d.getMonth()].slice(0,3) + ' ' + d.getFullYear() + ' ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2);
 }
 function fmtNum(n){ n = Number(n) || 0; return Math.round(n * 100) / 100; }
+/** Huruf besar di setiap awal kata (sama dengan aturan server): "budi SANTOSO" → "Budi Santoso". */
+function namaRapi(s){
+  return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100).toLowerCase()
+    .replace(/(^|[\s\-'’.(\/])(\S)/g, function(m, p, c){ return p + c.toUpperCase(); });
+}
 function kelasRapor(k){
   if (S.boot && S.boot.settings.kelasTerbalik !== '1') return k;
   var m = String(k).match(/^(SD|SMP|SMA) (\d)$/);
@@ -1706,6 +1711,7 @@ async function pageSiswa(main){
     tb.appendChild(field('Cari', q));
     tb.appendChild(h('div', { class:'spacer' }));
     tb.appendChild(h('button', { class:'btn primary', onclick: function(){ formSiswa(null); } }, '+ Tambah Siswa'));
+    tb.appendChild(h('button', { class:'btn primary', onclick: tambahCepat }, '⚡ Tambah Cepat per Kelas'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(uploadSiswa, 'Memproses…') }, '⇧ Upload Excel'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(templateSiswa, 'Menyiapkan…') }, '⇩ Template Excel'));
   }
@@ -1740,6 +1746,69 @@ async function pageSiswa(main){
         toast('Tersimpan: ' + nama.value); drawTb(); draw();
         if (!s && lagi.checked) { nama.value = ''; nis.value = ''; nama.focus(); return false; }
       } }]);
+  }
+  /** Pilih kelas, lalu ketik/tempel banyak nama sekaligus (satu nama per baris). */
+  async function tambahCepat(){
+    var kelas = sel(S.boot.kelasList, st.kelas || S.boot.kelasList[0], function(){ pratinjau(); });
+    var ta = h('textarea', { rows:10, placeholder:'Ani Lestari\nBudi Santoso\nCika Putri\n\n(boleh juga tempel kolom dari Excel: Nama | NIS)', oninput: function(){ pratinjau(); } });
+    var info = h('div', { class:'small', style:{ minHeight:'20px', margin:'6px 0' } });
+    var prev = h('div', { class:'tblwrap', style:{ maxHeight:'260px', overflowY:'auto' } });
+    var baris = [];
+    function isKelas(x){ var t = String(x).toUpperCase().replace(/[\s._-]+/g, ' ').trim(); return S.boot.kelasList.indexOf(t) >= 0 || /^(KELAS )?\d ?(SD|SMP|SMA)$/.test(t) || /^(PG|TK) ?[AB]$/.test(t); }
+    function baca(){
+      var ada = {}, lihat = {};
+      list.forEach(function(s){ if (s.kelas === kelas.value) ada[s.nama.toLowerCase()] = true; });
+      return ta.value.split(/\r?\n/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+        var parts = l.split(/\t|;/).map(function(x){ return x.trim(); }).filter(Boolean), nama = '', nis = '';
+        if (parts.some(function(x){ return /^(no\.?|nama( siswa| lengkap)?|nis|kelas)$/i.test(x); })) return null;   // baris judul kolom
+        parts.forEach(function(x){
+          if (/[A-Za-zÀ-ɏ]/.test(x) && !isKelas(x)) { if (!nama) nama = x; }      // kolom pertama berisi huruf = nama
+          else if (/^\d[\d.\/-]{3,}$/.test(x.replace(/\s+/g, '')) && !nis) nis = x.replace(/\s+/g, '');   // angka ≥ 4 digit = NIS
+        });
+        nama = namaRapi(nama.replace(/^\d+\s*[.)-]?\s+/, ''));   // buang nomor urut "1." / "1)" di depan
+        if (!nama) return null;
+        var k = nama.toLowerCase(), status = ada[k] ? 'ada' : lihat[k] ? 'ganda' : 'baru';
+        lihat[k] = true;
+        return { nama: nama, nis: nis, status: status };
+      }).filter(Boolean);
+    }
+    function pratinjau(){
+      baris = baca();
+      var nBaru = baris.filter(function(b){ return b.status === 'baru'; }).length, nAda = baris.filter(function(b){ return b.status === 'ada'; }).length,
+        nGanda = baris.filter(function(b){ return b.status === 'ganda'; }).length, isi = list.filter(function(x){ return x.kelas === kelas.value; }).length;
+      clear(info); clear(prev);
+      info.appendChild(document.createTextNode('Kelas ' + kelas.value + ' saat ini berisi ' + isi + ' siswa.'));
+      if (baris.length) info.appendChild(h('b', null, ' ' + nBaru + ' siswa baru akan ditambahkan.'));
+      if (nAda) info.appendChild(document.createTextNode(' ' + nAda + ' sudah ada (dilewati).'));
+      if (nGanda) info.appendChild(document.createTextNode(' ' + nGanda + ' tertulis dua kali (dilewati).'));
+      var tombol = document.querySelector('.modal .foot .btn.primary');
+      if (tombol) tombol.textContent = nBaru ? 'Simpan ' + nBaru + ' siswa ke ' + kelas.value : 'Simpan';
+      if (!baris.length) return;
+      var tbody = h('tbody'), adaNis = baris.some(function(b){ return b.nis; });   // kolom NIS hanya bila ada (hemat tempat di HP)
+      baris.forEach(function(b, i){
+        tbody.appendChild(h('tr', { style:{ opacity: b.status === 'baru' ? 1 : .6 } }, h('td', { class:'num' }, i + 1), h('td', null, b.nama), adaNis ? h('td', { class:'muted' }, b.nis) : null,
+          h('td', null, b.status === 'baru' ? h('span', { class:'badge ok' }, 'baru') : h('span', { class:'badge warn' }, b.status === 'ada' ? 'sudah ada' : 'dua kali'))));
+      });
+      prev.appendChild(h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama (sesudah dirapikan)'), adaNis ? h('th', null, 'NIS') : null, h('th', null, ''))), tbody));
+    }
+    var hasil = modal('Tambah Cepat per Kelas', h('div', null,
+      h('div', { class:'muted small mb' }, periodeLabel(st.periodeId)),
+      field('Kelas', kelas),
+      field('Nama siswa — satu nama per baris', ta),
+      h('div', { class:'small muted' }, 'Bisa diketik langsung, atau salin kolom nama dari Excel/Google Sheet lalu tempel. Bila ikut menyalin kolom NIS, NIS ikut tersimpan. Huruf besar-kecil dirapikan otomatis, nomor urut di depan nama dibuang, dan nama yang sudah ada di kelas itu dilewati.'),
+      info, prev),
+      [{ label:'Selesai', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+        var baru = baris.filter(function(b){ return b.status === 'baru'; });
+        if (!baru.length) throw new Error(baris.length ? 'Semua nama sudah ada di kelas ' + kelas.value + '.' : 'Belum ada nama yang diisi.');
+        var r = await api('importSiswa', { periodeId: st.periodeId, mode:'tambah',
+          rows: baru.map(function(b, i){ return { _baris: i + 1, nama: b.nama, kelas: kelas.value, nis: b.nis }; }) }, { pesan:'Menyimpan…' });
+        list = r.siswa; st.kelas = kelas.value; drawTb(); draw();
+        toast(r.ditambah + ' siswa ditambahkan ke ' + kelas.value + '. Pilih kelas lain untuk melanjutkan, atau klik Selesai.');
+        ta.value = ''; pratinjau(); ta.focus();
+        return false;    // jendela tetap terbuka untuk kelas berikutnya
+      } }], true);
+    pratinjau();
+    await hasil;
   }
   async function uploadSiswa(){
     var file = await pilihFile('.xlsx'); if (!file) return;
