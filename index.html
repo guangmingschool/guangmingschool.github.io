@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4hBPMJBmN6drXbPQTozgMa+/1u4FSdGMx6HVSdk9zEU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mpnZaFBQM1ElSjNEsGW++w56mHFpm/covAyAtQfaopg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -229,7 +229,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.12.1';
+var APP_VERSION = '1.12.2';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -250,6 +250,8 @@ if (/\.github\.io$/i.test(location.hostname) && window.top !== window.self) {
   document.documentElement.style.display = 'none';
   try { window.top.location = window.location.href; } catch (e) {}
 }
+// Link utama aplikasi (dicantumkan saat menyalin data login untuk pengguna baru)
+var LINK_APP = 'https://guangmingschool.github.io';
 var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 var S = { token:'', user:null, boot:null, page:'', images:null, oldPw:'' };
@@ -283,6 +285,22 @@ function sel(options, value, onchange, attrs){
   return s;
 }
 function field(label, input){ return h('label', { class:'f' }, h('span', null, label), input); }
+/** Salin teks ke clipboard. Bila browser menolak, teks ditampilkan terpilih agar bisa disalin manual. */
+async function salinTeks(teks, pesan){
+  var ok = false;
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(teks); ok = true; } } catch (e) {}
+  if (!ok) {
+    var ta = h('textarea', { readOnly:true, style:{ position:'fixed', top:'-1000px', opacity:'0' } }); ta.value = teks;
+    document.body.appendChild(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+  }
+  if (ok) { toast(pesan || 'Disalin.'); return true; }
+  var kotak = h('textarea', { rows: Math.min(10, teks.split('\n').length + 1), readOnly:true, style:{ width:'100%', fontFamily:'ui-monospace,Consolas,monospace' } }); kotak.value = teks;
+  setTimeout(function(){ kotak.focus(); kotak.select(); }, 80);
+  modal('Salin manual', h('div', null, h('p', { class:'small' }, 'Browser ini tidak mengizinkan salin otomatis. Teks di bawah sudah terpilih: tekan Ctrl+C (atau tahan lalu pilih Salin di HP).'), kotak));
+  return false;
+}
 function toast(msg, err){
   var d = h('div', { class: err ? 'err' : '' }, msg);
   $('toast').appendChild(d);
@@ -737,7 +755,7 @@ function tampilKodeCadangan(wadah, kode, onDone){
     h('p', { class:'small' }, 'Bila HP hilang atau rusak, login dengan salah satu kode ini sebagai pengganti 6 angka. Setiap kode hanya bisa dipakai sekali. Catat atau cetak, lalu simpan di tempat aman — jangan di HP yang sama. Kode ini hanya ditampilkan sekarang.'),
     h('div', { class:'kodecad' }, kode.map(function(k){ return h('div', null, k); })),
     h('div', { class:'row', style:{ margin:'10px 0' } },
-      h('button', { class:'btn sm', type:'button', onclick: function(){ try { navigator.clipboard.writeText(teks); toast('Kode cadangan disalin.'); } catch (e) {} } }, 'Salin'),
+      h('button', { class:'btn sm', type:'button', onclick: function(){ salinTeks(teks, 'Kode cadangan disalin.'); } }, 'Salin'),
       h('button', { class:'btn sm', type:'button', onclick: function(){ unduhTeks('Kode_Cadangan_Ujian_Syair_' + S.user.username + '.txt', teks); } }, 'Unduh .txt')),
     h('label', { class:'small row', style:{ gap:'6px', marginBottom:'10px' } }, ck, 'Saya sudah menyimpan kode cadangan ini'),
     lanjut));
@@ -2220,14 +2238,26 @@ async function pagePengguna(main){
         var peran = role.value; setTimeout(function(){ tampilPasswordSementara(r, peran); }, 0); } }]);
   }
   function tampilPasswordSementara(r, peran){
-    var kotak = h('div', { style:{ fontFamily:'ui-monospace,Consolas,monospace', fontSize:'28px', letterSpacing:'3px', textAlign:'center', padding:'14px', background:'#fff7e0', border:'1px dashed #e8a91c', borderRadius:'8px', margin:'10px 0', userSelect:'all' } }, r.passwordSementara);
+    var teks = 'Login Aplikasi Ujian Syair\n' +
+      'Link: ' + LINK_APP + '\n' +
+      'Username: ' + r.username + '\n' +
+      'Password: ' + r.passwordSementara + '\n' +
+      'Password ini sementara (berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ') dan wajib diganti saat login pertama.' +
+      (peran === 'Admin' ? '\nSiapkan juga aplikasi Google Authenticator di HP untuk Kode HP.' : '');
+    function salin(){ salinTeks(teks, 'Username & password ' + r.nama + ' disalin. Tempel di chat pribadinya.'); }
+    var kotak = h('div', { title:'Klik untuk menyalin username & password', onclick: salin, style:{ cursor:'pointer', border:'1px dashed #e8a91c', background:'#fff7e0', borderRadius:'8px', padding:'10px 14px', margin:'10px 0' } },
+      h('div', { class:'small muted' }, 'Username'),
+      h('div', { style:{ fontFamily:'ui-monospace,Consolas,monospace', fontSize:'20px', fontWeight:700, marginBottom:'6px' } }, r.username),
+      h('div', { class:'small muted' }, 'Password sementara'),
+      h('div', { style:{ fontFamily:'ui-monospace,Consolas,monospace', fontSize:'28px', letterSpacing:'3px' } }, r.passwordSementara));
     modal('Password sementara', h('div', null,
       h('p', null, 'Berikan data login ini langsung kepada ', h('b', null, r.nama), ' (jangan lewat grup):'),
-      h('p', null, 'Username: ', h('b', null, r.username)), kotak,
+      kotak,
+      h('p', { class:'small muted', style:{ marginTop:'-4px' } }, 'Klik kotak di atas atau tombol Salin: username, password, dan link aplikasi tersalin sekaligus, siap ditempel di chat.'),
       h('p', { class:'small muted' }, 'Password ini hanya ditampilkan sekali, berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ', dan wajib diganti saat login pertama. Bila lupa dicatat, klik Reset password lagi.'),
       peran === 'Penguji' && aksesInfo && !aksesInfo.terbuka ? h('div', { class:'note small' }, 'Perhatian: saat ini penguji belum bisa login (di luar masa login penguji). Agar password sementara bisa langsung dipakai dan diganti, pilih "Selalu dibuka" di kotak Masa login penguji, lalu kembalikan ke "Otomatis" setelahnya.') : null),
-      [{ label:'Salin', action: function(){ try { navigator.clipboard.writeText(r.passwordSementara); toast('Password disalin.'); } catch (e) {} return false; } },
-       { label:'Selesai', cls:'primary', value:true }]);
+      [{ label:'Selesai', value:true },
+       { label:'📋 Salin username & password', cls:'primary', action: function(){ salin(); return false; } }]);
   }
   async function ubah(u){
     var nama = h('input', { type:'text', value: u.nama }), role = sel(S.boot.roles, u.role);
