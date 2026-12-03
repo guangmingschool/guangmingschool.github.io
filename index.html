@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J24rNrLtG8pv5/5T0eJToIxI6xmkrVCyw8vhqiNyxeU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AixfIcaUpnaI1Ksymnawd+TS6AR108fKxnKXj/50Njs=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -250,6 +250,10 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 .preview-wrap.sert{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
 .preview-wrap.sert .sert-wrap{width:calc(210mm * .45);height:calc(297mm * .45);overflow:hidden;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .preview-wrap.sert .sert-page{transform:scale(.45);transform-origin:top left;margin:0;box-shadow:none}
+.preview-wrap.sert.kecil .sert-wrap{width:calc(210mm * .34);height:calc(297mm * .34)}
+.preview-wrap.sert.kecil .sert-page{transform:scale(.34)}
+.warna2{display:inline-flex;gap:6px;align-items:center}
+.warna2 input[type=color]{width:38px;height:30px;padding:0;border:1px solid #ccc;border-radius:6px;cursor:pointer;background:#fff}
 .pbar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:10px 0}
 .pbar i{display:block;height:100%;width:0;background:var(--merah);transition:width .2s}
 @media print{
@@ -275,7 +279,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.13.0';
+var APP_VERSION = '1.14.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1102,7 +1106,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* =====================================================================
    KERANGKA APLIKASI
@@ -1143,6 +1147,7 @@ var PAGES = [
   { id:'periode', label:'Tahun Ajaran', ico:'periode', grp:'Data Master', admin:true, render: pagePeriode },
   { id:'pengguna', label:'Pengguna', ico:'pengguna', grp:'Sistem', admin:true, render: pagePengguna },
   { id:'pengaturan', label:'Pengaturan Rapor', ico:'pengaturan', grp:'Sistem', admin:true, render: pagePengaturan },
+  { id:'pengaturanSert', label:'Pengaturan Sertifikat', ico:'sertifikat', grp:'Sistem', admin:true, render: pagePengaturanSertifikat },
   { id:'backup', label:'Backup & Pulihkan', ico:'backup', grp:'Sistem', admin:true, render: pageBackup },
   { id:'log', label:'Riwayat Aktivitas', ico:'log', grp:'Sistem', admin:true, render: pageLog },
   { id:'akun', label:'Akun Saya', ico:'akun', grp:'Akun', render: pageAkun }
@@ -1999,8 +2004,8 @@ async function unduhZipRapor(opt){
    HALAMAN: CETAK SERTIFIKAT (semua hak akses)
    ===================================================================== */
 /** "Jakarta, 11 Desember 2025" (Mandarin) / "Jakarta, 10 December, 2025" (Inggris) — seperti contoh. */
-function tanggalSertifikat(bahasa, periode){
-  var set = (S.boot && S.boot.settings) || {};
+function tanggalSertifikat(bahasa, periode, setUji){
+  var set = setUji || (S.boot && S.boot.settings) || {};
   var iso = (bahasa === 'Mandarin' ? set.sertTanggalMandarin : set.sertTanggalInggris) || (periode && periode.tanggalRapor) || '';
   var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? null : new Date();
   var tgl = m ? Number(m[3]) : d.getDate(), bln = m ? Number(m[2]) - 1 : d.getMonth(), thn = m ? m[1] : String(d.getFullYear());
@@ -2010,11 +2015,38 @@ function tanggalSertifikat(bahasa, periode){
 }
 /** Urutan predikat (0 = Sangat Baik/Excellent … 3 = Cukup/Average) untuk bahasa tertentu; -1 bila belum ada. */
 function urutPredikat(b, pred){ return pred && pred !== '-' ? S.boot.predikatLabel[b].indexOf(pred) : -1; }
-function sertifikatPage(nama, bahasa, idx, label, teksTanggal){
+/* Warna predikat & latar dari menu Pengaturan Sertifikat (cadangan: warna desain asli). */
+var SERT_BAWAAN = {
+  warna: { Mandarin: ['#a81b1b','#1b03ab','#037b3f','#ff7521'], Inggris: ['#a81b1b','#1b03ab','#037b3f','#ffc969'] },
+  bayang: { Mandarin: ['#a81b1b','#000000','#000000','#000000'], Inggris: ['#a81b1b','#000000','#000000','#a81b1b'] }
+};
+function daftarWarna(teks, cadangan){
+  var a = String(teks || '').split(',');
+  return cadangan.map(function(c, i){ var x = String(a[i] || '').trim().toLowerCase(); return /^#[0-9a-f]{6}$/.test(x) ? x : c; });
+}
+function rgbaDari(hex, a){ var n = parseInt(String(hex).slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function gayaPredikat(bahasa, idx, set){
+  set = set || (S.boot && S.boot.settings) || {};
+  return { warna: daftarWarna(set['sertWarna' + bahasa], SERT_BAWAAN.warna[bahasa])[idx], bayang: daftarWarna(set['sertBayang' + bahasa], SERT_BAWAAN.bayang[bahasa])[idx] };
+}
+/** Latar buatan Admin (data gambar) — kosong = latar bawaan di folder aset. */
+var LATAR = { versi: null, Mandarin: '', Inggris: '' };
+function srcLatar(bahasa){ return LATAR[bahasa] || ASET_URL + (bahasa === 'Mandarin' ? 'sert-mandarin.jpg' : 'sert-inggris.jpg'); }
+/** Ambil pengaturan sertifikat terbaru dari server; gambar latar hanya diunduh bila berubah. */
+async function muatSertifikat(){
+  var r = await api('latarSertifikat', { versi: LATAR.versi }, { pesan:'Memuat pengaturan sertifikat…' });
+  if (r.set && S.boot) Object.keys(r.set).forEach(function(k){ S.boot.settings[k] = r.set[k]; });
+  if (!r.sama) LATAR = { versi: r.versi || '', Mandarin: r.Mandarin || '', Inggris: r.Inggris || '' };
+}
+function sertifikatPage(nama, bahasa, idx, label, teksTanggal, set){
+  var g = gayaPredikat(bahasa, idx, set);
+  var sp = h('div', { class:'sp w' + idx + (bahasa === 'Inggris' ? ' ing' : '') }, '\u201C' + label + '\u201D');
+  sp.style.color = g.warna; sp.style.setProperty('--bayang', rgbaDari(g.bayang, .48));
+  var src = srcLatar(bahasa);
   return h('div', { class:'sert-page' },
-    h('img', { class:'sert-bg', src: ASET_URL + (bahasa === 'Mandarin' ? 'sert-mandarin.jpg' : 'sert-inggris.jpg'), alt:'', crossorigin:'anonymous' }),
+    h('img', { class:'sert-bg', src: src, alt:'', crossorigin: /^data:/.test(src) ? null : 'anonymous' }),
     h('div', { class:'sn' }, h('span', null, nama)),
-    h('div', { class:'sp w' + idx + (bahasa === 'Inggris' ? ' ing' : '') }, '\u201C' + label + '\u201D'),
+    sp,
     h('div', { class:'st' }, teksTanggal));
 }
 /** Nama panjang diperkecil agar muat di atas garis (tetap satu baris, garis dasar tetap). */
@@ -2042,6 +2074,7 @@ async function pageSertifikat(main){
   var tb = h('div', { class:'toolbar' }), infoBox = h('div', { class:'note mb' }), pilihBox = h('div', { class:'card' }), prev = h('div');
   main.appendChild(tb); main.appendChild(infoBox); main.appendChild(pilihBox); main.appendChild(prev);
   async function load(){
+    try { await muatSertifikat(); } catch (e) { toast('Pengaturan sertifikat terbaru belum bisa dimuat (' + e.message + '). Memakai yang terakhir diketahui.', true); }
     var pk = paketTersimpan(st.periodeId);
     if (!pk || Date.now() - pk.diterima > 15000) pk = await muatPaket(st.periodeId);
     list = ringkasDariPaket(pk); st.pilih = {}; drawTb(); drawInfo(); drawPilih(); clear(prev);
@@ -2062,8 +2095,8 @@ async function pageSertifikat(main){
     clear(infoBox);
     var per = periodeById(st.periodeId);
     infoBox.appendChild(h('div', null, 'Tanggal di sertifikat — Mandarin: ', h('b', null, tanggalSertifikat('Mandarin', per)), ' · Inggris: ', h('b', null, tanggalSertifikat('Inggris', per)), '. ',
-      isAdmin() ? h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturan'); } }, 'Ubah di Pengaturan Rapor') : h('span', { class:'muted' }, '(diatur Admin di Pengaturan Rapor)')));
-    infoBox.appendChild(h('div', { class:'small muted' }, 'Hanya siswa yang sudah punya predikat yang dibuatkan sertifikat. Warna predikat mengikuti contoh: merah, biru, hijau, oranye/kuning.'));
+      isAdmin() ? h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Ubah di Pengaturan Sertifikat') : h('span', { class:'muted' }, '(diatur Admin di Pengaturan Sertifikat)')));
+    infoBox.appendChild(h('div', { class:'small muted' }, 'Ukuran A4 tegak (210 × 297 mm). Hanya siswa yang sudah punya predikat yang dibuatkan sertifikat.'));
   }
   /** Daftar halaman sertifikat: { s, b, idx, label } sesuai pilihan. */
   function halaman(siswa){
@@ -2137,6 +2170,130 @@ async function pageSertifikat(main){
     await unduhZipSertifikat(hal, { periodeId: st.periodeId, bahasa: st.bahasa, kelas: c === 'semua' ? '' : st.kelas });
   }
   await load();
+}
+
+/* =====================================================================
+   HALAMAN: PENGATURAN SERTIFIKAT (admin)
+   ===================================================================== */
+function bacaGambar(file){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ var img = new Image(); img.onload = function(){ res(img); }; img.onerror = function(){ rej(new Error('File gambar tidak valid.')); }; img.src = r.result; };
+    r.onerror = function(){ rej(new Error('File tidak bisa dibaca.')); };
+    r.readAsDataURL(file);
+  });
+}
+/** Latar diubah ke A4 tegak 1414×2000 piksel (±170 dpi) JPG, agar ringan tapi tetap tajam saat dicetak. */
+async function siapkanLatar(file){
+  var img = await bacaGambar(file), w = img.naturalWidth || img.width, hh = img.naturalHeight || img.height, a4 = 210 / 297;
+  if (w > hh) { toast('Gambar mendatar (landscape). Latar sertifikat harus A4 tegak (portrait).', true); return null; }
+  if (Math.abs(w / hh - a4) / a4 > 0.03 && !await confirmBox('Ukuran gambar ' + w + ' × ' + hh + ' piksel bukan perbandingan A4 (1 : 1,414, misalnya 1414 × 2000 atau 2480 × 3508 piksel).\nGambar akan direntangkan agar pas A4. Lanjutkan?', 'Lanjutkan')) return null;
+  if (w < 1000 && !await confirmBox('Resolusi gambar kecil (' + w + ' × ' + hh + ' piksel), hasil cetak bisa buram. Lanjutkan?', 'Lanjutkan')) return null;
+  var c = document.createElement('canvas'); c.width = 1414; c.height = 2000;
+  var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  var q = 0.9, url = c.toDataURL('image/jpeg', q);
+  while (url.length > 1400000 && q > 0.5) { q -= 0.08; url = c.toDataURL('image/jpeg', q); }
+  if (url.length > 1400000) throw new Error('Gambar latar terlalu besar. Coba simpan ulang dari Canva sebagai JPG.');
+  return url;
+}
+function dataUrlKeBlob(u){
+  var m = u.match(/^data:([^;]+);base64,(.*)$/), bin = atob(m[2]), a = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: m[1] });
+}
+async function pagePengaturanSertifikat(main){
+  main.appendChild(h('h2', null, 'Pengaturan Sertifikat'));
+  try { await muatSertifikat(); } catch (e) { toast('Latar sertifikat belum bisa dimuat: ' + e.message, true); }
+  var s = Object.assign({}, S.boot.settings), PL = S.boot.predikatLabel;
+  var BHS = ['Mandarin','Inggris'];
+  var warna = {}, bayang = {};
+  BHS.forEach(function(b){ warna[b] = daftarWarna(s['sertWarna' + b], SERT_BAWAAN.warna[b]); bayang[b] = daftarWarna(s['sertBayang' + b], SERT_BAWAAN.bayang[b]); });
+  var kota = h('input', { type:'text', value: s.sertKota || '', oninput: preview });
+  var tgl = {};
+  BHS.forEach(function(b){ tgl[b] = h('input', { type:'date', value: s['sertTanggal' + b] || '', oninput: preview, onchange: preview }); });
+  var tabelBox = h('div'), latarBox = h('div'), prevBox = h('div', { class:'preview-wrap sert kecil' });
+  var contohIdx = sel([0, 1, 2, 3].map(function(i){ return { value: String(i), label: PL.Mandarin[i] + ' / ' + PL.Inggris[i] }; }), '0', preview);
+  var contohNama = h('input', { type:'text', value:'Audrey Olin Chantanu', oninput: preview });
+  var perAktif = periodeById(S.boot.periodeAktifId) || {};
+  function current(){
+    var o = { sertKota: kota.value.trim() };
+    BHS.forEach(function(b){ o['sertTanggal' + b] = tgl[b].value; o['sertWarna' + b] = warna[b].join(','); o['sertBayang' + b] = bayang[b].join(','); });
+    return o;
+  }
+  function preview(){
+    clear(prevBox);
+    var set = Object.assign({}, S.boot.settings, current()), i = Number(contohIdx.value), pages = [];
+    BHS.forEach(function(b){
+      var el = sertifikatPage(contohNama.value || 'Nama Siswa', b, i, PL[b][i], tanggalSertifikat(b, perAktif, set), set);
+      pages.push(el); prevBox.appendChild(h('div', { class:'sert-wrap' }, el));
+    });
+    hurufSertifikat(contohNama.value).then(function(){ pages.forEach(fitSert); });
+  }
+  function drawTabel(){
+    clear(tabelBox);
+    function pemilih(arr, i, judul){ var c = h('input', { type:'color', value: arr[i], title: judul, oninput: function(){ arr[i] = c.value; preview(); } }); return c; }
+    var tb = h('tbody');
+    [0, 1, 2, 3].forEach(function(i){
+      tb.appendChild(h('tr', null, h('td', null, h('b', null, PL.Mandarin[i]), ' / ', h('span', null, PL.Inggris[i])),
+        h('td', null, h('span', { class:'warna2' }, pemilih(warna.Mandarin, i, 'Warna tulisan ' + PL.Mandarin[i]), pemilih(bayang.Mandarin, i, 'Warna bayangan ' + PL.Mandarin[i]))),
+        h('td', null, h('span', { class:'warna2' }, pemilih(warna.Inggris, i, 'Warna tulisan ' + PL.Inggris[i]), pemilih(bayang.Inggris, i, 'Warna bayangan ' + PL.Inggris[i])))));
+    });
+    tabelBox.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' },
+      h('thead', null, h('tr', null, h('th', null, 'Predikat'), h('th', null, 'Mandarin', h('div', { class:'small muted', style:{ fontWeight:400 } }, 'tulisan · bayangan')), h('th', null, 'Inggris', h('div', { class:'small muted', style:{ fontWeight:400 } }, 'tulisan · bayangan')))), tb)));
+    tabelBox.appendChild(h('div', { class:'row', style:{ marginTop:'6px' } }, h('span', { class:'small muted grow' }, 'Bayangan dicetak setengah transparan, sedikit bergeser ke kanan-bawah.'),
+      h('button', { class:'btn sm', type:'button', onclick: function(){
+        BHS.forEach(function(b){ warna[b] = SERT_BAWAAN.warna[b].slice(); bayang[b] = SERT_BAWAAN.bayang[b].slice(); }); drawTabel(); preview(); toast('Warna dikembalikan ke bawaan (belum disimpan).'); } }, '↺ Warna bawaan')));
+  }
+  function drawLatar(){
+    clear(latarBox);
+    BHS.forEach(function(b){
+      var src = srcLatar(b), sendiri = !!LATAR[b];
+      latarBox.appendChild(h('div', { class:'row mb', style:{ alignItems:'flex-start' } },
+        h('img', { src: src, alt:'', style:{ width:'64px', height:'90px', objectFit:'cover', border:'1px solid #ddd', borderRadius:'4px', background:'#fff', flex:'none' } }),
+        h('div', { class:'grow' },
+          h('div', null, h('b', null, 'Latar ' + b), ' ', h('span', { class:'badge' + (sendiri ? ' ok' : '') }, sendiri ? 'buatan sendiri' : 'bawaan')),
+          h('div', { class:'row', style:{ marginTop:'6px', gap:'6px', flexWrap:'wrap' } },
+            h('button', { class:'btn sm primary', type:'button', onclick: sibuk(async function(){
+              var f = await pilihFile('image/png,image/jpeg'); if (!f) return;
+              var url = await siapkanLatar(f); if (!url) return;
+              var r = await api('saveLatarSertifikat', { bahasa: b, dataUrl: url }, { pesan:'Mengunggah latar ' + b + '…' });
+              S.boot.settings = r.settings; LATAR = { versi: r.latar.versi, Mandarin: r.latar.Mandarin, Inggris: r.latar.Inggris };
+              drawLatar(); preview(); toast('Latar sertifikat ' + b + ' diganti.');
+            }, 'Mengunggah…') }, '⇧ Unggah latar baru'),
+            h('button', { class:'btn sm', type:'button', onclick: function(){
+              var nama = 'Latar sertifikat ' + b + (sendiri ? '' : ' (bawaan)') + '.jpg';
+              if (sendiri) unduhBlob(dataUrlKeBlob(LATAR[b]), nama);
+              else { var a = h('a', { href: src, download: nama, target:'_blank', rel:'noopener' }); document.body.appendChild(a); a.click(); a.remove(); }
+            } }, '⇩ Unduh latar'),
+            sendiri ? h('button', { class:'btn sm danger', type:'button', onclick: sibuk(async function(){
+              if (!await confirmBox('Kembalikan latar sertifikat ' + b + ' ke latar bawaan aplikasi?', 'Kembalikan')) return;
+              var r = await api('saveLatarSertifikat', { bahasa: b, dataUrl: '' }, { pesan:'Menyimpan…' });
+              S.boot.settings = r.settings; LATAR = { versi: r.latar.versi, Mandarin: r.latar.Mandarin, Inggris: r.latar.Inggris };
+              drawLatar(); preview(); toast('Latar ' + b + ' kembali ke bawaan.');
+            }, 'Menyimpan…') }, 'Pakai latar bawaan') : null))));
+    });
+  }
+  main.appendChild(h('div', { style:{ display:'grid', gridTemplateColumns:'minmax(300px,470px) 1fr', gap:'14px', alignItems:'start' }, class:'pg-grid' },
+    h('div', { class:'card' },
+      h('div', { class:'note mb' }, h('b', null, 'Ukuran: A4 tegak (210 × 297 mm). '), 'Saat mencetak pilih kertas A4 dan margin "Tidak ada / None". Unduhan ZIP juga berupa PDF A4.'),
+      h('h3', null, 'Tanggal & Kota'),
+      field('Kota', kota), field('Tanggal sertifikat Mandarin', tgl.Mandarin), field('Tanggal sertifikat Inggris', tgl.Inggris),
+      h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor Tahun Ajaran/Semester. Contoh hasil: "Jakarta, 11 Desember 2025" dan "Jakarta, 10 December, 2025".'),
+      h('h3', { class:'mt' }, 'Warna Predikat'), tabelBox,
+      h('button', { class:'btn primary', style:{ marginTop:'12px' }, onclick: sibuk(async function(){
+        S.boot.settings = await api('saveSettings', current(), { pesan:'Menyimpan…' });
+        toast('Pengaturan sertifikat disimpan.');
+      }, 'Menyimpan…') }, 'Simpan Tanggal & Warna'),
+      h('h3', { class:'mt' }, 'Latar (Background)'),
+      h('div', { class:'small muted mb' }, 'Latar berisi semua tulisan tetap (logo, judul, kalimat, jabatan, tanda tangan). Nama siswa, predikat, dan tanggal ditulis aplikasi di atasnya, jadi gambar latar harus TANPA ketiganya, dengan posisi seperti desain sekarang. ',
+        'Gunakan gambar A4 tegak (PNG/JPG, misalnya 1414 × 2000 atau 2480 × 3508 piksel). Latar langsung tersimpan saat diunggah. Tips: unduh latar sekarang, edit di Canva, lalu unggah lagi.'),
+      latarBox),
+    h('div', null,
+      h('div', { class:'row mb', style:{ gap:'10px', flexWrap:'wrap', alignItems:'flex-end' } },
+        field('Contoh predikat', contohIdx), field('Contoh nama', contohNama)),
+      h('div', { class:'small muted mb' }, 'Pratinjau (belum disimpan sampai tombol Simpan ditekan):'), prevBox)));
+  if (window.innerWidth < 900) main.querySelector('.pg-grid').style.gridTemplateColumns = '1fr';
+  drawTabel(); drawLatar(); preview();
 }
 
 /** ZIP berisi folder per kelas; tiap siswa 1 file PDF A4 (sertifikat dirender persis seperti tampilan cetak). */
@@ -2754,7 +2911,6 @@ async function pagePengaturan(main){
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
   function inp(k, label){ inputs[k] = h('input', { type:'text', value: s[k] || '', oninput: preview }); return field(label, inputs[k]); }
-  function tgl(k, label){ inputs[k] = h('input', { type:'date', value: s[k] || '' }); return field(label, inputs[k]); }
   var predCk = h('input', { type:'checkbox', checked: s.tampilkanPredikat === '1', onchange: preview });
   var klsCk = h('input', { type:'checkbox', checked: s.kelasTerbalik === '1', onchange: preview });
   var imgBox = h('div');
@@ -2795,9 +2951,7 @@ async function pagePengaturan(main){
       h('h3', { class:'mt' }, 'Tanda Tangan Default'),
       h('div', { class:'small muted mb' }, 'Dipakai bila Tahun Ajaran/Semester tidak punya penanda tangan sendiri (atur per semester di menu Tahun Ajaran).'),
       inp('kota', 'Kota (tanggal diambil dari Tahun Ajaran)'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
-      h('h3', { class:'mt' }, 'Sertifikat'),
-      h('div', { class:'small muted mb' }, 'Dipakai di menu Cetak Sertifikat. Tanggal dikosongkan = memakai tanggal rapor Tahun Ajaran/Semester.'),
-      inp('sertKota', 'Kota di sertifikat'), tgl('sertTanggalMandarin', 'Tanggal sertifikat Mandarin'), tgl('sertTanggalInggris', 'Tanggal sertifikat Inggris'),
+      h('div', { class:'note mt' }, 'Tanggal, warna predikat, dan latar sertifikat diatur di menu ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), '.'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
       h('button', { class:'btn primary', onclick: async function(){ S.boot.settings = await api('saveSettings', current()); toast('Pengaturan rapor disimpan.'); } }, 'Simpan Pengaturan')),
     h('div', null, h('div', { class:'small muted mb' }, 'Contoh tampilan:'), prevBox)));
