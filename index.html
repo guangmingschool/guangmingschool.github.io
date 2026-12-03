@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+32aorIkqkjcekpjQJLYVKZu3/KPbZSbQCAfdC3ArC8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J24rNrLtG8pv5/5T0eJToIxI6xmkrVCyw8vhqiNyxeU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -90,6 +90,7 @@ button.chip{border:2px solid transparent;cursor:pointer;font:inherit;font-size:1
 button.chip:hover{filter:brightness(.95)}
 button.chip.on{border-color:#111827;font-weight:700;box-shadow:0 0 0 2px #fff inset}
 button.chip.redup{opacity:.45}
+.badge.sempurna{background:#fef3c7;color:#92400e}
 @media print{.badge.pd0,.badge.pd1,.badge.pd2,.badge.pd3{background:none!important;color:inherit!important}}
 .empty{padding:30px;text-align:center;color:var(--redup)}
 .note{background:var(--kuning);border:1px solid #f1dfae;padding:10px 12px;border-radius:8px;font-size:14px}
@@ -157,6 +158,17 @@ input.kodein{font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-
 .antrebar{cursor:pointer;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#fff7e0;color:#8a5a00;white-space:nowrap;border:0}
 .antrebar.putus{background:#ffe2b3}
 .antrebar.galat{background:#fde8e8;color:#9b1c1c}
+.netbar{cursor:pointer;font-size:12px;font-weight:600;padding:4px 10px 4px 8px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;white-space:nowrap;border:0;display:inline-flex;align-items:center;gap:6px}
+.netbar .dot{width:10px;height:10px;border-radius:50%;background:#9ca3af;box-shadow:0 0 0 2px rgba(255,255,255,.35);flex:none}
+.netbar.lancar .dot{background:#22c55e}
+.netbar.lambat .dot{background:#facc15}
+.netbar.putus .dot{background:#ef4444;animation:kedip 1s infinite}
+@keyframes kedip{50%{opacity:.3}}
+.netinfo{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.4}
+.netinfo.lancar{background:#e8f7ee;color:#14532d}
+.netinfo.lambat{background:#fff7e0;color:#7a4b00}
+.netinfo.putus{background:#fde8e8;color:#9b1c1c}
+.netinfo.cek{background:#f3f4f6;color:#374151}
 @media (max-width:600px){
   .topbar{padding:8px 10px}
   .topbar .sub{display:none}
@@ -169,6 +181,8 @@ input.kodein{font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-
   .sumbar b{font-size:16px}
   .sumbar .sb-lbl{display:none}
   .antrebar{max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+  .netbar{padding:6px}
+  .netbar .lbl{display:none}
   .item{gap:8px;padding:10px 8px}
   .stepper button{width:30px;height:30px}
   .stepper input{width:48px}
@@ -216,6 +230,26 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 .rp-ttd .img{height:22mm;display:flex;align-items:center;justify-content:center}
 .rp-ttd img{max-height:22mm;max-width:50mm}
 #printArea{display:none}
+/* ============ SERTIFIKAT (desain dari contoh Canva; latar + huruf disimpan di folder aset GitHub Pages) ============ */
+@font-face{font-family:"SertNama";font-weight:700;font-display:block;src:url(https://guangmingschool.github.io/aset/pt-sans-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"SertNama";font-weight:700;font-display:block;src:url(https://guangmingschool.github.io/aset/pt-sans-700-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"SertPredikat";font-weight:800;font-display:block;src:url(https://guangmingschool.github.io/aset/poppins-800-latin.woff2) format("woff2")}
+@font-face{font-family:"SertTanggal";font-weight:400;font-display:block;src:url(https://guangmingschool.github.io/aset/barlow-sc-400-latin.woff2) format("woff2")}
+.sert-page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#f7e6df;margin:0 auto 16px;box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sert-page .sert-bg{position:absolute;left:0;top:0;width:210mm;height:297mm;display:block}
+.sert-page .sn,.sert-page .sp,.sert-page .st{position:absolute;white-space:nowrap;text-align:center;line-height:1}
+.sert-page .sn{left:30mm;width:150mm;top:111.6mm;font:700 12.45mm/1 "SertNama","PT Sans",Arial,sans-serif;color:#000;word-spacing:.08em}
+.sert-page .sn span{display:inline-block}
+.sert-page .sp{left:15mm;width:180mm;top:176.15mm;font:800 13.3mm/1 "SertPredikat",Poppins,Arial,sans-serif;letter-spacing:-.01em;word-spacing:.1em;text-shadow:.75mm .75mm 0 var(--bayang)}
+.sert-page .st{left:50.4mm;width:120mm;top:208.4mm;font:400 8mm/1 "SertTanggal","Barlow Semi Condensed",Arial,sans-serif;color:#1d1d1d;letter-spacing:.12mm;text-shadow:0 0 1.2mm rgba(255,255,255,.95),0 0 .5mm rgba(255,255,255,.9)}
+.sert-page .w0{color:#a81b1b;--bayang:rgba(168,27,27,.5)}
+.sert-page .w1{color:#1b03ab;--bayang:rgba(0,0,0,.46)}
+.sert-page .w2{color:#037b3f;--bayang:rgba(0,0,0,.46)}
+.sert-page .w3{color:#ff7521;--bayang:rgba(0,0,0,.46)}
+.sert-page .w3.ing{color:#ffc969;--bayang:rgba(168,27,27,.5)}
+.preview-wrap.sert{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.preview-wrap.sert .sert-wrap{width:calc(210mm * .45);height:calc(297mm * .45);overflow:hidden;flex:none;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.preview-wrap.sert .sert-page{transform:scale(.45);transform-origin:top left;margin:0;box-shadow:none}
 .pbar{height:10px;background:#eee;border-radius:99px;overflow:hidden;margin:10px 0}
 .pbar i{display:block;height:100%;width:0;background:var(--merah);transition:width .2s}
 @media print{
@@ -225,6 +259,8 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
   #printArea{display:block!important}
   .rapor-page{box-shadow:none;margin:0;page-break-after:always;break-after:page}
   .rapor-page:last-child{page-break-after:auto;break-after:auto}
+  .sert-page{box-shadow:none;margin:0;page-break-after:always;break-after:page}
+  .sert-page:last-child{page-break-after:auto;break-after:auto}
 }
 .preview-wrap{background:#e9e6e1;padding:16px;border-radius:10px;overflow:auto;max-height:75vh}
 .preview-wrap .rapor-page{transform-origin:top left}
@@ -239,7 +275,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.12.2';
+var APP_VERSION = '1.13.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -262,6 +298,9 @@ if (/\.github\.io$/i.test(location.hostname) && window.top !== window.self) {
 }
 // Link utama aplikasi (dicantumkan saat menyalin data login untuk pengguna baru)
 var LINK_APP = 'https://guangmingschool.github.io';
+// Latar & huruf sertifikat (file statis di GitHub Pages; dipakai juga oleh link cadangan Apps Script)
+var ASET_URL = 'https://guangmingschool.github.io/aset/';
+var BULAN_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 var S = { token:'', user:null, boot:null, page:'', images:null, oldPw:'' };
@@ -410,24 +449,156 @@ function predBadge(b, r){
 }
 
 /* ---------- komunikasi server ---------- */
-function gs(fn){
-  var args = Array.prototype.slice.call(arguments, 1);
+function gs(fn){ return gsOpsi(fn, Array.prototype.slice.call(arguments, 1), {}); }
+/** Pembatal permintaan (AbortController; cadangan sederhana untuk browser lama). */
+function buatPembatal(){
+  if (window.AbortController) return new AbortController();
+  var fns = [], sig = { aborted:false, addEventListener: function(t, f){ fns.push(f); } };
+  return { signal: sig, abort: function(){ if (sig.aborted) return; sig.aborted = true; fns.forEach(function(f){ try { f(); } catch (e) {} }); } };
+}
+/**
+ * Memanggil fungsi server. o.timeout (ms) = batas menunggu jawaban (0 = tanpa batas);
+ * o.signal = untuk membatalkan dari aplikasi. Galat jaringan ditandai e.jaringan, pembatalan e.batal.
+ * Setiap hasil dicatat ke indikator jaringan (NET).
+ */
+function gsOpsi(fn, args, o){
+  o = o || {};
+  var mulai = Date.now(), batas = o.timeout || 0, p;
+  function galat(pesan, batal){ var e = new Error(pesan); e.jaringan = true; if (batal) e.batal = true; return e; }
+  function pesanHabis(){ return 'Server tidak menjawab dalam ' + Math.round(batas / 1000) + ' detik (jaringan lambat atau terputus).'; }
+  NET.mulai();
   if (!(window.google && google.script && google.script.run)) {
     // Mode GitHub Pages: panggil server lewat fetch, tanpa cookie Google
-    return fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), credentials:'omit', redirect:'follow' })
-      .then(function(r){ if (!r.ok) throw new Error('Server error (' + r.status + '). Coba lagi.'); return r.json(); })
-      .catch(function(e){ throw new Error(/fetch|network|load/i.test(e.message) ? 'Koneksi gagal. Periksa internet lalu coba lagi.' : e.message); });
+    var ctrl = window.AbortController ? new AbortController() : null, habis = false, tm = null;
+    if (ctrl && batas) tm = setTimeout(function(){ habis = true; ctrl.abort(); }, batas);
+    if (ctrl && o.signal) { if (o.signal.aborted) ctrl.abort(); else o.signal.addEventListener('abort', function(){ ctrl.abort(); }); }
+    p = fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), credentials:'omit', redirect:'follow', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ if (!r.ok) { var e = new Error('Server error (' + r.status + '). Coba lagi.'); e.jaringan = true; throw e; } return r.json(); })
+      .then(function(v){ clearTimeout(tm); return v; }, function(e){
+        clearTimeout(tm);
+        if (e && e.jaringan) throw e;
+        if (e && e.name === 'AbortError') throw habis ? galat(pesanHabis()) : galat('Pengiriman dibatalkan.', true);
+        throw galat('Koneksi gagal. Periksa internet lalu coba lagi.');
+      });
+  } else {
+    p = new Promise(function(res, rej){
+      var selesai = false, tm = null;
+      function akhiri(){ selesai = true; clearTimeout(tm); }
+      if (batas) tm = setTimeout(function(){ if (!selesai) { akhiri(); rej(galat(pesanHabis())); } }, batas);
+      if (o.signal) o.signal.addEventListener('abort', function(){ if (!selesai) { akhiri(); rej(galat('Pengiriman dibatalkan.', true)); } });
+      var r = google.script.run.withSuccessHandler(function(v){ if (!selesai) { akhiri(); res(v); } }).withFailureHandler(function(e){
+        if (selesai) return; akhiri();
+        var m = e && e.message ? e.message : '';
+        rej(!m || /network|jaringan|koneksi|connection|failed to fetch/i.test(m) ? galat(m ? 'Koneksi gagal. Periksa internet.' : 'Koneksi gagal. Periksa internet.') : new Error(m));
+      });
+      r[fn].apply(r, args);
+    });
   }
-  return new Promise(function(res, rej){
-    var r = google.script.run.withSuccessHandler(res).withFailureHandler(function(e){ rej(new Error(e && e.message ? e.message : 'Koneksi gagal. Periksa internet.')); });
-    r[fn].apply(r, args);
-  });
+  return p.then(function(v){ NET.selesai(true, Date.now() - mulai); return v; },
+    function(e){ NET.selesai(!(e && e.jaringan), Date.now() - mulai, e); throw e; });
 }
+
+/* ---------- INDIKATOR JARINGAN ----------
+   Dihitung dari jawaban server yang sebenarnya (bukan hanya status Wi-Fi/data HP):
+   lancar = server menjawab cepat, lambat = menunggu lama, terputus = tidak ada jawaban. */
+var NET_LAMBAT = 6000;
+var NET = {
+  status: 'cek', ms: 0, okTerakhir: 0, aktivitas: 0, jalan: 0, mulaiTunggu: 0, gagal: 0, pesan: '', sedangCek: false, timer: null, detak: null, pantau: null,
+  mulai: function(){ if (!this.jalan) this.mulaiTunggu = Date.now(); this.jalan++; this.aktivitas = Date.now(); this.hidupkanDetak(); },
+  selesai: function(ok, ms, err){
+    this.jalan = Math.max(0, this.jalan - 1); if (!this.jalan) this.mulaiTunggu = 0;
+    this.aktivitas = Date.now();
+    if (err && err.batal) { this.render(); return; }
+    if (ok) { this.ms = ms; this.okTerakhir = Date.now(); this.gagal = 0; this.pesan = ''; this.status = ms > NET_LAMBAT ? 'lambat' : 'lancar'; }
+    else { this.gagal++; this.pesan = err && err.message || ''; this.status = 'putus'; }
+    this.render();
+    // jaringan kembali → kirim antrean nilai saat itu juga (tidak menunggu jadwal ulang)
+    if (ok && typeof ANTRE !== 'undefined') ANTRE.segera();
+    this.jadwal();
+  },
+  nilai: function(){
+    if (navigator.onLine === false) return 'putus';
+    if (this.jalan && Date.now() - this.mulaiTunggu > 8000 && this.status !== 'putus') return 'lambat';
+    return this.status;
+  },
+  label: function(st){ return { lancar:'Jaringan lancar', lambat:'Jaringan lambat', putus:'Jaringan terputus', cek:'Memeriksa jaringan…' }[st || this.nilai()]; },
+  teks: function(){
+    var st = this.nilai();
+    if (navigator.onLine === false) return 'Perangkat tidak tersambung ke internet (Wi-Fi / data seluler mati).';
+    if (this.jalan && Date.now() - this.mulaiTunggu > 8000) return 'Sedang menunggu jawaban server sejak ' + Math.round((Date.now() - this.mulaiTunggu) / 1000) + ' detik lalu.';
+    if (st === 'lancar') return 'Server menjawab dalam ' + (this.ms / 1000).toFixed(1).replace('.', ',') + ' detik.';
+    if (st === 'lambat') return 'Server menjawab lambat (' + (this.ms / 1000).toFixed(1).replace('.', ',') + ' detik).';
+    if (st === 'putus') return 'Server tidak bisa dihubungi' + (this.pesan ? ': ' + this.pesan : '.');
+    return 'Belum ada data.';
+  },
+  render: function(){
+    var el = $('netBar'), st = this.nilai();
+    if (el) {
+      el.className = 'netbar ' + st;
+      var l = el.querySelector('.lbl'); if (l) l.textContent = this.label(st);
+      el.title = this.label(st) + ' — ' + this.teks() + ' Klik untuk detail.';
+    }
+    if (this.pantau) { try { this.pantau(); } catch (e) {} }
+  },
+  /** Detak 1 detik selama ada permintaan berjalan / antrean mengirim (untuk hitungan detik di layar). */
+  hidupkanDetak: function(){
+    var self = this; if (this.detak) return;
+    this.detak = setInterval(function(){
+      self.render(); if (typeof ANTRE !== 'undefined') ANTRE.render();
+      if (!self.jalan && !(typeof ANTRE !== 'undefined' && (ANTRE.sedang || ANTRE.timer)) && !self.pantau && !(ANTRE && ANTRE.pantau)) { clearInterval(self.detak); self.detak = null; }
+    }, 1000);
+  },
+  /** Cek ringan ke server bila lama tidak ada komunikasi (lebih sering saat jaringan bermasalah). */
+  jadwal: function(){
+    var self = this; clearTimeout(this.timer);
+    if (!S.token) return;
+    var tunggu = this.nilai() === 'lancar' ? 45000 : 8000;
+    this.timer = setTimeout(function(){
+      self.timer = null;
+      if (!S.token) return;
+      if (document.hidden || self.jalan || Date.now() - self.aktivitas < tunggu - 1000) return self.jadwal();
+      self.cek();
+    }, tunggu);
+  },
+  cek: function(){
+    var self = this;
+    if (this.sedangCek || !S.token) return Promise.resolve();
+    this.sedangCek = true; this.render();
+    return gsOpsi('ping', [], { timeout: 12000 }).catch(function(){}).then(function(){ self.sedangCek = false; self.render(); self.jadwal(); });
+  },
+  mulaiPantau: function(){ this.render(); this.jadwal(); if (!this.okTerakhir) this.cek(); },
+  berhenti: function(){ clearTimeout(this.timer); this.timer = null; },
+  lihat: function(){
+    var self = this, body = h('div');
+    function isi(){
+      clear(body);
+      var st = self.nilai();
+      body.appendChild(h('div', { class:'netinfo ' + st }, h('b', null, (st === 'lancar' ? '● ' : st === 'putus' ? '✕ ' : '● ') + self.label(st)), h('br'), self.teks()));
+      var ul = h('div', { class:'small' });
+      ul.appendChild(h('div', null, 'Terakhir terhubung ke server: ' + (self.okTerakhir ? jamDetik(self.okTerakhir) + ' (' + lamaDetik(Math.max(0, Math.round((Date.now() - self.okTerakhir) / 1000))) + ' lalu)' : 'belum ada')));
+      ul.appendChild(h('div', null, 'Internet perangkat: ' + (navigator.onLine === false ? 'tidak tersambung' : 'tersambung')));
+      var n = ANTRE.jumlah();
+      ul.appendChild(h('div', null, 'Nilai belum terkirim: ', n ? h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); ANTRE.lihat(); } }, n + ' nilai (lihat)') : '0'));
+      body.appendChild(ul);
+      if (st !== 'lancar') body.appendChild(h('p', { class:'small muted', style:{ marginTop:'10px' } },
+        'Nilai yang Anda isi tetap aman tersimpan di perangkat ini dan dikirim otomatis begitu jaringan kembali normal. Hindari menutup tab / keluar sebelum tanda "nilai belum terkirim" hilang.'));
+    }
+    isi(); this.pantau = isi; this.hidupkanDetak();
+    modal('Kondisi Jaringan', body, [{ label:'Tutup', value:null },
+      { label:'Cek sekarang', cls:'primary', action: async function(){ await self.cek(); isi(); toast(self.label()); return false; } }])
+      .then(function(){ self.pantau = null; });
+  }
+};
+function jamDetik(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+window.addEventListener('offline', function(){ NET.status = 'putus'; NET.pesan = 'Perangkat tidak tersambung ke internet.'; NET.render(); });
+window.addEventListener('online', function(){ NET.cek(); });
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.token && Date.now() - NET.aktivitas > 15000) NET.cek(); });
+
 async function api(action, payload, opts){
   opts = opts || {};
   if (!opts.silent) loading(true, opts.pesan);
   try {
-    var r = await gs('api', S.token, action, payload || {}, APP_VERSION);
+    var r = await gsOpsi('api', [S.token, action, payload || {}, APP_VERSION], { timeout: opts.timeout || 0, signal: opts.signal });
     if (!r.ok) {
       var err = new Error(r.error); err.code = r.code;
       if (r.code === 'AUTH') { logoutLocal(); toast(r.error, true); }
@@ -455,7 +626,7 @@ function hadirMulai(siswaId, cb){
 async function hadirKirim(){
   if (document.hidden || HADIR.siswaId === null || !S.token) return;
   var sid = HADIR.siswaId, cb = HADIR.cb;
-  try { var r = await api('hadir', { siswaId: sid }, { silent:true }); if (HADIR.siswaId === sid && HADIR.cb === cb && cb) cb(r); } catch (e) {}
+  try { var r = await api('hadir', { siswaId: sid }, { silent:true, timeout: 25000 }); if (HADIR.siswaId === sid && HADIR.cb === cb && cb) cb(r); } catch (e) {}
 }
 function hadirStop(keluar){
   var aktif = HADIR.siswaId !== null;
@@ -471,8 +642,10 @@ function lamaDetik(d){ return d < 60 ? d + ' detik' : Math.round(d / 60) + ' men
    tab tertutup, HP mati, atau sesi berakhir: dikirim otomatis saat akun yang sama login lagi di perangkat ini. */
 var OVERRIDE = {};   // siswaId -> token izin admin (berlaku 15 menit)
 function tidur(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+var ANTRE_BATAS = 40000;   // batas menunggu jawaban server untuk satu kiriman nilai
 var ANTRE = {
   user: '', isi: { siswa: {} }, galat: {}, sedang: false, timer: null, jeda: 0, gagalJaringan: '', lembar: null,
+  ctrl: null, ulang: false, mulaiKirim: 0, berikut: 0, hasil: null, lapor: false, pantau: null,
   kunci: function(u){ return 'ob_' + (u || this.user); },
   baca: function(u){ try { var x = JSON.parse(localStorage.getItem(this.kunci(u)) || 'null'); return x && x.siswa && typeof x.siswa === 'object' ? x : { siswa: {} }; } catch (e) { return { siswa: {} }; } },
   tulis: function(){ if (!this.user) return; try { if (this.jumlah()) localStorage.setItem(this.kunci(), JSON.stringify(this.isi)); else localStorage.removeItem(this.kunci()); } catch (e) {} },
@@ -482,7 +655,7 @@ var ANTRE = {
     var n = this.jumlah(); this.render();
     if (n) { toast(n + ' nilai yang belum terkirim dari sesi sebelumnya sedang dikirim…'); this.kirim(); }
   },
-  berhenti: function(){ clearTimeout(this.timer); this.timer = null; this.user = ''; this.isi = { siswa: {} }; this.galat = {}; this.gagalJaringan = ''; this.jeda = 0; this.lembar = null; this.render(); },
+  berhenti: function(){ if (this.ctrl) this.ctrl.abort(); clearTimeout(this.timer); this.timer = null; this.berikut = 0; this.lapor = false; this.ulang = false; this.user = ''; this.isi = { siswa: {} }; this.galat = {}; this.gagalJaringan = ''; this.jeda = 0; this.lembar = null; this.render(); },
   jumlah: function(sid){ var n = 0, s = this.isi.siswa; Object.keys(s).forEach(function(k){ if (!sid || k === sid) n += Object.keys(s[k].items || {}).length; }); return n; },
   jumlahKirim: function(){ var self = this, n = 0; Object.keys(this.isi.siswa).forEach(function(k){ if (!self.galat[k]) n += self.jumlah(k); }); return n; },
   jumlahGalat: function(){ var self = this, n = 0; Object.keys(this.galat).forEach(function(k){ n += self.jumlah(k); }); return n; },
@@ -498,12 +671,20 @@ var ANTRE = {
     this.tulis(); this.render();
     this.jadwalkan(700);
   },
-  jadwalkan: function(ms){ var self = this; clearTimeout(this.timer); this.timer = setTimeout(function(){ self.timer = null; self.kirim(); }, ms); },
-  kirim: async function(){
-    if (this.sedang || !this.user || !S.token || !S.user || S.user.username !== this.user) return;
-    clearTimeout(this.timer); this.timer = null;
-    var user = this.user, self = this, putus = false;
-    this.sedang = true; this.gagalJaringan = ''; this.render(); this.kabar(this.lembar && this.lembar.siswaId, null);
+  jadwalkan: function(ms){ var self = this; clearTimeout(this.timer); this.berikut = Date.now() + ms; this.timer = setTimeout(function(){ self.timer = null; self.berikut = 0; self.kirim(); }, ms); NET.hidupkanDetak(); },
+  /** Jaringan terbukti normal lagi: kirim yang tertunda sekarang juga. */
+  segera: function(){ if (this.sedang || !this.user || !this.jumlahKirim() || !this.gagalJaringan) return; this.jeda = 0; this.kirim(); },
+  /**
+   * Kirim antrean ke server. paksa = true saat pengguna menekan "Batalkan & kirim ulang":
+   * kiriman yang macet dibatalkan lalu langsung dicoba lagi (aman: server mengenali kiriman ulang dari akun yang sama).
+   */
+  kirim: async function(paksa){
+    if (this.sedang) { if (paksa && this.ctrl) { this.ulang = true; this.ctrl.abort(); } return; }
+    if (!this.user || !S.token || !S.user || S.user.username !== this.user) return;
+    clearTimeout(this.timer); this.timer = null; this.berikut = 0;
+    var user = this.user, self = this, putus = false, dibatalkan = false, terkirim = 0;
+    this.sedang = true; this.mulaiKirim = Date.now(); this.gagalJaringan = ''; this.ctrl = buatPembatal(); this.render(); this.kabar(this.lembar && this.lembar.siswaId, null);
+    NET.hidupkanDetak();
     try {
       var ids = Object.keys(this.isi.siswa);
       for (var i = 0; i < ids.length; i++) {
@@ -513,8 +694,10 @@ var ANTRE = {
         if (!kirim.length) { delete this.isi.siswa[sid]; continue; }
         try {
           var r = await api('saveNilai', { siswaId: sid, lanjut: true, overrideToken: OVERRIDE[sid] || null,
-            changes: kirim.map(function(c){ return { detailId: c.detailId, diuji: c.diuji, poin: c.poin, awal: c.awal === undefined ? null : c.awal }; }) }, { silent:true });
+            changes: kirim.map(function(c){ return { detailId: c.detailId, diuji: c.diuji, poin: c.poin, awal: c.awal === undefined ? null : c.awal }; }) },
+            { silent:true, timeout: ANTRE_BATAS, signal: this.ctrl.signal });
           if (this.user !== user) return;
+          terkirim += kirim.length;
           e = this.isi.siswa[sid];
           if (e) {
             kirim.forEach(function(c){ var x = e.items[c.detailId]; if (x && x.t === c.t) delete e.items[c.detailId]; });
@@ -530,48 +713,97 @@ var ANTRE = {
           this.kabar(sid, r);
         } catch (err) {
           if (this.user !== user) return;
+          if (err && err.batal) { dibatalkan = true; putus = true; break; }
           if (!S.token || ['AUTH', 'VERSION', 'MUST_CHANGE', 'WAJIB_KODE'].indexOf(err.code) >= 0) { putus = true; break; }
           if (/tidak ditemukan|tidak aktif|berhak|Hanya Admin/i.test(err.message)) { this.galat[sid] = err.message; this.kabar(sid, null); continue; }
           this.gagalJaringan = err.message || 'Koneksi gagal.'; putus = true; break;
         }
       }
-    } finally { this.sedang = false; }
+    } finally { this.sedang = false; this.ctrl = null; }
     if (this.user !== user) return;
-    if (this.gagalJaringan) { this.jeda = Math.min(30000, (this.jeda || 1500) * 2); this.jadwalkan(this.jeda); }
+    if (this.ulang) { this.ulang = false; this.gagalJaringan = ''; this.jeda = 0; this.jadwalkan(50); }   // dicoba ulang segera
+    else if (this.gagalJaringan || dibatalkan) { this.jeda = Math.min(15000, (this.jeda || 1000) * 2); this.jadwalkan(this.jeda); }
     else if (!putus && this.jumlahKirim()) this.jadwalkan(300);   // ada perubahan baru selama mengirim
+    this.hasil = { t: Date.now(), n: terkirim, pesan: this.gagalJaringan };
+    if (this.lapor && !this.timer || this.lapor && !this.jumlah()) {
+      // laporan untuk pengguna yang menekan "Kirim sekarang"
+      this.lapor = false;
+      if (!this.jumlah()) toast('✓ Semua nilai berhasil tersimpan di server.');
+      else if (this.jumlahGalat() && !this.jumlahKirim()) toast(this.jumlahGalat() + ' nilai ditolak server. Lihat keterangannya.', true);
+    } else if (this.lapor && this.gagalJaringan) {
+      this.lapor = false; toast('Belum terkirim: ' + this.gagalJaringan + ' Dicoba lagi otomatis.', true);
+    }
     this.render(); this.kabar(this.lembar && this.lembar.siswaId, null);
   },
   /** Kirim semua dan tunggu sampai selesai (dipakai sebelum Keluar). true = semua sudah tersimpan. */
   tuntaskan: async function(batasMs){
-    var akhir = Date.now() + batasMs;
-    while (Date.now() < akhir) {
-      if (!this.jumlah()) return true;
-      if (this.sedang) { await tidur(150); continue; }
-      if (!this.jumlahKirim() || !S.token) return false;      // sisanya ditolak server / sesi berakhir
-      await this.kirim();
-      if (this.gagalJaringan) return false;
-    }
-    return !this.jumlah();
+    var akhir = Date.now() + batasMs, self = this, habis = false;
+    // batas waktu: kiriman yang masih menggantung dibatalkan (nilai tetap aman di perangkat)
+    var tm = setTimeout(function(){ habis = true; if (self.ctrl) self.ctrl.abort(); }, batasMs);
+    try {
+      while (Date.now() < akhir && !habis) {
+        if (!this.jumlah()) return true;
+        if (this.sedang) { await tidur(150); continue; }
+        if (!this.jumlahKirim() || !S.token) return false;      // sisanya ditolak server / sesi berakhir
+        await this.kirim();
+        if (this.gagalJaringan) return false;
+      }
+      return !this.jumlah();
+    } finally { clearTimeout(tm); }
   },
   kabar: function(sid, r){ if (sid && this.lembar && this.lembar.siswaId === sid) { try { this.lembar.fn(r); } catch (e) {} } },
   render: function(){
+    if (this.pantau) { try { this.pantau(); } catch (e) {} }
     var el = $('antreBar'); if (!el) return;
     var n = this.jumlah(), g = this.jumlahGalat(), self = this;
     el.style.display = n ? '' : 'none';
     if (!n) return;
     el.className = 'antrebar' + (g ? ' galat' : this.gagalJaringan ? ' putus' : '');
-    el.textContent = g ? '⚠ ' + g + ' nilai gagal disimpan' : this.sedang ? '⟳ Menyimpan ' + n + ' nilai…'
-      : this.gagalJaringan ? '⟳ ' + n + ' nilai belum terkirim' : '● ' + n + ' nilai menunggu terkirim';
-    el.title = 'Klik untuk melihat';
+    var dt = this.sedang ? Math.round((Date.now() - this.mulaiKirim) / 1000) : 0;
+    var sisa = this.berikut ? Math.max(0, Math.ceil((this.berikut - Date.now()) / 1000)) : 0;
+    el.textContent = g ? '⚠ ' + g + ' nilai gagal disimpan' : this.sedang ? '⟳ Menyimpan ' + n + ' nilai…' + (dt >= 3 ? ' ' + dt + ' dtk' : '')
+      : this.gagalJaringan ? '⟳ ' + n + ' nilai belum terkirim' + (sisa ? ' · ulang ' + sisa + ' dtk' : '') : '● ' + n + ' nilai menunggu terkirim';
+    el.title = 'Klik untuk melihat / kirim sekarang';
     el.onclick = function(){ self.lihat(); };
   },
+  /** Status pengiriman dalam satu kalimat (dipakai jendela "Nilai yang belum tersimpan"). */
+  statusTeks: function(){
+    var n = this.jumlah();
+    if (this.sedang) {
+      var dt = Math.round((Date.now() - this.mulaiKirim) / 1000);
+      return { k: dt >= 8 ? 'lambat' : 'cek', t: '⟳ Sedang mengirim ' + n + ' nilai ke server… (' + dt + ' detik)' +
+        (dt >= 8 ? ' Server belum menjawab — jaringan lambat. Bila jaringan sudah normal, tekan "Batalkan & kirim ulang".' : '') };
+    }
+    if (!n) return { k:'lancar', t: '✓ Semua nilai sudah tersimpan di server' + (this.hasil && this.hasil.n ? ' (terakhir ' + jamDetik(this.hasil.t) + ').' : '.') };
+    if (this.jumlahGalat() && !this.jumlahKirim()) return { k:'putus', t: '✕ ' + this.jumlahGalat() + ' nilai ditolak server — lihat alasannya di bawah.' };
+    if (this.gagalJaringan) {
+      var sisa = this.berikut ? Math.max(0, Math.ceil((this.berikut - Date.now()) / 1000)) : 0;
+      return { k:'putus', t: '✕ Belum terkirim: ' + this.gagalJaringan + (sisa ? ' Dicoba lagi otomatis dalam ' + sisa + ' detik.' : ' Dicoba lagi otomatis.') };
+    }
+    return { k:'cek', t: '● ' + n + ' nilai menunggu dikirim…' };
+  },
   lihat: function(){
-    var self = this, body = h('div');
+    var self = this, body = h('div'), stBox = h('div'), netBox = h('div', { class:'small mb' }), list = h('div'), jejak = '';
+    body.appendChild(stBox); body.appendChild(netBox); body.appendChild(list);
+    function tombol(){
+      var b = document.querySelector('.modal .foot .btn.antre-kirim'); if (!b) return;
+      b.textContent = self.sedang ? 'Batalkan & kirim ulang' : 'Kirim sekarang';
+      b.disabled = !self.jumlah();
+    }
+    function status(){
+      var s = self.statusTeks(); clear(stBox); stBox.appendChild(h('div', { class:'netinfo ' + s.k }, s.t));
+      clear(netBox); netBox.appendChild(h('span', { class:'muted' }, 'Kondisi jaringan: ')); netBox.appendChild(h('b', null, NET.label())); netBox.appendChild(h('span', { class:'muted' }, ' — ' + NET.teks()));
+      tombol();
+      // daftar hanya digambar ulang bila isinya berubah (tombol "Buang" tidak hilang saat diklik)
+      var j = JSON.stringify([Object.keys(self.isi.siswa).map(function(k){ return k + ':' + Object.keys(self.isi.siswa[k].items).length; }), self.galat, self.sedang, !!self.gagalJaringan]);
+      if (j !== jejak) { jejak = j; isi(); }
+    }
     function isi(){
-      clear(body);
+      clear(list);
       var ids = Object.keys(self.isi.siswa);
-      if (!ids.length) { body.appendChild(h('p', null, '✓ Semua nilai sudah tersimpan di server.')); return; }
-      body.appendChild(h('p', { class:'small muted' }, 'Nilai di bawah sudah tercatat di perangkat ini dan dikirim otomatis ke server. Bila Anda keluar sebelum terkirim, nilai tetap tersimpan di perangkat ini dan dikirim saat Anda login lagi di perangkat yang sama.'));
+      if (!ids.length) return;
+      list.appendChild(h('p', { class:'small muted' }, 'Nilai di bawah sudah tercatat di perangkat ini dan dikirim otomatis ke server. Bila Anda keluar sebelum terkirim, nilai tetap tersimpan di perangkat ini dan dikirim saat Anda login lagi di perangkat yang sama.'));
+      var body = list;
       ids.forEach(function(sid){
         var e = self.isi.siswa[sid], n = Object.keys(e.items).length;
         body.appendChild(h('div', { class:'card', style:{ padding:'8px 12px', marginBottom:'8px' } },
@@ -582,12 +814,22 @@ var ANTRE = {
             h('span', { class:'small grow' }, 'Buka siswa ini di menu Penilaian untuk minta izin Admin, atau buang bila memang tidak perlu.'),
             h('button', { class:'btn sm danger', onclick: async function(){
               if (!await confirmBox('Buang ' + n + ' nilai ' + e.nama + ' yang gagal disimpan?\nNilai ini tidak akan tersimpan di server.', 'Buang', true)) return;
-              delete self.isi.siswa[sid]; delete self.galat[sid]; self.tulis(); self.render(); self.kabar(sid, null); isi(); } }, 'Buang')) : null));
+              delete self.isi.siswa[sid]; delete self.galat[sid]; self.tulis(); self.render(); self.kabar(sid, null); status(); } }, 'Buang')) : null));
       });
     }
-    isi();
+    this.pantau = status;
     modal('Nilai yang belum tersimpan', body, [{ label:'Tutup', value:null },
-      { label:'Kirim sekarang', cls:'primary', action: async function(){ self.galat = {}; self.gagalJaringan = ''; self.jeda = 0; await self.kirim(); isi(); return false; } }]);
+      { label:'Kirim sekarang', cls:'primary antre-kirim', action: async function(){
+        if (!self.jumlah()) { toast('Semua nilai sudah tersimpan.'); return false; }
+        if (self.sedang) {
+          if (Date.now() - self.mulaiKirim < 4000) { toast('Sedang mengirim… tunggu beberapa detik.'); return false; }
+          self.lapor = true; self.kirim(true); toast('Kiriman yang macet dibatalkan, mencoba kirim ulang…');
+          status(); return false;
+        }
+        self.lapor = true; self.galat = {}; self.gagalJaringan = ''; self.jeda = 0;
+        self.kirim(); status(); return false;
+      } }]).then(function(){ self.pantau = null; });
+    status(); NET.hidupkanDetak();
   }
 };
 /** Akun yang masih punya nilai belum terkirim di perangkat ini (ditampilkan di layar login). */
@@ -860,7 +1102,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* =====================================================================
    KERANGKA APLIKASI
@@ -869,6 +1111,7 @@ function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); hapusPaket(); S.toke
 var IKON = {
   penilaian: [['path', { d:'M12 20h9' }], ['path', { d:'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' }]],
   rekap: [['path', { d:'M3 3v18h18' }], ['path', { d:'M18 17V9' }], ['path', { d:'M13 17V5' }], ['path', { d:'M8 17v-3' }]],
+  sertifikat: [['circle', { cx:12, cy:8, r:6 }], ['path', { d:'M15.477 12.89 17 22l-5-3-5 3 1.523-9.11' }]],
   rapor: [['path', { d:'M6 9V2h12v7' }], ['path', { d:'M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2' }], ['rect', { x:6, y:14, width:12, height:8, rx:1 }]],
   siswa: [['path', { d:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }], ['circle', { cx:9, cy:7, r:4 }], ['path', { d:'M22 21v-2a4 4 0 0 0-3-3.87' }], ['path', { d:'M16 3.13a4 4 0 0 1 0 7.75' }]],
   detail: [['path', { d:'M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z' }], ['path', { d:'M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z' }]],
@@ -893,6 +1136,7 @@ var PAGES = [
   { id:'penilaian', label:'Penilaian', ico:'penilaian', grp:'Ujian', render: pagePenilaian },
   { id:'rekap', label:'Rekap Nilai', ico:'rekap', grp:'Ujian', render: pageRekap },
   { id:'rapor', label:'Cetak Rapor', ico:'rapor', grp:'Ujian', render: pageRapor },
+  { id:'sertifikat', label:'Cetak Sertifikat', ico:'sertifikat', grp:'Ujian', render: pageSertifikat },
   { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Master', admin:true, render: pageSiswa },
   { id:'detail', label:'Detail Syair', ico:'detail', grp:'Data Master', admin:true, render: pageDetail },
   { id:'predikat', label:'Pengaturan Predikat', ico:'predikat', grp:'Data Master', admin:true, render: pagePredikat },
@@ -1002,10 +1246,11 @@ function renderShell(){
     S.images && S.images.logo ? h('img', { src:S.images.logo, style:{ width:'34px', height:'34px', objectFit:'contain', background:'#fff', borderRadius:'50%' } }) : null,
     h('div', null, h('div', { class:'judul' }, 'Ujian Syair'), h('div', { class:'sub' }, S.boot.periodeAktifId ? 'Aktif: ' + periodeLabel(S.boot.periodeAktifId) : 'Belum ada periode aktif')),
     h('div', { class:'spacer' }),
+    h('button', { id:'netBar', class:'netbar cek', type:'button', onclick: function(){ NET.lihat(); } }, h('span', { class:'dot' }), h('span', { class:'lbl' }, 'Memeriksa jaringan…')),
     h('button', { id:'antreBar', class:'antrebar', type:'button', style:{ display:'none' } }),
     h('div', { class:'uinfo', style:{ textAlign:'right' } }, h('div', { style:{ fontWeight:600, fontSize:'14px' } }, S.user.nama), h('div', { class:'sub' }, S.user.role))));
   app.appendChild(h('div', { class:'layout' }, nav, h('main', { id:'main' })));
-  ANTRE.render();
+  ANTRE.render(); NET.mulaiPantau();
 }
 
 async function go(id, arg){
@@ -1503,7 +1748,7 @@ async function uploadNilaiExcel(periodeIdHalaman){
 async function pageRekap(main){
   main.appendChild(h('h2', null, 'Rekap Nilai'));
   if (!needPeriode(main)) return;
-  var st = { periodeId: pilihPeriodeDefault(), kelas:'', q:'', pred: null };   // pred = { b: 'Mandarin', l: 'Sangat Baik' }
+  var st = { periodeId: pilihPeriodeDefault(), kelas:'', q:'', pred: null, sempurna: false };   // pred = { b: 'Mandarin', l: 'Sangat Baik' }
   var list = [];
   var tb = h('div', { class:'toolbar' }), box = h('div');
   main.appendChild(tb); main.appendChild(box);
@@ -1517,7 +1762,7 @@ async function pageRekap(main){
   }
   function drawTb(){
     clear(tb);
-    tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; st.pred = null; store('periode', v); load(); })));
+    tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; st.pred = null; st.sempurna = false; store('periode', v); load(); })));
     var kelas = [];
     list.forEach(function(s){ if (kelas.indexOf(s.kelas) < 0) kelas.push(s.kelas); });
     tb.appendChild(field('Kelas', sel([{ value:'', label:'Semua' }].concat(kelas), st.kelas, function(v){ st.kelas = v; draw(); })));
@@ -1528,7 +1773,7 @@ async function pageRekap(main){
   function draw(){
     clear(box);
     var f0 = list.filter(function(s){ return (!st.kelas || s.kelas === st.kelas) && (!st.q || s.nama.toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-    var f = f0.filter(cocokPred);
+    var f = st.sempurna ? f0.filter(poinSempurna) : f0.filter(cocokPred);
     // ringkasan per predikat — klik untuk menampilkan siswa dengan predikat itu saja
     var sumCard = h('div', { class:'card' });
     ['Mandarin','Inggris'].forEach(function(b){
@@ -1537,18 +1782,26 @@ async function pageRekap(main){
       function chip(l, teks, warna){
         var on = !!(st.pred && st.pred.b === b && st.pred.l === l);
         return h('button', { type:'button', class:'badge chip ' + warna + (on ? ' on' : st.pred ? ' redup' : ''), title: on ? 'Klik lagi untuk menampilkan semua' : 'Tampilkan siswa dengan predikat ini',
-          onclick: function(){ st.pred = on ? null : { b: b, l: l }; draw(); } }, teks + ': ' + cnt[l]);
+          onclick: function(){ st.pred = on ? null : { b: b, l: l }; st.sempurna = false; draw(); } }, teks + ': ' + cnt[l]);
       }
       sumCard.appendChild(h('div', { class:'row', style:{ marginBottom:'6px' } }, h('b', { style:{ width:'90px' } }, b),
         S.boot.predikatLabel[b].map(function(l){ return chip(l, l, warnaPredikat(l)); }),
         chip('-', 'Belum dinilai', '')));
     });
-    sumCard.appendChild(h('div', { class:'small muted' }, st.pred ? null : 'Klik salah satu predikat untuk menampilkan daftar siswanya.'));
+    var nSem = f0.filter(poinSempurna).length;
+    sumCard.appendChild(h('div', { class:'row', style:{ marginBottom:'6px' } }, h('b', { style:{ width:'90px' } }, 'Sempurna'),
+      h('button', { type:'button', class:'badge chip sempurna' + (st.sempurna ? ' on' : st.pred ? ' redup' : ''),
+        title: st.sempurna ? 'Klik lagi untuk menampilkan semua' : 'Siswa dengan poin penuh di Mandarin DAN Inggris (mis. 38/38 dan 11/11)',
+        onclick: function(){ st.sempurna = !st.sempurna; st.pred = null; draw(); } }, '⭐ Poin penuh Mandarin & Inggris: ' + nSem)));
+    sumCard.appendChild(h('div', { class:'small muted' }, st.pred || st.sempurna ? null : 'Klik salah satu predikat (atau ⭐) untuk menampilkan daftar siswanya.'));
+    if (st.sempurna) sumCard.appendChild(h('div', { class:'row small', style:{ marginTop:'4px' } },
+      h('span', null, 'Menampilkan ', h('b', null, f.length + ' siswa'), ' dengan poin penuh di Syair Mandarin dan Syair Inggris.'),
+      h('button', { class:'btn sm', type:'button', onclick: function(){ st.sempurna = false; draw(); } }, '✕ Tampilkan semua')));
     if (st.pred) sumCard.appendChild(h('div', { class:'row small', style:{ marginTop:'4px' } },
       h('span', null, 'Menampilkan ', h('b', null, f.length + ' siswa'), ' dengan predikat ', h('span', { class:'badge ' + warnaPredikat(st.pred.l) }, st.pred.l === '-' ? 'belum dinilai' : st.pred.l), ' (Syair ' + st.pred.b + ')'),
       h('button', { class:'btn sm', type:'button', onclick: function(){ st.pred = null; draw(); } }, '✕ Tampilkan semua')));
     box.appendChild(sumCard);
-    if (!f.length) { box.appendChild(h('div', { class:'card empty' }, st.pred ? 'Tidak ada siswa dengan predikat ini.' : 'Tidak ada data.')); return; }
+    if (!f.length) { box.appendChild(h('div', { class:'card empty' }, st.sempurna ? 'Belum ada siswa dengan poin penuh di Mandarin dan Inggris.' : st.pred ? 'Tidak ada siswa dengan predikat ini.' : 'Tidak ada data.')); return; }
     var tbody = h('tbody');
     f.forEach(function(s, i){
       tbody.appendChild(h('tr', { style:{ cursor:'pointer' }, onclick: function(){ S.page = 'penilaian'; lembarNilai(s.id, f.map(function(x){ return x.id; })); } },
@@ -1564,6 +1817,11 @@ async function pageRekap(main){
         h('th', { class:'num' }, 'Inggris'), h('th', { class:'num' }, 'Diuji'), h('th', null, 'Predikat'))), tbody)));
   }
   await load();
+}
+
+/** Poin penuh di Mandarin DAN Inggris (contoh: 38/38 dan 11/11). */
+function poinSempurna(s){
+  return ['Mandarin','Inggris'].every(function(b){ var r = s[b]; return r && r.jumlahItem > 0 && r.maxTotal > 0 && r.diuji === r.jumlahItem && Math.abs(r.total - r.maxTotal) < 1e-6; });
 }
 
 /* =====================================================================
@@ -1640,7 +1898,8 @@ function raporPage(p, periode, set, img){
   var judul = p.bahasa === 'Mandarin' ? set.judulMandarin : set.judulInggris;
   var tbody = h('tbody');
   p.items.forEach(function(it){
-    tbody.appendChild(h('tr', null, h('td', { class:'no' }, it.no), h('td', null, it.namaSyair), h('td', { class:'pt' }, fmtNum(it.poin))));
+    // poin 0 (belum/ tidak mendapat poin) dikosongkan; nama syair tetap tampil lengkap
+    tbody.appendChild(h('tr', null, h('td', { class:'no' }, it.no), h('td', null, it.namaSyair), h('td', { class:'pt' }, Number(it.poin) ? fmtNum(it.poin) : '')));
   });
   tbody.appendChild(h('tr', { class:'tot' }, h('td', { colspan:2 }, 'TOTAL'), h('td', null, fmtNum(p.total))));
   if (set.tampilkanPredikat === '1') tbody.appendChild(h('tr', { class:'tot' }, h('td', { colspan:2 }, 'PREDIKAT'), h('td', null, p.predikat === '-' ? '-' : p.predikat)));
@@ -1731,6 +1990,198 @@ async function unduhZipRapor(opt){
     var nama = 'Rapor Syair ' + bhs + ' ' + String(d.periode.tahunAjaran).replace('/', '-') + ' Semester ' + d.periode.semester + (opt.kelas ? ' - ' + opt.kelas : '') + '.zip';
     unduhBlob(blob, namaAman(nama));
     toast('ZIP berisi ' + urutan.length + ' PDF rapor berhasil dibuat.');
+  } catch (e) {
+    if (e.message === 'BATAL') toast('Pembuatan ZIP dibatalkan.'); else toast('Gagal membuat PDF: ' + e.message, true);
+  } finally { stage.remove(); bg.remove(); }
+}
+
+/* =====================================================================
+   HALAMAN: CETAK SERTIFIKAT (semua hak akses)
+   ===================================================================== */
+/** "Jakarta, 11 Desember 2025" (Mandarin) / "Jakarta, 10 December, 2025" (Inggris) — seperti contoh. */
+function tanggalSertifikat(bahasa, periode){
+  var set = (S.boot && S.boot.settings) || {};
+  var iso = (bahasa === 'Mandarin' ? set.sertTanggalMandarin : set.sertTanggalInggris) || (periode && periode.tanggalRapor) || '';
+  var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? null : new Date();
+  var tgl = m ? Number(m[3]) : d.getDate(), bln = m ? Number(m[2]) - 1 : d.getMonth(), thn = m ? m[1] : String(d.getFullYear());
+  var kota = String(set.sertKota || 'Jakarta').trim();
+  var isi = bahasa === 'Mandarin' ? tgl + ' ' + BULAN[bln] + ' ' + thn : tgl + ' ' + BULAN_EN[bln] + ', ' + thn;
+  return kota ? kota + ', ' + isi : isi;
+}
+/** Urutan predikat (0 = Sangat Baik/Excellent … 3 = Cukup/Average) untuk bahasa tertentu; -1 bila belum ada. */
+function urutPredikat(b, pred){ return pred && pred !== '-' ? S.boot.predikatLabel[b].indexOf(pred) : -1; }
+function sertifikatPage(nama, bahasa, idx, label, teksTanggal){
+  return h('div', { class:'sert-page' },
+    h('img', { class:'sert-bg', src: ASET_URL + (bahasa === 'Mandarin' ? 'sert-mandarin.jpg' : 'sert-inggris.jpg'), alt:'', crossorigin:'anonymous' }),
+    h('div', { class:'sn' }, h('span', null, nama)),
+    h('div', { class:'sp w' + idx + (bahasa === 'Inggris' ? ' ing' : '') }, '\u201C' + label + '\u201D'),
+    h('div', { class:'st' }, teksTanggal));
+}
+/** Nama panjang diperkecil agar muat di atas garis (tetap satu baris, garis dasar tetap). */
+function fitSert(el){
+  var n = el.querySelector('.sn'), sp = n && n.firstChild; if (!sp) return;
+  n.style.fontSize = ''; n.style.top = '';
+  var w = n.offsetWidth, isi = sp.offsetWidth;
+  if (w > 0 && isi > w) {
+    var fs = parseFloat(getComputedStyle(n).fontSize), baru = Math.max(fs * 0.45, fs * w / isi * 0.98);
+    n.style.top = (n.offsetTop + (fs - baru) * 0.87) + 'px'; n.style.fontSize = baru + 'px';
+  }
+}
+/** Tunggu huruf sertifikat siap (agar ukuran nama dihitung dengan huruf yang benar). */
+async function hurufSertifikat(teks){
+  if (!document.fonts || !document.fonts.load) return;
+  var cari = String(teks || '') + 'AaBbGgJj“”0123456789,';
+  try { await Promise.race([Promise.all([document.fonts.load('700 40px SertNama', cari), document.fonts.load('800 40px SertPredikat', cari), document.fonts.load('400 40px SertTanggal', cari)]), tidur(8000)]); } catch (e) {}
+}
+async function pageSertifikat(main){
+  main.appendChild(h('h2', null, 'Cetak Sertifikat Syair'));
+  if (!needPeriode(main)) return;
+  var PL = S.boot.predikatLabel;
+  var st = { periodeId: pilihPeriodeDefault(), kelas:'', bahasa:'Mandarin', pred:'', pilih:{} };
+  var list = [];
+  var tb = h('div', { class:'toolbar' }), infoBox = h('div', { class:'note mb' }), pilihBox = h('div', { class:'card' }), prev = h('div');
+  main.appendChild(tb); main.appendChild(infoBox); main.appendChild(pilihBox); main.appendChild(prev);
+  async function load(){
+    var pk = paketTersimpan(st.periodeId);
+    if (!pk || Date.now() - pk.diterima > 15000) pk = await muatPaket(st.periodeId);
+    list = ringkasDariPaket(pk); st.pilih = {}; drawTb(); drawInfo(); drawPilih(); clear(prev);
+  }
+  function bahasaDipilih(){ return st.bahasa === 'Semua' ? ['Mandarin','Inggris'] : [st.bahasa]; }
+  function drawTb(){
+    clear(tb);
+    tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
+    var kelas = []; list.forEach(function(s){ if (kelas.indexOf(s.kelas) < 0) kelas.push(s.kelas); });
+    if (!st.kelas || kelas.indexOf(st.kelas) < 0) st.kelas = kelas[0] || '';
+    tb.appendChild(field('Kelas', sel(kelas.length ? kelas : [{ value:'', label:'(belum ada siswa)' }], st.kelas, function(v){ st.kelas = v; st.pilih = {}; drawPilih(); })));
+    tb.appendChild(field('Sertifikat', sel([{ value:'Mandarin', label:'Syair Mandarin' }, { value:'Inggris', label:'Syair Inggris' }, { value:'Semua', label:'Mandarin + Inggris' }], st.bahasa, function(v){ st.bahasa = v; drawPilih(); })));
+    tb.appendChild(field('Predikat', sel([{ value:'', label:'Semua predikat' }].concat([0, 1, 2, 3].map(function(i){ return { value: String(i), label: PL.Mandarin[i] + ' / ' + PL.Inggris[i] }; })), st.pred, function(v){ st.pred = v; drawPilih(); })));
+    tb.appendChild(h('button', { class:'btn primary', onclick: sibuk(tampilkan, 'Menyiapkan…') }, '👁 Tampilkan Sertifikat'));
+    tb.appendChild(h('button', { class:'btn', onclick: sibuk(pilihZip, 'Memproses…'), disabled: !list.length }, '🗜 Unduh PDF (ZIP per kelas)'));
+  }
+  function drawInfo(){
+    clear(infoBox);
+    var per = periodeById(st.periodeId);
+    infoBox.appendChild(h('div', null, 'Tanggal di sertifikat — Mandarin: ', h('b', null, tanggalSertifikat('Mandarin', per)), ' · Inggris: ', h('b', null, tanggalSertifikat('Inggris', per)), '. ',
+      isAdmin() ? h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturan'); } }, 'Ubah di Pengaturan Rapor') : h('span', { class:'muted' }, '(diatur Admin di Pengaturan Rapor)')));
+    infoBox.appendChild(h('div', { class:'small muted' }, 'Hanya siswa yang sudah punya predikat yang dibuatkan sertifikat. Warna predikat mengikuti contoh: merah, biru, hijau, oranye/kuning.'));
+  }
+  /** Daftar halaman sertifikat: { s, b, idx, label } sesuai pilihan. */
+  function halaman(siswa){
+    var out = [];
+    siswa.forEach(function(s){ bahasaDipilih().forEach(function(b){
+      var r = s[b]; if (!r || !r.jumlahItem) return;
+      var idx = urutPredikat(b, r.predikat); if (idx < 0) return;
+      if (st.pred !== '' && String(idx) !== st.pred) return;
+      out.push({ s: s, b: b, idx: idx, label: r.predikat, belum: r.diuji < r.jumlahItem });
+    }); });
+    return out;
+  }
+  function siswaKelas(){ return list.filter(function(s){ return s.kelas === st.kelas; }); }
+  function drawPilih(){
+    clear(pilihBox);
+    var f = siswaKelas();
+    if (!f.length) { pilihBox.appendChild(h('div', { class:'muted' }, 'Tidak ada siswa.')); return; }
+    var all = h('input', { type:'checkbox', checked: !Object.keys(st.pilih).length, onchange: function(){ st.pilih = {}; drawPilih(); } });
+    var nHal = halaman(f).length;
+    pilihBox.appendChild(h('div', { class:'row mb' }, h('label', { class:'row', style:{ gap:'6px' } }, all, h('b', null, 'Semua siswa ' + st.kelas + ' (' + f.length + ')')),
+      h('span', { class:'muted small' }, '→ ' + nHal + ' sertifikat. Atau pilih siswa tertentu:')));
+    var g = h('div', { style:{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))', gap:'6px' } });
+    f.forEach(function(s){
+      var c = h('input', { type:'checkbox', checked: !!st.pilih[s.id], onchange: function(){ if (c.checked) st.pilih[s.id] = 1; else delete st.pilih[s.id]; all.checked = !Object.keys(st.pilih).length; } });
+      var badges = bahasaDipilih().map(function(b){
+        var r = s[b]; if (!r || !r.jumlahItem) return h('span', { class:'badge', title:'Syair ' + b }, b.slice(0, 3) + ': -');
+        return h('span', { class:'badge ' + warnaPredikat(r.predikat), title:'Syair ' + b + (r.diuji < r.jumlahItem ? ' (baru ' + r.diuji + ' dari ' + r.jumlahItem + ' syair dinilai)' : '') },
+          (st.bahasa === 'Semua' ? b.slice(0, 3) + ': ' : '') + (r.predikat === '-' ? 'belum dinilai' : r.predikat) + (r.diuji < r.jumlahItem && r.predikat !== '-' ? ' *' : ''));
+      });
+      g.appendChild(h('label', { class:'row small', style:{ gap:'6px', alignItems:'center' } }, c, h('span', { class:'grow' }, s.nama), badges));
+    });
+    pilihBox.appendChild(g);
+    pilihBox.appendChild(h('div', { class:'small muted', style:{ marginTop:'8px' } }, '* = belum semua syair dinilai (predikat bisa berubah).'));
+  }
+  function dipilih(){ var f = siswaKelas(), ids = Object.keys(st.pilih); return ids.length ? f.filter(function(s){ return st.pilih[s.id]; }) : f; }
+  async function tampilkan(){
+    var hal = halaman(dipilih());
+    clear(prev);
+    if (!hal.length) { prev.appendChild(h('div', { class:'card empty' }, 'Tidak ada sertifikat: belum ada siswa dengan predikat sesuai pilihan.')); return; }
+    await hurufSertifikat(hal.map(function(x){ return x.s.nama; }).join(''));
+    var per = periodeById(st.periodeId);
+    var pages = hal.map(function(x){ return sertifikatPage(x.s.nama, x.b, x.idx, x.label, tanggalSertifikat(x.b, per)); });
+    var belum = hal.filter(function(x){ return x.belum; });
+    var btnCetak = h('button', { class:'btn primary', onclick: sibuk(async function(){ await tungguGambar($('printArea')); window.print(); }, 'Menyiapkan…') }, '⎙ Cetak / Simpan PDF');
+    prev.appendChild(h('div', { class:'row mb' }, h('b', null, pages.length + ' sertifikat siap (A4).'), btnCetak,
+      h('span', { class:'muted small' }, 'Pada jendela cetak pilih kertas A4, margin "Tidak ada/None".')));
+    if (belum.length) prev.appendChild(h('div', { class:'note mb', style:{ background:'#fff7e0' } }, '⚠ ' + belum.length + ' sertifikat dari siswa yang belum semua syairnya dinilai: ' +
+      belum.map(function(x){ return x.s.nama + ' (' + x.b + ')'; }).join(', ') + '. Predikatnya bisa berubah setelah penilaian selesai.'));
+    var wrap = h('div', { class:'preview-wrap sert' });
+    pages.forEach(function(el){ wrap.appendChild(h('div', { class:'sert-wrap' }, el)); });
+    prev.appendChild(wrap);
+    pages.forEach(fitSert);
+    var area = $('printArea'); clear(area);
+    pages.forEach(function(el){ area.appendChild(el.cloneNode(true)); });
+  }
+  async function pilihZip(){
+    var nKelas = siswaKelas().length, nPilih = Object.keys(st.pilih).length;
+    var opsi = [{ value:'semua', label:'Semua kelas (' + list.length + ' siswa)' }, { value:'kelas', label:'Kelas ' + st.kelas + ' saja (' + nKelas + ' siswa)' }];
+    if (nPilih) opsi.push({ value:'pilih', label:'Siswa yang dicentang di ' + st.kelas + ' (' + nPilih + ' siswa)' });
+    var cakupan = sel(opsi, nPilih ? 'pilih' : 'kelas');
+    var ok = await modal('Unduh Sertifikat PDF (ZIP)', h('div', null,
+      h('div', { class:'muted small mb' }, periodeLabel(st.periodeId) + ' · ' + (st.bahasa === 'Semua' ? 'Mandarin + Inggris' : 'Syair ' + st.bahasa) + (st.pred !== '' ? ' · predikat ' + PL.Mandarin[+st.pred] + ' / ' + PL.Inggris[+st.pred] : '')),
+      field('Siswa', cakupan),
+      h('p', { class:'small muted' }, 'Hasilnya satu file ZIP berisi folder per kelas. Setiap siswa menjadi 1 file PDF A4 (Mandarin + Inggris = 2 halaman). Untuk banyak siswa prosesnya bisa beberapa menit; jangan tutup atau pindah dari halaman ini sampai selesai.')),
+      [{ label:'Batal', value:false }, { label:'Buat ZIP', cls:'primary', value:true }]);
+    if (!ok) return;
+    var c = cakupan.value;
+    var siswa = c === 'semua' ? list : c === 'kelas' ? siswaKelas() : siswaKelas().filter(function(s){ return st.pilih[s.id]; });
+    var hal = halaman(siswa);
+    if (!hal.length) { toast('Tidak ada sertifikat: belum ada siswa dengan predikat sesuai pilihan.', true); return; }
+    await unduhZipSertifikat(hal, { periodeId: st.periodeId, bahasa: st.bahasa, kelas: c === 'semua' ? '' : st.kelas });
+  }
+  await load();
+}
+
+/** ZIP berisi folder per kelas; tiap siswa 1 file PDF A4 (sertifikat dirender persis seperti tampilan cetak). */
+async function unduhZipSertifikat(hal, opt){
+  var per = periodeById(opt.periodeId) || {};
+  var batal = false, bar = h('i'), info = h('div', { class:'small' }, 'Menyiapkan…');
+  var bg = h('div', { class:'modal-bg' }, h('div', { class:'modal' }, h('h3', null, 'Membuat PDF sertifikat (A4)'),
+    h('div', { class:'pbar' }, bar), info,
+    h('p', { class:'small muted' }, 'Jangan tutup atau pindah dari halaman ini sampai selesai.'),
+    h('div', { class:'foot' }, h('button', { class:'btn', onclick: function(){ batal = true; info.textContent = 'Membatalkan…'; } }, 'Batal'))));
+  document.body.appendChild(bg);
+  var stage = h('div', { style:{ position:'fixed', left:'0', top:'0', width:'210mm', zIndex:'-1', background:'#fff' } });
+  document.body.appendChild(stage);
+  try {
+    await Promise.all([loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI), loadScript(H2C_URL, 'html2canvas', H2C_SRI), loadScript(JSZIP_URL, 'JSZip', JSZIP_SRI)]);
+    await hurufSertifikat(hal.map(function(x){ return x.s.nama; }).join(''));
+    var urutan = [], perSiswa = {};
+    hal.forEach(function(x){ if (!perSiswa[x.s.id]) { perSiswa[x.s.id] = []; urutan.push(x.s); } perSiswa[x.s.id].push(x); });
+    var zip = new window.JSZip(), total = hal.length, selesai = 0;
+    var akhiran = opt.bahasa === 'Semua' ? '' : ' - ' + opt.bahasa;
+    for (var i = 0; i < urutan.length; i++) {
+      var s = urutan[i];
+      var doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait', compress:true });
+      var hs = perSiswa[s.id];
+      for (var j = 0; j < hs.length; j++) {
+        if (batal) throw new Error('BATAL');
+        info.textContent = 'Sertifikat ' + (selesai + 1) + ' dari ' + total + ' — ' + s.kelas + ': ' + s.nama;
+        var el = sertifikatPage(s.nama, hs[j].b, hs[j].idx, hs[j].label, tanggalSertifikat(hs[j].b, per));
+        clear(stage); stage.appendChild(el);
+        await tungguGambar(el); fitSert(el);
+        var cv = await window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor:'#ffffff', logging:false, scrollX:0, scrollY:0,
+          ignoreElements: function(n){ return n.parentNode === document.body && n !== stage; } });
+        if (j) doc.addPage('a4', 'portrait');
+        doc.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        selesai++; bar.style.width = Math.round(selesai / total * 100) + '%';
+        await jeda();
+      }
+      zip.file(namaAman(s.kelas) + '/' + namaAman(s.nama) + ' - Sertifikat' + akhiran + '.pdf', doc.output('arraybuffer'));
+    }
+    info.textContent = 'Menyusun file ZIP…';
+    var blob = await zip.generateAsync({ type:'blob', compression:'STORE' });
+    var bhs = opt.bahasa === 'Semua' ? 'Mandarin dan Inggris' : opt.bahasa;
+    var nama = 'Sertifikat Syair ' + bhs + ' ' + String(per.tahunAjaran || '').replace('/', '-') + ' Semester ' + (per.semester || '') + (opt.kelas ? ' - ' + opt.kelas : '') + '.zip';
+    unduhBlob(blob, namaAman(nama));
+    toast('ZIP berisi ' + urutan.length + ' PDF sertifikat berhasil dibuat.');
   } catch (e) {
     if (e.message === 'BATAL') toast('Pembuatan ZIP dibatalkan.'); else toast('Gagal membuat PDF: ' + e.message, true);
   } finally { stage.remove(); bg.remove(); }
@@ -2303,6 +2754,7 @@ async function pagePengaturan(main){
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
   function inp(k, label){ inputs[k] = h('input', { type:'text', value: s[k] || '', oninput: preview }); return field(label, inputs[k]); }
+  function tgl(k, label){ inputs[k] = h('input', { type:'date', value: s[k] || '' }); return field(label, inputs[k]); }
   var predCk = h('input', { type:'checkbox', checked: s.tampilkanPredikat === '1', onchange: preview });
   var klsCk = h('input', { type:'checkbox', checked: s.kelasTerbalik === '1', onchange: preview });
   var imgBox = h('div');
@@ -2343,6 +2795,9 @@ async function pagePengaturan(main){
       h('h3', { class:'mt' }, 'Tanda Tangan Default'),
       h('div', { class:'small muted mb' }, 'Dipakai bila Tahun Ajaran/Semester tidak punya penanda tangan sendiri (atur per semester di menu Tahun Ajaran).'),
       inp('kota', 'Kota (tanggal diambil dari Tahun Ajaran)'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
+      h('h3', { class:'mt' }, 'Sertifikat'),
+      h('div', { class:'small muted mb' }, 'Dipakai di menu Cetak Sertifikat. Tanggal dikosongkan = memakai tanggal rapor Tahun Ajaran/Semester.'),
+      inp('sertKota', 'Kota di sertifikat'), tgl('sertTanggalMandarin', 'Tanggal sertifikat Mandarin'), tgl('sertTanggalInggris', 'Tanggal sertifikat Inggris'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
       h('button', { class:'btn primary', onclick: async function(){ S.boot.settings = await api('saveSettings', current()); toast('Pengaturan rapor disimpan.'); } }, 'Simpan Pengaturan')),
     h('div', null, h('div', { class:'small muted mb' }, 'Contoh tampilan:'), prevBox)));
