@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AixfIcaUpnaI1Ksymnawd+TS6AR108fKxnKXj/50Njs=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gUY5n9fMxLZ/WibUzqcNlw5fkVtvrGvwHH/8BNNaeLA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -279,7 +279,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.14.0';
+var APP_VERSION = '1.15.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1157,16 +1157,25 @@ var PAGES = [
 async function mulai(awal){
   if (!awal) awal = await api('mulai', opsiMulai(), { pesan:'Memuat aplikasi…' });
   S.boot = awal.boot; S.user = awal.boot.user;
-  var logo = awal.logo;
-  if (logo === null || logo === undefined) logo = logoTersimpan().d || ''; else logoSimpan(awal.logoV, logo);
+  var logo = awal.logo, lama = logoTersimpan();
+  if (logo === null || logo === undefined) logo = lama.v === awal.logoV ? lama.d || '' : (awal.logoV ? lama.d || '' : '');
+  else logoSimpan(awal.logoV, logo);
+  if (!awal.logoV) logoSimpan('', '');
   S.images = { logo: logo };
+  // logo baru/berubah diambil terpisah SETELAH halaman tampil (agar login tidak menunggu gambar besar)
+  if (awal.logoV && lama.v !== awal.logoV && !awal.logo) setTimeout(function(){
+    api('logoAplikasi', {}, { silent:true }).then(function(r){
+      logoSimpan(r.logoV, r.logo); S.images.logo = r.logo || '';
+      var im = $('logoTop'); if (im) { im.src = r.logo || ''; im.style.display = r.logo ? '' : 'none'; }
+    }).catch(function(){});
+  }, 300);
   if (awal.paket) simpanPaket(awal.paket);
   renderShell();
   ANTRE.mulai(S.user.username);
   go(store('page') || 'penilaian');
   if (isAdmin()) setTimeout(function(){ loadExcelJS().catch(function(){}); }, 3000);   // siapkan modul Excel di latar belakang
 }
-function opsiMulai(){ return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '' }; }
+function opsiMulai(){ return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '', logoNanti: true }; }
 function logoTersimpan(){ try { return JSON.parse(localStorage.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
 function logoSimpan(v, d){ try { if (d) localStorage.setItem('logo', JSON.stringify({ v: v, d: d })); else localStorage.removeItem('logo'); } catch (e) {} }
 
@@ -1248,7 +1257,7 @@ function renderShell(){
       // menu di HP dimulai tepat di bawah bilah atas (tingginya bisa berbeda di tiap HP)
       var tb = document.querySelector('.topbar'); if (tb) nav.style.top = tb.getBoundingClientRect().bottom + 'px';
       nav.classList.toggle('open'); } }, ikon('menu', 20)),
-    S.images && S.images.logo ? h('img', { src:S.images.logo, style:{ width:'34px', height:'34px', objectFit:'contain', background:'#fff', borderRadius:'50%' } }) : null,
+    h('img', { id:'logoTop', src: (S.images && S.images.logo) || null, alt:'', style:{ width:'34px', height:'34px', objectFit:'contain', background:'#fff', borderRadius:'50%', display: S.images && S.images.logo ? '' : 'none' } }),
     h('div', null, h('div', { class:'judul' }, 'Ujian Syair'), h('div', { class:'sub' }, S.boot.periodeAktifId ? 'Aktif: ' + periodeLabel(S.boot.periodeAktifId) : 'Belum ada periode aktif')),
     h('div', { class:'spacer' }),
     h('button', { id:'netBar', class:'netbar cek', type:'button', onclick: function(){ NET.lihat(); } }, h('span', { class:'dot' }), h('span', { class:'lbl' }, 'Memeriksa jaringan…')),
