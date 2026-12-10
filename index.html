@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbL1wO+qFZLlYr6ulIrhzpB4Mv2FGwlXGrupe2kREU4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O80K7xXUAfN0fSgxZVQYusahb5b8ImMQr0ERbpD/rLY=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -237,6 +237,9 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 @font-face{font-family:"SertTanggal";font-weight:400;font-display:block;src:url(https://guangmingschool.github.io/aset/barlow-sc-400-latin.woff2) format("woff2")}
 .sert-page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#f7e6df;margin:0 auto 16px;box-shadow:0 2px 10px rgba(0,0,0,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sert-page .sert-bg{position:absolute;left:0;top:0;width:210mm;height:297mm;display:block}
+.sert-page .sert-hias{position:absolute;left:.4084mm;width:209.2574mm;height:23.76mm;display:block}
+.sert-page .sert-hias.atas{top:.7425mm}
+.sert-page .sert-hias.bawah{top:273.2029mm}
 .sert-page .sn,.sert-page .sp,.sert-page .st{position:absolute;white-space:nowrap;text-align:center;line-height:1}
 .sert-page .sn{left:30mm;width:150mm;top:111.6mm;font:700 12.45mm/1 "SertNama","PT Sans",Arial,sans-serif;color:#000;word-spacing:.08em}
 .sert-page .sn span{display:inline-block}
@@ -279,7 +282,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.16.0';
+var APP_VERSION = '1.17.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -2047,19 +2050,64 @@ function gayaPredikat(bahasa, idx, set){
 /** Latar buatan Admin (data gambar) — kosong = latar bawaan di folder aset. */
 var LATAR = { versi: null, Mandarin: '', Inggris: '' };
 function srcLatar(bahasa){ return LATAR[bahasa] || ASET_URL + (bahasa === 'Mandarin' ? 'sert-mandarin.jpg' : 'sert-inggris.jpg'); }
+/* Hiasan atas & bawah versi vektor (tajam saat dicetak), ditempel tepat di atas hiasan pada latar.
+   Latar bawaan selalu memakainya; latar buatan sendiri hanya bila hiasannya sama (dicek otomatis). */
+var HIAS_SRC = { atas: ASET_URL + 'hias-sert-atas.svg', bawah: ASET_URL + 'hias-sert-bawah.svg' };
+var HIAS_COCOK = {};
+function pakaiHiasan(bahasa){ return LATAR[bahasa] ? HIAS_COCOK[bahasa + '|' + LATAR.versi] === true : true; }
+function muatGambar(src){
+  return new Promise(function(res, rej){ var im = new Image(); if (!/^data:/.test(src)) im.crossOrigin = 'anonymous'; im.onload = function(){ res(im); }; im.onerror = function(){ rej(new Error('Gambar tidak termuat')); }; im.src = src; });
+}
+/** Bandingkan pita hiasan atas & bawah latar buatan sendiri dengan latar bawaan (keduanya 1414×2000). */
+async function cekHiasan(){
+  for (var i = 0; i < 2; i++) {
+    var b = ['Mandarin', 'Inggris'][i], kunci = b + '|' + LATAR.versi;
+    if (!LATAR[b] || kunci in HIAS_COCOK) continue;
+    try {
+      var im = await Promise.all([muatGambar(LATAR[b]), muatGambar(ASET_URL + (b === 'Mandarin' ? 'sert-mandarin.jpg' : 'sert-inggris.jpg'))]);
+      var px = im.map(function(g){ var c = document.createElement('canvas'); c.width = 141; c.height = 200; var x = c.getContext('2d'); x.drawImage(g, 0, 0, 141, 200); return x.getImageData(0, 0, 141, 200).data; });
+      var beda = 0, n = 0;
+      [[1, 16], [184, 199]].forEach(function(r){
+        for (var y = r[0]; y < r[1]; y++) for (var x = 1; x < 140; x++) { var k = (y * 141 + x) * 4; beda += Math.abs(px[0][k] - px[1][k]) + Math.abs(px[0][k + 1] - px[1][k + 1]) + Math.abs(px[0][k + 2] - px[1][k + 2]); n += 3; }
+      });
+      HIAS_COCOK[kunci] = beda / n < 14;
+    } catch (e) { HIAS_COCOK[kunci] = false; }
+  }
+}
+/** Gambar hiasan vektor dalam resolusi cetak (untuk PDF), disiapkan sekali. */
+var HIAS_PDF = null;
+async function hiasanUntukPdf(){
+  if (HIAS_PDF) return HIAS_PDF;
+  var hasil = {};
+  for (var k in HIAS_SRC) {
+    var im = await muatGambar(HIAS_SRC[k]), c = document.createElement('canvas');
+    c.width = 2472; c.height = 281;   // ±300 dpi
+    var x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    hasil[k] = c.toDataURL('image/jpeg', 0.92);
+  }
+  return (HIAS_PDF = hasil);
+}
+function tempelHiasanPdf(doc, hias){
+  doc.addImage(hias.atas, 'JPEG', 0.4084, 0.7425, 209.2574, 23.76, 'hias-atas', 'FAST');
+  doc.addImage(hias.bawah, 'JPEG', 0.4084, 273.2029, 209.2574, 23.76, 'hias-bawah', 'FAST');
+}
 /** Ambil pengaturan sertifikat terbaru dari server; gambar latar hanya diunduh bila berubah. */
 async function muatSertifikat(){
   var r = await api('latarSertifikat', { versi: LATAR.versi }, { pesan:'Memuat pengaturan sertifikat…' });
   if (r.set && S.boot) Object.keys(r.set).forEach(function(k){ S.boot.settings[k] = r.set[k]; });
   if (!r.sama) LATAR = { versi: r.versi || '', Mandarin: r.Mandarin || '', Inggris: r.Inggris || '' };
+  await cekHiasan();
 }
 function sertifikatPage(nama, bahasa, idx, label, teksTanggal, set){
   var g = gayaPredikat(bahasa, idx, set);
   var sp = h('div', { class:'sp w' + idx + (bahasa === 'Inggris' ? ' ing' : '') }, '\u201C' + label + '\u201D');
   sp.style.color = g.warna; sp.style.setProperty('--bayang', rgbaDari(g.bayang, .48));
   var src = srcLatar(bahasa);
+  var hias = pakaiHiasan(bahasa);
   return h('div', { class:'sert-page' },
     h('img', { class:'sert-bg', src: src, alt:'', crossorigin: /^data:/.test(src) ? null : 'anonymous' }),
+    hias ? h('img', { class:'sert-hias atas', src: HIAS_SRC.atas, alt:'', crossorigin:'anonymous' }) : null,
+    hias ? h('img', { class:'sert-hias bawah', src: HIAS_SRC.bawah, alt:'', crossorigin:'anonymous' }) : null,
     h('div', { class:'sn' }, h('span', null, nama)),
     sp,
     h('div', { class:'st' }, teksTanggal));
@@ -2273,6 +2321,7 @@ async function pagePengaturanSertifikat(main){
               var url = await siapkanLatar(f); if (!url) return;
               var r = await api('saveLatarSertifikat', { bahasa: b, dataUrl: url }, { pesan:'Mengunggah latar ' + b + '…' });
               S.boot.settings = r.settings; LATAR = { versi: r.latar.versi, Mandarin: r.latar.Mandarin, Inggris: r.latar.Inggris };
+              await cekHiasan();
               drawLatar(); preview(); toast('Latar sertifikat ' + b + ' diganti.');
             }, 'Mengunggah…') }, '⇧ Unggah latar baru'),
             h('button', { class:'btn sm', type:'button', onclick: function(){
@@ -2284,6 +2333,7 @@ async function pagePengaturanSertifikat(main){
               if (!await confirmBox('Kembalikan latar sertifikat ' + b + ' ke latar bawaan aplikasi?', 'Kembalikan')) return;
               var r = await api('saveLatarSertifikat', { bahasa: b, dataUrl: '' }, { pesan:'Menyimpan…' });
               S.boot.settings = r.settings; LATAR = { versi: r.latar.versi, Mandarin: r.latar.Mandarin, Inggris: r.latar.Inggris };
+              await cekHiasan();
               drawLatar(); preview(); toast('Latar ' + b + ' kembali ke bawaan.');
             }, 'Menyimpan…') }, 'Pakai latar bawaan') : null))));
     });
@@ -2325,6 +2375,8 @@ async function unduhZipSertifikat(hal, opt){
   try {
     await Promise.all([loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI), loadScript(H2C_URL, 'html2canvas', H2C_SRI), loadScript(JSZIP_URL, 'JSZip', JSZIP_SRI)]);
     await hurufSertifikat(hal.map(function(x){ return x.s.nama; }).join(''));
+    var hiasPdf = null;
+    try { hiasPdf = await hiasanUntukPdf(); } catch (e) { hiasPdf = null; }
     var urutan = [], perSiswa = {};
     hal.forEach(function(x){ if (!perSiswa[x.s.id]) { perSiswa[x.s.id] = []; urutan.push(x.s); } perSiswa[x.s.id].push(x); });
     var zip = new window.JSZip(), total = hal.length, selesai = 0;
@@ -2343,6 +2395,7 @@ async function unduhZipSertifikat(hal, opt){
           ignoreElements: function(n){ return n.parentNode === document.body && n !== stage; } });
         if (j) doc.addPage('a4', 'portrait');
         doc.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+        if (hiasPdf && pakaiHiasan(hs[j].b)) tempelHiasanPdf(doc, hiasPdf);
         selesai++; bar.style.width = Math.round(selesai / total * 100) + '%';
         await jeda();
       }
