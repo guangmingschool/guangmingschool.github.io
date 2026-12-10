@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gUY5n9fMxLZ/WibUzqcNlw5fkVtvrGvwHH/8BNNaeLA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mbL1wO+qFZLlYr6ulIrhzpB4Mv2FGwlXGrupe2kREU4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Penilaian Ujian Syair</title>
@@ -279,7 +279,7 @@ table.rp tr.tot td{font-weight:bold;text-align:center}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.15.0';
+var APP_VERSION = '1.16.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1908,6 +1908,12 @@ async function pageRapor(main){
   await load();
 }
 
+/** Tanggal rapor per bahasa (Pengaturan Rapor); kosong = tanggal rapor Tahun Ajaran/Semester. */
+function tanggalRaporBahasa(bahasa, periode, set){
+  set = set || {};
+  var t = String(set['raporTanggal' + bahasa] || '').trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : (periode && periode.tanggalRapor) || '';
+}
 function raporPage(p, periode, set, img){
   var judul = p.bahasa === 'Mandarin' ? set.judulMandarin : set.judulInggris;
   var tbody = h('tbody');
@@ -1930,7 +1936,7 @@ function raporPage(p, periode, set, img){
       h('thead', null, h('tr', null, h('th', { style:{ width:'14%' } }, 'No.'), h('th', null, 'Daftar Syair'), h('th', { style:{ width:'28%' } }, set.labelKolomPoin || 'Jumlah Poin'))),
       tbody),
     h('div', { class:'rp-ttd' },
-      h('div', null, (set.kota || '') + (periode.tanggalRapor ? ', ' + fmtTanggal(periode.tanggalRapor) : '')),
+      h('div', null, (function(){ var t = tanggalRaporBahasa(p.bahasa, periode, set); return (set.kota || '') + (t ? ', ' + fmtTanggal(t) : ''); })()),
       h('div', null, set.jabatanTtd),
       h('div', { class:'img' }, img && img.ttd ? h('img', { src: img.ttd }) : null),
       h('div', null, set.namaTtd))));
@@ -2920,6 +2926,8 @@ async function pagePengaturan(main){
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
   function inp(k, label){ inputs[k] = h('input', { type:'text', value: s[k] || '', oninput: preview }); return field(label, inputs[k]); }
+  function tglInp(k, label){ inputs[k] = h('input', { type:'date', value: s[k] || '', oninput: preview, onchange: preview }); return field(label, inputs[k]); }
+  var contohBhs = sel([{ value:'Mandarin', label:'Contoh rapor Mandarin' }, { value:'Inggris', label:'Contoh rapor Inggris' }], 'Mandarin', function(){ preview(); });
   var predCk = h('input', { type:'checkbox', checked: s.tampilkanPredikat === '1', onchange: preview });
   var klsCk = h('input', { type:'checkbox', checked: s.kelasTerbalik === '1', onchange: preview });
   var imgBox = h('div');
@@ -2930,7 +2938,7 @@ async function pagePengaturan(main){
     var set = Object.assign({}, s, current());
     var bak = S.boot.settings; S.boot.settings = set;
     var items = [["Y Man's Guide, page 1 No. 1", 1, 1], ["Y Man's Guide, page 2 No. 4", 2, 2], ["Lincoln's Gettysburg Address, page 3 No. 1", 2, 1], ['Stopping by The woods on a snowy evening page 6 no 1', 1, 1]];
-    var pg = raporPage({ siswa:{ nama:'Nirmala Padma Limy', kelas:'SD 1' }, bahasa:'Mandarin', items: items.map(function(x, i){ return { no:i + 1, namaSyair:x[0], maxPoin:x[1], poin:x[2] }; }), total:5, predikat:'Baik' },
+    var pg = raporPage({ siswa:{ nama:'Nirmala Padma Limy', kelas:'SD 1' }, bahasa: contohBhs.value, items: items.map(function(x, i){ return { no:i + 1, namaSyair:x[0], maxPoin:x[1], poin:x[2] }; }), total:5, predikat:'Baik' },
       { tanggalRapor: (S.boot.periode.filter(function(p){ return p.aktif; })[0] || {}).tanggalRapor || '2025-12-10' }, set, S.images || {});
     pg.style.transform = 'scale(.62)'; pg.style.transformOrigin = 'top left'; pg.style.margin = '0';
     prevBox.appendChild(h('div', { style:{ width:'calc(210mm * .62)', height:'calc(297mm * .62)', overflow:'hidden', margin:'0 auto' } }, pg));
@@ -2959,11 +2967,14 @@ async function pagePengaturan(main){
       h('label', { class:'row small mb', style:{ gap:'6px' } }, klsCk, 'Tulis kelas seperti contoh ("1 SD", bukan "SD 1")'),
       h('h3', { class:'mt' }, 'Tanda Tangan Default'),
       h('div', { class:'small muted mb' }, 'Dipakai bila Tahun Ajaran/Semester tidak punya penanda tangan sendiri (atur per semester di menu Tahun Ajaran).'),
-      inp('kota', 'Kota (tanggal diambil dari Tahun Ajaran)'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
+      inp('kota', 'Kota'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
+      h('h3', { class:'mt' }, 'Tanggal Rapor'),
+      h('div', { class:'small muted mb' }, 'Tanggal rapor Syair Mandarin dan Syair Inggris boleh berbeda. Dikosongkan = memakai tanggal rapor di menu Tahun Ajaran/Semester.'),
+      tglInp('raporTanggalMandarin', 'Tanggal rapor Syair Mandarin'), tglInp('raporTanggalInggris', 'Tanggal rapor Syair Inggris'),
       h('div', { class:'note mt' }, 'Tanggal, warna predikat, dan latar sertifikat diatur di menu ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), '.'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
       h('button', { class:'btn primary', onclick: async function(){ S.boot.settings = await api('saveSettings', current()); toast('Pengaturan rapor disimpan.'); } }, 'Simpan Pengaturan')),
-    h('div', null, h('div', { class:'small muted mb' }, 'Contoh tampilan:'), prevBox)));
+    h('div', null, h('div', { class:'row mb', style:{ gap:'8px', alignItems:'center' } }, h('span', { class:'small muted' }, 'Contoh tampilan:'), contohBhs), prevBox)));
   if (window.innerWidth < 900) main.querySelector('.pg-grid').style.gridTemplateColumns = '1fr';
   drawImg(); preview();
 }
@@ -3515,7 +3526,8 @@ async function buatBackupExcel(d){
     ] });
     // tanda tangan khusus periode ini
     var t = last + 2;
-    txt('D' + t, (set.kota || '') + (p.tanggalRapor ? ', ' + fmtTanggal(p.tanggalRapor) : ''), null, { horizontal:'center' });
+    var tglR = tanggalRaporBahasa(bhs, p, set);
+    txt('D' + t, (set.kota || '') + (tglR ? ', ' + fmtTanggal(tglR) : ''), null, { horizontal:'center' });
     txt('D' + (t + 1), p.jabatanTtd || set.jabatanTtd, null, { horizontal:'center' });
     ws.getRow(t + 2).height = 22; ws.getRow(t + 3).height = 22; ws.getRow(t + 4).height = 22; ws.getRow(t + 5).height = 16;
     if (ttd && ttd.id !== null) {
