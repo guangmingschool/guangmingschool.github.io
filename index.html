@@ -3,10 +3,10 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bSQHU20IiFBdM3W23UWsJSMqtQT5oNs/vAMeIHvNxGs=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-27XQ4NYJ1paY1NEfBsDasxrz8imUQOVRb69VRtF+8rE=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Penilaian Ujian Syair</title>
+<title>Sistem Informasi Guang Ming</title>
 <style>
 :root{
   --merah:#a3191f; --merah2:#c8282f; --emas:#e8a91c; --hijau:#2f8f4e;
@@ -59,8 +59,14 @@ nav.side a:hover{background:#faf5ef}
 nav.side a:hover .ikw{color:var(--teks)}
 nav.side a.on{background:#fbe9e9;color:var(--merah);font-weight:600}
 nav.side a.on .ikw{color:var(--merah)}
-nav.side .grp{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--redup);margin:16px 12px 6px}
-nav.side .grp:first-child{margin-top:8px}
+nav.side .grp{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;font:inherit;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--redup);margin:12px 0 4px;padding:6px 12px;border-radius:6px;cursor:pointer;text-align:left}
+nav.side .grp:hover{background:#faf5ef;color:var(--teks)}
+nav.side .ngrp:first-child .grp{margin-top:4px}
+nav.side .grp .panah{font-size:12px;transition:transform .15s}
+nav.side .ngrp.tutup .panah{transform:rotate(-90deg)}
+nav.side .ngrp.tutup .nisi{display:none}
+.topbar .jdl{min-width:0}
+.topbar .judul{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav.side .sep{border-top:1px solid var(--garis);margin:12px 4px 8px}
 nav.side a.keluar{color:#9b1c1c}
 nav.side a.keluar .ikw{color:#9b1c1c}
@@ -112,14 +118,31 @@ table.t td.num,table.t th.num{text-align:center}
 table.t td.act{white-space:nowrap;text-align:right}
 
 /* login */
-.loginwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#a3191f 0%,#7b1217 45%,#f6f4f0 45%)}
-.loginbox{background:#fff;border-radius:14px;padding:28px;width:100%;max-width:380px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.loginwrap{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(circle at 12% 0%,rgba(163,25,31,.09),transparent 42%),radial-gradient(circle at 100% 100%,rgba(232,169,28,.10),transparent 38%),var(--bg)}
+.loginbox{background:#fff;border:1px solid #ece7df;border-radius:20px;padding:32px 28px 22px;width:100%;max-width:400px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 14px 36px rgba(16,24,40,.08)}
+.loginhead{text-align:center;margin-bottom:22px}
+.loginmono{width:56px;height:56px;margin:0 auto 12px;border-radius:16px;background:var(--merah);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;letter-spacing:.5px}
+.loginsub{color:var(--redup);font-size:14px;margin:0}
+.loginbox label.f{margin-bottom:14px}
+.loginbox label.f>span{font-size:13px;font-weight:600;color:#3f4650;margin-bottom:6px}
+.loginbox input[type=text],.loginbox input[type=password]{height:46px;border-radius:10px;font-size:16px;padding:0 14px;background:#fbfaf8}
+.loginbox input.kodein{font-size:24px}
+.pwbox{position:relative}
+.pwbox input{padding-right:96px!important}
+.pwlihat{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--merah);font:inherit;font-size:13px;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer}
+.pwlihat:hover{background:#fbe9e9}
+.loginbox .btn.primary.besar{width:100%;justify-content:center;height:48px;border-radius:12px;font-size:16px;font-weight:600}
+.loginkaki{text-align:center;color:var(--redup);font-size:12px;margin:20px 0 0}
+@media (max-width:480px){
+  .loginwrap{align-items:flex-start;padding:0;background:#fff}
+  .loginbox{border:0;border-radius:0;box-shadow:none;max-width:none;min-height:100vh;min-height:100dvh;padding:56px 22px 24px}
+}
 .kodecad{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;font-family:ui-monospace,Consolas,monospace;font-size:20px;letter-spacing:2px;padding:12px 16px;background:#fff7e0;border:1px dashed #e8a91c;border-radius:8px;user-select:all}
 ol.langkah{padding-left:20px;margin:8px 0}ol.langkah>li{margin-bottom:14px}
 .kunci{font-family:ui-monospace,Consolas,monospace;font-size:17px;letter-spacing:1px;padding:8px 10px;background:#f6f3ee;border-radius:6px;user-select:all;word-break:break-all;margin:6px 0}
 input.kodein{font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-monospace,Consolas,monospace}
-.loginbox .logo{width:72px;height:72px;margin:0 auto 10px;display:block;object-fit:contain}
-.loginbox h1{font-size:19px;text-align:center}
+.loginbox .logo{width:64px;height:64px;margin:0 auto 12px;display:block;object-fit:contain}
+.loginbox h1{font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:center;margin:0 0 4px}
 .pwmeter{height:6px;border-radius:4px;background:#eee;overflow:hidden;margin-top:6px}
 .pwmeter i{display:block;height:100%;width:0;transition:width .2s}
 .rules{font-size:13px;margin:6px 0 0;padding-left:18px}
@@ -172,6 +195,7 @@ input.kodein{font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-
 @media (max-width:600px){
   .topbar{padding:8px 10px}
   .topbar .sub{display:none}
+  .topbar .judul{font-size:14px}
   .topbar .uinfo div:first-child{font-size:13px!important;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lembar-head{position:static}
   .lh-row{display:grid!important;grid-template-columns:auto 1fr auto auto;gap:6px}
@@ -312,7 +336,7 @@ select.rselkecil{max-width:150px;font-size:13px}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.18.0';
+var APP_VERSION = '1.18.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -896,11 +920,14 @@ function sedangMenilai(x){ return x.ubahDetik !== null && x.ubahDetik <= 300; }
    ===================================================================== */
 function viewLogin(pesan){
   var app = clear($('app'));
-  var u = h('input', { type:'text', autocomplete:'username', autocapitalize:'none', placeholder:'username' });
-  var p = h('input', { type:'password', autocomplete:'current-password', placeholder:'password' });
-  var show = h('input', { type:'checkbox', onchange: function(){ p.type = show.checked ? 'text' : 'password'; } });
-  var msg = h('div', { class:'small', style:{ color:'#9b1c1c', minHeight:'20px', whiteSpace:'pre-line', marginBottom:'8px' } }, pesan || '');
-  var btn = h('button', { class:'btn primary', type:'submit', style:{ width:'100%', justifyContent:'center', padding:'10px' } }, 'Masuk');
+  var u = h('input', { type:'text', autocomplete:'username', autocapitalize:'none', spellcheck:'false', placeholder:'Nama pengguna' });
+  var p = h('input', { type:'password', autocomplete:'current-password', placeholder:'Password' });
+  var lihat = h('button', { type:'button', class:'pwlihat', 'aria-pressed':'false', 'aria-label':'Tampilkan password', onclick: function(){
+      var buka = p.getAttribute('type') === 'password'; p.setAttribute('type', buka ? 'text' : 'password');
+      lihat.textContent = buka ? 'Sembunyikan' : 'Lihat'; lihat.setAttribute('aria-pressed', buka ? 'true' : 'false');
+      lihat.setAttribute('aria-label', buka ? 'Sembunyikan password' : 'Tampilkan password'); p.focus(); } }, 'Lihat');
+  var msg = h('div', { class:'small', role:'alert', style:{ color:'#9b1c1c', minHeight:'20px', whiteSpace:'pre-line', marginBottom:'8px' } }, pesan || '');
+  var btn = h('button', { class:'btn primary besar', type:'submit' }, 'Masuk');
   var tertunda = antreDiPerangkat();
   var form = h('form', { onsubmit: async function(e){
       e.preventDefault(); msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
@@ -914,17 +941,22 @@ function viewLogin(pesan){
       } catch (err) { msg.textContent = err.message; }
       finally { btn.disabled = false; btn.textContent = 'Masuk'; }
     } },
-    field('Username', u), field('Password', p),
-    h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, show, 'Tampilkan password'),
+    field('Username', u), field('Password', h('div', { class:'pwbox' }, p, lihat)),
     msg, btn);
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox' },
-    S.images && S.images.logo ? h('img', { class:'logo', src:S.images.logo, alt:'' }) : null,
-    h('h1', null, 'Penilaian Ujian Syair'),
-    h('p', { class:'muted small', style:{ textAlign:'center', marginTop:'-4px' } }, 'Syair Bahasa Mandarin & Bahasa Inggris'),
+    kepalaLogin('Sistem Informasi Guang Ming', 'Masuk dengan akun sekolah Anda'),
     tertunda.length ? h('div', { class:'note small mb' }, '⚠ Ada nilai yang belum terkirim ke server di perangkat ini: ' +
       tertunda.map(function(x){ return x.u + ' (' + x.n + ' nilai)'; }).join(', ') + '. Login dengan akun tersebut di perangkat ini agar nilainya otomatis terkirim.') : null,
-    form)));
+    form,
+    h('p', { class:'loginkaki' }, 'Guang Ming School · v' + APP_VERSION))));
   setTimeout(function(){ u.focus(); }, 50);
+}
+/** Kepala layar login: logo sekolah (atau huruf GM bila logo belum tersimpan di perangkat), judul, keterangan. */
+function kepalaLogin(judul, sub){
+  return h('div', { class:'loginhead' },
+    S.images && S.images.logo ? h('img', { class:'logo', src:S.images.logo, alt:'Logo Guang Ming School' }) : h('div', { class:'loginmono', 'aria-hidden':'true' }, 'GM'),
+    h('h1', null, judul),
+    sub ? h('p', { class:'loginsub' }, sub) : null);
 }
 
 /** Setelah password (dan Kode HP bila perlu) benar. */
@@ -943,7 +975,7 @@ function viewKode(uname, d, pw){
   var k = h('input', { type:'text', class:'kodein', inputmode: d.cadangan ? 'text' : 'numeric', autocomplete:'one-time-code', autocapitalize:'none', maxlength:'12', placeholder:'6 angka' });
   var ingat = h('input', { type:'checkbox', checked:true });
   var msg = h('div', { class:'small', style:{ color:'#9b1c1c', minHeight:'20px', whiteSpace:'pre-line' } });
-  var btn = h('button', { class:'btn primary', type:'submit', style:{ width:'100%', justifyContent:'center', padding:'10px' } }, 'Masuk');
+  var btn = h('button', { class:'btn primary besar', type:'submit' }, 'Masuk');
   var form = h('form', { onsubmit: async function(e){
       e.preventDefault(); if (btn.disabled) return;
       msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
@@ -966,8 +998,7 @@ function viewKode(uname, d, pw){
     h('p', { class:'small' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); viewLogin(); } }, '← Kembali')));
   k.addEventListener('input', function(){ if (/^\d{6}$/.test(k.value.replace(/\s+/g, '')) && !btn.disabled && form.requestSubmit) form.requestSubmit(); });
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox' },
-    S.images && S.images.logo ? h('img', { class:'logo', src:S.images.logo, alt:'' }) : null,
-    h('h1', null, 'Masukkan Kode HP'), form)));
+    kepalaLogin('Masukkan Kode HP', 'Sistem Informasi Guang Ming'), form)));
   setTimeout(function(){ k.focus(); }, 50);
 }
 
@@ -2575,26 +2606,28 @@ function ikon(nama, ukuran){
   (IKON[nama] || []).forEach(function(e){ var el = document.createElementNS(NS, e[0]); Object.keys(e[1]).forEach(function(k){ el.setAttribute(k, e[1][k]); }); svg.appendChild(el); });
   return svg;
 }
+// Menu samping dikelompokkan per modul (grp). Modul baru cukup ditambah sebagai baris dengan grp baru;
+// urutan baris = urutan di menu. grp kosong = tanpa judul kelompok (Akun Saya di bagian bawah).
 var PAGES = [
-  { id:'penilaian', label:'Penilaian', ico:'penilaian', grp:'Ujian', render: pagePenilaian },
-  { id:'rekap', label:'Rekap Nilai', ico:'rekap', grp:'Ujian', render: pageRekap },
-  { id:'rapor', label:'Cetak Rapor', ico:'rapor', grp:'Ujian', render: pageRapor },
-  { id:'sertifikat', label:'Cetak Sertifikat', ico:'sertifikat', grp:'Ujian', render: pageSertifikat },
-  { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Master', admin:true, render: pageSiswa },
-  { id:'detail', label:'Detail Syair', ico:'detail', grp:'Data Master', admin:true, render: pageDetail },
-  { id:'predikat', label:'Pengaturan Predikat', ico:'predikat', grp:'Data Master', admin:true, render: pagePredikat },
-  { id:'periode', label:'Tahun Ajaran', ico:'periode', grp:'Data Master', admin:true, render: pagePeriode },
-  { id:'pengguna', label:'Pengguna', ico:'pengguna', grp:'Sistem', admin:true, render: pagePengguna },
-  { id:'pengaturan', label:'Pengaturan Rapor', ico:'pengaturan', grp:'Sistem', admin:true, render: pagePengaturan },
-  { id:'pengaturanSert', label:'Pengaturan Sertifikat', ico:'sertifikat', grp:'Sistem', admin:true, render: pagePengaturanSertifikat },
-  { id:'backup', label:'Backup & Pulihkan', ico:'backup', grp:'Sistem', admin:true, render: pageBackup },
-  { id:'log', label:'Riwayat Aktivitas', ico:'log', grp:'Sistem', admin:true, render: pageLog },
   { id:'raporBeranda', label:'Beranda Rapor', ico:'beranda', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporBeranda },
   { id:'raporNilai', label:'Input Nilai', ico:'nilai', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporNilai },
   { id:'raporWali', label:'Wali Kelas', ico:'wali', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporWali },
   { id:'raporCetak', label:'Cetak Rapor SD', ico:'cetakSd', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporCetak },
   { id:'raporAtur', label:'Pengaturan Rapor SD', ico:'pengaturan', grp:'Nilai & Rapor SD', admin:true, render: pageRaporAtur },
-  { id:'akun', label:'Akun Saya', ico:'akun', grp:'Akun', render: pageAkun }
+  { id:'penilaian', label:'Penilaian', ico:'penilaian', grp:'Ujian Syair', render: pagePenilaian },
+  { id:'rekap', label:'Rekap Nilai', ico:'rekap', grp:'Ujian Syair', render: pageRekap },
+  { id:'rapor', label:'Cetak Rapor Syair', ico:'rapor', grp:'Ujian Syair', render: pageRapor },
+  { id:'sertifikat', label:'Cetak Sertifikat', ico:'sertifikat', grp:'Ujian Syair', render: pageSertifikat },
+  { id:'detail', label:'Detail Syair', ico:'detail', grp:'Ujian Syair', admin:true, render: pageDetail },
+  { id:'predikat', label:'Pengaturan Predikat', ico:'predikat', grp:'Ujian Syair', admin:true, render: pagePredikat },
+  { id:'pengaturan', label:'Pengaturan Rapor Syair', ico:'pengaturan', grp:'Ujian Syair', admin:true, render: pagePengaturan },
+  { id:'pengaturanSert', label:'Pengaturan Sertifikat', ico:'sertifikat', grp:'Ujian Syair', admin:true, render: pagePengaturanSertifikat },
+  { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Sekolah', admin:true, render: pageSiswa },
+  { id:'periode', label:'Tahun Ajaran', ico:'periode', grp:'Data Sekolah', admin:true, render: pagePeriode },
+  { id:'pengguna', label:'Pengguna', ico:'pengguna', grp:'Sistem', admin:true, render: pagePengguna },
+  { id:'backup', label:'Backup & Pulihkan', ico:'backup', grp:'Sistem', admin:true, render: pageBackup },
+  { id:'log', label:'Riwayat Aktivitas', ico:'log', grp:'Sistem', admin:true, render: pageLog },
+  { id:'akun', label:'Akun Saya', ico:'akun', grp:'', render: pageAkun }
 ];
 
 /** Membuka aplikasi dengan SATU permintaan ke server (data awal + logo + paket penilaian). */
@@ -2689,12 +2722,17 @@ function renderShell(){
   var app = clear($('app'));
   var nav = h('nav', { class:'side', id:'nav' });
   var grp = '';
+  var wadah = nav, tutup = navTutup();
   PAGES.forEach(function(p){
     if (!bolehHalaman(p)) return;
-    if (p.grp !== grp) { grp = p.grp; nav.appendChild(h('div', { class:'grp' }, grp)); }
-    nav.appendChild(h('a', { id:'nav-' + p.id, onclick: function(){ go(p.id); nav.classList.remove('open'); } }, h('span', { class:'ikw' }, ikon(p.ico)), h('span', null, p.label)));
+    if (p.grp !== grp) {
+      grp = p.grp;
+      if (!grp) { nav.appendChild(h('div', { class:'sep' })); wadah = nav; }
+      else wadah = navKelompok(nav, grp, tutup.indexOf(grp) >= 0);
+    }
+    wadah.appendChild(h('a', { id:'nav-' + p.id, onclick: function(){ go(p.id); nav.classList.remove('open'); } }, h('span', { class:'ikw' }, ikon(p.ico)), h('span', null, p.label)));
   });
-  nav.appendChild(h('div', { class:'sep' }));
+  if (grp) nav.appendChild(h('div', { class:'sep' }));
   nav.appendChild(h('a', { class:'keluar', onclick: function(){ nav.classList.remove('open'); logout(); } }, h('span', { class:'ikw' }, ikon('keluar')), h('span', null, 'Keluar')));
   app.appendChild(h('div', { class:'topbar' },
     h('button', { class:'btn icon', id:'menuBtn', title:'Menu', onclick: function(){
@@ -2702,7 +2740,7 @@ function renderShell(){
       var tb = document.querySelector('.topbar'); if (tb) nav.style.top = tb.getBoundingClientRect().bottom + 'px';
       nav.classList.toggle('open'); } }, ikon('menu', 20)),
     h('img', { id:'logoTop', src: (S.images && S.images.logo) || null, alt:'', style:{ width:'34px', height:'34px', objectFit:'contain', background:'#fff', borderRadius:'50%', display: S.images && S.images.logo ? '' : 'none' } }),
-    h('div', null, h('div', { class:'judul' }, 'Ujian Syair'), h('div', { class:'sub' }, S.boot.periodeAktifId ? 'Aktif: ' + periodeLabel(S.boot.periodeAktifId) : 'Belum ada periode aktif')),
+    h('div', { class:'jdl' }, h('div', { class:'judul' }, 'Sistem Informasi Guang Ming'), h('div', { class:'sub' }, S.boot.periodeAktifId ? 'Tahun ajaran aktif: ' + periodeLabel(S.boot.periodeAktifId) : 'Belum ada tahun ajaran aktif')),
     h('div', { class:'spacer' }),
     h('button', { id:'netBar', class:'netbar cek', type:'button', onclick: function(){ NET.lihat(); } }, h('span', { class:'dot' }), h('span', { class:'lbl' }, 'Memeriksa jaringan…')),
     h('button', { id:'antreBar', class:'antrebar', type:'button', style:{ display:'none' } }),
@@ -2711,16 +2749,29 @@ function renderShell(){
   ANTRE.render(); NET.mulaiPantau();
 }
 
+/** Kelompok menu yang bisa dibuka/tutup; pilihan tutup disimpan di perangkat. */
+function navTutup(){ try { var x = JSON.parse(localStorage.getItem('navTutup') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+function navKelompok(nav, nama, tertutup){
+  var isi = h('div', { class:'nisi' });
+  var kp = h('div', { class:'ngrp' + (tertutup ? ' tutup' : ''), 'data-grp': nama });
+  var tb = h('button', { type:'button', class:'grp', 'aria-expanded': tertutup ? 'false' : 'true', onclick: function(){
+      var jadiTutup = !kp.classList.contains('tutup'); kp.classList.toggle('tutup', jadiTutup); tb.setAttribute('aria-expanded', jadiTutup ? 'false' : 'true');
+      var t = navTutup().filter(function(x){ return x !== nama; }); if (jadiTutup) t.push(nama);
+      try { localStorage.setItem('navTutup', JSON.stringify(t)); } catch (e) {} } },
+    h('span', null, nama), h('span', { class:'panah', 'aria-hidden':'true' }, '▾'));
+  kp.appendChild(tb); kp.appendChild(isi); nav.appendChild(kp);
+  return isi;
+}
 /** Halaman Admin hanya untuk Admin; halaman Nilai & Rapor SD hanya untuk Admin dan akun yang punya tugas rapor. */
 function bolehHalaman(p){ return (!p.admin || isAdmin()) && (!p.rapor || isAdmin() || !!(S.boot && S.boot.rapor)); }
 async function go(id, arg){
   if (typeof RN !== 'undefined' && RN.tertunda()) RN.kirim();
-  var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES[0];
+  var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'penilaian'; })[0];
   hadirStop(p.id !== 'penilaian');
   ANTRE.lembar = null;
   S.page = p.id; store('page', p.id);
   document.querySelectorAll('nav.side a').forEach(function(a){ a.classList.remove('on'); });
-  var a = $('nav-' + p.id); if (a) a.classList.add('on');
+  var a = $('nav-' + p.id); if (a) { a.classList.add('on'); var kg = a.closest && a.closest('.ngrp'); if (kg && kg.classList.contains('tutup')) { kg.classList.remove('tutup'); var kb = kg.querySelector('button.grp'); if (kb) kb.setAttribute('aria-expanded', 'true'); } }
   var main = clear($('main'));
   try { await p.render(main, arg); } catch (e) { main.appendChild(h('div', { class:'card note' }, e.message)); }
   window.scrollTo(0, 0);
@@ -4418,7 +4469,7 @@ async function pagePengguna(main){
    HALAMAN: PENGATURAN RAPOR (admin)
    ===================================================================== */
 async function pagePengaturan(main){
-  main.appendChild(h('h2', null, 'Pengaturan Rapor'));
+  main.appendChild(h('h2', null, 'Pengaturan Rapor Syair'));
   try { S.images = await api('getImages'); } catch (e) {}
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
