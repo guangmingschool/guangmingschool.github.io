@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gB5MtSIaqdk7ircp4iaJMv5pta77q7Y9LI0qGAXBCrk=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YcMhFrErQ4AbtpuQ9BDnt4jsj7ghkaVhiFTo5vtlEfQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -414,7 +414,7 @@ input.rn.beda{border-color:#d97706;background:#fffbeb}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.20.7';
+var APP_VERSION = '1.20.8';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -3951,7 +3951,9 @@ async function rKejadian(box, kelas){
   var D = await api('raporKejadian', { kelas: kelas }, { pesan:'Memuat catatan…' });
   var bisa = D.bisaUbah, saring = store('rkSiswa_' + kelas) || '';
   var nama = {}; D.siswa.forEach(function(s){ nama[s.id] = s.nama; });
-  box.appendChild(h('p', { class:'small muted mb' }, 'Catat kejadian atau hal penting yang perlu diketahui orang tua. Catatan ini TIDAK dicetak di rapor; muncul di panel "Bagi rapor" saat bertemu orang tua. Guru mapel juga bisa melaporkan kejadian; laporannya muncul di sini untuk Anda tindak lanjuti.'));
+  // v1.20.8: Admin yang bukan wali kelas ini membaca kalimat untuk admin, bukan untuk wali.
+  var waliSendiri = (RS.boot.tugas || []).concat(RS.boot.semuaTugas || []).some(function(t){ return t.peran === 'wali' && t.kelas === kelas && (!t.userId || (S.user && t.userId === S.user.id)); });
+  box.appendChild(h('p', { class:'small muted mb' }, 'Catat kejadian atau hal penting yang perlu diketahui orang tua. Catatan ini TIDAK dicetak di rapor; muncul di panel "Bagi rapor" saat bertemu orang tua. Guru mapel juga bisa melaporkan kejadian; ' + (isAdmin() && !waliSendiri ? 'laporannya muncul di sini dan ditindaklanjuti wali kelas.' : 'laporannya muncul di sini untuk Anda tindak lanjuti.')));
   var info = h('div');
   box.appendChild(info);
   var daftar = h('div');
@@ -5202,7 +5204,7 @@ async function unduhZipRapor(opt){
 /* =====================================================================
    HALAMAN: CETAK SERTIFIKAT (semua hak akses)
    ===================================================================== */
-/** "Jakarta, 11 Desember 2025" (Mandarin) / "Jakarta, 10 December, 2025" (Inggris) — seperti contoh. */
+/** "Jakarta, 11 Desember 2026" (Mandarin) / "Jakarta, 10 December, 2026" (Inggris) — seperti contoh. */
 function tanggalSertifikat(bahasa, periode, setUji){
   var set = setUji || (S.boot && S.boot.settings) || {};
   var iso = (bahasa === 'Mandarin' ? set.sertTanggalMandarin : set.sertTanggalInggris) || (periode && periode.tanggalRapor) || '';
@@ -5524,7 +5526,7 @@ async function pagePengaturanSertifikat(main){
       h('div', { class:'note mb' }, h('b', null, 'Ukuran: A4 tegak (210 × 297 mm). '), 'Saat mencetak pilih kertas A4 dan margin "Tidak ada / None". Unduhan ZIP juga berupa PDF A4.'),
       h('h3', null, 'Tanggal & Kota'),
       field('Kota', kota), field('Tanggal sertifikat Mandarin', tgl.Mandarin), field('Tanggal sertifikat Inggris', tgl.Inggris),
-      h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor syair semester (Pengaturan Rapor Syair). Contoh hasil: "Jakarta, 11 Desember 2025" dan "Jakarta, 10 December, 2025".'),
+      h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor syair semester (Pengaturan Rapor Syair). Contoh hasil: "Jakarta, 11 Desember ' + new Date().getFullYear() + '" dan "Jakarta, 10 December, ' + new Date().getFullYear() + '".'),
       h('h3', { class:'mt' }, 'Warna Predikat'), tabelBox,
       h('button', { class:'btn primary', style:{ marginTop:'12px' }, onclick: sibuk(async function(){
         S.boot.settings = await api('saveSettings', current(), { pesan:'Menyimpan…' });
