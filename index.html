@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IN9TWYaViDhlyL7ceZzTbMzzdHG/xvGDGUvRmFQe2yw=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VwR3jo8NCAehEfXm14MM4pSdxdo2aDaoNmCJOP/vBvY=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -378,6 +378,9 @@ td.rhna{font-weight:700}
 .rhtabel th .rhjd:hover,.rhtabel th .rhjd:focus{background:#f3f4f6}
 .rhtabel th .rhjdl{font-size:11px;font-weight:normal;max-width:90px;white-space:normal;line-height:1.2;margin-top:2px}
 .rhtabel th .rhjdk{font-size:11px;font-weight:normal;color:#9ca3af}
+.rhtabel th .rhlbtn{display:block;margin:2px auto 0;padding:3px 6px;min-height:24px;border:1px dashed transparent;border-radius:6px;background:none;font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none;max-width:100%}
+.rhtabel th .rhjdk.rhlbtn{font-size:11px;font-weight:normal;color:#2563eb;border-color:#bfdbfe}
+.rhtabel th .rhlbtn:hover,.rhtabel th .rhlbtn:focus-visible{background:#eff6ff;border-color:#93c5fd}
 .rhtabel th button.badge{border:0;cursor:pointer;font:inherit;font-size:10px;padding:0 4px}
 .rhitung{font-size:11px;color:#6b7280;white-space:nowrap}
 .rbeda{color:#b45309;font-weight:600}
@@ -411,7 +414,7 @@ input.rn.beda{border-color:#d97706;background:#fffbeb}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.20.5';
+var APP_VERSION = '1.20.6';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1178,6 +1181,7 @@ function tampilKodeCadangan(wadah, kode, onDone){
 /** Kalimat ringkas akses login pengguna (v1.20.0). */
 function teksMasaLogin(a){
   if (!a) return '';
+  if (a.mode === 'tutup' && a.dikecualikan) return 'Login untuk Guru dan Admin Sekolah saat ini ditutup oleh Admin Website, tetapi akun Anda dikecualikan sehingga tetap bisa login.';
   return a.mode === 'tutup' ? 'Login untuk Guru dan Admin Sekolah saat ini ditutup oleh Admin Website.' : 'Login untuk Guru dan Admin Sekolah saat ini dibuka.';
 }
 
@@ -2201,7 +2205,7 @@ function kartuRingkasAdmin(B){
   var r = B.ringkas; if (!r) return null;
   return h('div', { class:'card mb' }, judulKartu('Ringkasan untuk Admin Website'),
     h('div', { class:'row' },
-      h('span', { class:'badge ' + (r.akses.terbuka ? 'ok' : 'warn') }, 'Akses login pengguna: ' + r.akses.modeLabel),
+      h('span', { class:'badge ' + (r.akses.terbuka ? 'ok' : 'warn') }, 'Akses login pengguna: ' + r.akses.modeLabel + (!r.akses.terbuka && r.akses.jumlahKecuali ? ' (' + r.akses.jumlahKecuali + ' dikecualikan)' : '')),
       h('span', { class:'badge' }, r.akunAktif + ' akun aktif'),
       h('span', { class:'badge ' + (r.belumKodeHP ? 'warn' : 'ok') }, r.belumKodeHP ? r.belumKodeHP + ' akun belum memasang Kode HP' : 'Semua akun sudah memasang Kode HP'),
       h('span', { class:'badge blue' }, r.kelasTerkunci + ' dari ' + r.kelasRapor + ' kelas rapor terkunci')),
@@ -2847,9 +2851,8 @@ var ISIAN_LABEL = [
   ['prestasi1', 'Prestasi 1', 'teks', 120], ['prestasi1Ket', 'Keterangan prestasi 1', 'teks', 120],
   ['prestasi2', 'Prestasi 2', 'teks', 120], ['prestasi2Ket', 'Keterangan prestasi 2', 'teks', 120],
   ['prestasi3', 'Prestasi 3', 'teks', 120], ['prestasi3Ket', 'Keterangan prestasi 3', 'teks', 120],
-  ['sakit', 'Sakit (hari)', 'angka'], ['izin', 'Izin (hari)', 'angka'], ['alpa', 'Tanpa keterangan (hari)', 'angka'],
-  ['catatan', 'Catatan wali kelas (tidak dicetak)', 'teks', 800, true]
-];
+  ['sakit', 'Sakit (hari)', 'angka'], ['izin', 'Izin (hari)', 'angka'], ['alpa', 'Tanpa keterangan (hari)', 'angka']
+];   // v1.20.6: kotak "Catatan wali kelas (tidak dicetak)" dihapus; nilai lama 'catatan' tetap tersimpan di DB sebagai arsip
 var ISIAN_TEMPEL = ['sikapSpiritual', 'sikapSosial', 'saran', 'tinggi', 'berat', 'pendengaran', 'penglihatan', 'gigi', 'kesehatanLain', 'sakit', 'izin', 'alpa'];
 
 async function pageRaporWali(main, arg){
@@ -2860,15 +2863,15 @@ async function pageRaporWali(main, arg){
   var kelas = arg && daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : (daftar.indexOf(store('rwKelas')) >= 0 ? store('rwKelas') : daftar[0]);
   store('rwKelas', kelas);
   var tab = (arg && arg.tab) || 'rekap';
+  if (tab === 'kejadian') { go('kejadian', { kelas:kelas, peran:'wali' }); return; }   // v1.20.6: tab lama → menu Catatan Kejadian
   if (daftar.length > 1) main.appendChild(h('div', { class:'toolbar row mb' }, field('Kelas', sel(daftar.map(function(k){ return { value:k, label:'Kelas ' + rRomawi(k) }; }), kelas, function(v){ go('raporWali', { kelas:v, tab:tab }); }))));
   else main.appendChild(h('div', { class:'mb' }, h('b', null, 'Kelas ' + rRomawi(kelas))));
   main.appendChild(rInfoMasa(kelas));
-  main.appendChild(rTabs([['rekap', 'Rekap nilai'], ['isian', 'Sikap, kesehatan, kehadiran'], ['kepribadian', 'Kepribadian'], ['sisipan', 'Rapor sisipan'], ['kejadian', 'Catatan kejadian'], ['bagi', 'Bagi rapor']], tab, function(t){ go('raporWali', { kelas:kelas, tab:t }); }));
+  main.appendChild(rTabs([['rekap', 'Rekap nilai'], ['isian', 'Sikap, kesehatan, kehadiran'], ['kepribadian', 'Kepribadian'], ['sisipan', 'Rapor sisipan'], ['bagi', 'Bagi rapor']], tab, function(t){ go('raporWali', { kelas:kelas, tab:t }); }));
   var box = h('div'); main.appendChild(box);
   if (tab === 'isian') await rIsianWali(box, kelas);
   else if (tab === 'kepribadian') await rKepribadian(box, kelas);
   else if (tab === 'sisipan') await rSisipanWali(box, kelas);
-  else if (tab === 'kejadian') await rKejadian(box, kelas);
   else if (tab === 'bagi') await rBagiRapor(box, kelas);
   else await rRekapWali(box, kelas);
 }
@@ -2962,12 +2965,14 @@ async function rIsianWali(box, kelas){
     form.appendChild(h('div', { class:'row mb' }, h('h3', { class:'grow' }, (idx + 1) + '. ' + s.nama)));
     var grid = h('div', { class:'rform' });
     ISIAN_LABEL.forEach(function(f){
-      var el = f[4] ? h('textarea', { rows: f[0] === 'catatan' ? 2 : 3, maxlength: f[3], disabled: !bisa })
+      var el = f[4] ? h('textarea', { rows: 3, maxlength: f[3], disabled: !bisa })
         : h('input', { type:'text', inputmode: f[2] === 'angka' ? 'decimal' : 'text', maxlength: f[3] || 5, disabled: !bisa });
       el.value = d[f[0]] || ''; inp[f[0]] = el;
       grid.appendChild(h('label', { class:'f' + (f[4] ? ' rlebar' : '') }, h('span', null, f[1]), el));
     });
     form.appendChild(grid);
+    form.appendChild(h('div', { class:'small muted mt' }, 'Yang tercetak di rapor akhir adalah Saran-saran. Catatan tentang siswa (kejadian, hal penting untuk orang tua) ditulis di menu ',
+      h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('kejadian', { kelas:kelas, peran:'wali' }); } }, 'Catatan Kejadian'), '; catatan rapor sisipan diisi di tab Rapor sisipan.'));
     async function simpan(lanjut){
       var data = {};
       ISIAN_LABEL.forEach(function(f){ var v = inp[f[0]].value.trim(); if (v !== (d[f[0]] || '')) data[f[0]] = v; });
@@ -3547,8 +3552,10 @@ async function rHarian(box, kelas, m){
     var no = D.bisaUbah ? h('button', { type:'button', class:'rhjd', title:'Ketuk untuk mengisi atau mengubah label', 'aria-label':'Ubah label ' + c.nama + ' ' + (i + 1), onclick: function(){ ubahLabel(c, i); } }, String(i + 1)) : String(i + 1);
     var tag = bisaTag ? h('button', { type:'button', class:'badge ' + (c.tag[i] === 'PNG' ? 'blue' : 'ok'), title:'Ketuk untuk mengganti ' + c.tag[i] + ' menjadi ' + (c.tag[i] === 'PNG' ? 'KTR' : 'PNG'), 'aria-label':'Ganti tanda ' + c.nama + ' ' + (i + 1),
       onclick: sibuk(function(){ return gantiTag(c, i); }, 'Menyimpan…') }, c.tag[i]) : rTagBadge(c.tag[i]);
-    var lbl = jd ? h('div', { class:'rhjdl' }, jd) : (D.bisaUbah ? h('div', { class:'rhjdk' }, '+ label') : null);
-    if (D.bisaUbah && jd) { lbl.style.cursor = 'pointer'; lbl.addEventListener('click', function(){ ubahLabel(c, i); }); }
+    // v1.20.6: label (terisi maupun "+ label") adalah tombol yang membuka dialog label
+    var lbl = !D.bisaUbah ? (jd ? h('div', { class:'rhjdl' }, jd) : null)
+      : h('button', { type:'button', class: jd ? 'rhjdl rhlbtn' : 'rhjdk rhlbtn', title: jd ? 'Ketuk untuk mengubah label' : 'Ketuk untuk mengisi label',
+          'aria-label': (jd ? 'Ubah' : 'Isi') + ' label ' + c.nama + ' ' + (i + 1), onclick: function(){ ubahLabel(c, i); } }, jd || '+ label');
     return h('th', { class: 'num' + (i === 0 ? ' rhpisah' : ''), title: jd || null }, no, h('br'), tag, lbl);
   }
   function gambar(){
@@ -5082,7 +5089,7 @@ async function pageRapor(main){
   await load();
 }
 
-/** Tanggal rapor per bahasa (Pengaturan Rapor); kosong = tanggal rapor Tahun Ajaran/Semester. */
+/** Tanggal rapor per bahasa (Pengaturan Rapor Syair); kosong = tanggal rapor syair semester (kolom Periode.tanggalRapor). */
 function tanggalRaporBahasa(bahasa, periode, set){
   set = set || {};
   var t = String(set['raporTanggal' + bahasa] || '').trim();
@@ -5514,7 +5521,7 @@ async function pagePengaturanSertifikat(main){
       h('div', { class:'note mb' }, h('b', null, 'Ukuran: A4 tegak (210 × 297 mm). '), 'Saat mencetak pilih kertas A4 dan margin "Tidak ada / None". Unduhan ZIP juga berupa PDF A4.'),
       h('h3', null, 'Tanggal & Kota'),
       field('Kota', kota), field('Tanggal sertifikat Mandarin', tgl.Mandarin), field('Tanggal sertifikat Inggris', tgl.Inggris),
-      h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor Tahun Ajaran/Semester. Contoh hasil: "Jakarta, 11 Desember 2025" dan "Jakarta, 10 December, 2025".'),
+      h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor syair semester (Pengaturan Rapor Syair). Contoh hasil: "Jakarta, 11 Desember 2025" dan "Jakarta, 10 December, 2025".'),
       h('h3', { class:'mt' }, 'Warna Predikat'), tabelBox,
       h('button', { class:'btn primary', style:{ marginTop:'12px' }, onclick: sibuk(async function(){
         S.boot.settings = await api('saveSettings', current(), { pesan:'Menyimpan…' });
@@ -5978,69 +5985,44 @@ async function pagePredikat(main){
    ===================================================================== */
 async function pagePeriode(main){
   main.appendChild(h('h2', null, 'Tahun Ajaran & Semester'));
-  main.appendChild(h('div', { class:'note mb' }, 'Ujian bisa dilaksanakan 2x setiap tahun ajaran (semester 1 & 2). Setiap semester menyimpan tanggal ujian, tanggal rapor, serta nama, jabatan, dan file tanda tangan penanda tangan rapor masing-masing. Hanya SATU periode yang aktif: guru hanya bisa menilai pada periode aktif.'));
+  main.appendChild(h('div', { class:'note mb' }, 'Pengaturan umum sekolah yang berlaku untuk semua bagian: Input Nilai SD, Penilaian Syair, dan nanti PAUD serta SMP. Hanya SATU tahun ajaran & semester yang aktif; data siswa, nilai, rapor, dan ujian syair memakai periode aktif. ',
+    'Tanggal ujian dan penanda tangan rapor syair diatur di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('pengaturan'); } }, 'Pengaturan Rapor Syair'),
+    '; tanggal input nilai dan tanggal rapor SD diatur di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('raporAtur'); } }, 'Pengaturan Rapor SD'), '.'));
   var box = h('div'); main.appendChild(box);
-  async function draw(){
+  function draw(){
     clear(box);
-    var imgs = {};
-    try { imgs = await api('getImages', {}, { silent:true }); } catch (e) {}
-    box.appendChild(h('div', { class:'mb' }, h('button', { class:'btn primary', onclick: function(){ form(null, imgs); } }, '+ Tambah Periode')));
-    if (!S.boot.periode.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada periode.')); return; }
+    box.appendChild(h('div', { class:'mb' }, h('button', { class:'btn primary', onclick: function(){ form(null); } }, '+ Tambah Tahun Ajaran')));
+    if (!S.boot.periode.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada tahun ajaran.')); return; }
     var tbody = h('tbody');
     S.boot.periode.forEach(function(p){
-      var ttd = imgs['ttd:' + p.id];
       tbody.appendChild(h('tr', null,
-        h('td', null, h('b', null, p.tahunAjaran), h('div', { class:'small muted' }, 'Semester ' + p.semester)),
-        h('td', { class:'small' }, fmtUjian(p) || h('span', { class:'muted' }, '-')),
-        h('td', { class:'small' }, p.tanggalRapor ? fmtTanggal(p.tanggalRapor) : h('span', { class:'muted' }, '-')),
-        h('td', { class:'small' }, p.namaTtd ? h('div', null, h('b', null, p.namaTtd), h('div', { class:'muted' }, p.jabatanTtd || '')) : h('span', { class:'muted' }, 'pakai default'),
-          ttd ? h('img', { src: ttd, style:{ height:'34px', marginTop:'2px' } }) : h('div', { class:'muted' }, p.namaTtd ? '(belum ada file TTD → pakai default)' : '')),
+        h('td', null, h('b', null, p.tahunAjaran)),
+        h('td', null, 'Semester ' + p.semester),
         h('td', null, p.aktif ? h('span', { class:'badge ok' }, '● Aktif') : h('button', { class:'btn sm', onclick: async function(){
-          if (!await confirmBox('Jadikan ' + p.label + ' sebagai periode aktif?')) return;
+          if (!await confirmBox('Jadikan ' + p.label + ' sebagai periode aktif?\nBerlaku untuk semua bagian: data siswa, nilai dan rapor SD, serta ujian syair.')) return;
           S.boot.periode = await api('setPeriodeAktif', { id: p.id }); S.boot.periodeAktifId = p.id; renderShell(); go('periode'); } }, 'Jadikan aktif')),
-        h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ form(p, imgs); } }, 'Ubah'), ' ',
+        h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ form(p); } }, 'Ubah'), ' ',
           h('button', { class:'btn sm danger', onclick: async function(){
             if (!await confirmBox('Hapus periode ' + p.label + '?', 'Hapus', true)) return;
             S.boot.periode = await api('deletePeriode', { id: p.id }); refreshAktif(); draw(); } }, 'Hapus'))));
     });
-    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran'), h('th', null, 'Tanggal Ujian'), h('th', null, 'Tanggal Rapor'), h('th', null, 'Penanda Tangan Rapor'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
+    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran'), h('th', null, 'Semester'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
   }
   function refreshAktif(){ var a = S.boot.periode.filter(function(p){ return p.aktif; })[0]; S.boot.periodeAktifId = a ? a.id : ''; }
-  async function form(p, imgs){
+  async function form(p){
     var y = new Date().getFullYear(), m = new Date().getMonth();
     var defTa = m >= 6 ? y + '/' + (y + 1) : (y - 1) + '/' + y;
     var ta = h('input', { type:'text', value: p ? p.tahunAjaran : defTa, placeholder:'2025/2026' });
     var sem = sel([{ value:'1', label:'Semester 1' }, { value:'2', label:'Semester 2' }], p ? p.semester : (m >= 6 ? '1' : '2'));
-    var um = h('input', { type:'date', value: p ? p.ujianMulai : '' }), us = h('input', { type:'date', value: p ? p.ujianSelesai : '' });
-    var tgl = h('input', { type:'date', value: p ? p.tanggalRapor : '' });
-    var nt = h('input', { type:'text', value: p ? p.namaTtd : '', placeholder: S.boot.settings.namaTtd });
-    var jt = h('input', { type:'text', value: p ? p.jabatanTtd : '', placeholder: S.boot.settings.jabatanTtd });
-    var ttdUrl = p && imgs['ttd:' + p.id] ? imgs['ttd:' + p.id] : '';
-    var ttdAwal = ttdUrl;
-    var prev = h('div', { style:{ minHeight:'60px', border:'1px dashed #ccc', borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', padding:'4px', background:'#fff' } });
-    function drawPrev(){ clear(prev); if (ttdUrl) prev.appendChild(h('img', { src: ttdUrl, style:{ maxHeight:'70px', maxWidth:'220px' } })); else prev.appendChild(h('span', { class:'muted small' }, 'Belum ada — rapor memakai tanda tangan default')); }
-    drawPrev();
-    await modal(p ? 'Ubah ' + p.label : 'Tambah Periode', h('div', null,
+    await modal(p ? 'Ubah ' + p.label : 'Tambah Tahun Ajaran', h('div', null,
       h('div', { class:'row' }, h('div', { class:'grow' }, field('Tahun ajaran', ta)), h('div', { class:'grow' }, field('Semester', sem))),
-      h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us))),
-      h('div', { class:'small muted mb' }, 'Tanggal ujian tampil di Beranda. Siapa yang bisa login diatur di menu Pengguna (Akses login pengguna).'),
-      field('Tanggal yang dicetak di rapor', tgl),
-      h('h3', { class:'mt' }, 'Penanda tangan rapor semester ini'),
-      h('div', { class:'small muted mb' }, 'Kosongkan bila sama dengan default di Pengaturan Rapor.'),
-      field('Nama', nt), field('Jabatan', jt),
-      h('div', { class:'small muted', style:{ marginBottom:'4px' } }, 'File tanda tangan (PNG transparan lebih bagus)'), prev,
-      h('div', { class:'row', style:{ marginTop:'6px' } },
-        h('button', { class:'btn sm', type:'button', onclick: async function(){ var f = await pilihFile('image/png,image/jpeg'); if (!f) return; ttdUrl = await kecilkanGambar(f, 700); drawPrev(); } }, 'Pilih file…'),
-        h('button', { class:'btn sm danger', type:'button', onclick: function(){ ttdUrl = ''; drawPrev(); } }, 'Hapus'))), [
+      h('div', { class:'small muted' }, 'Tanggal ujian dan penanda tangan rapor syair diatur di Pengaturan Rapor Syair. Tanggal input nilai dan tanggal rapor SD diatur di Pengaturan Rapor SD.')), [
       { label:'Batal', value:null },
       { label:'Simpan', cls:'primary', action: async function(){
-        S.boot.periode = await api('savePeriode', { id: p ? p.id : '', tahunAjaran: ta.value.trim(), semester: sem.value, tanggalRapor: tgl.value,
-          ujianMulai: um.value, ujianSelesai: us.value, namaTtd: nt.value, jabatanTtd: jt.value });
-        var baru = S.boot.periode.filter(function(x){ return x.tahunAjaran === ta.value.trim() && x.semester === sem.value; })[0];
-        if (baru && ttdUrl !== ttdAwal) await api('saveImage', { key: 'ttd:' + baru.id, dataUrl: ttdUrl });
-        refreshAktif(); renderShell(); go('periode'); toast('Periode tersimpan.'); } }]);
+        S.boot.periode = await api('savePeriode', { id: p ? p.id : '', tahunAjaran: ta.value.trim(), semester: sem.value });
+        refreshAktif(); renderShell(); go('periode'); toast('Tahun ajaran tersimpan.'); } }]);
   }
-  await draw();
+  draw();
 }
 
 /* =====================================================================
@@ -6062,8 +6044,10 @@ async function pagePengguna(main){
       async function(v){ try { gambarAkses(await api('aturAksesPenguji', { mode: v }, { pesan:'Menyimpan…' })); toast('Tersimpan.'); } catch (e) { toast(e.message, true); gambarAkses(info); } });
     aksesBox.appendChild(h('div', { class:'row' }, h('div', { style:{ minWidth:'200px' } }, pilih),
       h('span', { class:'badge ' + (info.terbuka ? 'ok' : 'warn') }, info.terbuka ? 'Guru dan Admin Sekolah BISA login' : 'Guru dan Admin Sekolah TIDAK bisa login')));
+    var jk = Number(info.jumlahKecuali || 0);
     aksesBox.appendChild(h('p', { class:'small muted', style:{ marginBottom:0 } }, 'Berlaku untuk Guru dan Admin Sekolah. Admin Website selalu bisa login.' +
-      (info.terbuka ? '' : ' Guru dan Admin Sekolah yang sedang login otomatis keluar.')));
+      (info.terbuka ? '' : ' Guru dan Admin Sekolah yang sedang login otomatis keluar, kecuali akun yang dikecualikan.') +
+      (jk ? ' ' + jk + ' akun dikecualikan: tetap boleh login saat akses ditutup (bertanda "Dikecualikan" di tabel).' : ' Untuk mengecualikan akun tertentu, klik Ubah pada akun itu lalu centang "Tetap boleh login saat akses ditutup".')));
   }
   function draw(){
     clear(box);
@@ -6076,6 +6060,7 @@ async function pagePengguna(main){
         h('td', null, u.username), h('td', null, labelPeran(u)), h('td', { class:'small' }, u.tugas || ''),
         h('td', null, u.status === 'aktif' ? h('span', { class:'badge ok' }, 'Aktif') : h('span', { class:'badge red' }, 'Diblokir'),
           u.terkunci ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Terkunci') : null,
+          u.kecualiAkses ? h('span', { class:'badge blue', style:{ marginLeft:'4px' }, title:'Tetap boleh login saat Akses login pengguna ditutup' }, 'Dikecualikan') : null,
           u.mustChange && !u.pwAwalKedaluwarsa ? h('span', { class:'badge', style:{ marginLeft:'4px' } }, 'Belum ganti password' + (u.pwAwalSampai ? ' (berlaku s/d ' + fmtTanggal(u.pwAwalSampai) + ')' : '')) : null,
           u.pwAwalKedaluwarsa ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Password sementara kedaluwarsa — reset') : null),
         h('td', null, u.kodeHP ? h('span', { class:'badge ok', title: 'Aktif sejak ' + fmtWaktu(u.kodeHPSejak) }, 'Aktif') : h('span', { class:'badge warn', title:'Akan diminta memasang Kode HP saat login berikutnya' }, 'Belum dipasang')),
@@ -6085,10 +6070,10 @@ async function pagePengguna(main){
           u.terkunci ? h('button', { class:'btn sm', onclick: async function(){ users = await api('updateUser', { id:u.id, unlock:true }); draw(); toast('Kunci dibuka.'); } }, 'Buka kunci') : null, ' ',
           h('button', { class:'btn sm', onclick: async function(){
             if (!await confirmBox('Reset password ' + u.nama + '?\nAplikasi akan membuat password sementara baru. Password lama langsung tidak berlaku.', 'Reset')) return;
-            var r = await api('resetPassword', { id:u.id }); users = r.users; draw(); tampilPasswordSementara(r, u.role); } }, 'Reset password'), ' ',
+            var r = await api('resetPassword', { id:u.id }); users = r.users; draw(); tampilPasswordSementara(r, u.role, u.kecualiAkses); } }, 'Reset password'), ' ',
           u.kodeHP && u.id !== S.user.id ? h('button', { class:'btn sm', onclick: async function(){
             if (!await confirmBox('Reset Kode HP ' + u.nama + '?\nPakai ini bila HP-nya hilang atau ganti HP. Ia langsung keluar dari semua perangkat, lalu login dengan password dan wajib memasang Kode HP lagi sebelum bisa memakai menu apa pun.' +
-              (u.role === 'Admin' || !aksesInfo || aksesInfo.terbuka ? '' : ' Saat ini login Guru dan Admin Sekolah sedang ditutup, jadi ia baru bisa login lagi setelah Akses login pengguna dibuka.'), 'Reset Kode HP')) return;
+              (u.role === 'Admin' || u.kecualiAkses || !aksesInfo || aksesInfo.terbuka ? '' : ' Saat ini login Guru dan Admin Sekolah sedang ditutup, jadi ia baru bisa login lagi setelah Akses login pengguna dibuka.'), 'Reset Kode HP')) return;
             users = await api('resetKodeHP', { id:u.id }); draw(); toast('Kode HP ' + u.nama + ' direset.'); } }, 'Reset Kode HP') : null, u.kodeHP && u.id !== S.user.id ? ' ' : null,
           h('button', { class:'btn sm ' + (u.status === 'aktif' ? 'danger' : ''), onclick: async function(){
             var blok = u.status === 'aktif';
@@ -6109,7 +6094,7 @@ async function pagePengguna(main){
         var r = await api('addUser', { nama: nama.value, namaCetak: nc.value, username: un.value, role: role.value }); users = r.users; draw();
         var peran = role.value; setTimeout(function(){ tampilPasswordSementara(r, peran); }, 0); } }]);
   }
-  function tampilPasswordSementara(r, peran){
+  function tampilPasswordSementara(r, peran, dikecualikan){
     var teks = 'Login Sistem Informasi Guang Ming\n' +
       'Link: ' + LINK_APP + '\n' +
       'Username: ' + r.username + '\n' +
@@ -6127,17 +6112,25 @@ async function pagePengguna(main){
       kotak,
       h('p', { class:'small muted', style:{ marginTop:'-4px' } }, 'Klik kotak di atas atau tombol Salin: username, password, dan link aplikasi tersalin sekaligus, siap ditempel di chat.'),
       h('p', { class:'small muted' }, 'Password ini hanya ditampilkan sekali, berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ', dan wajib diganti saat login pertama. Bila lupa dicatat, klik Reset password lagi.'),
-      peran !== 'Admin' && aksesInfo && !aksesInfo.terbuka ? h('div', { class:'note small' }, 'Perhatian: Akses login pengguna sedang Ditutup, jadi akun ini belum bisa login. Pilih "Dibuka" di kotak Akses login pengguna agar password sementara bisa dipakai.') : null),
+      peran !== 'Admin' && !dikecualikan && aksesInfo && !aksesInfo.terbuka ? h('div', { class:'note small' }, 'Perhatian: Akses login pengguna sedang Ditutup, jadi akun ini belum bisa login. Pilih "Dibuka" di kotak Akses login pengguna, atau klik Ubah pada akun ini dan centang "Tetap boleh login saat akses ditutup".') : null),
       [{ label:'Selesai', value:true },
        { label:'📋 Salin username & password', cls:'primary', action: function(){ salin(); return false; } }]);
   }
   async function ubah(u){
     var nama = h('input', { type:'text', value: u.nama }), role = sel(S.boot.roles, u.role);
     var nc = h('input', { type:'text', maxlength:80, value: u.namaCetak || '', placeholder:'mis. Budi Santoso, S.Pd.' });
+    var kec = h('input', { type:'checkbox', checked: !!u.kecualiAkses });
+    var kecBox = h('label', { class:'row', style:{ gap:'8px', alignItems:'flex-start', margin:'6px 0' } }, kec,
+      h('span', null, h('b', null, 'Tetap boleh login saat akses ditutup'), h('div', { class:'small muted' }, 'Untuk Guru dan Admin Sekolah tertentu yang tetap perlu bekerja saat Akses login pengguna Ditutup. Kode HP tetap wajib. Bila centang dihapus saat akses ditutup, akun ini langsung keluar.')));
+    function aturKec(){ kecBox.style.display = role.value === 'Admin' ? 'none' : ''; }
+    role.addEventListener('change', aturKec); aturKec();
     await modal('Ubah ' + u.username, h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc),
-      h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas di rapor. Bila kosong, rapor memakai nama akun.'), field('Peran', role),
+      h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas di rapor. Bila kosong, rapor memakai nama akun.'), field('Peran', role), kecBox,
       u.tugas ? h('p', { class:'small muted' }, 'Tugas: ' + u.tugas + '. Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor SD.') : null),
-      [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ users = await api('updateUser', { id:u.id, nama: nama.value, namaCetak: nc.value, role: role.value }); draw(); toast('Tersimpan.'); } }]);
+      [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+        users = await api('updateUser', { id:u.id, nama: nama.value, namaCetak: nc.value, role: role.value, kecualiAkses: role.value !== 'Admin' && kec.checked }); draw();
+        try { gambarAkses(await api('infoAksesPenguji', {}, { silent:true })); } catch (e) {}
+        toast('Tersimpan.'); } }]);
   }
   draw();
 }
@@ -6184,6 +6177,7 @@ async function pagePengaturan(main){
           S.images && S.images[k] ? h('button', { class:'btn sm danger', onclick: async function(){ S.images = await api('saveImage', { key:k, dataUrl:'' }); drawImg(); preview(); } }, 'Hapus') : null)));
     });
   }
+  main.appendChild(await kartuJadwalSyair(function(){ preview(); }));
   main.appendChild(h('div', { style:{ display:'grid', gridTemplateColumns:'minmax(280px,420px) 1fr', gap:'14px', alignItems:'start' }, class:'pg-grid' },
     h('div', { class:'card' },
       h('h3', null, 'Kop Rapor'), inp('yayasan', 'Baris 1 (yayasan)'), inp('namaSekolah', 'Baris 2 (nama sekolah)'), inp('alamat', 'Alamat'), inp('telepon', 'Telepon'),
@@ -6191,10 +6185,10 @@ async function pagePengaturan(main){
       h('label', { class:'row small mb', style:{ gap:'6px' } }, predCk, 'Tampilkan baris PREDIKAT di bawah TOTAL'),
       h('label', { class:'row small mb', style:{ gap:'6px' } }, klsCk, 'Tulis kelas seperti contoh ("1 SD", bukan "SD 1")'),
       h('h3', { class:'mt' }, 'Tanda Tangan Default'),
-      h('div', { class:'small muted mb' }, 'Dipakai bila Tahun Ajaran/Semester tidak punya penanda tangan sendiri (atur per semester di menu Tahun Ajaran).'),
+      h('div', { class:'small muted mb' }, 'Dipakai bila semester itu tidak punya penanda tangan sendiri (kotak "Jadwal ujian & rapor syair per semester" di atas).'),
       inp('kota', 'Kota'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
       h('h3', { class:'mt' }, 'Tanggal Rapor'),
-      h('div', { class:'small muted mb' }, 'Tanggal rapor Syair Mandarin dan Syair Inggris boleh berbeda. Dikosongkan = memakai tanggal rapor di menu Tahun Ajaran/Semester.'),
+      h('div', { class:'small muted mb' }, 'Tanggal rapor Syair Mandarin dan Syair Inggris boleh berbeda. Dikosongkan = memakai tanggal rapor syair semester (kotak di atas).'),
       tglInp('raporTanggalMandarin', 'Tanggal rapor Syair Mandarin'), tglInp('raporTanggalInggris', 'Tanggal rapor Syair Inggris'),
       h('div', { class:'note mt' }, 'Tanggal, warna predikat, dan latar sertifikat diatur di menu ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), '.'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
@@ -6202,6 +6196,46 @@ async function pagePengaturan(main){
     h('div', null, h('div', { class:'row mb', style:{ gap:'8px', alignItems:'center' } }, h('span', { class:'small muted' }, 'Contoh tampilan:'), contohBhs), prevBox)));
   if (window.innerWidth < 900) main.querySelector('.pg-grid').style.gridTemplateColumns = '1fr';
   drawImg(); preview();
+}
+
+/** v1.20.6 — Jadwal ujian & rapor syair per semester (dulu di dialog Tahun Ajaran). Data tetap di lembar Periode, kolom yang sama. */
+async function kartuJadwalSyair(setelahSimpan){
+  var kartu = h('div', { class:'card mb' });
+  var imgs = {};
+  try { imgs = await api('getImages', {}, { silent:true }); } catch (e) {}
+  var pid = S.boot.periodeAktifId || (S.boot.periode[0] && S.boot.periode[0].id) || '';
+  function gambar(){
+    clear(kartu);
+    kartu.appendChild(h('h3', null, 'Jadwal ujian & rapor syair per semester'));
+    if (!S.boot.periode.length) { kartu.appendChild(h('div', { class:'empty' }, 'Belum ada tahun ajaran. Buat dulu di Data Sekolah → Tahun Ajaran.')); return; }
+    var p = S.boot.periode.filter(function(x){ return x.id === pid; })[0] || S.boot.periode[0]; pid = p.id;
+    var pilih = sel(S.boot.periode.map(function(x){ return { value:x.id, label: x.label + (x.aktif ? ' (aktif)' : '') }; }), pid, function(v){ pid = v; gambar(); });
+    var um = h('input', { type:'date', value: p.ujianMulai || '' }), us = h('input', { type:'date', value: p.ujianSelesai || '' });
+    var tgl = h('input', { type:'date', value: p.tanggalRapor || '' });
+    var nt = h('input', { type:'text', value: p.namaTtd || '', placeholder: S.boot.settings.namaTtd || '' });
+    var jt = h('input', { type:'text', value: p.jabatanTtd || '', placeholder: S.boot.settings.jabatanTtd || '' });
+    var ttdAwal = imgs['ttd:' + p.id] || '', ttdUrl = ttdAwal;
+    var prev = h('div', { style:{ minHeight:'60px', border:'1px dashed #ccc', borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', padding:'4px', background:'#fff' } });
+    function drawPrev(){ clear(prev); if (ttdUrl) prev.appendChild(h('img', { src: ttdUrl, style:{ maxHeight:'70px', maxWidth:'220px' } })); else prev.appendChild(h('span', { class:'muted small' }, 'Belum ada — rapor memakai tanda tangan default')); }
+    drawPrev();
+    kartu.appendChild(h('div', { class:'small muted mb' }, 'Berlaku untuk rapor dan sertifikat ujian syair pada semester yang dipilih. Tanggal ujian tampil di Beranda.'));
+    kartu.appendChild(field('Tahun ajaran / semester', pilih));
+    kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us)), h('div', { class:'grow' }, field('Tanggal yang dicetak di rapor syair', tgl))));
+    kartu.appendChild(h('div', { class:'small muted mb' }, 'Penanda tangan rapor syair semester ini. Kosongkan bila sama dengan Tanda Tangan Default di bawah.'));
+    kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Nama', nt)), h('div', { class:'grow' }, field('Jabatan', jt))));
+    kartu.appendChild(h('div', { class:'small muted', style:{ marginBottom:'4px' } }, 'File tanda tangan (PNG transparan lebih bagus)'));
+    kartu.appendChild(prev);
+    kartu.appendChild(h('div', { class:'row', style:{ marginTop:'6px' } },
+      h('button', { class:'btn sm', type:'button', onclick: async function(){ var f = await pilihFile('image/png,image/jpeg'); if (!f) return; ttdUrl = await kecilkanGambar(f, 700); drawPrev(); } }, 'Pilih file…'),
+      h('button', { class:'btn sm danger', type:'button', onclick: function(){ ttdUrl = ''; drawPrev(); } }, 'Hapus'),
+      h('span', { class:'spacer' }),
+      h('button', { class:'btn primary', type:'button', onclick: sibuk(async function(){
+        S.boot.periode = await api('simpanJadwalSyair', { periodeId: pid, ujianMulai: um.value, ujianSelesai: us.value, tanggalRapor: tgl.value, namaTtd: nt.value, jabatanTtd: jt.value });
+        if (ttdUrl !== ttdAwal) { S.images = await api('saveImage', { key: 'ttd:' + pid, dataUrl: ttdUrl }); imgs = S.images; }
+        toast('Jadwal & penanda tangan rapor syair tersimpan.'); gambar(); if (setelahSimpan) setelahSimpan(); }, 'Menyimpan…') }, 'Simpan jadwal & penanda tangan')));
+  }
+  gambar();
+  return kartu;
 }
 
 /* =====================================================================
@@ -6411,7 +6445,7 @@ async function gambarKartuKode(kartu){
         ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru. Bila HP lama hilang, minta Admin Website mereset Kode HP Anda.'
         : isAdmin()
         ? 'Masukkan 6 angka dari aplikasi di HP lama, atau satu kode cadangan. Setelah itu Anda langsung diminta memindai kode QR baru (kode cadangan lama tidak berlaku lagi).'
-        : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka ? ' Karena login sedang ditutup Admin Website, Anda akan langsung keluar.' : '')),
+        : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka && !st.akses.dikecualikan ? ' Karena login sedang ditutup Admin Website, Anda akan langsung keluar.' : '')),
       field(isAdmin() ? 'Kode HP / kode cadangan' : 'Kode HP', k)),
       [{ label:'Batal', value:null }, { label: ulang ? 'Lanjut' : 'Matikan', cls:'primary', action: async function(){ return await api('matikanKodeHP', { kode: k.value }); } }]);
     if (!r) return;
