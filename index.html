@@ -3,10 +3,13 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eR4QbCyhzTGcarGeJLPiZHvUA6HWKvgfU27qLThNOww=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GumRrm9ay+3cnlrWTHNdU6RmKiac4tWClGvwIfnTD+Y=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
+<link rel="icon" type="image/png" sizes="32x32" href="https://guangmingschool.github.io/aset/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="https://guangmingschool.github.io/aset/favicon-192.png">
+<link rel="apple-touch-icon" href="https://guangmingschool.github.io/aset/apple-touch-icon.png">
 <style>
 :root{
   --merah:#a3191f; --merah2:#c8282f; --emas:#e8a91c; --hijau:#2f8f4e;
@@ -364,7 +367,7 @@ td.rhna{font-weight:700}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.19.0';
+var APP_VERSION = '1.19.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1028,7 +1031,7 @@ function viewKode(uname, d, pw){
       } catch (err) { msg.textContent = err.message; }
       finally { btn.disabled = false; btn.textContent = 'Masuk'; }
     } },
-    h('p', { class:'small' }, 'Halo, ', h('b', null, d.nama), '. Buka aplikasi ', h('b', null, 'Google Authenticator'), ' di HP Anda, lalu ketik 6 angka untuk “Ujian Syair Guang Ming”.'),
+    h('p', { class:'small' }, 'Halo, ', h('b', null, d.nama), '. Buka aplikasi ', h('b', null, 'Google Authenticator'), ' di HP Anda, lalu ketik 6 angka untuk “Sistem Informasi Guang Ming” (bila dipasang sebelum 13 Des 2026, namanya “Ujian Syair Guang Ming”).'),
     field('Kode HP', k),
     h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, ingat, 'Ingat perangkat ini 30 hari (jangan dicentang di komputer bersama)'),
     msg, btn,
@@ -1111,7 +1114,7 @@ function tampilKodeCadangan(wadah, kode, onDone){
   var ck = h('input', { type:'checkbox' });
   var lanjut = h('button', { class:'btn primary', type:'button', disabled:true, onclick: function(){ onDone && onDone(); } }, 'Lanjut');
   ck.onchange = function(){ lanjut.disabled = !ck.checked; };
-  var teks = 'Kode cadangan Ujian Syair Guang Ming — akun ' + S.user.username + '\nDibuat: ' + fmtWaktu(new Date().toISOString()) +
+  var teks = 'Kode cadangan Sistem Informasi Guang Ming — akun ' + S.user.username + '\nDibuat: ' + fmtWaktu(new Date().toISOString()) +
     '\nDipakai bila HP hilang/rusak, sebagai pengganti 6 angka Kode HP. Setiap kode hanya bisa dipakai sekali.\n\n' + kode.join('\n') + '\n';
   clear(wadah).appendChild(h('div', null,
     h('div', { class:'note mb' }, '✓ Kode HP sudah aktif.'),
@@ -1830,6 +1833,10 @@ function rPredikat(v){
 }
 function rBawah(v){ return v !== '' && v !== undefined && v !== null && Number(v) < RS.boot.kkm; }
 function rNamaUser(id){ var u = (RS.boot.users || []).filter(function(x){ return x.id === id; })[0]; return u ? u.nama : ''; }
+/* v1.19.1: nama wali di rapor = nama lengkap + gelar di akun (menu Pengguna); isian lama per kelas hanya cadangan */
+function rNamaCetak(id, lama){ var u = (RS.boot.users || []).filter(function(x){ return x.id === id; })[0];
+  var nc = u && u.namaCetak ? u.namaCetak : (lama || '');
+  return { nama: nc || (u ? u.nama : ''), dariAkun: !!(u && u.namaCetak), lama: !(u && u.namaCetak) && !!lama }; }
 function rRentang(p){
   var P = RS.boot.predikat, i = P.indexOf(p);
   return i === P.length - 1 ? '< ' + P[i - 1].min : p.min + '–' + (i ? P[i - 1].min - 1 : 100);
@@ -1874,7 +1881,7 @@ async function pageRaporBeranda(main){
     var perKelas = {};
     B.kelas.forEach(function(k){ perKelas[k] = { wali: '', mapel: [], tanpaGuru: [] }; });
     B.semuaTugas.forEach(function(t){
-      if (t.peran === 'wali') perKelas[t.kelas].wali = t.namaCetak || rNamaUser(t.userId);
+      if (t.peran === 'wali') perKelas[t.kelas].wali = rNamaCetak(t.userId, t.namaCetak).nama;
     });
     B.kelas.forEach(function(k){
       B.mapel.forEach(function(m){
@@ -2573,21 +2580,32 @@ function rAturTugas(box){
     if (t.peran === 'wali') wali[t.kelas] = t;
     else if (!guru[t.kelas + '|' + t.mapelId]) guru[t.kelas + '|' + t.mapelId] = t.userId;
   });
-  var wsel = {}, wnama = {};
+  var wsel = {};
   var tw = h('tbody');
   B.kelas.forEach(function(k){
-    var t = wali[k] || {};
-    wsel[k] = sel(users, t.userId || '');
-    wnama[k] = h('input', { type:'text', maxlength:80, value: t.namaCetak || '', placeholder:'Nama dengan gelar, mis. Budi Santoso, S.Pd.' });
-    wsel[k].addEventListener('change', function(){ if (!wnama[k].value) { var u = B.users.filter(function(x){ return x.id === wsel[k].value; })[0]; if (u) wnama[k].value = u.nama; } });
-    tw.appendChild(h('tr', null, h('td', null, h('b', null, rRomawi(k))), h('td', null, wsel[k]), h('td', null, wnama[k])));
+    var t = wali[k] || {}, sel0 = t.userId || '';
+    var wnama = h('td');
+    function gambarNama(){   // v1.19.1: hanya tampil; nama + gelar diisi di menu Pengguna
+      clear(wnama);
+      var id = wsel[k].value;
+      if (!id) { wnama.appendChild(h('span', { class:'muted small' }, '–')); return; }
+      var n = rNamaCetak(id, id === sel0 ? t.namaCetak : '');
+      wnama.appendChild(h('div', null, n.nama));
+      if (!n.dariAkun) wnama.appendChild(h('div', { class:'small', style:{ color:'#b45309' } }, n.lama
+        ? '⚠ Nama ini dari isian lama. Saat disimpan, dipindah ke akun di menu Pengguna.'
+        : '⚠ Nama lengkap + gelar belum diisi di menu Pengguna. Rapor memakai nama akun.'));
+    }
+    wsel[k] = sel(users, sel0, gambarNama);
+    gambarNama();
+    tw.appendChild(h('tr', null, h('td', null, h('b', null, rRomawi(k))), h('td', null, wsel[k]), wnama));
   });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Wali kelas'),
+    h('p', { class:'small muted mb' }, 'Nama yang dicetak di rapor (nama lengkap + gelar) diambil dari akun wali kelas. Ubah di menu Pengguna → Ubah.'),
     h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Akun'), h('th', null, 'Nama dicetak di rapor'))), tw))));
   var gsel = {}, tg = h('tbody'), mapel = B.mapel.filter(function(m){ return m.aktif; });
   mapel.forEach(function(m){
     var semua = sel(users, '', function(v){ B.kelas.forEach(function(k){ if (gsel[k + '|' + m.id]) gsel[k + '|' + m.id].value = v; }); }, { title:'Pilih untuk semua kelas' });
-    var tr = h('tr', null, h('td', null, h('b', null, m.nama), h('div', null, semua)));
+    var tr = h('tr', null, h('td', null, h('b', null, m.nama), h('div', { class:'small muted', style:{ marginTop:'4px' } }, 'Isi semua kelas:'), h('div', null, semua)));
     B.kelas.forEach(function(k){
       if (m.kelas.indexOf(k) < 0) { tr.appendChild(h('td', { class:'muted small' }, '–')); return; }
       gsel[k + '|' + m.id] = sel(users, guru[k + '|' + m.id] || '', null, { class:'rselkecil' });
@@ -2596,11 +2614,11 @@ function rAturTugas(box){
     tg.appendChild(tr);
   });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Guru mapel'),
-    h('p', { class:'small muted mb' }, 'Pilihan di bawah nama mapel mengisi semua kelas sekaligus. Akun guru dibuat di menu Pengguna.'),
+    h('p', { class:'small muted mb' }, 'Pilihan "Isi semua kelas" di bawah nama mapel mengisi semua kelas sekaligus; setelah itu tiap kelas masih bisa diubah satu per satu. Akun guru dibuat di menu Pengguna.'),
     h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Mata pelajaran'), B.kelas.map(function(k){ return h('th', null, rRomawi(k)); }))), tg))));
   box.appendChild(h('button', { class:'btn primary', onclick: sibuk(async function(){
     var tugas = [];
-    B.kelas.forEach(function(k){ if (wsel[k].value) tugas.push({ userId: wsel[k].value, peran:'wali', kelas:k, mapelId:'', namaCetak: wnama[k].value.trim() }); });
+    B.kelas.forEach(function(k){ if (wsel[k].value) tugas.push({ userId: wsel[k].value, peran:'wali', kelas:k, mapelId:'' }); });
     Object.keys(gsel).forEach(function(key){ if (gsel[key].value) { var x = key.split('|'); tugas.push({ userId: gsel[key].value, peran:'mapel', kelas:x[0], mapelId:x[1] }); } });
     RS.boot = await api('raporAtur', { jenis:'tugas', tugas: tugas }, { pesan:'Menyimpan…' });
     toast(tugas.length + ' tugas tersimpan.'); go('raporAtur', { tab:'tugas' });
@@ -5113,7 +5131,8 @@ async function pagePengguna(main){
     var tbody = h('tbody');
     users.forEach(function(u){
       tbody.appendChild(h('tr', { style:{ opacity: u.status === 'aktif' ? 1 : .55 } },
-        h('td', null, h('b', null, u.nama), u.id === S.user.id ? h('span', { class:'badge blue', style:{ marginLeft:'6px' } }, 'Anda') : null),
+        h('td', null, h('b', null, u.nama), u.id === S.user.id ? h('span', { class:'badge blue', style:{ marginLeft:'6px' } }, 'Anda') : null,
+          u.namaCetak ? h('div', { class:'small muted', title:'Nama lengkap + gelar (dicetak di rapor)' }, u.namaCetak) : null),
         h('td', null, u.username), h('td', null, u.role),
         h('td', null, u.status === 'aktif' ? h('span', { class:'badge ok' }, 'Aktif') : h('span', { class:'badge red' }, 'Diblokir'),
           u.terkunci ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Terkunci') : null,
@@ -5140,13 +5159,14 @@ async function pagePengguna(main){
   }
   async function tambah(){
     var nama = h('input', { type:'text' }), un = h('input', { type:'text', autocapitalize:'none', placeholder:'huruf kecil, contoh: bu.irvenny' });
+    var nc = h('input', { type:'text', maxlength:80, placeholder:'mis. Budi Santoso, S.Pd.' });
     var role = sel(S.boot.roles, 'Penguji');
     nama.oninput = function(){ if (!un.dataset.edit) un.value = nama.value.toLowerCase().trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30); };
     un.oninput = function(){ un.dataset.edit = '1'; };
-    await modal('Tambah Pengguna', h('div', null, field('Nama lengkap', nama), field('Username (untuk login)', un), field('Peran', role),
+    await modal('Tambah Pengguna', h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc), field('Username (untuk login)', un), field('Peran', role),
       h('p', { class:'small muted' }, 'Password sementara dibuat otomatis setelah disimpan.')),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
-        var r = await api('addUser', { nama: nama.value, username: un.value, role: role.value }); users = r.users; draw();
+        var r = await api('addUser', { nama: nama.value, namaCetak: nc.value, username: un.value, role: role.value }); users = r.users; draw();
         var peran = role.value; setTimeout(function(){ tampilPasswordSementara(r, peran); }, 0); } }]);
   }
   function tampilPasswordSementara(r, peran){
@@ -5173,8 +5193,10 @@ async function pagePengguna(main){
   }
   async function ubah(u){
     var nama = h('input', { type:'text', value: u.nama }), role = sel(S.boot.roles, u.role);
-    await modal('Ubah ' + u.username, h('div', null, field('Nama lengkap', nama), field('Peran', role)),
-      [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ users = await api('updateUser', { id:u.id, nama: nama.value, role: role.value }); draw(); toast('Tersimpan.'); } }]);
+    var nc = h('input', { type:'text', maxlength:80, value: u.namaCetak || '', placeholder:'mis. Budi Santoso, S.Pd.' });
+    await modal('Ubah ' + u.username, h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc),
+      h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas di rapor. Bila kosong, rapor memakai nama akun.'), field('Peran', role)),
+      [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ users = await api('updateUser', { id:u.id, nama: nama.value, namaCetak: nc.value, role: role.value }); draw(); toast('Tersimpan.'); } }]);
   }
   draw();
 }
