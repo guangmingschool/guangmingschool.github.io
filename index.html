@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+aRyEL3QnU16KbfUj60ti9TK/+U9kV74Fpi62vC1ebg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uVr+OluNP0Xz9SRz47vi6uFl7quEEGifUdg9PIf1dd4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -410,7 +410,7 @@ input.rn.beda{border-color:#d97706;background:#fffbeb}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.20.2';
+var APP_VERSION = '1.20.3';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1253,7 +1253,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* RAPOR_TEMPEL_MULAI — membaca teks yang ditempel dari Excel/Google Sheets (tanpa DOM, diuji di node). */
 var RTEMPEL = (function(){
@@ -1860,11 +1860,36 @@ var RPDF = (function(){
    Guru mapel mengisi nilai akhir + deskripsi, wali kelas mengisi sikap/kesehatan/kehadiran/kepribadian,
    wali kelas & Admin mencetak PDF. Semua data rapor ada di lembar terpisah dari data ujian syair.
    ===================================================================== */
-var RS = { boot: null };
+var RS = { boot: null, t: 0, janji: null };
 async function raporBoot(paksa){
-  if (!RS.boot || paksa) RS.boot = await api('raporBoot', {}, { pesan:'Memuat data rapor…' });
+  if (RS.boot && !paksa) return RS.boot;
+  if (RS.janji && !paksa) { try { return await RS.janji; } catch (e) { /* muat ulang di bawah */ } }
+  RS.janji = null;   // data yang dimuat di latar (mungkin lebih lama) tidak boleh menimpa yang ini
+  RS.boot = await api('raporBoot', {}, { pesan:'Memuat data rapor…' }); RS.t = Date.now();
   return RS.boot;
 }
+/* v1.20.3 KECEPATAN: data yang sudah pernah dimuat ditampilkan lebih dulu, lalu diperbarui diam-diam.
+   Hanya untuk halaman yang dibaca (Beranda, Beranda Rapor); halaman isian selalu memuat data terbaru. */
+var SEGAR = { beranda: null, gen: 0 };
+var SEGAR_UMUR = 2000;   // data lebih tua dari ini diperbarui di latar belakang
+/** Dipanggil mulai(): data awal milik akun yang baru masuk; data akun sebelumnya dibuang. */
+function terimaAwal(awal){
+  lupakanSimpanan();
+  if (awal && awal.beranda && S.user) SEGAR.beranda = { uid: S.user.id, data: awal.beranda, t: Date.now() };
+}
+function lupakanSimpanan(){ SEGAR.beranda = null; SEGAR.gen++; RS.boot = null; RS.t = 0; RS.janji = null; }
+/** Data rapor dimuat di latar belakang (setelah Beranda tampil), jadi halaman rapor pertama tidak menunggu. */
+function raporBootLatar(){
+  if (RS.boot || RS.janji || !S.token || !(isAdmin() || (S.boot && S.boot.rapor))) return;
+  var gen = SEGAR.gen;
+  var j = RS.janji = api('raporBoot', {}, { silent:true }).then(function(b){
+    if (gen === SEGAR.gen && RS.janji === j) { RS.boot = b; RS.t = Date.now(); }
+    return b;
+  });
+  j.then(function(){ if (RS.janji === j) RS.janji = null; }, function(){ if (RS.janji === j) RS.janji = null; });
+}
+/** Masih di halaman yang sama (belum pindah halaman, belum keluar)? */
+function masihDi(nav, gen){ return S.nav === nav && SEGAR.gen === gen && !!S.token; }
 function rRomawi(k){ return (RS.boot && RS.boot.romawi[k]) || k; }
 function rMapel(id){ return RS.boot.mapel.filter(function(m){ return m.id === id; })[0] || null; }
 function rPredikat(v){
@@ -1940,7 +1965,21 @@ function labelPeran(u){ if (u && u.peranLabel) return u.peranLabel; var r = u &&
 var STATUS_JADWAL = { akan: ['akan datang', 'blue'], berlangsung: ['sedang berlangsung', 'ok'], selesai: ['selesai', ''] };
 
 async function pageBeranda(main){
-  var B = await api('beranda', {}, { pesan:'Memuat beranda…' });
+  var c = SEGAR.beranda && S.user && SEGAR.beranda.uid === S.user.id ? SEGAR.beranda : null, B;
+  if (c) B = c.data;
+  else { B = await api('beranda', {}, { pesan:'Memuat beranda…' }); SEGAR.beranda = { uid: S.user.id, data: B, t: Date.now() }; }
+  gambarBeranda(main, B);
+  var nav = S.nav, gen = SEGAR.gen, uid = S.user.id;
+  if (c && Date.now() - c.t > SEGAR_UMUR) {
+    api('beranda', {}, { silent:true }).then(function(B2){
+      if (!masihDi(nav, gen)) return;
+      SEGAR.beranda = { uid: uid, data: B2, t: Date.now() };
+      if (JSON.stringify(B2) !== JSON.stringify(B)) { clear(main); gambarBeranda(main, B2); }
+    }).catch(function(){});
+  }
+  setTimeout(raporBootLatar, 300);
+}
+function gambarBeranda(main, B){
   main.appendChild(h('h2', null, 'Beranda'));
   main.appendChild(h('div', { class:'muted small mb' }, 'Halo, ' + B.nama + ' · ' + B.peranLabel + (B.periode ? ' · ' + B.periode : '')));
   [kartuPengumuman(B), kartuJadwal(B), kartuRingkasAdmin(B), kartuSiswaSekolah(B), kartuLaporanKejadian(B), kartuBawahKkm(B), kartuBelum(B), kartuTugas(B)].forEach(function(k){ if (k) main.appendChild(k); });
@@ -1953,7 +1992,7 @@ function kartuPengumuman(B){
       var ta = h('textarea', { rows:6, maxlength:1500, style:{ width:'100%' } }); ta.value = B.pengumuman || '';
       var r = await modal('Ubah pengumuman', h('div', null, h('p', { class:'small muted' }, 'Tampil di Beranda semua pengguna. Kosongkan untuk menghapus pengumuman. Paling banyak 1.500 huruf.'), ta),
         [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ return await api('simpanPengumuman', { teks: ta.value }, { pesan:'Menyimpan…' }); } }]);
-      if (r) { toast('Pengumuman tersimpan.'); go('beranda'); }
+      if (r) { toast('Pengumuman tersimpan.'); SEGAR.beranda = null; go('beranda'); }
     } }, 'Ubah') : null));
   k.appendChild(B.pengumuman ? h('div', { style:{ whiteSpace:'pre-wrap', marginTop:'8px' } }, B.pengumuman)
     : h('div', { class:'muted small', style:{ marginTop:'8px' } }, isAdmin() ? 'Belum ada pengumuman. Pilih Ubah untuk menulis pengumuman bagi semua pengguna.' : 'Belum ada pengumuman.'));
@@ -2181,8 +2220,16 @@ function kartuBackupNilai(){
 }
 
 /* ---------- BERANDA RAPOR ---------- */
-async function pageRaporBeranda(main){
-  await raporBoot(true);
+async function pageRaporBeranda(main, arg){
+  await raporBoot(!RS.boot && !RS.janji);
+  var nav = S.nav, gen = SEGAR.gen, lama = RS.boot;
+  if (!(arg && arg.segar) && Date.now() - RS.t > SEGAR_UMUR) {
+    api('raporBoot', {}, { silent:true }).then(function(b){
+      if (!masihDi(nav, gen)) return;
+      RS.boot = b; RS.t = Date.now();
+      if (JSON.stringify(b) !== JSON.stringify(lama)) { clear(main); pageRaporBeranda(main, { segar: true }).catch(function(){}); }
+    }).catch(function(){});
+  }
   rKepalaHalaman(main, 'Nilai & Rapor SD');
   main.appendChild(rInfoMasa());
   var B = RS.boot;
@@ -3815,6 +3862,7 @@ var PAGES = [
 async function mulai(awal){
   if (!awal) awal = await api('mulai', opsiMulai(), { pesan:'Memuat aplikasi…' });
   S.boot = awal.boot; S.user = awal.boot.user;
+  terimaAwal(awal);
   var logo = awal.logo, lama = logoTersimpan();
   if (logo === null || logo === undefined) logo = lama.v === awal.logoV ? lama.d || '' : (awal.logoV ? lama.d || '' : '');
   else logoSimpan(awal.logoV, logo);
@@ -3834,7 +3882,7 @@ async function mulai(awal){
   if (isAdmin()) setTimeout(function(){ loadExcelJS().catch(function(){}); }, 3000);   // siapkan modul Excel di latar belakang
   setTimeout(function(){ BACKUP_NILAI.cek(); }, 4000);   // v1.20.0: backup otomatis nilai guru (bila dipilih di perangkat ini)
 }
-function opsiMulai(){ return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '', logoNanti: true }; }
+function opsiMulai(){ var pg = store('page'); return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '', logoNanti: true, beranda: !pg || pg === 'beranda' }; }
 function logoTersimpan(){ try { return JSON.parse(localStorage.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
 function logoSimpan(v, d){ try { if (d) localStorage.setItem('logo', JSON.stringify({ v: v, d: d })); else localStorage.removeItem('logo'); } catch (e) {} }
 
@@ -4072,7 +4120,7 @@ async function go(id, arg){
   var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'beranda'; })[0];
   hadirStop(p.id !== 'penilaian');
   ANTRE.lembar = null;
-  S.page = p.id; store('page', p.id);
+  S.page = p.id; store('page', p.id); S.nav = (S.nav || 0) + 1;
   document.querySelectorAll('nav.side a').forEach(function(a){ a.classList.remove('on'); });
   var af = $('navf-' + p.id); if (af) af.classList.add('on');
   var a = $('nav-' + p.id); if (a) { a.classList.add('on'); var kg = a.closest && a.closest('.ngrp'); if (kg && kg.classList.contains('tutup')) { kg.classList.remove('tutup'); var kb = kg.querySelector('button.grp'); if (kb) kb.setAttribute('aria-expanded', 'true'); } }
