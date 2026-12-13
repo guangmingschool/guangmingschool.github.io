@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HuT7LFL43waMWWSidK17ToZk+B6gwp/WW6K/ASj+BdI=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-saB7jTB5iRmDucnrz1MERE2QsODfDIBvQKihLSsDjwI=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -367,7 +367,7 @@ td.rhna{font-weight:700}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.20.0';
+var APP_VERSION = '1.20.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -454,6 +454,9 @@ function loading(on, pesan){
   if (on && pesan && loadingEl) loadingEl.querySelector('.ltxt').textContent = pesan;
   if (loadingCount <= 0 && loadingEl) { loadingEl.remove(); loadingEl = null; loadingCount = 0; }
 }
+/** v1.20.1: ganti teks layar tunggu yang sedang tampil TANPA menambah hitungan (mis. "Membuat PDF 3 dari 10…").
+ *  Jangan pakai loading(true, …) untuk sekadar mengganti teks: tiap panggilan menambah hitungan, jadi layar tidak pernah tertutup. */
+function loadingTeks(pesan){ if (loadingEl && pesan) loadingEl.querySelector('.ltxt').textContent = pesan; }
 /** Tombol yang sedang diproses: tampil "⏳ …", tidak bisa diklik lagi sampai selesai. */
 function sibuk(fn, teks){
   return async function(ev){
@@ -2713,7 +2716,7 @@ async function rUnduhPdf(kelas, jenis, label, cara, C){
     if (cara === 'siswa') {
       var JSZip = await loadScript(JSZIP_URL, 'JSZip', JSZIP_SRI), zip = new JSZip();
       for (var i = 0; i < d.siswa.length; i++) {
-        loading(true, 'Membuat PDF ' + (i + 1) + ' dari ' + d.siswa.length + '…'); await jeda();
+        loadingTeks('Membuat PDF ' + (i + 1) + ' dari ' + d.siswa.length + '…'); await jeda();   // v1.20.1
         var doc = RPDF.buat(jsPDF, jenis, d, [d.siswa[i]], logo);
         zip.file(namaAman((i + 1) + '. ' + d.siswa[i].nama + ' - ' + label) + '.pdf', doc.output('arraybuffer'));
       }
@@ -5475,7 +5478,7 @@ async function pageBackup(main){
     h('p', null, h('b', null, 'Sheet "Rapor Mandarin" & "Rapor Inggris": '), 'cukup pilih ', h('b', null, 'Tahun Ajaran, Kelas, dan Nama Siswa'), ' di kolom kuning, rapor langsung terisi dan siap dicetak dari Excel (File → Print).'),
     h('button', { class:'btn primary', onclick: sibuk(async function(){
       loading(true, 'Mengambil seluruh data…');
-      try { var d = await api('backupData', {}, { silent:true }); loading(true, 'Menyusun file Excel…'); loading(false); await buatBackupExcel(d); toast('Backup berhasil diunduh.'); }
+      try { var d = await api('backupData', {}, { silent:true }); loadingTeks('Menyusun file Excel…'); await buatBackupExcel(d); toast('Backup berhasil diunduh.'); }
       finally { loading(false); } }, 'Menyiapkan backup…') }, '⇩ Unduh Backup Excel')));
   // 2. Pulihkan dari file Excel
   main.appendChild(h('div', { class:'card mb' },
@@ -5612,9 +5615,33 @@ async function pageAkun(main){
     h('p', null, h('b', null, S.user.nama), h('br'), h('span', { class:'muted' }, S.user.username + ' · ' + labelPeran(S.user))),
     h('h3', { class:'mt' }, 'Ganti Password'),
     formPassword(S.user.username, true, function(){ go('akun'); })));
+  main.appendChild(kartuNamaGelar());   // v1.20.1
   main.appendChild(kartuKode);
   var kb = kartuBackupNilai(); if (kb) main.appendChild(kb);   // v1.20.0
   await gambarKartuKode(kartuKode);
+}
+
+/** v1.20.1: kartu "Nama lengkap + gelar" di Akun Saya. Setiap akun hanya mengubah namanya sendiri. */
+function kartuNamaGelar(){
+  var kartu = h('div', { class:'card', style:{ maxWidth:'460px' } });
+  var nc = h('input', { type:'text', maxlength:80, value:'', placeholder:'mis. Budi Santoso, S.Pd.', disabled:true });
+  var msg = h('div', { class:'small', style:{ minHeight:'18px' } });
+  var btn = h('button', { class:'btn primary', type:'submit', disabled:true }, 'Simpan Nama');
+  kartu.appendChild(h('h3', null, 'Nama lengkap + gelar'));
+  kartu.appendChild(h('p', { class:'small muted' }, 'Dicetak di rapor (misalnya nama wali kelas). Kosongkan bila rapor cukup memakai nama akun: ' + S.user.nama + '.'));
+  kartu.appendChild(h('form', { onsubmit: async function(e){
+      e.preventDefault(); msg.textContent = ''; btn.disabled = true;
+      try {
+        var r = await api('ubahNamaCetakSaya', { namaCetak: nc.value });
+        nc.value = r.namaCetak || '';
+        if (RS.boot && RS.boot.users) RS.boot.users.forEach(function(u){ if (u.id === S.user.id) u.namaCetak = r.namaCetak || ''; });
+        toast(r.namaCetak ? 'Nama + gelar tersimpan.' : 'Nama + gelar dikosongkan. Rapor memakai nama akun.');
+      } catch (err) { msg.style.color = '#9b1c1c'; msg.textContent = err.message; }
+      finally { btn.disabled = false; }
+    } }, field('Nama lengkap + gelar (dicetak di rapor)', nc), msg, btn));
+  api('namaCetakSaya', {}, { silent:true }).then(function(r){ nc.value = (r && r.namaCetak) || ''; nc.disabled = false; btn.disabled = false; })
+    .catch(function(){ msg.style.color = '#9b1c1c'; msg.textContent = 'Nama + gelar belum bisa dimuat. Muat ulang halaman.'; });
+  return kartu;
 }
 
 /** Kartu "Kode HP" di Akun Saya: status, pasang (penguji), matikan / pasang ulang. */
