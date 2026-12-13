@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GumRrm9ay+3cnlrWTHNdU6RmKiac4tWClGvwIfnTD+Y=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HuT7LFL43waMWWSidK17ToZk+B6gwp/WW6K/ASj+BdI=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -367,7 +367,7 @@ td.rhna{font-weight:700}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.19.1';
+var APP_VERSION = '1.20.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1128,14 +1128,10 @@ function tampilKodeCadangan(wadah, kode, onDone){
     lanjut));
 }
 
-/** Kalimat ringkas masa login penguji. */
+/** Kalimat ringkas akses login pengguna (v1.20.0). */
 function teksMasaLogin(a){
   if (!a) return '';
-  if (a.mode === 'buka') return 'Login penguji saat ini dibuka oleh Admin (tanpa batas tanggal).';
-  if (a.mode === 'tutup') return 'Login penguji saat ini ditutup oleh Admin.';
-  if (!a.periode) return 'Belum ada tahun ajaran aktif, jadi penguji belum bisa login.';
-  if (!a.adaTanggal) return 'Tanggal ujian ' + a.periode + ' belum diisi, jadi penguji bisa login kapan saja selama periode itu aktif.';
-  return 'Masa login penguji ' + a.periode + ': ' + fmtTanggal(a.mulai) + ' – ' + fmtTanggal(a.sampai) + ' (' + a.sebelum + ' hari sebelum sampai ' + a.sesudah + ' hari sesudah tanggal ujian).';
+  return a.mode === 'tutup' ? 'Login untuk Guru dan Admin Sekolah saat ini ditutup oleh Admin Website.' : 'Login untuk Guru dan Admin Sekolah saat ini dibuka.';
 }
 
 function cekPassword(pw, username){
@@ -1871,7 +1867,200 @@ function rKepalaHalaman(main, judul){
   main.appendChild(h('div', { class:'muted small mb' }, RS.boot.periode.label));
 }
 
-/* ---------- BERANDA ---------- */
+/* =====================================================================
+   BERANDA (v1.20.0): halaman pertama setelah login, isinya sesuai peran
+   ===================================================================== */
+function peranSaya(){ var r = S.user && S.user.role; return r === 'Admin' ? 'Admin' : r === 'AdminSekolah' ? 'AdminSekolah' : 'Guru'; }
+function isAdminSekolah(){ return peranSaya() === 'AdminSekolah'; }
+/** Nama peran untuk ditampilkan: Admin Website / Admin Sekolah / Guru (akun lama "Penguji" = Guru). */
+function labelPeran(u){ if (u && u.peranLabel) return u.peranLabel; var r = u && u.role; return r === 'Admin' ? 'Admin Website' : r === 'AdminSekolah' ? 'Admin Sekolah' : 'Guru'; }
+var STATUS_JADWAL = { akan: ['akan datang', 'blue'], berlangsung: ['sedang berlangsung', 'ok'], selesai: ['selesai', ''] };
+
+async function pageBeranda(main){
+  var B = await api('beranda', {}, { pesan:'Memuat beranda…' });
+  main.appendChild(h('h2', null, 'Beranda'));
+  main.appendChild(h('div', { class:'muted small mb' }, 'Halo, ' + B.nama + ' · ' + B.peranLabel + (B.periode ? ' · ' + B.periode : '')));
+  [kartuPengumuman(B), kartuJadwal(B), kartuRingkasAdmin(B), kartuSiswaSekolah(B), kartuTugas(B), kartuBelum(B)].forEach(function(k){ if (k) main.appendChild(k); });
+}
+function judulKartu(t){ return h('h3', { style:{ marginTop:0 } }, t); }
+function kartuPengumuman(B){
+  var k = h('div', { class:'card mb' });
+  k.appendChild(h('div', { class:'row' }, h('h3', { class:'grow', style:{ margin:0 } }, 'Pengumuman'),
+    isAdmin() ? h('button', { class:'btn sm', onclick: async function(){
+      var ta = h('textarea', { rows:6, maxlength:1500, style:{ width:'100%' } }); ta.value = B.pengumuman || '';
+      var r = await modal('Ubah pengumuman', h('div', null, h('p', { class:'small muted' }, 'Tampil di Beranda semua pengguna. Kosongkan untuk menghapus pengumuman. Paling banyak 1.500 huruf.'), ta),
+        [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ return await api('simpanPengumuman', { teks: ta.value }, { pesan:'Menyimpan…' }); } }]);
+      if (r) { toast('Pengumuman tersimpan.'); go('beranda'); }
+    } }, 'Ubah') : null));
+  k.appendChild(B.pengumuman ? h('div', { style:{ whiteSpace:'pre-wrap', marginTop:'8px' } }, B.pengumuman)
+    : h('div', { class:'muted small', style:{ marginTop:'8px' } }, isAdmin() ? 'Belum ada pengumuman. Pilih Ubah untuk menulis pengumuman bagi semua pengguna.' : 'Belum ada pengumuman.'));
+  return k;
+}
+function kartuJadwal(B){
+  var k = h('div', { class:'card mb' }, judulKartu('Jadwal' + (B.periode ? ' ' + B.periode : '')));
+  if (!B.jadwal.length) k.appendChild(h('div', { class:'muted small' }, B.periode ? 'Tanggal belum diisi Admin Website.' : 'Belum ada tahun ajaran aktif.'));
+  else {
+    var tb = h('tbody');
+    B.jadwal.forEach(function(j){
+      var st = STATUS_JADWAL[j.status] || ['', ''];
+      tb.appendChild(h('tr', null, h('td', null, h('b', null, j.judul)),
+        h('td', null, j.mulai === j.selesai ? fmtTanggal(j.mulai) : fmtTanggal(j.mulai) + ' – ' + fmtTanggal(j.selesai)),
+        h('td', null, h('span', { class:'badge ' + st[1] }, st[0]))));
+    });
+    k.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, tb)));
+  }
+  if (B.catatanAdmin) k.appendChild(h('div', { class:'note small mt', style:{ whiteSpace:'pre-wrap' } }, h('b', null, 'Catatan Admin Website: '), B.catatanAdmin));
+  return k;
+}
+function kartuRingkasAdmin(B){
+  var r = B.ringkas; if (!r) return null;
+  return h('div', { class:'card mb' }, judulKartu('Ringkasan untuk Admin Website'),
+    h('div', { class:'row' },
+      h('span', { class:'badge ' + (r.akses.terbuka ? 'ok' : 'warn') }, 'Akses login pengguna: ' + r.akses.modeLabel),
+      h('span', { class:'badge' }, r.akunAktif + ' akun aktif'),
+      h('span', { class:'badge ' + (r.belumKodeHP ? 'warn' : 'ok') }, r.belumKodeHP ? r.belumKodeHP + ' akun belum memasang Kode HP' : 'Semua akun sudah memasang Kode HP'),
+      h('span', { class:'badge blue' }, r.kelasTerkunci + ' dari ' + r.kelasRapor + ' kelas rapor terkunci')),
+    h('div', { class:'row mt' }, h('button', { class:'btn sm', onclick: function(){ go('pengguna'); } }, 'Pengguna'),
+      h('button', { class:'btn sm', onclick: function(){ go('raporBeranda'); } }, 'Ringkasan rapor semua kelas')));
+}
+function kartuSiswaSekolah(B){
+  if (B.peran !== 'AdminSekolah') return null;
+  var x = B.siswaPerKelas || [], total = x.reduce(function(a, y){ return a + y.jumlah; }, 0);
+  return h('div', { class:'card mb' }, judulKartu('Data siswa' + (B.periode ? ' ' + B.periode : '')),
+    x.length ? h('div', { class:'row' }, h('b', null, 'Total ' + total + ' siswa:'), x.map(function(y){ return h('span', { class:'badge' }, y.kelas + ': ' + y.jumlah); }))
+      : h('div', { class:'small muted' }, 'Belum ada siswa di semester aktif.'),
+    h('div', { class:'row mt' }, h('button', { class:'btn primary', onclick: function(){ go('siswa'); } }, 'Buka Data Siswa')),
+    h('p', { class:'small muted' }, 'Admin Sekolah bisa menambah dan mengubah data siswa. Menghapus siswa dan mengganti semua siswa hanya bisa dilakukan Admin Website.'));
+}
+function kartuTugas(B){
+  if (B.peran !== 'Guru') return null;
+  var k = h('div', { class:'card mb' }, judulKartu('Tugas Anda'));
+  if (B.tugasTeks) k.appendChild(h('div', { class:'small muted mb' }, B.tugasTeks));
+  if (!B.tugas.length) { k.appendChild(h('div', { class:'small' }, 'Belum ada tugas guru mapel atau wali kelas di semester aktif. Bila ini keliru, hubungi Admin Website.')); return k; }
+  k.appendChild(h('div', { class:'row' }, B.tugas.map(function(t){
+    return t.peran === 'wali'
+      ? h('button', { class:'btn sm', onclick: function(){ go('raporWali', { kelas:t.kelas }); } }, 'Wali ' + t.kelasLabel)
+      : h('button', { class:'btn sm', onclick: function(){ go('raporNilai', { kelas:t.kelas, mapelId:t.mapelId }); } }, t.mapel + ' · ' + t.kelasLabel);
+  })));
+  k.appendChild(h('div', { class:'row mt' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return unduhNilaiSaya(false); }, 'Menyiapkan…') }, '⇩ Unduh nilai saya (Excel)'),
+    h('span', { class:'small muted' }, 'Backup otomatis bisa diatur di Akun Saya.')));
+  return k;
+}
+function kartuBelum(B){
+  if (B.peran === 'AdminSekolah') return null;
+  var k = h('div', { class:'card mb' }, judulKartu('Siswa yang belum dinilai'),
+    h('div', { class:'small muted mb' }, 'Hanya penilaian yang sudah diisi untuk sebagian teman sekelasnya' + (isAdmin() ? '.' : ', di kelas dan mapel tugas Anda.')));
+  if (!B.belum.length) { k.appendChild(h('div', { class:'small' }, h('span', { class:'badge ok' }, '✓'), ' Tidak ada siswa yang tertinggal.')); return k; }
+  B.belum.forEach(function(x){
+    k.appendChild(h('div', { style:{ borderTop:'1px solid #e5e7eb', padding:'8px 0' } },
+      h('div', { class:'row' },
+        h('div', { class:'grow' }, h('b', null, x.mapel + ' · ' + x.kelasLabel), ' ', h('span', { class:'badge' }, x.jenis), h('div', { class:'small' }, x.penilaian)),
+        x.buka ? h('button', { class:'btn sm', onclick: function(){ go(x.buka.page, x.buka); } }, 'Buka') : null),
+      h('div', { class:'small muted' }, x.jumlahBelum + ' dari ' + x.total + ' siswa belum: ' + x.nama.join(', ') + (x.lebih ? ', dan ' + x.lebih + ' lainnya' : '') + '.')));
+  });
+  if (B.belumTerpotong) k.appendChild(h('div', { class:'small muted mt' }, 'Masih ada ' + B.belumTerpotong + ' penilaian lain yang belum lengkap.'));
+  return k;
+}
+
+/* ---------- UNDUH NILAI SAYA (v1.20.0): Excel nilai tugas akun ini saja (dibatasi server) ---------- */
+function tglFile(){ var t = new Date(); return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
+function angkaXl(v){ if (v === '' || v === null || v === undefined) return ''; var t = String(v).trim(); return /^-?\d+([.,]\d+)?$/.test(t) ? Number(t.replace(',', '.')) : v; }
+async function unduhNilaiSaya(otomatis){
+  var d = await api('unduhNilai', {}, otomatis ? { silent:true, timeout:90000 } : { pesan:'Mengambil nilai…', timeout:90000 });
+  var X = await loadExcelJS();
+  var wb = new X.Workbook(); wb.creator = 'Sistem Informasi Guang Ming'; wb.created = new Date();
+  var info = wb.addWorksheet('Info');
+  [['Salinan nilai pribadi'], ['Nama', d.nama], ['Peran', d.peranLabel], ['Semester', d.periode], ['Dibuat', fmtWaktu(d.dibuat)], [],
+    ['File ini hanya salinan untuk arsip Anda. Mengubah file ini TIDAK mengubah nilai di aplikasi.'], [], ['Lembar', 'Kelas', 'Mata pelajaran', 'Jumlah siswa']].forEach(function(r){ info.addRow(r); });
+  info.getRow(1).font = { bold:true, size:14 }; styleHeader(info.getRow(9));
+  [24, 16, 28, 14].forEach(function(w, i){ info.getColumn(i + 1).width = w; });
+  var pakai = { 'info': 1, 'riwayat nilai': 1 }, semuaRw = [];
+  function namaLembar(t){ t = String(t).replace(/[\\\/\?\*\[\]:]/g, ' ').trim().slice(0, 31); var n = t, i = 2; while (pakai[n.toLowerCase()]) n = t.slice(0, 26) + ' (' + (i++) + ')'; pakai[n.toLowerCase()] = 1; return n; }
+  d.bagian.forEach(function(b){
+    var nm = namaLembar(b.kelasLabel.replace(/^Kelas /, '') + ' ' + b.mapel);
+    info.addRow([nm, b.kelasLabel, b.mapel, b.baris.length]);
+    var ws = wb.addWorksheet(nm), kep = ['No', 'Nama siswa', 'NIS'];
+    if (b.adaP) kep = kep.concat(['NA Pengetahuan', 'Predikat P', 'Alasan di bawah KKM (P)', 'NA P sebelum remedial', 'Cara remedial P']);
+    if (b.adaK) kep = kep.concat(['NA Keterampilan', 'Predikat K', 'Alasan di bawah KKM (K)', 'NA K sebelum remedial', 'Cara remedial K']);
+    b.kolom.forEach(function(c){ kep.push(c.label + ' (' + c.tag + ')'); });
+    if (b.kolom.length) { if (b.adaP) kep.push('NA harian P'); if (b.adaK) kep.push('NA harian K'); }
+    b.rubrik.forEach(function(r){ r.indikator.forEach(function(ind){ kep.push(r.nama + ': ' + ind); }); kep.push('Nilai rubrik ' + r.nama); });
+    ws.addRow(kep); styleHeader(ws.getRow(1)); ws.getRow(1).height = 48;
+    b.baris.forEach(function(s){
+      var r = [s.no, s.nama, s.nis];
+      if (b.adaP) r = r.concat([angkaXl(s.p), s.predP, s.ap, angkaXl(s.awalP), s.remP]);
+      if (b.adaK) r = r.concat([angkaXl(s.k), s.predK, s.ak, angkaXl(s.awalK), s.remK]);
+      s.harian.forEach(function(v){ r.push(angkaXl(v)); });
+      if (b.kolom.length) { if (b.adaP) r.push(angkaXl(s.naHarianP)); if (b.adaK) r.push(angkaXl(s.naHarianK)); }
+      s.rubrik.forEach(function(x){ x.skor.forEach(function(v){ r.push(angkaXl(v)); }); r.push(angkaXl(x.nilai)); });
+      ws.addRow(r);
+    });
+    for (var i = 1; i <= kep.length; i++) ws.getColumn(i).width = i === 1 ? 5 : i === 2 ? 28 : i === 3 ? 12 : 14;
+    ws.views = [{ state:'frozen', xSplit:2, ySplit:1 }];
+    ws.pageSetup = { orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0 };
+    b.riwayat.forEach(function(x){ semuaRw.push([b.kelasLabel, b.mapel, x.nama, fmtWaktu(x.waktu), x.jenis, angkaXl(x.lama), angkaXl(x.baru), x.sebab, x.ket, x.oleh]); });
+  });
+  var rw = wb.addWorksheet('Riwayat nilai');
+  rw.addRow(['Kelas', 'Mata pelajaran', 'Nama siswa', 'Waktu', 'Jenis', 'Nilai lama', 'Nilai baru', 'Sebab', 'Keterangan', 'Oleh']); styleHeader(rw.getRow(1));
+  semuaRw.forEach(function(x){ rw.addRow(x); });
+  if (!semuaRw.length) rw.addRow(['Belum ada perubahan nilai yang tercatat (termasuk remedial).']);
+  [10, 18, 26, 18, 14, 10, 10, 14, 30, 16].forEach(function(w, i){ rw.getColumn(i + 1).width = w; });
+  var nmFile = 'Nilai ' + (String(d.nama).replace(/[^A-Za-z0-9 .'-]/g, '').trim() || 'saya') + ' ' + tglFile() + '.xlsx';
+  await unduhWorkbook(wb, nmFile);
+  if (!otomatis) toast('File nilai diunduh: ' + nmFile);
+  return { file: nmFile, bagian: d.bagian.length };
+}
+/** Backup otomatis nilai di perangkat ini. Pilihan per akun per perangkat (localStorage), tidak dikirim ke server. */
+var BACKUP_NILAI = {
+  kunci: function(){ return 'bn_' + (S.user ? S.user.username : ''); },
+  baca: function(){ try { var x = JSON.parse(localStorage.getItem(this.kunci()) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } },
+  tulis: function(x){ try { if (x && x.mode) localStorage.setItem(this.kunci(), JSON.stringify(x)); else localStorage.removeItem(this.kunci()); } catch (e) {} },
+  bisa: function(){ return !!S.user && peranSaya() === 'Guru' && !!(S.boot && S.boot.rapor); },
+  jatuhTempo: function(x){
+    if (!x.mode) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(x.terakhir || '')) return true;
+    var hari = Math.round((new Date(tglFile() + 'T00:00:00') - new Date(x.terakhir + 'T00:00:00')) / 864e5);
+    return x.mode === 'harian' ? hari >= 1 : hari >= 7;
+  },
+  cek: async function(){
+    if (!this.bisa() || this.sedang) return;
+    var x = this.baca(); if (!this.jatuhTempo(x)) return;
+    this.sedang = true;
+    try {
+      var r = await unduhNilaiSaya(true);
+      x = this.baca(); if (x.mode) { x.terakhir = tglFile(); x.gagal = ''; this.tulis(x); }
+      toast('Backup otomatis nilai Anda sudah diunduh ke perangkat ini: ' + r.file);
+    } catch (e) {
+      var pesan = (e && e.message) || 'gagal';
+      x = this.baca(); if (x.mode) { x.gagal = pesan; this.tulis(x); }
+      toast('Backup otomatis nilai belum berhasil (' + pesan + '). Dicoba lagi saat aplikasi dibuka berikutnya.', true);
+    } finally { this.sedang = false; }
+  }
+};
+/** Kartu "Backup nilai saya" di Akun Saya (guru mapel / wali kelas). */
+function kartuBackupNilai(){
+  if (!BACKUP_NILAI.bisa()) return null;
+  var k = h('div', { class:'card', style:{ maxWidth:'560px', marginTop:'14px' } });
+  function gambar(){
+    var x = BACKUP_NILAI.baca();
+    clear(k).appendChild(judulKartu('Backup nilai saya'));
+    k.appendChild(h('p', { class:'small' }, 'Salinan Excel nilai yang menjadi tugas Anda: guru mapel mendapat mapel yang ia ajar, wali kelas mendapat semua mapel di kelasnya. Nilai guru lain tidak ikut. Nilai ujian syair dicadangkan oleh Admin Website.'));
+    k.appendChild(h('button', { class:'btn primary mb', onclick: sibuk(function(){ return unduhNilaiSaya(false); }, 'Menyiapkan…') }, '⇩ Unduh nilai saya sekarang'));
+    k.appendChild(field('Backup otomatis nilai saya di perangkat ini', sel([{ value:'', label:'Mati' }, { value:'harian', label:'Harian' }, { value:'mingguan', label:'Mingguan' }], x.mode || '', function(v){
+      BACKUP_NILAI.tulis(v ? Object.assign(BACKUP_NILAI.baca(), { mode: v }) : {});
+      toast(v ? 'Backup otomatis ' + v + ' aktif di perangkat ini.' : 'Backup otomatis dimatikan di perangkat ini.');
+      gambar();
+      if (v) BACKUP_NILAI.cek().then(gambar);
+    })));
+    k.appendChild(h('p', { class:'small muted' }, 'Bila aktif, setiap kali Anda membuka aplikasi di perangkat ini dan sudah waktunya (sehari sekali atau seminggu sekali), file Excel nilai otomatis diunduh ke folder Unduhan, dengan tanggal di nama filenya. Backup hanya berjalan saat aplikasi dibuka, dan browser mungkin meminta izin untuk mengunduh file. Pilihan ini hanya berlaku di perangkat dan browser ini.'));
+    if (x.terakhir) k.appendChild(h('p', { class:'small' }, 'Backup otomatis terakhir di perangkat ini: ' + fmtTanggal(x.terakhir) + '.'));
+    if (x.gagal) k.appendChild(h('p', { class:'small', style:{ color:'#9b1c1c' } }, 'Percobaan terakhir belum berhasil: ' + x.gagal));
+  }
+  gambar();
+  return k;
+}
+
+/* ---------- BERANDA RAPOR ---------- */
 async function pageRaporBeranda(main){
   await raporBoot(true);
   rKepalaHalaman(main, 'Nilai & Rapor SD');
@@ -2562,7 +2751,7 @@ function rAturJadwal(box){
       field('Mulai input nilai', inp('inputMulai', j.inputMulai, 'date')), field('Selesai input nilai', inp('inputSelesai', j.inputSelesai, 'date')),
       field('Tanggal rapor (dicetak)', inp('tanggalRapor', j.tanggalRapor, 'date')), field('Kota (dicetak)', inp('kotaRapor', j.kotaRapor, 'text', 40)),
       field('Nama kepala sekolah (dicetak)', inp('namaKepsek', j.namaKepsek, 'text', 80)), h('label', { class:'f rlebar' }, h('span', null, 'Catatan untuk guru (tampil di halaman rapor)'), cat)),
-    h('p', { class:'small muted' }, 'Selama masa input, akun yang punya tugas rapor tetap bisa login walau login penguji ujian sedang ditutup. Setelah tanggal selesai, guru dan wali kelas hanya bisa melihat; Admin tetap bisa mengubah.')));
+    h('p', { class:'small muted' }, 'Di luar tanggal input, guru dan wali kelas hanya bisa melihat nilai; Admin Website tetap bisa mengubah. Siapa yang bisa login diatur di menu Pengguna (Akses login pengguna).')));
   var idBox = h('div', { class:'rform' });
   ID.forEach(function(x){ idBox.appendChild(field(x[1], inp('id_' + x[0], I[x[0]], 'text', 150))); });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Identitas sekolah di rapor'), idBox, h('p', { class:'small muted' }, 'Logo memakai logo aplikasi (Pengaturan Rapor syair).')));
@@ -2726,9 +2915,11 @@ var RHARIAN = (function(){
     return out;
   }
   /** Daftar kolom nilai harian: [{key:'lit.0', kat, i, label, tag}] */
-  function kolom(cfg){
+  /** Label isi penilaian (v1.20.0): judul yang diketik guru, atau nama rubrik bila kolom diisi dari rubrik. */
+  function judulKolom(c, i, kr){ return (c.judul && c.judul[i]) || (kr && kr[c.id + '.' + i] ? kr[c.id + '.' + i].nama : '') || ''; }
+  function kolom(cfg, kr){
     var out = [];
-    cfg.kategori.forEach(function(c){ for (var i = 0; i < c.kolom; i++) out.push({ key: c.id + '.' + i, kat: c, i: i, label: c.nama + ' ' + (i + 1), pendek: (c.id.length < 4 ? c.nama.slice(0, 3) : c.nama.slice(0, 4)) + (i + 1), tag: c.tag[i] }); });
+    cfg.kategori.forEach(function(c){ for (var i = 0; i < c.kolom; i++) out.push({ key: c.id + '.' + i, kat: c, i: i, label: c.nama + ' ' + (i + 1) + (judulKolom(c, i, kr) ? ' – ' + judulKolom(c, i, kr) : ''), pendek: (c.id.length < 4 ? c.nama.slice(0, 3) : c.nama.slice(0, 4)) + (i + 1), tag: c.tag[i] }); });
     return out;
   }
   function nilaiRubrik(rb, d){
@@ -2747,7 +2938,7 @@ var RHARIAN = (function(){
     });
     return t.join(' · ');
   }
-  return { hitungNA: hitungNA, kolom: kolom, nilaiRubrik: nilaiRubrik, rumus: rumus, bulat: bulat };
+  return { hitungNA: hitungNA, kolom: kolom, judulKolom: judulKolom, nilaiRubrik: nilaiRubrik, rumus: rumus, bulat: bulat };
 })();
 
 /** Antrean simpan otomatis umum (nilai harian, rubrik, isian sisipan). Perubahan dikumpulkan lalu dikirim sekali. */
@@ -2850,7 +3041,7 @@ async function rHarian(box, kelas, m){
   function pindah(semua, inp, langkah){ var i = semua.indexOf(inp) + langkah; if (semua[i]) { semua[i].focus(); semua[i].select(); } }
   function gambar(){
     kepala(); clear(wrap); naEl = {};
-    var K = RHARIAN.kolom(D.cfg);
+    var K = RHARIAN.kolom(D.cfg, D.kolomRubrik);
     if (!K.length) { wrap.appendChild(h('div', { class:'card empty' }, 'Belum ada kolom nilai. Pilih "Kategori & bobot" untuk mengatur.')); return; }
     if (!D.siswa.length) { wrap.appendChild(h('div', { class:'card empty' }, 'Belum ada siswa di kelas ini.')); return; }
     if (mode === 'kolom') {
@@ -2870,7 +3061,9 @@ async function rHarian(box, kelas, m){
       D.cfg.kategori.forEach(function(c){
         if (!c.kolom) return;
         h1.appendChild(h('th', { colspan: c.kolom, class:'rhkat' }, c.nama));
-        for (var i = 0; i < c.kolom; i++) h2.appendChild(h('th', { class:'num' }, String(i + 1), h('br'), rTagBadge(c.tag[i])));
+        for (var i = 0; i < c.kolom; i++) { var jd = RHARIAN.judulKolom(c, i, D.kolomRubrik);
+          h2.appendChild(h('th', { class:'num', title: jd || null }, String(i + 1), h('br'), rTagBadge(c.tag[i]),
+            jd ? h('div', { style:{ fontSize:'11px', fontWeight:'normal', maxWidth:'90px', whiteSpace:'normal', lineHeight:'1.2', marginTop:'2px' } }, jd) : null)); }
       });
       if (m.p) h1.appendChild(h('th', { rowspan:2, class:'num' }, 'NA P'));
       if (m.k) h1.appendChild(h('th', { rowspan:2, class:'num' }, 'NA K'));
@@ -2922,7 +3115,7 @@ async function rHarian(box, kelas, m){
     D = d; gambar(); toast(d.diterapkan + ' nilai rapor diperbarui.');
   }
   function tempel(){
-    var K = RHARIAN.kolom(D.cfg).filter(function(k){ return !D.kolomRubrik[k.key]; });
+    var K = RHARIAN.kolom(D.cfg, D.kolomRubrik).filter(function(k){ return !D.kolomRubrik[k.key]; });
     var kolom = K.map(function(k){ return { key: k.key, label: k.label, jenis:'nilai' }; });
     var ta = h('textarea', { rows: 8, style:{ width:'100%', fontFamily:'ui-monospace,Consolas,monospace' }, placeholder: 'Nama siswa\t' + kolom.map(function(k){ return k.label; }).join('\t') });
     var hasil = h('div', { class:'mt' }), U = null;
@@ -2969,11 +3162,16 @@ function rAturKomponen(kelas, m, D, selesai){
         var t = c.tag[i];
         tags.appendChild(h('button', { type:'button', class:'btn sm ' + (t === 'PNG' ? 'rhpng' : 'rhktr'), disabled: !(m.p && m.k), title:'Ketuk untuk mengganti PNG/KTR', onclick: function(){ c.tag[i] = c.tag[i] === 'PNG' ? 'KTR' : 'PNG'; gambar(); } }, (i + 1) + ' ' + t));
       })(i);
+      var labels = h('div', { style:{ display:'flex', flexDirection:'column', gap:'4px' } });
+      for (var j = 0; j < c.kolom; j++) (function(i){
+        labels.appendChild(h('input', { type:'text', maxlength:40, value: (c.judul && c.judul[i]) || '', placeholder: (i + 1) + '. mis. Pecahan', style:{ width:'150px' }, 'aria-label':'Label ' + c.nama + ' ' + (i + 1),
+          oninput: function(e){ c.judul = c.judul || []; while (c.judul.length < c.kolom) c.judul.push(''); c.judul[i] = e.target.value; } }));
+      })(j);
       function bobot(f, ada){ return ada ? h('input', { type:'text', inputmode:'decimal', value: c[f] || 0, style:{ width:'56px' }, oninput: function(e){ c[f] = e.target.value; ringkas(); } }) : h('span', { class:'muted' }, '–'); }
-      tb.appendChild(h('tr', null, h('td', null, nama), h('td', null, jumlah), h('td', null, tags), h('td', { class:'num' }, bobot('bobotP', m.p)), h('td', { class:'num' }, bobot('bobotK', m.k)),
+      tb.appendChild(h('tr', null, h('td', null, nama), h('td', null, jumlah), h('td', null, tags), h('td', null, labels), h('td', { class:'num' }, bobot('bobotP', m.p)), h('td', { class:'num' }, bobot('bobotK', m.k)),
         h('td', null, /^c\d$/.test(c.id) ? h('button', { class:'btn sm', onclick: function(){ cfg.kategori.splice(ci, 1); gambar(); } }, 'Hapus') : null)));
     });
-    isi.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kategori'), h('th', null, 'Kolom'), h('th', null, 'Tanda tiap kolom'), h('th', { class:'num' }, 'Bobot P'), h('th', { class:'num' }, 'Bobot K'), h('th'))), tb)));
+    isi.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kategori'), h('th', null, 'Kolom'), h('th', null, 'Tanda tiap kolom'), h('th', null, 'Label tiap kolom (boleh kosong)'), h('th', { class:'num' }, 'Bobot P'), h('th', { class:'num' }, 'Bobot K'), h('th'))), tb)));
     var lain = cfg.kategori.filter(function(c){ return /^c\d$/.test(c.id); }).length;
     if (lain < D.maks.lain) isi.appendChild(h('button', { class:'btn sm mt', onclick: function(){
       var no = 1; while (cfg.kategori.some(function(c){ return c.id === 'c' + no; })) no++;
@@ -2982,7 +3180,7 @@ function rAturKomponen(kelas, m, D, selesai){
     var des = sel([{ value:0, label:'Bilangan bulat (82)' }, { value:1, label:'1 desimal (82,4)' }, { value:2, label:'2 desimal (82,35)' }], cfg.desimal, function(v){ cfg.desimal = Number(v); });
     isi.appendChild(h('div', { class:'row mt' }, field('Pembulatan NA', des)));
     isi.appendChild(h('p', { id:'rkRingkas', class:'small mt' }));
-    isi.appendChild(h('p', { class:'small muted' }, (m.p && m.k ? 'PNG = masuk NA pengetahuan, KTR = masuk NA keterampilan. ' : m.p ? 'Mapel ini hanya punya nilai pengetahuan. ' : 'Mapel ini hanya punya nilai keterampilan. ') + 'Literasi, Latihan, Tes dan PTS dicetak di rapor sisipan. Kolom yang sudah berisi nilai tidak bisa dibuang.'));
+    isi.appendChild(h('p', { class:'small muted' }, (m.p && m.k ? 'PNG = masuk NA pengetahuan, KTR = masuk NA keterampilan. ' : m.p ? 'Mapel ini hanya punya nilai pengetahuan. ' : 'Mapel ini hanya punya nilai keterampilan. ') + 'Literasi, Latihan, Tes dan PTS dicetak di rapor sisipan. Kolom yang sudah berisi nilai tidak bisa dibuang. Label (mis. "Pecahan") membantu mengingat isi penilaian dan tampil di input nilai, Beranda, serta file Unduh nilai saya.'));
     ringkas();
   }
   function ringkas(){
@@ -3340,6 +3538,7 @@ function ikon(nama, ukuran){
 // Menu samping dikelompokkan per modul (grp). Modul baru cukup ditambah sebagai baris dengan grp baru;
 // urutan baris = urutan di menu. grp kosong = tanpa judul kelompok (Akun Saya di bagian bawah).
 var PAGES = [
+  { id:'beranda', label:'Beranda', ico:'beranda', grp:'', semua:true, render: pageBeranda },
   { id:'raporBeranda', label:'Beranda Rapor', ico:'beranda', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporBeranda },
   { id:'raporNilai', label:'Input Nilai', ico:'nilai', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporNilai },
   { id:'raporWali', label:'Wali Kelas', ico:'wali', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporWali },
@@ -3353,12 +3552,12 @@ var PAGES = [
   { id:'predikat', label:'Pengaturan Predikat', ico:'predikat', grp:'Ujian Syair', admin:true, render: pagePredikat },
   { id:'pengaturan', label:'Pengaturan Rapor Syair', ico:'pengaturan', grp:'Ujian Syair', admin:true, render: pagePengaturan },
   { id:'pengaturanSert', label:'Pengaturan Sertifikat', ico:'sertifikat', grp:'Ujian Syair', admin:true, render: pagePengaturanSertifikat },
-  { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Sekolah', admin:true, render: pageSiswa },
+  { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Sekolah', staf:true, render: pageSiswa },
   { id:'periode', label:'Tahun Ajaran', ico:'periode', grp:'Data Sekolah', admin:true, render: pagePeriode },
   { id:'pengguna', label:'Pengguna', ico:'pengguna', grp:'Sistem', admin:true, render: pagePengguna },
   { id:'backup', label:'Backup & Pulihkan', ico:'backup', grp:'Sistem', admin:true, render: pageBackup },
   { id:'log', label:'Riwayat Aktivitas', ico:'log', grp:'Sistem', admin:true, render: pageLog },
-  { id:'akun', label:'Akun Saya', ico:'akun', grp:'', render: pageAkun }
+  { id:'akun', label:'Akun Saya', ico:'akun', grp:'', semua:true, render: pageAkun }
 ];
 
 /** Membuka aplikasi dengan SATU permintaan ke server (data awal + logo + paket penilaian). */
@@ -3380,8 +3579,9 @@ async function mulai(awal){
   if (awal.paket) simpanPaket(awal.paket);
   renderShell();
   ANTRE.mulai(S.user.username);
-  go(store('page') || (S.boot.rapor && !isAdmin() ? 'raporBeranda' : 'penilaian'));
+  go(store('page') || 'beranda');
   if (isAdmin()) setTimeout(function(){ loadExcelJS().catch(function(){}); }, 3000);   // siapkan modul Excel di latar belakang
+  setTimeout(function(){ BACKUP_NILAI.cek(); }, 4000);   // v1.20.0: backup otomatis nilai guru (bila dipilih di perangkat ini)
 }
 function opsiMulai(){ return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '', logoNanti: true }; }
 function logoTersimpan(){ try { return JSON.parse(localStorage.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
@@ -3475,7 +3675,7 @@ function renderShell(){
     h('div', { class:'spacer' }),
     h('button', { id:'netBar', class:'netbar cek', type:'button', onclick: function(){ NET.lihat(); } }, h('span', { class:'dot' }), h('span', { class:'lbl' }, 'Memeriksa jaringan…')),
     h('button', { id:'antreBar', class:'antrebar', type:'button', style:{ display:'none' } }),
-    h('div', { class:'uinfo', style:{ textAlign:'right' } }, h('div', { style:{ fontWeight:600, fontSize:'14px' } }, S.user.nama), h('div', { class:'sub' }, S.user.role))));
+    h('div', { class:'uinfo', style:{ textAlign:'right' } }, h('div', { style:{ fontWeight:600, fontSize:'14px' } }, S.user.nama), h('div', { class:'sub' }, labelPeran(S.user)))));
   app.appendChild(h('div', { class:'layout' }, nav, h('main', { id:'main' })));
   ANTRE.render(); NET.mulaiPantau();
 }
@@ -3494,11 +3694,14 @@ function navKelompok(nav, nama, tertutup){
   return isi;
 }
 /** Halaman Admin hanya untuk Admin; halaman Nilai & Rapor SD hanya untuk Admin dan akun yang punya tugas rapor. */
-function bolehHalaman(p){ return (!p.admin || isAdmin()) && (!p.rapor || isAdmin() || !!(S.boot && S.boot.rapor)); }
+function bolehHalaman(p){
+  if (isAdminSekolah()) return !!(p.semua || p.staf);   // v1.20.0: Admin Sekolah hanya Beranda, Data Siswa, Akun Saya
+  return (!(p.admin || p.staf) || isAdmin()) && (!p.rapor || isAdmin() || !!(S.boot && S.boot.rapor));
+}
 async function go(id, arg){
   if (typeof RN !== 'undefined' && RN.tertunda()) RN.kirim();
   if (typeof RQ !== 'undefined') RQ.forEach(function(q){ if (q.tertunda()) q.kirim(); });
-  var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'penilaian'; })[0];
+  var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'beranda'; })[0];
   hadirStop(p.id !== 'penilaian');
   ANTRE.lembar = null;
   S.page = p.id; store('page', p.id);
@@ -4674,7 +4877,7 @@ async function pageSiswa(main){
     f.forEach(function(s, i){
       tbody.appendChild(h('tr', null, h('td', { class:'num' }, i + 1), h('td', null, s.nama), h('td', null, s.kelas), h('td', { class:'muted' }, s.nis || ''),
         h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ formSiswa(s); } }, 'Ubah'), ' ',
-          h('button', { class:'btn sm danger', onclick: async function(){
+          isAdmin() && h('button', { class:'btn sm danger', onclick: async function(){
             if (!await confirmBox('Hapus ' + s.nama + ' (' + s.kelas + ')?\nNilai siswa ini pada periode ini juga ikut terhapus.', 'Hapus', true)) return;
             list = await api('deleteSiswa', { id: s.id }); toast('Siswa dihapus.'); drawTb(); draw(); } }, 'Hapus'))));
     });
@@ -4765,7 +4968,7 @@ async function pageSiswa(main){
       rows = await bacaExcel(file, { nama:/^nama/i, kelas:/^kelas/i, nis:/^nis|induk/i }, ['nama','kelas']);
     } catch (e) { toast(e.message, true); return; }
     if (!rows.length) { toast('Tidak ada baris data siswa di file.', true); return; }
-    var mode = sel([{ value:'tambah', label:'Tambah / perbarui (data lama tetap ada)' }, { value:'ganti', label:'Ganti semua siswa periode ini (nilai lama ikut terhapus!)' }], 'tambah');
+    var mode = sel([{ value:'tambah', label:'Tambah / perbarui (data lama tetap ada)' }].concat(isAdmin() ? [{ value:'ganti', label:'Ganti semua siswa periode ini (nilai lama ikut terhapus!)' }] : []), 'tambah');
     var prevTbl = h('tbody');
     rows.slice(0, 8).forEach(function(r){ prevTbl.appendChild(h('tr', null, h('td', null, r._baris), h('td', null, r.nama), h('td', null, r.kelas), h('td', null, r.nis || ''))); });
     var ok = await modal('Upload Data Siswa', h('div', null,
@@ -5034,7 +5237,7 @@ async function pagePredikat(main){
    ===================================================================== */
 async function pagePeriode(main){
   main.appendChild(h('h2', null, 'Tahun Ajaran & Semester'));
-  main.appendChild(h('div', { class:'note mb' }, 'Ujian bisa dilaksanakan 2x setiap tahun ajaran (semester 1 & 2). Setiap semester menyimpan tanggal ujian, tanggal rapor, serta nama, jabatan, dan file tanda tangan penanda tangan rapor masing-masing. Hanya SATU periode yang aktif: penguji hanya bisa menilai pada periode aktif.'));
+  main.appendChild(h('div', { class:'note mb' }, 'Ujian bisa dilaksanakan 2x setiap tahun ajaran (semester 1 & 2). Setiap semester menyimpan tanggal ujian, tanggal rapor, serta nama, jabatan, dan file tanda tangan penanda tangan rapor masing-masing. Hanya SATU periode yang aktif: guru hanya bisa menilai pada periode aktif.'));
   var box = h('div'); main.appendChild(box);
   async function draw(){
     clear(box);
@@ -5079,7 +5282,7 @@ async function pagePeriode(main){
     await modal(p ? 'Ubah ' + p.label : 'Tambah Periode', h('div', null,
       h('div', { class:'row' }, h('div', { class:'grow' }, field('Tahun ajaran', ta)), h('div', { class:'grow' }, field('Semester', sem))),
       h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us))),
-      h('div', { class:'small muted mb' }, 'Tanggal ujian juga menentukan masa login penguji: mulai 7 hari sebelum ujian sampai 30 hari sesudah ujian selesai (periode yang aktif).'),
+      h('div', { class:'small muted mb' }, 'Tanggal ujian tampil di Beranda. Siapa yang bisa login diatur di menu Pengguna (Akses login pengguna).'),
       field('Tanggal yang dicetak di rapor', tgl),
       h('h3', { class:'mt' }, 'Penanda tangan rapor semester ini'),
       h('div', { class:'small muted mb' }, 'Kosongkan bila sama dengan default di Pengaturan Rapor.'),
@@ -5104,7 +5307,7 @@ async function pagePeriode(main){
    ===================================================================== */
 async function pagePengguna(main){
   main.appendChild(h('h2', null, 'Pengguna'));
-  main.appendChild(h('div', { class:'note mb' }, 'Saat akun ditambah atau direset, aplikasi membuat password sementara acak yang hanya ditampilkan sekali. Berikan langsung ke orangnya; password itu wajib diganti saat login pertama dan hanya berlaku 7 hari. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Peran: Admin (semua akses, wajib Kode HP) dan Penguji (bisa menilai semua siswa pada semester yang aktif, login hanya di masa ujian kecuali memasang Kode HP).'));
+  main.appendChild(h('div', { class:'note mb' }, 'Saat akun ditambah atau direset, aplikasi membuat password sementara acak yang hanya ditampilkan sekali. Berikan langsung ke orangnya; password itu wajib diganti saat login pertama dan hanya berlaku 7 hari. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Semua akun wajib memasang Kode HP. Peran: Admin Website (semua menu), Admin Sekolah (hanya menambah dan mengubah data siswa), dan Guru (menilai ujian syair semester aktif, serta nilai dan rapor sesuai tugas di Pengaturan Rapor SD).'));
   var aksesBox = h('div', { class:'card mb' }); main.appendChild(aksesBox);
   var box = h('div'); main.appendChild(box);
   var hasil = await Promise.all([api('listUsers'), api('infoAksesPenguji', {}, { silent:true })]);
@@ -5113,17 +5316,13 @@ async function pagePengguna(main){
   function gambarAkses(info){
     aksesInfo = info;
     clear(aksesBox);
-    aksesBox.appendChild(h('h3', null, 'Masa login penguji'));
-    var pilih = sel([{ value:'otomatis', label:'Otomatis sesuai tanggal ujian (disarankan)' }, { value:'buka', label:'Selalu dibuka' }, { value:'tutup', label:'Ditutup' }], info.mode,
+    aksesBox.appendChild(h('h3', null, 'Akses login pengguna'));
+    var pilih = sel([{ value:'buka', label:'Dibuka' }, { value:'tutup', label:'Ditutup' }], info.mode,
       async function(v){ try { gambarAkses(await api('aturAksesPenguji', { mode: v }, { pesan:'Menyimpan…' })); toast('Tersimpan.'); } catch (e) { toast(e.message, true); gambarAkses(info); } });
-    aksesBox.appendChild(h('div', { class:'row' }, h('div', { style:{ minWidth:'260px' } }, pilih),
-      h('span', { class:'badge ' + (info.terbuka ? 'ok' : 'warn') }, info.terbuka ? 'Saat ini penguji BISA login' : 'Saat ini penguji TIDAK bisa login')));
-    var ket = info.mode === 'buka' ? 'Semua penguji aktif bisa login kapan saja. Kembalikan ke "Otomatis" setelah keperluan selesai.'
-      : info.mode === 'tutup' ? 'Tidak ada penguji yang bisa login. Admin tetap bisa.'
-      : !info.periode ? 'Belum ada tahun ajaran aktif, jadi penguji belum bisa login.'
-      : !info.adaTanggal ? 'Tanggal ujian ' + info.periode + ' belum diisi, jadi batas tanggal belum berlaku: penguji bisa login kapan saja selama periode itu aktif. Isi tanggal ujian di menu Tahun Ajaran.'
-      : 'Penguji bisa login ' + fmtTanggal(info.mulai) + ' – ' + fmtTanggal(info.sampai) + ' (' + info.sebelum + ' hari sebelum sampai ' + info.sesudah + ' hari sesudah tanggal ujian ' + info.periode + '). Di luar tanggal itu hanya penguji yang memasang Kode HP (menu Akun Saya) yang bisa login; penguji yang sedang login otomatis keluar.';
-    aksesBox.appendChild(h('p', { class:'small muted', style:{ marginBottom:0 } }, ket));
+    aksesBox.appendChild(h('div', { class:'row' }, h('div', { style:{ minWidth:'200px' } }, pilih),
+      h('span', { class:'badge ' + (info.terbuka ? 'ok' : 'warn') }, info.terbuka ? 'Guru dan Admin Sekolah BISA login' : 'Guru dan Admin Sekolah TIDAK bisa login')));
+    aksesBox.appendChild(h('p', { class:'small muted', style:{ marginBottom:0 } }, 'Berlaku untuk Guru dan Admin Sekolah. Admin Website selalu bisa login.' +
+      (info.terbuka ? '' : ' Guru dan Admin Sekolah yang sedang login otomatis keluar.')));
   }
   function draw(){
     clear(box);
@@ -5133,7 +5332,7 @@ async function pagePengguna(main){
       tbody.appendChild(h('tr', { style:{ opacity: u.status === 'aktif' ? 1 : .55 } },
         h('td', null, h('b', null, u.nama), u.id === S.user.id ? h('span', { class:'badge blue', style:{ marginLeft:'6px' } }, 'Anda') : null,
           u.namaCetak ? h('div', { class:'small muted', title:'Nama lengkap + gelar (dicetak di rapor)' }, u.namaCetak) : null),
-        h('td', null, u.username), h('td', null, u.role),
+        h('td', null, u.username), h('td', null, labelPeran(u)), h('td', { class:'small' }, u.tugas || ''),
         h('td', null, u.status === 'aktif' ? h('span', { class:'badge ok' }, 'Aktif') : h('span', { class:'badge red' }, 'Diblokir'),
           u.terkunci ? h('span', { class:'badge warn', style:{ marginLeft:'4px' } }, 'Terkunci') : null,
           u.mustChange && !u.pwAwalKedaluwarsa ? h('span', { class:'badge', style:{ marginLeft:'4px' } }, 'Belum ganti password' + (u.pwAwalSampai ? ' (berlaku s/d ' + fmtTanggal(u.pwAwalSampai) + ')' : '')) : null,
@@ -5148,34 +5347,34 @@ async function pagePengguna(main){
             var r = await api('resetPassword', { id:u.id }); users = r.users; draw(); tampilPasswordSementara(r, u.role); } }, 'Reset password'), ' ',
           u.kodeHP && u.id !== S.user.id ? h('button', { class:'btn sm', onclick: async function(){
             if (!await confirmBox('Reset Kode HP ' + u.nama + '?\nPakai ini bila HP-nya hilang atau ganti HP. Ia langsung keluar dari semua perangkat, lalu login dengan password dan wajib memasang Kode HP lagi sebelum bisa memakai menu apa pun.' +
-              (u.role === 'Admin' ? '' : ' Bila sekarang di luar masa login penguji, ia baru bisa login lagi saat masa ujian atau masa input rapor dibuka.'), 'Reset Kode HP')) return;
+              (u.role === 'Admin' || !aksesInfo || aksesInfo.terbuka ? '' : ' Saat ini login Guru dan Admin Sekolah sedang ditutup, jadi ia baru bisa login lagi setelah Akses login pengguna dibuka.'), 'Reset Kode HP')) return;
             users = await api('resetKodeHP', { id:u.id }); draw(); toast('Kode HP ' + u.nama + ' direset.'); } }, 'Reset Kode HP') : null, u.kodeHP && u.id !== S.user.id ? ' ' : null,
           h('button', { class:'btn sm ' + (u.status === 'aktif' ? 'danger' : ''), onclick: async function(){
             var blok = u.status === 'aktif';
             if (!await confirmBox((blok ? 'Blokir ' : 'Aktifkan kembali ') + u.nama + '?', blok ? 'Blokir' : 'Aktifkan', blok)) return;
             users = await api('updateUser', { id:u.id, status: blok ? 'blokir' : 'aktif' }); draw(); } }, u.status === 'aktif' ? 'Blokir' : 'Aktifkan'))));
     });
-    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Nama'), h('th', null, 'Username'), h('th', null, 'Peran'), h('th', null, 'Status'), h('th', null, 'Kode HP'), h('th', null, 'Login terakhir'), h('th', null, ''))), tbody)));
+    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Nama'), h('th', null, 'Username'), h('th', null, 'Peran'), h('th', null, 'Tugas'), h('th', null, 'Status'), h('th', null, 'Kode HP'), h('th', null, 'Login terakhir'), h('th', null, ''))), tbody)));
   }
   async function tambah(){
     var nama = h('input', { type:'text' }), un = h('input', { type:'text', autocapitalize:'none', placeholder:'huruf kecil, contoh: bu.irvenny' });
     var nc = h('input', { type:'text', maxlength:80, placeholder:'mis. Budi Santoso, S.Pd.' });
-    var role = sel(S.boot.roles, 'Penguji');
+    var role = sel(S.boot.roles, 'Guru');
     nama.oninput = function(){ if (!un.dataset.edit) un.value = nama.value.toLowerCase().trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30); };
     un.oninput = function(){ un.dataset.edit = '1'; };
     await modal('Tambah Pengguna', h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc), field('Username (untuk login)', un), field('Peran', role),
-      h('p', { class:'small muted' }, 'Password sementara dibuat otomatis setelah disimpan.')),
+      h('p', { class:'small muted' }, 'Admin Sekolah hanya bisa menambah dan mengubah data siswa. Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor SD. Password sementara dibuat otomatis setelah disimpan.')),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
         var r = await api('addUser', { nama: nama.value, namaCetak: nc.value, username: un.value, role: role.value }); users = r.users; draw();
         var peran = role.value; setTimeout(function(){ tampilPasswordSementara(r, peran); }, 0); } }]);
   }
   function tampilPasswordSementara(r, peran){
-    var teks = 'Login Aplikasi Ujian Syair\n' +
+    var teks = 'Login Sistem Informasi Guang Ming\n' +
       'Link: ' + LINK_APP + '\n' +
       'Username: ' + r.username + '\n' +
       'Password: ' + r.passwordSementara + '\n' +
       'Password ini sementara (berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ') dan wajib diganti saat login pertama.' +
-      (peran === 'Admin' ? '\nSiapkan juga aplikasi Google Authenticator di HP untuk Kode HP.' : '');
+      '\nSiapkan juga aplikasi Google Authenticator di HP untuk Kode HP.';
     function salin(){ salinTeks(teks, 'Username & password ' + r.nama + ' disalin. Tempel di chat pribadinya.'); }
     var kotak = h('div', { title:'Klik untuk menyalin username & password', onclick: salin, style:{ cursor:'pointer', border:'1px dashed #e8a91c', background:'#fff7e0', borderRadius:'8px', padding:'10px 14px', margin:'10px 0' } },
       h('div', { class:'small muted' }, 'Username'),
@@ -5187,7 +5386,7 @@ async function pagePengguna(main){
       kotak,
       h('p', { class:'small muted', style:{ marginTop:'-4px' } }, 'Klik kotak di atas atau tombol Salin: username, password, dan link aplikasi tersalin sekaligus, siap ditempel di chat.'),
       h('p', { class:'small muted' }, 'Password ini hanya ditampilkan sekali, berlaku sampai ' + fmtTanggal(r.berlakuSampai) + ', dan wajib diganti saat login pertama. Bila lupa dicatat, klik Reset password lagi.'),
-      peran === 'Penguji' && aksesInfo && !aksesInfo.terbuka ? h('div', { class:'note small' }, 'Perhatian: saat ini penguji belum bisa login (di luar masa login penguji). Agar password sementara bisa langsung dipakai dan diganti, pilih "Selalu dibuka" di kotak Masa login penguji, lalu kembalikan ke "Otomatis" setelahnya.') : null),
+      peran !== 'Admin' && aksesInfo && !aksesInfo.terbuka ? h('div', { class:'note small' }, 'Perhatian: Akses login pengguna sedang Ditutup, jadi akun ini belum bisa login. Pilih "Dibuka" di kotak Akses login pengguna agar password sementara bisa dipakai.') : null),
       [{ label:'Selesai', value:true },
        { label:'📋 Salin username & password', cls:'primary', action: function(){ salin(); return false; } }]);
   }
@@ -5195,7 +5394,8 @@ async function pagePengguna(main){
     var nama = h('input', { type:'text', value: u.nama }), role = sel(S.boot.roles, u.role);
     var nc = h('input', { type:'text', maxlength:80, value: u.namaCetak || '', placeholder:'mis. Budi Santoso, S.Pd.' });
     await modal('Ubah ' + u.username, h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc),
-      h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas di rapor. Bila kosong, rapor memakai nama akun.'), field('Peran', role)),
+      h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas di rapor. Bila kosong, rapor memakai nama akun.'), field('Peran', role),
+      u.tugas ? h('p', { class:'small muted' }, 'Tugas: ' + u.tugas + '. Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor SD.') : null),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){ users = await api('updateUser', { id:u.id, nama: nama.value, namaCetak: nc.value, role: role.value }); draw(); toast('Tersimpan.'); } }]);
   }
   draw();
@@ -5271,7 +5471,7 @@ async function pageBackup(main){
   // 1. Unduh backup Excel
   main.appendChild(h('div', { class:'card mb' },
     h('h3', null, '⇩ Backup ke file Excel'),
-    h('p', null, 'File Excel berisi seluruh data: siswa, detail syair, nilai, predikat, pengaturan, logo & tanda tangan, pengguna (tanpa password), dan riwayat. File ini juga bisa dipakai untuk ', h('b', null, 'memulihkan'), ' data.'),
+    h('p', null, 'File Excel berisi seluruh data: ujian syair (siswa, detail syair, nilai, predikat, pengaturan), Nilai & Rapor SD (nilai akhir, nilai harian dan labelnya, rubrik, deskripsi, isian wali kelas, catatan kejadian, tugas guru, nama + gelar), logo & tanda tangan, daftar pengguna (tanpa password dan tanpa kunci Kode HP), dan riwayat. File ini juga bisa dipakai untuk ', h('b', null, 'memulihkan'), ' data.'),
     h('p', null, h('b', null, 'Sheet "Rapor Mandarin" & "Rapor Inggris": '), 'cukup pilih ', h('b', null, 'Tahun Ajaran, Kelas, dan Nama Siswa'), ' di kolom kuning, rapor langsung terisi dan siap dicetak dari Excel (File → Print).'),
     h('button', { class:'btn primary', onclick: sibuk(async function(){
       loading(true, 'Mengambil seluruh data…');
@@ -5280,8 +5480,8 @@ async function pageBackup(main){
   // 2. Pulihkan dari file Excel
   main.appendChild(h('div', { class:'card mb' },
     h('h3', null, '⇧ Pulihkan dari file Excel backup'),
-    h('p', null, 'Mengembalikan data (tahun ajaran, siswa, detail syair, nilai, predikat, pengaturan rapor, logo & tanda tangan) persis seperti saat file backup dibuat. ',
-      h('b', null, 'Akun & password pengguna tidak ikut diubah.')),
+    h('p', null, 'Mengembalikan data (tahun ajaran, siswa, detail syair, nilai, predikat, pengaturan rapor, logo & tanda tangan, serta Nilai & Rapor SD) persis seperti saat file backup dibuat. ',
+      h('b', null, 'Akun, password, dan Kode HP pengguna tidak ikut diubah.'), ' File backup lama yang belum berisi data Nilai & Rapor SD tetap bisa dipakai: data rapor sekarang dibiarkan.'),
     h('p', { class:'small muted' }, 'Sebelum memulihkan, data saat ini otomatis disalin dulu ke Google Drive (cadangan "sebelum pulih"), jadi masih bisa dikembalikan bila salah pilih file. Hanya file backup dari versi 1.10 ke atas yang bisa dipulihkan.'),
     h('button', { class:'btn', onclick: sibuk(pulihkanDariExcel, 'Membaca file…') }, '⇧ Pilih File Backup Excel…')));
   // 3. Google Drive
@@ -5351,12 +5551,15 @@ async function setelahPulih(x){
   hapusPaket();
   await modal('Data berhasil dipulihkan', h('div', null,
     h('p', null, 'Dipulihkan: ', h('b', null, x.jumlah.periode + ' tahun ajaran, ' + x.jumlah.siswa + ' siswa, ' + x.jumlah.detail + ' detail syair, ' + x.jumlah.nilai + ' lembar nilai'), '.'),
-    h('p', { class:'small muted' }, 'Data sebelum dipulihkan tersimpan di Google Drive sebagai "' + x.cadangan.nama + '". Penguji lain sebaiknya memuat ulang halaman (F5).')));
+    x.jumlah.raporTabel ? h('p', null, 'Nilai & Rapor SD: ', h('b', null, x.jumlah.raporTabel + ' tabel' + (x.jumlah.raporNilai !== null ? ', ' + x.jumlah.raporNilai + ' baris nilai akhir' : '')), ' dipulihkan.' +
+      (x.jumlah.raporTidakAda && x.jumlah.raporTidakAda.length ? ' Tidak ada di backup (dibiarkan seperti sekarang): ' + x.jumlah.raporTidakAda.join(', ') + '.' : ''))
+      : h('p', { class:'small' }, 'Backup ini tidak berisi data Nilai & Rapor SD, jadi data rapor sekarang dibiarkan.'),
+    h('p', { class:'small muted' }, 'Data sebelum dipulihkan tersimpan di Google Drive sebagai "' + x.cadangan.nama + '". Pengguna lain sebaiknya memuat ulang halaman (F5).')));
   await mulai();
 }
 async function pulihkanDariExcel(){
   var file = await pilihFile('.xlsx'); if (!file) return;
-  var mentah;
+  var mentah, rapor = null;
   loading(true, 'Membaca file backup…');
   try {
     var X = await loadExcelJS();
@@ -5366,13 +5569,21 @@ async function pulihkanDariExcel(){
     var nPotong = Number(ws.getCell(2, 1).value) || 0, js = '';
     for (var i = 0; i < nPotong; i++) js += cellText(ws.getCell(3 + i, 1));
     try { mentah = JSON.parse(js); } catch (e) { throw new Error('Isi file backup rusak atau terpotong.'); }
+    // v1.20.0: data Nilai & Rapor SD (lembar _rapor, ada sejak v1.18.0). Tidak ada = rapor sekarang dibiarkan.
+    var wr = wb.getWorksheet('_rapor');
+    if (wr && cellText(wr.getCell(1, 1)) === 'RAPOR_SD_DATA_V1') {
+      var nr = Number(wr.getCell(2, 1).value) || 0, jr = '';
+      for (var r2 = 0; r2 < nr; r2++) jr += cellText(wr.getCell(3 + r2, 1));
+      try { rapor = JSON.parse(jr); } catch (e) { throw new Error('Data Nilai & Rapor SD di file backup rusak atau terpotong.'); }
+    }
   } catch (e) { toast(e.message, true); return; }
   finally { loading(false); }
   var t = mentah.tabel || {};
-  var ringkas = [(t.Periode || []).length + ' tahun ajaran', (t.Siswa || []).length + ' siswa', (t.Detail || []).length + ' detail syair', (t.Nilai || []).length + ' lembar nilai'];
+  var ringkas = [(t.Periode || []).length + ' tahun ajaran', (t.Siswa || []).length + ' siswa', (t.Detail || []).length + ' detail syair', (t.Nilai || []).length + ' lembar nilai',
+    rapor && rapor.tabel ? 'Nilai & Rapor SD: ' + ((rapor.tabel.NilaiRapor || []).length) + ' baris nilai akhir' : 'tanpa data Nilai & Rapor SD (dibiarkan)'];
   var pw = await konfirmasiPulih('file backup "' + file.name + '" (dibuat ' + fmtWaktu(mentah.dibuat) + ')', ringkas);
   if (!pw) return;
-  var x = await api('pulihkanExcel', { mentah: mentah, password: pw }, { pesan:'Memulihkan data… jangan tutup halaman' });
+  var x = await api('pulihkanExcel', { mentah: mentah, rapor: rapor, password: pw }, { pesan:'Memulihkan data… jangan tutup halaman', timeout: 300000 });
   await setelahPulih(x);
 }
 
@@ -5398,10 +5609,11 @@ async function pageAkun(main){
   main.appendChild(h('h2', null, 'Akun Saya'));
   var kartuKode = h('div', { class:'card', style:{ maxWidth:'560px' } });
   main.appendChild(h('div', { class:'card', style:{ maxWidth:'460px' } },
-    h('p', null, h('b', null, S.user.nama), h('br'), h('span', { class:'muted' }, S.user.username + ' · ' + S.user.role)),
+    h('p', null, h('b', null, S.user.nama), h('br'), h('span', { class:'muted' }, S.user.username + ' · ' + labelPeran(S.user))),
     h('h3', { class:'mt' }, 'Ganti Password'),
     formPassword(S.user.username, true, function(){ go('akun'); })));
   main.appendChild(kartuKode);
+  var kb = kartuBackupNilai(); if (kb) main.appendChild(kb);   // v1.20.0
   await gambarKartuKode(kartuKode);
 }
 
@@ -5416,14 +5628,14 @@ async function gambarKartuKode(kartu){
       'Kode cadangan tersisa: ' + st.sisaCadangan + ' dari 8.' + (st.sisaCadangan <= 2 ? ' Pilih "Pasang ulang" untuk mendapat kode cadangan baru.' : '')));
     kartu.appendChild(h('p', { class:'small muted' }, isAdmin()
       ? 'Ganti HP, atau kode cadangan hampir habis? Pilih Pasang ulang: masukkan kode dari HP lama (atau satu kode cadangan), lalu pindai kode QR baru dengan HP baru.'
-      : 'Dengan Kode HP Anda juga bisa login di luar masa ujian. Login dari perangkat baru meminta 6 angka dari aplikasi. Bila HP hilang, minta Admin Website mereset Kode HP Anda.'));
+      : 'Login dari perangkat baru meminta 6 angka dari aplikasi. Bila HP hilang, minta Admin Website mereset Kode HP Anda.'));
     kartu.appendChild(h('button', { class:'btn', onclick: matikan }, isAdmin() || st.wajib ? 'Pasang ulang (ganti HP)' : 'Matikan Kode HP'));
   } else {
-    kartu.appendChild(h('p', { class:'small' }, 'Pasang Kode HP bila Anda perlu login di luar masa ujian (misalnya lebih dari 30 hari setelah ujian). Setelah dipasang, login dari perangkat baru meminta 6 angka dari aplikasi Google Authenticator di HP Anda. Pemasangan hanya bisa dilakukan saat Anda bisa login (di masa ujian).'));
+    kartu.appendChild(h('p', { class:'small' }, 'Setelah Kode HP dipasang, login dari perangkat baru meminta 6 angka dari aplikasi Google Authenticator di HP Anda.'));
     var isi = h('div');
     kartu.appendChild(h('button', { class:'btn primary', onclick: function(ev){
       ev.currentTarget.remove(); kartu.appendChild(isi);
-      formPasangKode(isi, function(){ toast('Kode HP aktif. Sekarang Anda juga bisa login di luar masa ujian.'); gambarKartuKode(kartu); });
+      formPasangKode(isi, function(){ toast('Kode HP aktif.'); gambarKartuKode(kartu); });
     } }, 'Pasang Kode HP'));
   }
   async function matikan(){
@@ -5434,7 +5646,7 @@ async function gambarKartuKode(kartu){
         ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru. Bila HP lama hilang, minta Admin Website mereset Kode HP Anda.'
         : isAdmin()
         ? 'Masukkan 6 angka dari aplikasi di HP lama, atau satu kode cadangan. Setelah itu Anda langsung diminta memindai kode QR baru (kode cadangan lama tidak berlaku lagi).'
-        : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka ? ' Karena sekarang di luar masa login penguji, Anda akan langsung keluar.' : '')),
+        : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka ? ' Karena login sedang ditutup Admin Website, Anda akan langsung keluar.' : '')),
       field(isAdmin() ? 'Kode HP / kode cadangan' : 'Kode HP', k)),
       [{ label:'Batal', value:null }, { label: ulang ? 'Lanjut' : 'Matikan', cls:'primary', action: async function(){ return await api('matikanKodeHP', { kode: k.value }); } }]);
     if (!r) return;
@@ -5706,8 +5918,8 @@ async function buatBackupExcel(d){
   styleHeader(wsPer.getRow(1));
 
 
-  wsU.columns = [{ header:'Nama', width:30 }, { header:'Username', width:20 }, { header:'Peran', width:10 }, { header:'Status', width:10 }, { header:'Login Terakhir', width:20 }];
-  d.users.forEach(function(u){ wsU.addRow([u.nama, u.username, u.role, u.status, u.lastLogin ? fmtWaktu(u.lastLogin) : '']); });
+  wsU.columns = [{ header:'Nama', width:30 }, { header:'Username', width:20 }, { header:'Peran', width:16 }, { header:'Status', width:10 }, { header:'Login Terakhir', width:20 }, { header:'Tugas', width:50 }];
+  d.users.forEach(function(u){ wsU.addRow([u.nama, u.username, labelPeran(u), u.status, u.lastLogin ? fmtWaktu(u.lastLogin) : '', u.tugas || '']); });
   styleHeader(wsU.getRow(1));
 
   wsL.columns = [{ header:'Waktu', width:18 }, { header:'User', width:18 }, { header:'Aksi', width:18 }, { header:'Detail', width:100 }];
