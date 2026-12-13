@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YcMhFrErQ4AbtpuQ9BDnt4jsj7ghkaVhiFTo5vtlEfQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-28cDfV7TotC+Q1V8Z2QCfJO+q9YCDS6vKayCrdJzr70=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -414,7 +414,7 @@ input.rn.beda{border-color:#d97706;background:#fffbeb}
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.20.8';
+var APP_VERSION = '1.20.9';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -3238,7 +3238,7 @@ function rAturJadwal(box){
     h('p', { class:'small muted' }, 'Di luar tanggal input, guru dan wali kelas hanya bisa melihat nilai; Admin Website tetap bisa mengubah. Siapa yang bisa login diatur di menu Pengguna (Akses login pengguna).')));
   var idBox = h('div', { class:'rform' });
   ID.forEach(function(x){ idBox.appendChild(field(x[1], inp('id_' + x[0], I[x[0]], 'text', 150))); });
-  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Identitas sekolah di rapor'), idBox, h('p', { class:'small muted' }, 'Logo memakai logo aplikasi, diatur di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('pengaturan'); } }, 'Pengaturan Rapor Syair'), '.')));
+  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Identitas sekolah di rapor'), idBox, h('p', { class:'small muted' }, 'Logo memakai logo sekolah yang diatur di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('logo'); } }, 'Data Sekolah → Logo Sekolah'), '.')));
   box.appendChild(h('button', { class:'btn primary', onclick: sibuk(async function(){
     var idn = {}; ID.forEach(function(x){ idn[x[0]] = f['id_' + x[0]].value.trim(); });
     RS.boot = await api('raporAtur', { jenis:'jadwal', jadwal: { inputMulai: f.inputMulai.value, inputSelesai: f.inputSelesai.value, tanggalRapor: f.tanggalRapor.value,
@@ -4144,6 +4144,7 @@ var IKON = {
   detail: [['path', { d:'M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z' }], ['path', { d:'M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z' }]],
   predikat: [['polygon', { points:'12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]],
   periode: [['rect', { x:3, y:4, width:18, height:18, rx:2 }], ['path', { d:'M16 2v4' }], ['path', { d:'M8 2v4' }], ['path', { d:'M3 10h18' }]],
+  logo: [['rect', { x:3, y:3, width:18, height:18, rx:2 }], ['circle', { cx:9, cy:9, r:2 }], ['path', { d:'m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21' }]],
   pengguna: [['circle', { cx:7.5, cy:15.5, r:5.5 }], ['path', { d:'m21 2-9.6 9.6' }], ['path', { d:'m15.5 7.5 3 3L22 7l-3-3' }]],
   pengaturan: [['path', { d:'M21 4h-7' }], ['path', { d:'M10 4H3' }], ['path', { d:'M21 12h-9' }], ['path', { d:'M8 12H3' }], ['path', { d:'M21 20h-5' }], ['path', { d:'M12 20H3' }], ['path', { d:'M14 2v4' }], ['path', { d:'M8 10v4' }], ['path', { d:'M16 18v4' }]],
   backup: [['ellipse', { cx:12, cy:5, rx:9, ry:3 }], ['path', { d:'M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5' }], ['path', { d:'M3 12c0 1.66 4 3 9 3s9-1.34 9-3' }]],
@@ -4187,6 +4188,7 @@ var PAGES = [
   { id:'pengaturanSert', label:'Pengaturan Sertifikat', ico:'sertifikat', grp:'Ujian Syair', admin:true, render: pagePengaturanSertifikat },
   { id:'siswa', label:'Data Siswa', ico:'siswa', grp:'Data Sekolah', staf:true, render: pageSiswa },
   { id:'periode', label:'Tahun Ajaran', ico:'periode', grp:'Data Sekolah', admin:true, render: pagePeriode },
+  { id:'logo', label:'Logo Sekolah', ico:'logo', grp:'Data Sekolah', admin:true, render: pageLogo },
   { id:'pengguna', label:'Pengguna', ico:'pengguna', grp:'Sistem', admin:true, render: pagePengguna },
   { id:'backup', label:'Backup & Pulihkan', ico:'backup', grp:'Sistem', admin:true, render: pageBackup },
   { id:'log', label:'Riwayat Aktivitas', ico:'log', grp:'Sistem', admin:true, render: pageLog },
@@ -6143,6 +6145,42 @@ async function pagePengguna(main){
 /* =====================================================================
    HALAMAN: PENGATURAN RAPOR (admin)
    ===================================================================== */
+/** v1.20.9 — Logo sekolah: satu logo untuk seluruh aplikasi (dulu diunggah di Pengaturan Rapor Syair). Data tetap di lembar Gambar, kunci 'logo'. */
+async function pageLogo(main){
+  main.appendChild(h('h2', null, 'Logo Sekolah'));
+  var img = {};
+  try { img = await api('getImages', {}, { pesan:'Memuat logo…' }); } catch (e) {}
+  var kartu = h('div', { class:'card', style:{ maxWidth:'560px' } });
+  main.appendChild(kartu);
+  function pasang(logo){
+    S.images = Object.assign({}, S.images || {}, { logo: logo });
+    var im = document.getElementById('logoTop'); if (im) { im.src = logo || ''; im.style.display = logo ? '' : 'none'; }
+  }
+  function gambar(){
+    clear(kartu);
+    var ada = !!img.logo;
+    kartu.appendChild(h('div', { class:'small muted mb' }, 'Satu logo ini dipakai di kop rapor SD (sisipan, kepribadian, IPA integratif), kop rapor syair, file backup Excel, layar masuk dan menu atas. Sertifikat memakai gambar latarnya sendiri (diatur di ',
+      h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), ').'));
+    kartu.appendChild(h('div', { class:'row mb', style:{ gap:'14px', alignItems:'center' } },
+      h('div', { style:{ width:'130px', height:'110px', border:'1px dashed #ccc', borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', background:'#fff' } },
+        ada ? h('img', { src: img.logo, alt:'Logo sekolah', style:{ maxWidth:'120px', maxHeight:'100px' } }) : h('span', { class:'muted small' }, 'Belum ada logo')),
+      h('div', null,
+        h('button', { class:'btn primary sm', onclick: sibuk(async function(){
+          var f = await pilihFile('image/png,image/jpeg'); if (!f) return;
+          var url = await kecilkanGambar(f, 500);
+          img = await api('saveImage', { key:'logo', dataUrl:url }, { pesan:'Menyimpan logo…' });
+          pasang(img.logo || ''); gambar(); toast('Logo tersimpan.');
+        }) }, ada ? 'Ganti logo' : 'Unggah logo'), ' ',
+        ada ? h('button', { class:'btn sm danger', onclick: sibuk(async function(){
+          if (!await confirmBox('Hapus logo sekolah? Semua rapor akan dicetak tanpa logo sampai logo baru diunggah.', 'Ya, hapus', true)) return;
+          img = await api('saveImage', { key:'logo', dataUrl:'' }, { pesan:'Menghapus logo…' });
+          pasang(''); gambar(); toast('Logo dihapus.');
+        }) }, 'Hapus') : null,
+        h('div', { class:'small muted mt' }, 'PNG atau JPG. Gambar diperkecil otomatis.'))));
+  }
+  gambar();
+}
+
 async function pagePengaturan(main){
   main.appendChild(h('h2', null, 'Pengaturan Rapor Syair'));
   try { S.images = await api('getImages'); } catch (e) {}
@@ -6169,7 +6207,9 @@ async function pagePengaturan(main){
   }
   function drawImg(){
     clear(imgBox);
-    [['logo', 'Logo sekolah'], ['ttd', 'Tanda tangan default (PNG transparan lebih bagus)']].forEach(function(x){
+    // v1.20.9: logo sekolah diatur di Data Sekolah → Logo Sekolah; di sini hanya tanda tangan default.
+    imgBox.appendChild(h('div', { class:'note small mb' }, 'Logo di kop rapor memakai logo sekolah yang diatur di ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('logo'); } }, 'Data Sekolah → Logo Sekolah'), '.'));
+    [['ttd', 'Tanda tangan default (PNG transparan lebih bagus)']].forEach(function(x){
       var k = x[0];
       imgBox.appendChild(h('div', { class:'row mb' },
         h('div', { style:{ width:'90px', height:'70px', border:'1px dashed #ccc', borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', background:'#fff' } },
