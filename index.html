@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Xm61E75jXzT2BDK7Ff5d8gxV6xREF7CAHDwxv+zyCs=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l+v2i355Mx5ZshR8V23AVZc8oHaV0klv+5IOXW/kx7A=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -403,6 +403,10 @@ input.rn.beda{border-color:#d97706;background:var(--d-kuning2,#fffbeb)}
 @media (max-width:600px){.rrbtn{width:48px;height:48px}.rrskor{width:100%;justify-content:space-between}}
 .preview-wrap{background:var(--d-pratinjau,#e9e6e1);padding:16px;border-radius:10px;overflow:auto;max-height:75vh}
 .preview-wrap .rapor-page{transform-origin:top left}
+/* v1.22.0: biodata siswa */
+.biogrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap:4px 12px; margin:6px 0; }
+.biogrid .bioisi.lebar{ grid-column:1/-1; }
+.biogrid textarea{ width:100%; }
 /* ============ v1.21.0: TAMPILAN GELAP — hanya di layar. Cetakan, PDF, rapor & sertifikat tetap putih. ============ */
 @media screen{
 html[data-tema="gelap"]{color-scheme:dark;
@@ -485,7 +489,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.21.0';
+var APP_VERSION = '1.22.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -5722,19 +5726,116 @@ async function unduhZipSertifikat(hal, opt){
 /* =====================================================================
    HALAMAN: DATA SISWA (admin)
    ===================================================================== */
+/* ---------- v1.22.0: BIODATA & STATUS SISWA ---------- */
+var STATUS_WARNA = { 'Aktif':'ok', 'Pindah sekolah':'red', 'Mengundurkan diri':'red', 'Lulus':'', 'Menunggu konfirmasi':'warn', 'Tidak aktif (lainnya)':'red' };
+/** Ubah tanggal dari Excel/Google Sheets menjadi tahun-bulan-tanggal. '' bila kosong; null bila tidak dikenali. */
+function tglTempel(v){
+  v = String(v == null ? '' : v).trim();
+  if (!v || /^(null|-|0)$/i.test(v)) return '';
+  var m;
+  if (/^\d{5}$/.test(v)) { var d = new Date(Date.UTC(1899, 11, 30) + Number(v) * 864e5); return d.toISOString().slice(0, 10); }
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return tglSah(+m[1], +m[2], +m[3]);
+  if ((m = v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/))) return tglSah(+m[3], +m[2], +m[1]);
+  var BLN = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'], BLN2 = ['jan','feb','mar','apr','mei','jun','jul','agu','sep','okt','nov','des'];
+  if ((m = v.match(/^(\d{1,2})[\s-]([A-Za-z]{3})[A-Za-z]*[\s-](\d{2}|\d{4})$/))) {
+    var b = m[2].toLowerCase(), i = BLN.indexOf(b) >= 0 ? BLN.indexOf(b) : BLN2.indexOf(b);
+    if (i < 0) return null;
+    return tglSah(m[3].length === 2 ? 2000 + Number(m[3]) : +m[3], i + 1, +m[1]);
+  }
+  return null;
+}
+function tglSah(y, mo, d){
+  var t = new Date(Date.UTC(y, mo - 1, d));
+  if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d) return null;
+  return t.toISOString().slice(0, 10);
+}
+/** Baca tempelan biodata (tab dari Excel/Google Sheets). Baris judul = baris pertama yang punya kolom "Nama".
+ *  Kolom ortu dikenali dari urutannya sesudah "Nama Ayah" / "Nama Ibu" / "Nama Wali". Sel "NULL", "-", "0" dianggap kosong. */
+function bacaTempelBiodata(teks, kelasDefault){
+  var baris = String(teks || '').replace(/\r/g, '').split('\n').map(function(l){ return l.split('\t'); });
+  var norm = function(x){ return String(x || '').toLowerCase().replace(/[()\[\]:]/g, ' ').replace(/\s*\/\s*/g, '/').replace(/\s*-\s*/g, '-').replace(/\s+/g, ' ').trim(); };
+  var iJudul = -1;
+  for (var i = 0; i < baris.length && iJudul < 0; i++) if (baris[i].some(function(c){ return /^nama( lengkap)?( siswa| peserta didik)?$/.test(norm(c)); })) iJudul = i;
+  if (iJudul < 0) return { rows: [], dikenal: [], tidakDikenal: [], masalah: ['Baris judul kolom (berisi "Nama" atau "Nama Lengkap") tidak ditemukan. Ikut salin baris judulnya.'] };
+  var SIMPEL = [
+    [/^nisn$/, 'nisn'], [/^(nis|no\.? induk|nomor induk)( siswa)?$/, 'nis'], [/^nama( lengkap)?( siswa| peserta didik)?$/, 'nama'], [/panggilan/, 'namaPanggilan'],
+    [/^kelas$/, 'kelas'], [/^nik$|induk kependudukan/, 'nik'], [/^l\/p$|^jk$|jenis kelamin/, 'jk'], [/^tempat( lahir)?$/, 'tempatLahir'], [/^(tanggal|tgl\.?) lahir$/, 'tanggalLahir'],
+    [/^agama$/, 'agama'], [/warga ?negara/, 'wn'], [/^anak ke/, 'anakKe'], [/saudara/, 'jumlahSaudara'], [/^bahasa/, 'bahasa'],
+    [/^tinggi/, 'tinggi'], [/^berat/, 'berat'], [/gol(ongan|\.)? ?darah/, 'golDarah'], [/penyakit/, 'penyakit'], [/kelainan/, 'kelainan'], [/alergi/, 'alergi'],
+    [/^hal lain/, 'halLain'], [/^hobb?y|^hobi|kegemaran/, 'hobi'], [/cita/, 'citaCita'],
+    [/^alamat/, 'alamat'], [/kelurahan|^desa/, 'kelurahan'], [/kecamatan/, 'kecamatan'], [/kota|kabupaten/, 'kota'], [/provinsi/, 'provinsi'], [/kode ?pos/, 'kodePos'],
+    [/telp|telepon/, 'telpRumah'], [/^status/, 'status'], [/mengundurkan diri|tanggal keluar|tgl\.? keluar|tanggal status/, '_keluar'], [/^alasan/, 'statusAlasan'],
+    [/^(no\.?|nomor|umur|usia)$/, null]
+  ];
+  var ORTU = [[/pendidikan/, 'Pendidikan'], [/pekerjaan/, 'Pekerjaan'], [/whats ?app|^wa$/, 'Wa'], [/e-?mail/, 'Email'], [/^no\.? ?hp|handphone|ponsel|^hp$|telp|telepon/, 'Hp']];
+  var kolom = [], dikenal = {}, tidak = [], grp = '';
+  var adaJudul = function(cel){ return cel.some(function(c){ return /^nama( lengkap)?( siswa| peserta didik)?$/.test(norm(c)); }); };
+  function bacaJudul(cel){ kolom = []; grp = '';
+  cel.forEach(function(c, j){
+    var n = norm(c), m;
+    if (!n) { kolom[j] = null; return; }
+    if ((m = n.match(/^nama (ayah|ibu|wali)/))) { grp = m[1]; kolom[j] = grp + 'Nama'; dikenal[kolom[j]] = 1; return; }
+    if ((m = n.match(/^(tanggal|tgl\.?) (masuk|diterima)(.*)$/))) { kolom[j] = { masuk: m[3].trim().toUpperCase() }; dikenal.riwayatMasuk = 1; return; }
+    if (grp) { var o = ORTU.filter(function(x){ return x[0].test(n); })[0]; if (o) { kolom[j] = grp + o[1]; dikenal[kolom[j]] = 1; return; } }
+    var s = SIMPEL.filter(function(x){ return x[0].test(n); })[0];
+    if (s) { kolom[j] = s[1]; if (s[1]) { dikenal[s[1]] = 1; if (s[1] === 'alamat' || s[1] === 'nisn') grp = ''; } return; }
+    kolom[j] = null; if (tidak.indexOf(String(c).trim()) < 0) tidak.push(String(c).trim());
+  });
+  }
+  bacaJudul(baris[iJudul]);
+  var rows = [], masalah = [];
+  for (var r = iJudul + 1; r < baris.length; r++) {
+    var cel = baris[r], o = { _baris: r + 1 }, masuk = [], mBaris = [];
+    if (adaJudul(cel)) { bacaJudul(cel); continue; }   // beberapa lembar ditempel sekaligus: baris judul berikutnya
+    kolom.forEach(function(k, j){
+      if (!k) return;
+      var v = String(cel[j] == null ? '' : cel[j]).trim();
+      if (/^(null|-|0)$/i.test(v)) v = '';
+      if (!v) return;
+      if (typeof k === 'object') { var t = tglTempel(v); masuk.push((k.masuk ? k.masuk + ': ' : '') + (t || v)); return; }
+      if (k === 'tanggalLahir') { var tl = tglTempel(v); if (tl === null) { mBaris.push('Baris ' + (r + 1) + ': tanggal lahir "' + v + '" tidak dikenali, dikosongkan.'); return; } v = tl; }
+      o[k] = v;
+    });
+    if (!o.nama || !/[A-Za-z\u00C0-\u024F]{2}/.test(o.nama)) continue;   // baris kosong, jumlah, atau tabel keterangan
+    masalah = masalah.concat(mBaris);
+    if (masuk.length) o.riwayatMasuk = masuk.join('; ');
+    if (!o.kelas && kelasDefault) o.kelas = kelasDefault;
+    if (o._keluar) {
+      var tk = tglTempel(o._keluar);
+      if (!o.status) o.status = 'Mengundurkan diri';
+      if (tk) o.statusTanggal = tk; else o.statusAlasan = (o.statusAlasan ? o.statusAlasan + ' ' : '') + '(' + o._keluar + ')';
+      delete o._keluar;
+    }
+    rows.push(o);
+  }
+  return { rows: rows, dikenal: Object.keys(dikenal), tidakDikenal: tidak, masalah: masalah };
+}
+/** v1.22.0: Admin Website mencetak ulang rapor satu siswa (juga siswa yang sudah pindah/keluar). */
+async function rCetakSatuSiswa(r, jenis, label){
+  await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
+  var d = await api(jenis === 'sisipan' ? 'raporCetakSisipan' : 'raporCetakData', { periodeId: r.periodeId, kelas: r.kelas, siswaId: r.siswaId }, { pesan:'Mengambil data rapor…' });
+  if (!d.siswa || !d.siswa.length) throw new Error('Data rapor siswa ini tidak ditemukan.');
+  loading(true, 'Membuat PDF…'); await jeda();
+  try {
+    var doc = RPDF.buat(window.jspdf.jsPDF, jenis, d, d.siswa, (S.images && S.images.logo) || '');   // v1.22.0 cetak ulang satu siswa
+    unduhBlob(doc.output('blob'), namaAman(label + ' ' + d.siswa[0].nama + ' ' + d.romawi + ' ' + String(d.periode.tahunAjaran).replace('/', '-') + ' S' + d.periode.semester) + '.pdf');
+  } finally { loading(false); }
+  toast(label + ' ' + d.siswa[0].nama + ' selesai dibuat.');
+}
 async function pageSiswa(main){
   main.appendChild(h('h2', null, 'Data Siswa'));
   if (!needPeriode(main)) return;
-  var st = { periodeId: pilihPeriodeDefault(), kelas:'', q:'' };
+  var st = { periodeId: pilihPeriodeDefault(), kelas:'', q:'', status:'' };
   var list = [];
   var tb = h('div', { class:'toolbar' }), box = h('div');
-  main.appendChild(h('div', { class:'note mb' }, 'Data siswa disimpan per Tahun Ajaran & Semester dan dipakai bersama oleh Penilaian Syair dan Nilai & Rapor SD. Detail syair yang diujikan otomatis mengikuti kelas siswa. Nama otomatis diubah menjadi Huruf Besar di setiap awal kata.'));
+  main.appendChild(h('div', { class:'note mb' }, 'Data siswa disimpan per Tahun Ajaran & Semester dan dipakai bersama oleh Penilaian Syair dan Nilai & Rapor SD. Detail syair yang diujikan otomatis mengikuti kelas siswa. Nama otomatis diubah menjadi Huruf Besar di setiap awal kata. Klik Biodata untuk data lengkap, status (pindah/keluar) dan riwayat rapor siswa.'));
   main.appendChild(tb); main.appendChild(box);
   async function load(){ list = await api('listSiswa', { periodeId: st.periodeId }); drawTb(); draw(); }
   function drawTb(){
     clear(tb);
     tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
     tb.appendChild(field('Kelas', sel([{ value:'', label:'Semua' }].concat(S.boot.kelasList), st.kelas, function(v){ st.kelas = v; draw(); })));
+    tb.appendChild(field('Status', sel([{ value:'', label:'Semua' }, { value:'aktif', label:'Aktif' }, { value:'tidak', label:'Tidak aktif' }], st.status, function(v){ st.status = v; draw(); })));
     var q = h('input', { type:'text', value: st.q, placeholder:'Cari…', oninput: function(){ st.q = q.value; draw(); } });
     tb.appendChild(field('Cari', q));
     tb.appendChild(h('div', { class:'spacer' }));
@@ -5742,23 +5843,27 @@ async function pageSiswa(main){
     tb.appendChild(h('button', { class:'btn primary', onclick: tambahCepat }, '⚡ Tambah Cepat per Kelas'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(uploadSiswa, 'Memproses…') }, '⇧ Upload Excel'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(templateSiswa, 'Menyiapkan…') }, '⇩ Template Excel'));
+    tb.appendChild(h('button', { class:'btn', onclick: tempelBiodata }, '⇪ Tempel Biodata'));
   }
   function draw(){
     clear(box);
-    var f = list.filter(function(s){ return (!st.kelas || s.kelas === st.kelas) && (!st.q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-    var perKelas = {}; list.forEach(function(s){ perKelas[s.kelas] = (perKelas[s.kelas] || 0) + 1; });
-    box.appendChild(h('div', { class:'row mb small' }, h('b', null, 'Total ' + list.length + ' siswa:'),
+    var f = list.filter(function(s){ var akt = (s.status || 'Aktif') === 'Aktif';
+      return (!st.kelas || s.kelas === st.kelas) && (!st.status || (st.status === 'aktif') === akt) && (!st.q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
+    var perKelas = {}, nTidak = 0; list.forEach(function(s){ perKelas[s.kelas] = (perKelas[s.kelas] || 0) + 1; if ((s.status || 'Aktif') !== 'Aktif') nTidak++; });
+    box.appendChild(h('div', { class:'row mb small' }, h('b', null, 'Total ' + list.length + ' siswa' + (nTidak ? ' (' + nTidak + ' tidak aktif)' : '') + ':'),
       Object.keys(perKelas).sort(function(a, b){ return S.boot.kelasList.indexOf(a) - S.boot.kelasList.indexOf(b); }).map(function(k){ return h('span', { class:'badge' }, k + ': ' + perKelas[k]); })));
     if (!f.length) { box.appendChild(h('div', { class:'card empty' }, list.length ? 'Tidak ada siswa sesuai filter.' : 'Belum ada siswa. Tambah satu per satu atau upload dari template Excel.')); return; }
     var tbody = h('tbody');
     f.forEach(function(s, i){
-      tbody.appendChild(h('tr', null, h('td', { class:'num' }, i + 1), h('td', null, s.nama), h('td', null, s.kelas), h('td', { class:'muted' }, s.nis || ''),
-        h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ formSiswa(s); } }, 'Ubah'), ' ',
+      var stt = s.status || 'Aktif';
+      tbody.appendChild(h('tr', { style:{ opacity: stt === 'Aktif' ? 1 : .7 } }, h('td', { class:'num' }, i + 1), h('td', null, s.nama), h('td', null, s.kelas), h('td', { class:'muted' }, s.nis || ''),
+        h('td', null, h('span', { class:'badge ' + (STATUS_WARNA[stt] || ''), title: (s.statusTanggal ? 'sejak ' + fmtTanggal(s.statusTanggal) + '. ' : '') + (s.statusAlasan || '') }, stt), stt !== 'Aktif' && s.tampilRapor ? h('div', { class:'small muted' }, 'masih di rapor semester ini') : null),
+        h('td', { class:'act' }, h('button', { class:'btn sm', onclick: sibuk(function(){ return formBiodata(s); }, 'Membuka…') }, 'Biodata'), ' ', h('button', { class:'btn sm', onclick: function(){ formSiswa(s); } }, 'Ubah'), ' ',
           isAdmin() && h('button', { class:'btn sm danger', onclick: async function(){
             if (!await confirmBox('Hapus ' + s.nama + ' (' + s.kelas + ')?\nNilai siswa ini pada periode ini juga ikut terhapus.', 'Hapus', true)) return;
             list = await api('deleteSiswa', { id: s.id }); toast('Siswa dihapus.'); drawTb(); draw(); } }, 'Hapus'))));
     });
-    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama Siswa'), h('th', null, 'Kelas'), h('th', null, 'NIS'), h('th', null, ''))), tbody)));
+    box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama Siswa'), h('th', null, 'Kelas'), h('th', null, 'NIS'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
   }
   async function formSiswa(s){
     var nama = h('input', { type:'text', value: s ? s.nama : '' });
@@ -5837,6 +5942,108 @@ async function pageSiswa(main){
       } }], true);
     pratinjau();
     await hasil;
+  }
+  /** v1.22.0: biodata lengkap, status (aktif/pindah/keluar) dan riwayat siswa. */
+  async function formBiodata(s){
+    var d = await api('biodataSiswa', { siswaId: s.id }, { pesan:'Membuka biodata…' });
+    var isi = {}, bagian = [], perBagian = {};
+    d.kolom.forEach(function(k){
+      if (!perBagian[k.bagian]) { perBagian[k.bagian] = []; bagian.push(k.bagian); }
+      var panjang = k.maks > 150, el;
+      if (k.key === 'tanggalLahir') el = h('input', { type:'date', value: d.data[k.key] || '' });
+      else if (panjang) el = h('textarea', { rows:2, maxlength: k.maks }, d.data[k.key] || '');
+      else el = h('input', { type:'text', maxlength: k.maks, value: d.data[k.key] || '' });
+      isi[k.key] = el;
+      perBagian[k.bagian].push(h('div', { class: panjang ? 'bioisi lebar' : 'bioisi' }, field(k.label, el)));
+    });
+    var stSel = sel(d.statusPilihan, d.status, function(){ gantiStatus(); });
+    var stTgl = h('input', { type:'date', value: d.statusTanggal || '' });
+    var stAls = h('input', { type:'text', maxlength:300, value: d.statusAlasan || '', placeholder:'mis. ikut orang tua pindah kota' });
+    var stInfo = h('div', { class:'small muted' });
+    var stIsi = h('div', null, h('div', { class:'bioisi' }, field('Tanggal (mulai berlaku)', stTgl)), h('div', { class:'bioisi lebar' }, field('Alasan / keterangan', stAls)));
+    function gantiStatus(){
+      var aktif = stSel.value === 'Aktif';
+      stIsi.style.display = aktif ? 'none' : '';
+      stInfo.textContent = aktif ? 'Siswa tampil di daftar nilai dan rapor seperti biasa.' :
+        'Siswa tidak tampil di daftar nilai dan rapor semester yang tanggal rapornya sesudah tanggal ini (tanpa tanggal: semua semester). Nilai dan rapor yang sudah ada tetap tersimpan dan bisa dilihat di Riwayat di bawah.';
+    }
+    gantiStatus();
+    var riw = h('tbody');
+    d.riwayat.forEach(function(r){
+      var aksi = h('td', { class:'act' });
+      if (d.admin && r.rapor && r.adaNilai) {
+        var jenis = [['akhir', 'Rapor akhir'], ['sisipan', 'Rapor sisipan'], ['kepribadian', 'Kepribadian']];
+        if (['SD 1', 'SD 2', 'SD 3'].indexOf(r.kelas) >= 0) jenis.push(['integratif', 'Integratif']);
+        jenis.forEach(function(j){ aksi.appendChild(h('button', { class:'btn sm', onclick: sibuk(function(){ return rCetakSatuSiswa(r, j[0], j[1]); }, 'Membuat PDF…') }, '⇩ ' + j[1])); aksi.appendChild(document.createTextNode(' ')); });
+      }
+      riw.appendChild(h('tr', null, h('td', null, r.periode), h('td', null, r.kelas), h('td', null, r.adaNilai ? h('span', { class:'badge ok' }, 'ada nilai/rapor') : h('span', { class:'muted' }, '—')), aksi));
+    });
+    var diubah = d.diubah ? 'Biodata terakhir diubah ' + fmtWaktu(d.diubah.waktu) + ' oleh ' + d.diubah.oleh + '.' : 'Biodata belum pernah diisi.';
+    var body = h('div', { class:'biodata' },
+      h('div', { class:'muted small mb' }, s.nama + ' · ' + s.kelas + (s.nis ? ' · NIS ' + s.nis : ' · NIS belum diisi') + ' · ' + diubah),
+      !s.nis ? h('div', { class:'note mb small' }, 'Isi NIS lewat tombol Ubah supaya biodata dan status ini tersambung ke data siswa yang sama di semester berikutnya.') : null,
+      h('details', { class:'rdet', open:true }, h('summary', null, h('b', null, 'Status siswa'), ' ', h('span', { class:'badge ' + (STATUS_WARNA[d.status] || '') }, d.status)),
+        h('div', { class:'biogrid' }, h('div', { class:'bioisi' }, field('Status', stSel)), stIsi), stInfo,
+        d.statusDiubah ? h('div', { class:'small muted' }, 'Status terakhir diubah ' + fmtWaktu(d.statusDiubah.waktu) + ' oleh ' + d.statusDiubah.oleh + '.') : null),
+      bagian.map(function(b, i){ return h('details', { class:'rdet', open: i === 0 }, h('summary', null, h('b', null, b)), h('div', { class:'biogrid' }, perBagian[b])); }),
+      h('details', { class:'rdet', open:true }, h('summary', null, h('b', null, 'Riwayat kelas & rapor')),
+        d.riwayat.length ? h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran / Semester'), h('th', null, 'Kelas'), h('th', null, 'Nilai/rapor'), h('th', null, ''))), riw)) : h('div', { class:'muted small' }, 'Belum ada riwayat.'),
+        d.admin ? h('div', { class:'small muted mt' }, 'Rapor siswa yang sudah pindah atau keluar tetap bisa dicetak ulang dari sini.') : null));
+    await modal('Biodata Siswa', body, [{ label:'Tutup', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+      var data = {};
+      Object.keys(isi).forEach(function(k){ data[k] = isi[k].value; });
+      await api('simpanBiodataSiswa', { siswaId: s.id, data: data, status: stSel.value, statusTanggal: stTgl.value, statusAlasan: stAls.value }, { pesan:'Menyimpan…' });
+      toast('Biodata ' + s.nama + ' tersimpan.');
+      list = await api('listSiswa', { periodeId: st.periodeId }); drawTb(); draw();
+    } }], true);
+  }
+  /** v1.22.0: tempel biodata banyak siswa dari Excel / Google Sheets. Hanya mengisi yang kosong; yang berbeda dilaporkan. */
+  async function tempelBiodata(){
+    var kelas = sel([{ value:'', label:'(ambil dari kolom Kelas)' }].concat(S.boot.kelasList), st.kelas || '');
+    var ta = h('textarea', { rows:8, oninput: function(){ lap = null; }, placeholder:'Salin tabel biodata dari Excel / Google Sheets, termasuk baris judul kolomnya (No., NIS, NISN, Nama Lengkap, …), lalu tempel di sini.' });
+    var tambah = h('input', { type:'checkbox', onchange: function(){ lap = null; } });
+    var hasil = h('div', { class:'small' });
+    var data = null, lap = null;
+    function laporan(x){
+      clear(hasil);
+      if (!x) return;
+      hasil.appendChild(h('div', { class:'row mb', style:{ gap:'6px', flexWrap:'wrap' } },
+        h('span', { class:'badge ok' }, x.cocok + ' siswa cocok'), h('span', { class:'badge' }, x.kolomDiisi + ' isian baru'),
+        x.ditambah.length ? h('span', { class:'badge warn' }, x.ditambah.length + ' siswa baru ditambahkan') : null,
+        x.tidakDitemukan.length ? h('span', { class:'badge warn' }, x.tidakDitemukan.length + ' tidak ditemukan') : null,
+        x.bentrok.length ? h('span', { class:'badge red' }, x.bentrok.length + ' berbeda (tidak ditimpa)') : null));
+      function daftar(judul, arr, buka){ if (!arr.length) return; hasil.appendChild(h('details', { class:'rdet', open: !!buka }, h('summary', null, judul + ' (' + arr.length + ')'), h('ul', null, arr.slice(0, 300).map(function(t){ return h('li', null, t); })))); }
+      daftar('Tidak ditemukan di data siswa periode ini' + (tambah.checked ? '' : ' (centang "Tambahkan" untuk menambahkannya)'), x.tidakDitemukan, true);
+      daftar('Siswa baru yang ditambahkan', x.ditambah, true);
+      daftar('Status yang diisi', x.status, true);
+      daftar('Nama/kelas berbeda (tidak diubah)', x.beda);
+      daftar('Isian yang berbeda dengan data tersimpan — data tersimpan dipertahankan', x.bentrok.map(function(b){ return b.siswa + ' · ' + b.kolom + ': tersimpan "' + b.lama + '", tempelan "' + b.baru + '"'; }));
+      daftar('Baris ganda', x.ganda);
+    }
+    async function periksa(){
+      data = bacaTempelBiodata(ta.value, kelas.value);
+      lap = null; laporan(null);
+      if (data.masalah.length && !data.rows.length) throw new Error(data.masalah.join('\n'));
+      if (!data.rows.length) throw new Error('Tidak ada baris siswa yang terbaca.');
+      lap = await api('imporBiodataSiswa', { periodeId: st.periodeId, rows: data.rows, tambahBaru: tambah.checked, coba: true }, { pesan:'Memeriksa…' });
+      laporan(lap);
+      hasil.insertBefore(h('div', { class:'mb' }, data.rows.length + ' baris terbaca. Kolom dikenali: ' + data.dikenal.length + (data.tidakDikenal.length ? '. Kolom dilewati: ' + data.tidakDikenal.join(', ') : '') + '.'), hasil.firstChild);
+      data.masalah.forEach(function(m){ hasil.appendChild(h('div', { class:'small' }, '⚠ ' + m)); });
+    }
+    await modal('Tempel Biodata dari Excel', h('div', null,
+      h('div', { class:'muted small mb' }, periodeLabel(st.periodeId)),
+      h('p', { class:'small mb' }, 'Siswa dicocokkan lewat NIS, lalu nama + kelas. Hanya isian yang masih kosong yang diisi. Bila isian di tempelan berbeda dengan yang sudah tersimpan, data tersimpan tidak ditimpa dan perbedaannya ditampilkan untuk dicek.'),
+      field('Kelas (bila tabel tidak punya kolom Kelas, mis. satu lembar per kelas)', kelas), field('Tempel tabel di sini', ta),
+      h('label', { class:'row small mb', style:{ gap:'6px' } }, tambah, 'Tambahkan siswa yang belum ada di data siswa periode ini'),
+      h('button', { class:'btn', onclick: sibuk(periksa, 'Memeriksa…') }, 'Periksa dulu'), hasil),
+      [{ label:'Tutup', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+        if (!lap) { await periksa(); throw new Error('Periksa hasilnya dulu, lalu klik Simpan lagi.'); }
+        var r = await api('imporBiodataSiswa', { periodeId: st.periodeId, rows: data.rows, tambahBaru: tambah.checked, coba: false }, { pesan:'Menyimpan…' });
+        list = r.siswa; drawTb(); draw();
+        toast('Tersimpan: ' + r.kolomDiisi + ' isian untuk ' + (r.siswaDiisi + r.ditambah.length) + ' siswa' + (r.ditambah.length ? ', ' + r.ditambah.length + ' siswa baru' : '') + '.');
+        ta.value = ''; data = null; lap = null; laporan(r);
+        return false;
+      } }], true);
   }
   async function uploadSiswa(){
     var file = await pilihFile('.xlsx'); if (!file) return;
