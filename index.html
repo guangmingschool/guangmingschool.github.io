@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DRQu7iyYKhURL6CPgGjV0ALDFkxyOpRrEn44FJgIma8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ccy4Gwf3D0cMXGE1ORYHCkIGLfaVTNDrOxwzVfltY/8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -407,6 +407,13 @@ input.rn.beda{border-color:#d97706;background:var(--d-kuning2,#fffbeb)}
 .biogrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap:4px 12px; margin:6px 0; }
 .biogrid .bioisi.lebar{ grid-column:1/-1; }
 .biogrid textarea{ width:100%; }
+div.f{ display:block; margin-bottom:10px; }
+div.f>span{ display:block; font-size:13px; color:var(--redup); margin-bottom:4px; }
+.biopilih select,.biopilih input{ width:100%; }
+.rekapsiswa .rekapt td{ padding:4px 8px; }
+.rekapsiswa button.rekapkls{ border:0; cursor:pointer; margin:2px 4px 2px 0; font:inherit; font-size:12px; }
+.biopilih input{ margin-top:4px; }
+.bioseg button{ padding:0 14px; }
 /* v1.23.0: penanda Perlu dicek */
 .cekbaris{ color:var(--d-merahteks,#a4161a); margin-top:2px; }
 .cekdaftar{ margin:4px 0 8px; padding-left:18px; }
@@ -499,7 +506,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.24.0';
+var APP_VERSION = '1.25.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -5799,6 +5806,38 @@ async function unduhZipSertifikat(hal, opt){
    HALAMAN: DATA SISWA (admin)
    ===================================================================== */
 /* ---------- v1.22.0: BIODATA & STATUS SISWA ---------- */
+/** v1.25.0: cocokkan ejaan lama biodata ke pilihan baku (hanya untuk tampilan). null = tidak cocok dengan pilihan mana pun. */
+var BIO_SINONIM = {
+  jk: { 'l':'L', 'lk':'L', 'laki-laki':'L', 'lakilaki':'L', 'laki':'L', 'pria':'L', 'male':'L', 'm':'L',
+        'p':'P', 'pr':'P', 'perempuan':'P', 'wanita':'P', 'female':'P', 'f':'P' },
+  wn: { 'wni':'WNI', 'indonesia':'WNI', 'warganegaraindonesia':'WNI', 'wna':'WNA', 'asing':'WNA', 'warganegaraasing':'WNA' },
+  agama: { 'budha':'Buddha', 'buddha':'Buddha', 'budhis':'Buddha', 'buddhis':'Buddha', 'buddhist':'Buddha', 'kristen':'Kristen', 'kristenprotestan':'Kristen',
+        'protestan':'Kristen', 'christian':'Kristen', 'katolik':'Katolik', 'katholik':'Katolik', 'khatolik':'Katolik', 'kristenkatolik':'Katolik', 'catholic':'Katolik',
+        'islam':'Islam', 'muslim':'Islam', 'hindu':'Hindu', 'konghucu':'Konghucu', 'khonghucu':'Konghucu', 'konghuchu':'Konghucu', 'khonghuchu':'Konghucu', 'confucian':'Konghucu' },
+  golDarah: { 'a':'A', 'b':'B', 'ab':'AB', 'o':'O', 'belumtahu':'Belum tahu', 'tidaktahu':'Belum tahu', 'belumdiketahui':'Belum tahu', 'tidakdiketahui':'Belum tahu' },
+  Pendidikan: { 'tidaksekolah':'Tidak sekolah', 'sd':'SD/sederajat', 'mi':'SD/sederajat', 'smp':'SMP/sederajat', 'sltp':'SMP/sederajat', 'mts':'SMP/sederajat',
+        'sma':'SMA/SMK/sederajat', 'smk':'SMA/SMK/sederajat', 'slta':'SMA/SMK/sederajat', 'ma':'SMA/SMK/sederajat', 'sma/smk':'SMA/SMK/sederajat', 'stm':'SMA/SMK/sederajat', 'smea':'SMA/SMK/sederajat',
+        'd1':'D1', 'd2':'D2', 'd3':'D3', 'diploma1':'D1', 'diploma2':'D2', 'diploma3':'D3', 'd4':'D4/S1', 's1':'D4/S1', 'd4/s1':'D4/S1', 'sarjana':'D4/S1', 'diploma4':'D4/S1',
+        's2':'S2', 'magister':'S2', 'master':'S2', 's3':'S3', 'doktor':'S3' },
+  Pekerjaan: { 'tidakbekerja':'Tidak bekerja', 'belumbekerja':'Tidak bekerja', 'iburumahtangga':'Ibu rumah tangga', 'irt':'Ibu rumah tangga', 'mengurusrumahtangga':'Ibu rumah tangga',
+        'karyawanswasta':'Karyawan swasta', 'karyawan':'Karyawan swasta', 'swasta':'Karyawan swasta', 'pegawaiswasta':'Karyawan swasta',
+        'wiraswasta':'Wiraswasta', 'wirausaha':'Wiraswasta', 'pengusaha':'Wiraswasta', 'pedagang':'Pedagang', 'dagang':'Pedagang', 'berdagang':'Pedagang',
+        'pns':'PNS', 'asn':'PNS', 'pegawainegerisipil':'PNS', 'tni/polri':'TNI/Polri', 'tni':'TNI/Polri', 'polri':'TNI/Polri', 'polisi':'TNI/Polri',
+        'guru/dosen':'Guru/Dosen', 'guru':'Guru/Dosen', 'dosen':'Guru/Dosen', 'tenagakesehatan':'Tenaga kesehatan', 'petani/nelayan':'Petani/Nelayan', 'petani':'Petani/Nelayan',
+        'nelayan':'Petani/Nelayan', 'buruh':'Buruh', 'pensiunan':'Pensiunan', 'purnawirawan':'Pensiunan' }
+};
+function petaPilihanBio(key, v, pil){
+  v = String(v == null ? '' : v).trim();
+  if (!v) return null;
+  var kecil = v.toLowerCase();
+  for (var i = 0; i < pil.length; i++) if (pil[i].nilai.toLowerCase() === kecil || pil[i].label.toLowerCase() === kecil) return pil[i].nilai;
+  var grup = /Pendidikan$/.test(key) ? 'Pendidikan' : /Pekerjaan$/.test(key) ? 'Pekerjaan' : key;
+  var t = kecil.replace(/[\s.\-_]+/g, ''), sin = BIO_SINONIM[grup] || {};
+  if (key === 'jk') t = kecil.replace(/[\s._]+/g, '').replace(/^laki-?laki$/, 'laki-laki');
+  if (key === 'agama' && /^kepercayaan/.test(kecil)) return 'Kepercayaan kepada Tuhan YME';
+  var x = sin[t] || sin[kecil];
+  return x && pil.some(function(o){ return o.nilai === x; }) ? x : null;
+}
 var STATUS_WARNA = { 'Aktif':'ok', 'Pindah sekolah':'red', 'Mengundurkan diri':'red', 'Lulus':'', 'Menunggu konfirmasi':'warn', 'Tidak aktif (lainnya)':'red' };
 /** Ubah tanggal dari Excel/Google Sheets menjadi tahun-bulan-tanggal. '' bila kosong; null bila tidak dikenali. */
 function tglTempel(v){
@@ -5922,9 +5961,7 @@ async function pageSiswa(main){
     var f = list.filter(function(s){ var akt = (s.status || 'Aktif') === 'Aktif';
       var cocokSt = !st.status || (st.status === 'cek' ? s.perluCek > 0 : (st.status === 'aktif') === akt);
       return (!st.kelas || s.kelas === st.kelas) && cocokSt && (!st.q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
-    var perKelas = {}, nTidak = 0; list.forEach(function(s){ perKelas[s.kelas] = (perKelas[s.kelas] || 0) + 1; if ((s.status || 'Aktif') !== 'Aktif') nTidak++; });
-    box.appendChild(h('div', { class:'row mb small' }, h('b', null, 'Total ' + list.length + ' siswa' + (nTidak ? ' (' + nTidak + ' tidak aktif)' : '') + ':'),
-      Object.keys(perKelas).sort(function(a, b){ return S.boot.kelasList.indexOf(a) - S.boot.kelasList.indexOf(b); }).map(function(k){ return h('span', { class:'badge' }, k + ': ' + perKelas[k]); })));
+    box.appendChild(rekapSiswaAktif(list));
     var nCek = list.filter(function(s){ return s.perluCek > 0 && (!st.kelas || s.kelas === st.kelas); }).length;   // v1.23.0
     if (nCek && st.status !== 'cek') box.appendChild(h('div', { class:'note mb small' }, '⚠ ' + nCek + ' siswa' + (st.kelas ? ' di ' + st.kelas : '') + ' datanya perlu dicek. ',
       h('button', { class:'btn sm', onclick: function(){ st.status = 'cek'; drawTb(); draw(); } }, 'Tampilkan')));
@@ -5945,20 +5982,51 @@ async function pageSiswa(main){
     });
     box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama Siswa'), h('th', null, 'Kelas'), h('th', null, 'NIS'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
   }
+  /** v1.25.0: rekap siswa AKTIF per jenjang dan per kelas di atas tabel. Siswa tidak aktif hanya disebut jumlahnya. */
+  function rekapSiswaAktif(semua){
+    var urut = S.boot.kelasList, perKelas = {}, perJenjang = {}, jenjang = [], nAktif = 0, nTidak = 0;
+    semua.forEach(function(s){
+      if ((s.status || 'Aktif') !== 'Aktif') { nTidak++; return; }
+      nAktif++; perKelas[s.kelas] = (perKelas[s.kelas] || 0) + 1;
+    });
+    Object.keys(perKelas).sort(function(a, b){ return urut.indexOf(a) - urut.indexOf(b); }).forEach(function(k){
+      var j = String(k).split(' ')[0];
+      if (!perJenjang[j]) { perJenjang[j] = { n: 0, kelas: [] }; jenjang.push(j); }
+      perJenjang[j].n += perKelas[k]; perJenjang[j].kelas.push(k);
+    });
+    var tb = h('tbody');
+    jenjang.forEach(function(j){
+      tb.appendChild(h('tr', null, h('td', null, h('b', null, j)), h('td', { class:'num' }, h('b', null, perJenjang[j].n)),
+        h('td', null, perJenjang[j].kelas.map(function(k){
+          return h('button', { type:'button', class:'badge rekapkls' + (st.kelas === k ? ' ok' : ''), title:'Tampilkan ' + k, onclick: function(){ st.kelas = st.kelas === k ? '' : k; drawTb(); draw(); } }, k + ': ' + perKelas[k]);
+        }))));
+    });
+    return h('div', { class:'card mb rekapsiswa' },
+      h('div', { class:'row', style:{ gap:'8px', alignItems:'baseline', flexWrap:'wrap' } }, h('b', null, 'Siswa aktif: ' + nAktif),
+        nTidak ? h('span', { class:'small muted' }, '(' + nTidak + ' siswa tidak aktif tidak dihitung)') : null),
+      jenjang.length ? h('div', { class:'tblwrap' }, h('table', { class:'t rekapt' }, h('thead', null, h('tr', null, h('th', null, 'Jenjang'), h('th', { class:'num' }, 'Aktif'), h('th', null, 'Per kelas'))), tb)) : null);
+  }
   async function formSiswa(s){
     var nama = h('input', { type:'text', value: s ? s.nama : '' });
     var kelas = sel(S.boot.kelasList, s ? s.kelas : (st.kelas || S.boot.kelasList[0]));
     var nis = h('input', { type:'text', value: s ? s.nis : '' });
     var lagi = h('input', { type:'checkbox', checked: !s });
+    // v1.25.0: langkah lengkapi biodata (opsional) setelah tambah siswa
+    var bio = h('input', { type:'checkbox', onchange: function(){ lagi.disabled = bio.checked; if (bio.checked) lagi.checked = false; } });
+    var baru = null;
     await modal(s ? 'Ubah Siswa' : 'Tambah Siswa', h('div', null,
       h('div', { class:'muted small mb' }, periodeLabel(st.periodeId)),
       field('Nama lengkap', nama), field('Kelas', kelas),
-      field('NIS (opsional)', nis), s ? null : h('label', { class:'row small', style:{ gap:'6px' } }, lagi, 'Tetap buka form untuk input siswa berikutnya')),
+      field('NIS (opsional)', nis), s ? null : h('label', { class:'row small', style:{ gap:'6px' } }, lagi, 'Tetap buka form untuk input siswa berikutnya'),
+      s ? null : h('label', { class:'row small', style:{ gap:'6px' } }, bio, 'Langsung lengkapi biodata setelah disimpan (boleh dilewati, bisa diisi nanti)')),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+        var sebelum = {}; list.forEach(function(x){ sebelum[x.id] = true; });
         list = await api('saveSiswa', { id: s ? s.id : '', periodeId: st.periodeId, nama: nama.value, kelas: kelas.value, nis: nis.value });
         toast('Tersimpan: ' + nama.value); drawTb(); draw();
+        if (!s && bio.checked) { baru = list.filter(function(x){ return !sebelum[x.id] && x.kelas === kelas.value; })[0] || null; return; }
         if (!s && lagi.checked) { nama.value = ''; nis.value = ''; nama.focus(); return false; }
       } }]);
+    if (baru) await formBiodata(baru);
   }
   /** Pilih kelas, lalu ketik/tempel banyak nama sekaligus (satu nama per baris). */
   async function tambahCepat(){
@@ -6024,17 +6092,52 @@ async function pageSiswa(main){
     await hasil;
   }
   /** v1.22.0: biodata lengkap, status (aktif/pindah/keluar) dan riwayat siswa. */
+  /** v1.25.0: isian biodata dengan pilihan baku (tombol untuk 2 pilihan, dropdown untuk lainnya).
+   *  Ejaan lama ditampilkan sebagai pilihan baku yang cocok, tetapi yang dikirim saat Simpan tetap nilai tersimpan
+   *  selama isian itu tidak diubah, jadi tidak ada data yang berubah diam-diam. Nilai yang tidak cocok tetap tampil apa adanya. */
+  function inputPilihanBio(k, asli){
+    var pil = k.pilihan, baku = petaPilihanBio(k.key, asli, pil), lain = pil.some(function(o){ return o.nilai === 'Lainnya'; });
+    var awal = baku !== null ? baku : (asli && lain ? 'Lainnya' : asli), diubah = false, catat = function(){ diubah = true; };
+    var teksLain = h('input', { type:'text', maxlength: k.maks, placeholder:'tulis ' + k.label.toLowerCase(), value: baku === null && lain ? asli : '', oninput: catat });
+    var kotak, nilaiPilih;
+    if (pil.length === 2) {
+      var tombol = pil.map(function(o){
+        return h('button', { type:'button', class: o.nilai === awal ? 'on' : '', title: o.label, onclick: function(){
+          nilaiPilih = nilaiPilih === o.nilai ? '' : o.nilai; catat();
+          tombol.forEach(function(t, i){ t.classList.toggle('on', pil[i].nilai === nilaiPilih); });
+        } }, o.label);
+      });
+      nilaiPilih = awal;
+      kotak = h('div', { class:'rseg bioseg' }, tombol);
+      kotak.pilihSaatIni = function(){ return nilaiPilih; };
+    } else {
+      var opsi = [{ value:'', label:'— pilih —' }].concat(pil.map(function(o){ return { value:o.nilai, label:o.label }; }));
+      if (awal && !pil.some(function(o){ return o.nilai === awal; })) opsi.push({ value: awal, label: awal + ' (tersimpan)' });
+      kotak = sel(opsi, awal, function(){ catat(); teksLain.style.display = kotak.value === 'Lainnya' ? '' : 'none'; });
+      kotak.pilihSaatIni = function(){ return kotak.value; };
+    }
+    teksLain.style.display = awal === 'Lainnya' && lain ? '' : 'none';
+    var catatan = asli && (baku !== null ? baku !== asli : pil.length === 2) ? h('div', { class:'small muted' }, 'Tersimpan sebagai “' + asli + '”') : null;
+    var wadah = h('div', { class:'biopilih' }, kotak, lain ? teksLain : null, catatan);
+    return { tampil: wadah, get value(){
+      if (!diubah) return asli;
+      var v = kotak.pilihSaatIni();
+      if (v === 'Lainnya' && lain) return teksLain.value.trim() || 'Lainnya';
+      return v;
+    } };
+  }
   async function formBiodata(s){
     var d = await api('biodataSiswa', { siswaId: s.id }, { pesan:'Membuka biodata…' });
     var isi = {}, bagian = [], perBagian = {};
     d.kolom.forEach(function(k){
       if (!perBagian[k.bagian]) { perBagian[k.bagian] = []; bagian.push(k.bagian); }
       var panjang = k.maks > 150, el;
-      if (k.key === 'tanggalLahir') el = h('input', { type:'date', value: d.data[k.key] || '' });
+      if (k.pilihan) el = inputPilihanBio(k, d.data[k.key] || '');
+      else if (k.key === 'tanggalLahir') el = h('input', { type:'date', value: d.data[k.key] || '' });
       else if (panjang) el = h('textarea', { rows:2, maxlength: k.maks }, d.data[k.key] || '');
       else el = h('input', { type:'text', maxlength: k.maks, value: d.data[k.key] || '' });
       isi[k.key] = el;
-      perBagian[k.bagian].push(h('div', { class: panjang ? 'bioisi lebar' : 'bioisi' }, field(k.label, el)));
+      perBagian[k.bagian].push(h('div', { class: panjang ? 'bioisi lebar' : 'bioisi' }, el.tampil ? h('div', { class:'f' }, h('span', null, k.label), el.tampil) : field(k.label, el)));
     });
     var stSel = sel(d.statusPilihan, d.status, function(){ gantiStatus(); });
     var stTgl = h('input', { type:'date', value: d.statusTanggal || '' });
