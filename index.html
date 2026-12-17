@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ccy4Gwf3D0cMXGE1ORYHCkIGLfaVTNDrOxwzVfltY/8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1TmOLWzQUQbVOmKEtTjIPd8BK1rdiy/BOMbZrk8dHA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -506,7 +506,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.25.0';
+var APP_VERSION = '1.26.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -1654,6 +1654,88 @@ var RDESKTEMPEL = (function(){
     return { isi: urut.map(function(k){ var a = k.split('|'); return { jenis: a[0], predikat: a[1], teks: isi[k] }; }), pesan: pesan, bentuk: bentuk };
   }
   return { tsv: tsv, uraikan: uraikan };
+})();
+/** v1.26.0: unggah template Excel deskripsi (banyak kelas × mapel). Tanpa DOM, diuji di node. */
+var RDESKXL = (function(){
+  var PRED = ['A', 'B', 'C', 'D'], NAMA = { PNG:'Pengetahuan', KTR:'Keterampilan' };
+  var ROM = { I:'SD 1', II:'SD 2', III:'SD 3', IV:'SD 4', V:'SD 5', VI:'SD 6' };
+  function rapi(t){ return String(t === undefined || t === null ? '' : t).replace(/\u00a0/g, ' ').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/ {2,}/g, ' ').trim(); }
+  function kecil(t){ return rapi(t).toLowerCase(); }
+  function bacaKelas(t){
+    t = rapi(t).replace(/^kelas\s+/i, '');
+    var m = t.match(/^sd\s*([1-6])$/i); if (m) return 'SD ' + m[1];
+    if (/^[1-6]$/.test(t)) return 'SD ' + t;
+    return ROM[t.toUpperCase()] || '';
+  }
+  function bacaJenis(t){
+    t = kecil(t);
+    if (/^(pengetahuan|png|ki[- ]?3)$/.test(t)) return 'PNG';
+    if (/^(keterampilan|ketrampilan|ktr|ki[- ]?4)$/.test(t)) return 'KTR';
+    return '';
+  }
+  function bacaPred(t){ t = rapi(t).toUpperCase().replace(/^PREDIKAT\s*/, ''); return PRED.indexOf(t) >= 0 ? t : ''; }
+  function kode(kelas, mapelId, jenis, pr){ return [kelas, mapelId, jenis, pr].join('|'); }
+  /**
+   * rows: [{_baris, kode, kelas, mapel, aspek, predikat, deskripsi}] dari lembar Excel.
+   * daftar: hasil raporDeskripsiSaya ([{kelas, mapelId, mapel, p, k, deskripsi, bisaUbah, alasan}]).
+   * Hasil: { isi: [{baris, kelas, mapelId, mapel, jenis, predikat, teks, tolak}], pesan: [], kosong: n }
+   *  - kolom Kode (tersembunyi) dipakai bila ada; tanpa Kode, baris dikenali dari Kelas + Mata pelajaran + Aspek + Predikat;
+   *  - sel deskripsi kosong dilewati (tidak pernah menghapus deskripsi yang sudah ada);
+   *  - baris untuk mapel/kelas yang tidak boleh diubah akun ini ditandai tolak.
+   */
+  function uraikan(rows, daftar){
+    var pasang = {}, pesan = [], isi = [], posisi = {}, kosong = 0;
+    (daftar || []).forEach(function(d){ pasang[d.kelas + '|' + d.mapelId] = d; });
+    (rows || []).forEach(function(r){
+      var asal = 'Baris ' + r._baris, teks = rapi(r.deskripsi);
+      var vk = bacaKelas(r.kelas), vj = bacaJenis(r.aspek), vp = bacaPred(r.predikat);
+      var kelas = '', mid = '', j = '', pr = '', d = null, tolak = '';
+      var a = rapi(r.kode).split('|');
+      if (a.length === 4 && /^SD [1-6]$/.test(a[0]) && a[1] && NAMA[a[2]] && PRED.indexOf(a[3]) >= 0) {
+        kelas = a[0]; mid = a[1]; j = a[2]; pr = a[3];
+        // kolom yang terlihat diubah sehingga tidak cocok dengan kode baris → jangan ditebak
+        if ((vk && vk !== kelas) || (vj && vj !== j) || (vp && vp !== pr)) tolak = 'Kolom Kelas/Aspek/Predikat tidak cocok dengan kode baris. Jangan mengubah kolom selain Deskripsi.';
+      } else {
+        kelas = vk; j = vj; pr = vp;
+        var nm = kecil(r.mapel);
+        var cocok = (daftar || []).filter(function(x){ return x.kelas === kelas && kecil(x.mapel) === nm; })[0];
+        if (cocok) mid = cocok.mapelId;
+        if (!kelas || !nm || !j || !pr) tolak = 'Kelas, mata pelajaran, aspek, atau predikat tidak terbaca.';
+        else if (!cocok) tolak = 'Bukan mata pelajaran yang bisa Anda ubah di kelas ini.';
+      }
+      if (!teks) { kosong++; return; }
+      d = pasang[kelas + '|' + mid];
+      if (!tolak && !d) tolak = 'Bukan mata pelajaran yang bisa Anda ubah di kelas ini.';
+      if (!tolak && ((j === 'PNG' && !d.p) || (j === 'KTR' && !d.k))) tolak = d.mapel + ' tidak punya nilai ' + NAMA[j].toLowerCase() + '.';
+      if (!tolak && !d.bisaUbah) tolak = 'Tidak bisa diubah: ' + (d.alasan || 'tidak ada akses') + '.';
+      var o = { baris: r._baris, kelas: kelas, mapelId: mid, mapel: d ? d.mapel : rapi(r.mapel), jenis: j, predikat: pr, teks: teks, tolak: tolak };
+      var k = kode(kelas, mid, j, pr);
+      if (!tolak && posisi[k] !== undefined) {
+        pesan.push(asal + ': ' + o.mapel + ' kelas ' + kelas + ' ' + NAMA[j] + ' ' + pr + ' sudah ada di baris ' + isi[posisi[k]].baris + ', yang terakhir dipakai.');
+        isi[posisi[k]] = null;
+      }
+      if (!tolak) posisi[k] = isi.length;
+      isi.push(o);
+    });
+    return { isi: isi.filter(function(x){ return x; }), pesan: pesan, kosong: kosong };
+  }
+  /** Bandingkan dengan isi sekarang → status: tolak / panjang / sama / baru / ganti (timpa dicentang) / tetap. */
+  function rencana(isi, daftar, maks, timpa){
+    var pasang = {};
+    (daftar || []).forEach(function(d){ pasang[d.kelas + '|' + d.mapelId] = d; });
+    return isi.map(function(x){
+      var d = pasang[x.kelas + '|' + x.mapelId], lama = d && d.deskripsi[x.jenis] ? (d.deskripsi[x.jenis][x.predikat] || '') : '', st;
+      if (x.tolak) st = 'tolak';
+      else if (x.teks.length > maks) st = 'panjang';
+      else if (lama === x.teks) st = 'sama';
+      else if (!lama) st = 'baru';
+      else st = timpa ? 'ganti' : 'tetap';
+      return Object.assign({}, x, { lama: lama, status: st });
+    });
+  }
+  /** Bagi kiriman menjadi potongan sebesar batas server. */
+  function potong(arr, n){ var out = []; for (var i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; }
+  return { uraikan: uraikan, rencana: rencana, potong: potong, bacaKelas: bacaKelas, kode: kode };
 })();
 /* RAPOR_TEMPEL_SELESAI */
 
@@ -2928,7 +3010,9 @@ async function rDeskripsi(box, kelas, m){
     kolom.forEach(function(k){ k.ta.value = d.deskripsi[k.jenis][k.predikat] || ''; k.kotak(); });
     var n = kolom.filter(function(k){ var r = cekCetak(k.jenis, k.ta.value); return r && r.persen < 100; }).length;
     toast('Deskripsi tersimpan.' + (n ? ' ' + n + ' deskripsi terlalu panjang untuk kotak rapor dan akan dicetak lebih kecil; sebaiknya diringkas.' : ''), !!n);
-  }, 'Menyimpan…') }, 'Simpan deskripsi'), h('button', { class:'btn', onclick: function(){ rTempelDeskripsi(kelas, m, kolom, maks, cekCetak); } }, 'Tempel dari Excel / Google Sheets')));
+  }, 'Menyimpan…') }, 'Simpan deskripsi'), h('button', { class:'btn', onclick: function(){ rTempelDeskripsi(kelas, m, kolom, maks, cekCetak); } }, 'Tempel dari Excel / Google Sheets'),
+    h('button', { class:'btn', title:'Template Excel berisi kotak deskripsi A–D untuk mapel ini atau semua mapel Anda', onclick: sibuk(function(){ return rTemplateDeskripsi(kelas, m); }, 'Menyiapkan…') }, '⇩ Unduh template Excel'),
+    h('button', { class:'btn', title:'Unggah template yang sudah diisi: dicek dan dipratinjau dulu sebelum disimpan', onclick: sibuk(function(){ return rUnggahDeskripsi(kelas, m, kolom); }, 'Membaca…') }, '⇧ Unggah dari Excel')));
   loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI).then(function(){ siap = true; kolom.forEach(function(k){ k.kotak(); }); }, function(){ /* tanpa pengukur: peringatan kotak tidak ditampilkan */ });
 }
 /** v1.20.5: kalimat peringatan kotak rapor dari hasil RPDF.ukurDeskripsi (kosong bila muat). */
@@ -2993,6 +3077,143 @@ function rTempelDeskripsi(kelas, m, kolom, maks, cekCetak){
       var d = await api('raporSimpanDeskripsi', { kelas: kelas, mapelId: m.id, items: pakai.map(function(r){ return { jenis:r.jenis, predikat:r.predikat, teks:r.teks }; }) }, { pesan:'Menyimpan ' + pakai.length + ' deskripsi…' });
       pakai.forEach(function(r){ kolom.forEach(function(k){ if (k.jenis === r.jenis && k.predikat === r.predikat) { k.ta.value = d.deskripsi[k.jenis][k.predikat] || ''; if (k.hitung) k.hitung(); } }); });
       toast(pakai.length + ' deskripsi tersimpan.');
+      return 'ok';
+    } }
+  ], true);
+}
+
+/** v1.26.0: template Excel deskripsi rapor. Unduh (mapel ini atau semua mapel saya) → isi di Excel → unggah (dicek & dipratinjau dulu). */
+async function rTemplateDeskripsi(kelas, m){
+  var D2 = await api('raporDeskripsiSaya', {}, { pesan:'Menyiapkan daftar deskripsi…' });
+  var bisa = D2.daftar.filter(function(d){ return d.bisaUbah; });
+  if (!bisa.length) { toast('Saat ini tidak ada deskripsi yang bisa Anda ubah (kelas dikunci atau di luar masa input).', true); return; }
+  var ini = bisa.filter(function(d){ return d.kelas === kelas && d.mapelId === m.id; }), pilih = 'ini';
+  if (bisa.length > ini.length) {
+    pilih = await modal('Unduh template deskripsi', h('div', null,
+      h('p', null, 'Template berisi kotak deskripsi predikat A–D, yang sudah terisi maupun yang masih kosong. Isi kolom ', h('b', null, 'Deskripsi'), ' di Excel, lalu unggah dengan tombol "Unggah dari Excel".'),
+      h('p', { class:'small muted' }, 'Semua mapel Anda: ' + bisa.map(function(d){ return d.mapel + ' ' + rRomawi(d.kelas); }).join(', ') + '.')),
+      [{ label:'Batal', value:null }].concat(ini.length ? [{ label: m.nama + ' kelas ' + rRomawi(kelas) + ' saja', value:'ini' }] : [], [{ label:'Semua mapel saya (' + bisa.length + ')', value:'semua', cls:'primary' }]));
+    if (!pilih) return;
+  }
+  var pakai = pilih === 'ini' ? ini : bisa, maks = D2.maks;
+  loading(true, 'Menyiapkan template Excel…');
+  try {
+    var X = await loadExcelJS(), wb = new X.Workbook();
+    var ws = wb.addWorksheet('Deskripsi', { views:[{ state:'frozen', ySplit:1 }] });
+    ws.columns = [{ header:'Kelas', width:8 }, { header:'Mata pelajaran', width:24 }, { header:'Aspek', width:14 }, { header:'Predikat', width:9 }, { header:'Rentang nilai', width:12 },
+      { header:'Deskripsi (isi di sini)', width:80 }, { header:'Jumlah huruf', width:9 }, { header:'Kode (jangan diubah)', width:22, hidden:true }];
+    styleHeader(ws.getRow(1));
+    var r = 2;
+    pakai.forEach(function(d){
+      [['PNG', d.p], ['KTR', d.k]].forEach(function(j){
+        if (!j[1]) return;
+        RS.boot.predikat.forEach(function(p){
+          var row = ws.getRow(r);
+          row.values = [d.kelas, d.mapel, j[0] === 'PNG' ? 'Pengetahuan' : 'Keterampilan', p.p, rRentang(p), d.deskripsi[j[0]][p.p] || '', { formula:'LEN(F' + r + ')' }, RDESKXL.kode(d.kelas, d.mapelId, j[0], p.p)];
+          for (var c = 1; c <= 7; c++) row.getCell(c).alignment = { vertical:'top', wrapText: c === 6 };
+          for (var c2 = 1; c2 <= 5; c2++) row.getCell(c2).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FFF2F2F2' } };
+          row.getCell(6).dataValidation = { type:'textLength', operator:'lessThanOrEqual', allowBlank:true, formulae:[maks], showErrorMessage:true, errorStyle:'warning', errorTitle:'Terlalu panjang', error:'Deskripsi maksimal ' + maks + ' huruf.' };
+          row.getCell(8).numFmt = '@';
+          r++;
+        });
+      });
+    });
+    ws.pageSetup = { orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0 };
+    var pt = wb.addWorksheet('Petunjuk');
+    pt.getColumn(1).width = 110;
+    ['PETUNJUK TEMPLATE DESKRIPSI RAPOR', '',
+     '1. Isi atau ubah kolom "Deskripsi (isi di sini)" saja. Kolom lain jangan diubah, baris boleh diurutkan atau disaring.',
+     '2. Tulis deskripsi tanpa nama siswa di depan. Saat dicetak, nama panggilan siswa ditambahkan otomatis di awal.',
+     '3. Maksimal ' + maks + ' huruf per deskripsi. Kotak deskripsi di rapor muat sekitar 330 huruf (termasuk nama panggilan); yang lebih panjang dicetak dengan huruf lebih kecil.',
+     '4. Sel Deskripsi yang dikosongkan tidak menghapus deskripsi yang sudah ada di aplikasi.',
+     '5. Di aplikasi: Input Nilai SD → pilih mapel → tab Deskripsi rapor → "Unggah dari Excel". Isi file dicek dan dipratinjau dulu sebelum disimpan.',
+     '6. Deskripsi yang sudah terisi di aplikasi hanya diganti bila Anda mencentang "Timpa deskripsi yang sudah terisi" di pratinjau.',
+     '', 'Dibuat ' + fmtWaktu(new Date().toISOString()) + ' oleh ' + (S.user ? S.user.username : '') + '.'].forEach(function(t, i){ pt.getCell(i + 1, 1).value = t; pt.getCell(i + 1, 1).alignment = { wrapText:true }; });
+    pt.getCell(1, 1).font = { bold:true, size:14 };
+    wb.views = [{ activeTab:0 }];
+    var nama = pilih === 'ini' ? 'Template_Deskripsi_' + namaAman(m.nama).replace(/ /g, '_') + '_Kelas_' + rRomawi(kelas) + '.xlsx' : 'Template_Deskripsi_Semua_Mapel.xlsx';
+    await unduhWorkbook(wb, nama);
+  } finally { loading(false); }
+}
+async function rUnggahDeskripsi(kelas, m, kolom){
+  var file = await pilihFile('.xlsx'); if (!file) return;
+  var rows;
+  try {
+    rows = await bacaExcel(file, { kode:/^kode/i, kelas:/^kelas$/i, mapel:/^(mata pelajaran|mapel)$/i, aspek:/^(aspek|jenis)$/i, predikat:/^predikat$/i, deskripsi:/^deskripsi/i }, ['predikat', 'deskripsi']);
+  } catch (e) { toast(e.message, true); return; }
+  var D2 = await api('raporDeskripsiSaya', {}, { pesan:'Memeriksa isi file…' });
+  var U = RDESKXL.uraikan(rows, D2.daftar), maks = D2.maks;
+  if (!U.isi.length) { toast(U.kosong ? 'Semua kolom Deskripsi di file ini kosong.' : 'Tidak ada deskripsi yang dikenali di file ini. Gunakan template dari tombol "Unduh template Excel".', true); return; }
+  // perkiraan muat di kotak rapor, memakai pengukur huruf yang sama dengan cetak PDF (tanpa jsPDF: peringatan kotak tidak ditampilkan)
+  var pdfOk = false; try { await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI); pdfOk = !!(window.jspdf && window.jspdf.jsPDF); } catch (e) { pdfOk = false; }
+  var panggil = {};
+  Object.keys(D2.panggilan || {}).forEach(function(k){ panggil[k] = D2.panggilan[k].map(function(s2){ return RPDF.namaPanggil(s2); }); });
+  var ukur = U.isi.map(function(x){
+    if (!pdfOk || x.tolak || x.teks.length > maks) return null;
+    var r = RPDF.ukurDeskripsi(window.jspdf.jsPDF, x.teks, x.jenis, panggil[x.kelas] || []);
+    return r && (r.potong || r.persen < 100) ? r : null;
+  });
+  var NAMA = { PNG:'Pengetahuan', KTR:'Keterampilan' };
+  var timpa = h('input', { type:'checkbox' }), hasil = h('div', { class:'mt' }), rencana = [];
+  var KET = { baru:'Baru', ganti:'Menimpa isi lama', tetap:'Sudah terisi, tidak ditimpa', sama:'Sama, dilewati', panjang:'Terlalu panjang, tidak disimpan', tolak:'Tidak disimpan' };
+  var CLS = { baru:'ok', ganti:'warn', tetap:'warn', sama:'lewat', panjang:'err', tolak:'err' };
+  var URUT = { tolak:0, panjang:1, ganti:2, tetap:3, baru:4, sama:5 };
+  function periksa(){
+    rencana = RDESKXL.rencana(U.isi, D2.daftar, maks, timpa.checked).map(function(x, i){ x.kotak = ukur[i]; x.i = i; return x; });
+    clear(hasil);
+    U.pesan.forEach(function(p){ hasil.appendChild(h('div', { class:'note mb small' }, p)); });
+    var n = {}; rencana.forEach(function(r){ n[r.status] = (n[r.status] || 0) + 1; });
+    var nKotak = rencana.filter(function(r){ return r.kotak && (r.status === 'baru' || r.status === 'ganti'); }).length;
+    hasil.appendChild(h('div', { class:'row mb' }, h('span', { class:'badge ok' }, ((n.baru || 0) + (n.ganti || 0)) + ' akan disimpan'),
+      n.tetap ? h('span', { class:'badge warn' }, n.tetap + ' sudah terisi (tidak ditimpa)') : null,
+      n.tolak ? h('span', { class:'badge red' }, n.tolak + ' ditolak') : null,
+      n.panjang ? h('span', { class:'badge red' }, n.panjang + ' lebih dari ' + maks + ' huruf') : null,
+      nKotak ? h('span', { class:'badge warn' }, nKotak + ' terlalu panjang untuk kotak rapor') : null,
+      n.sama ? h('span', { class:'small muted' }, n.sama + ' sama dengan yang ada') : null,
+      U.kosong ? h('span', { class:'small muted' }, U.kosong + ' sel deskripsi kosong (dilewati)') : null));
+    var tampil = rencana.slice().sort(function(a, b){ return (URUT[a.status] - URUT[b.status]) || ((b.kotak ? 1 : 0) - (a.kotak ? 1 : 0)) || (a.i - b.i); });
+    hasil.appendChild(h('div', { class:'tblwrap', style:{ maxHeight:'45vh' } }, h('table', { class:'t' },
+      h('thead', null, h('tr', null, h('th', null, 'Baris'), h('th', null, 'Kelas · Mapel'), h('th', null, 'Kotak'), h('th', null, 'Deskripsi'), h('th', null, 'Keterangan'))),
+      h('tbody', null, tampil.map(function(r){
+        return h('tr', { class:'rt-' + CLS[r.status] }, h('td', null, String(r.baris)),
+          h('td', { style:{ whiteSpace:'nowrap' } }, (r.kelas ? rRomawi(r.kelas) + ' · ' : '') + r.mapel),
+          h('td', { style:{ whiteSpace:'nowrap' } }, (NAMA[r.jenis] || '?') + ' ' + (r.predikat || '?')),
+          h('td', { class:'small', style:{ whiteSpace:'normal', minWidth:'14em' } }, r.teks,
+            r.status === 'ganti' ? h('div', { class:'small muted' }, 'Sebelumnya: ' + r.lama) : null),
+          h('td', { class:'small' }, KET[r.status] + (r.status === 'panjang' ? ' (' + r.teks.length + '/' + maks + ')' : ''),
+            r.tolak ? h('div', { class:'rbeda' }, r.tolak) : null,
+            r.kotak && r.status !== 'tetap' && r.status !== 'sama' ? h('div', { class:'rbeda' }, r.kotak.potong ? 'Terlalu panjang untuk kotak rapor: akhir kalimat tidak tercetak' : 'Dicetak lebih kecil (' + r.kotak.persen + '%)') : null));
+      })))));
+  }
+  timpa.addEventListener('change', periksa);
+  periksa();
+  var adaIsi = rencana.some(function(r){ return r.lama; });
+  modal('Unggah deskripsi dari Excel', h('div', null,
+    h('p', { class:'small' }, 'File "' + file.name + '": ' + rows.length + ' baris dibaca. Periksa pratinjau di bawah; belum ada yang disimpan sebelum Anda menekan Simpan.'),
+    adaIsi ? h('label', { class:'row small mb' }, timpa, h('span', null, 'Timpa deskripsi yang sudah terisi')) : null, hasil), [
+    { label:'Batal', value:null },
+    { label:'Simpan', cls:'primary', action: async function(){
+      periksa();
+      var pakai = rencana.filter(function(r){ return r.status === 'baru' || r.status === 'ganti'; });
+      if (!pakai.length) { toast(rencana.some(function(r){ return r.status === 'tetap'; }) ? 'Deskripsi di file sudah terisi di aplikasi. Centang "Timpa deskripsi yang sudah terisi" bila ingin mengganti.' : 'Tidak ada deskripsi baru yang bisa disimpan.', true); return false; }
+      var nGanti = pakai.filter(function(r){ return r.status === 'ganti'; }).length;
+      if (nGanti && !(await confirmBox(nGanti + ' deskripsi yang sudah terisi akan diganti dengan isi file. Lanjutkan?', 'Ganti'))) return false;
+      var bagian = RDESKXL.potong(pakai, D2.batas || 250), total = 0, akhir = null;
+      try {
+        for (var b = 0; b < bagian.length; b++) {
+          var x = await api('raporSimpanDeskripsiBanyak', { items: bagian[b].map(function(r){ return { kelas:r.kelas, mapelId:r.mapelId, jenis:r.jenis, predikat:r.predikat, teks:r.teks }; }) },
+            { pesan:'Menyimpan deskripsi' + (bagian.length > 1 ? ' (bagian ' + (b + 1) + ' dari ' + bagian.length + ')' : '') + '…', timeout: 300000 });
+          total += x.disimpan; akhir = x.data;
+        }
+      } catch (e) {
+        toast((total ? total + ' deskripsi sudah tersimpan, sisanya gagal: ' : 'Gagal menyimpan: ') + e.message, true);
+        return total ? 'sebagian' : false;
+      } finally {
+        // perbarui kotak di layar untuk mapel & kelas yang sedang dibuka
+        var d = akhir && akhir.daftar.filter(function(z){ return z.kelas === kelas && z.mapelId === m.id; })[0];
+        if (d && kolom) kolom.forEach(function(k){ if (pakai.some(function(r){ return r.kelas === kelas && r.mapelId === m.id && r.jenis === k.jenis && r.predikat === k.predikat; })) { k.ta.value = d.deskripsi[k.jenis][k.predikat] || ''; if (k.hitung) k.hitung(); } });
+      }
+      toast(total + ' deskripsi tersimpan' + (bagian.length > 1 || pakai.some(function(r){ return r.kelas !== kelas || r.mapelId !== m.id; }) ? ' (semua mapel di file)' : '') + '.');
       return 'ok';
     } }
   ], true);
