@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u0OQdygb6QhObarw4y/bafc7ix0BQyqd6KJiTQ3QZl8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1nnvC9tBjn8ZfJBLIoE2sOV6l6ytXQqKK4njMtVLmU4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -495,7 +495,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.23.1';
+var APP_VERSION = '1.23.2';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -2231,6 +2231,19 @@ function rTugasMapel(){
   return RS.boot.tugas.filter(function(t){ return t.peran === 'mapel' && rMapel(t.mapelId); });
 }
 function rKelasWali(){ return isAdmin() ? RS.boot.kelas.slice() : RS.boot.tugas.filter(function(t){ return t.peran === 'wali'; }).map(function(t){ return t.kelas; }); }
+/** v1.23.2: pilihan di Input Nilai SD = mapel yang diajar, lalu (untuk wali kelas) mapel lain di kelasnya yang hanya bisa dilihat. */
+function rPilihanNilai(){
+  var out = rTugasMapel().map(function(t){ return { kelas:t.kelas, mapelId:t.mapelId }; });
+  if (isAdmin()) return out;
+  rKelasWali().forEach(function(k){
+    RS.boot.mapel.forEach(function(m){
+      if (!m.aktif || m.kelas.indexOf(k) < 0) return;
+      if (out.some(function(p){ return p.kelas === k && p.mapelId === m.id; })) return;
+      out.push({ kelas:k, mapelId:m.id, lihat:true });
+    });
+  });
+  return out;
+}
 /** Kotak info masa input & status kunci. */
 function rInfoMasa(kelas){
   var j = RS.boot.jadwal, teks;
@@ -2612,12 +2625,12 @@ async function pageRaporBeranda(main, arg){
 async function pageRaporNilai(main, arg){
   await raporBoot();
   rKepalaHalaman(main, 'Input Nilai SD');
-  var pilihan = rTugasMapel();
-  if (!pilihan.length) { main.appendChild(h('div', { class:'card empty' }, isAdmin() ? 'Belum ada mapel aktif. Atur di Pengaturan Rapor SD.' : 'Anda tidak punya tugas guru mapel semester ini.')); return; }
+  var pilihan = rPilihanNilai();
+  if (!pilihan.length) { main.appendChild(h('div', { class:'card empty' }, isAdmin() ? 'Belum ada mapel aktif. Atur di Pengaturan Rapor SD.' : 'Anda tidak punya tugas guru mapel atau wali kelas semester ini.')); return; }
   var simpan = arg || (function(){ try { return JSON.parse(store('rnPilih') || 'null'); } catch (e) { return null; } })();
   var cur = pilihan.filter(function(p){ return simpan && p.kelas === simpan.kelas && p.mapelId === simpan.mapelId; })[0] || pilihan[0];
   var tab = (arg && arg.tab) || 'nilai';
-  var opsi = pilihan.map(function(p){ return { value: p.kelas + '|' + p.mapelId, label: 'Kelas ' + rRomawi(p.kelas) + ' · ' + rMapel(p.mapelId).nama }; });
+  var opsi = pilihan.map(function(p){ return { value: p.kelas + '|' + p.mapelId, label: 'Kelas ' + rRomawi(p.kelas) + ' · ' + rMapel(p.mapelId).nama + (p.lihat ? ' (lihat saja)' : '') }; });
   main.appendChild(h('div', { class:'toolbar row mb' }, field('Kelas & mata pelajaran', sel(opsi, cur.kelas + '|' + cur.mapelId, function(v){
     if (RN.tertunda() || rqTertunda()) { toast('Tunggu sampai nilai tersimpan.', true); return; }
     var x = v.split('|'); go('raporNilai', { kelas:x[0], mapelId:x[1], tab: tab });
@@ -2687,7 +2700,7 @@ async function rTabelNilai(box, kelas, m){
     bisa ? h('button', { class:'btn', onclick: function(){ rTempelNilai(kelas, m, D, function(d){ RN.ctx.terima(d); gambar(); }); } }, '📋 Tempel dari Excel') : null,
     h('span', { class:'grow' }), h('span', { id:'rnStatus' }), h('span', { id:'rnRingkas', class:'small' }));
   box.appendChild(info); box.appendChild(bar);
-  if (!bisa) box.appendChild(h('div', { class:'note mb' }, 'Nilai hanya bisa dilihat (di luar masa input, kelas dikunci, atau Anda bukan guru mapel ini).'));
+  if (!bisa) box.appendChild(h('div', { class:'note mb' }, D.guru === false ? 'Anda wali kelas ini, jadi nilai ' + m.nama + ' hanya bisa dilihat. Yang mengisi dan mengubahnya guru mapel ' + m.nama + '.' : 'Nilai hanya bisa dilihat (di luar masa input, kelas dikunci, atau Anda bukan guru mapel ini).'));
   var wrap = h('div', { class:'tblwrap' }); box.appendChild(wrap);
 
   function ringkas(){
@@ -2746,8 +2759,10 @@ async function rTabelNilai(box, kelas, m){
       });
       tr.appendChild(alasanTd);
       var aksi = h('td', { class:'act' });
-      var tRem = h('button', { class:'btn sm', onclick: function(){ rRemedial(kelas, m, s, D, jenis, function(d){ RN.ctx.terima(d); }); } }, 'Remedial');
-      aksi.appendChild(tRem); aksi.appendChild(document.createTextNode(' '));
+      if (D.guru !== false) {   // v1.23.2: wali kelas yang tidak mengajar mapel ini tidak diberi tombol Remedial
+        var tRem = h('button', { class:'btn sm', onclick: function(){ rRemedial(kelas, m, s, D, jenis, function(d){ RN.ctx.terima(d); }); } }, 'Remedial');
+        aksi.appendChild(tRem); aksi.appendChild(document.createTextNode(' '));
+      }
       aksi.appendChild(h('button', { class:'btn sm', title:'Riwayat perubahan nilai', onclick: function(){ rRiwayat(kelas, m, s); } }, 'Riwayat'));
       tr.appendChild(aksi);
       tb.appendChild(tr);
@@ -2782,7 +2797,7 @@ async function rTabelNilai(box, kelas, m){
           if (document.activeElement !== a.inp && q[j.a] === undefined) a.inp.value = n[j.a] || '';
           tandai(j, v); tandaHitung(j, v);
         });
-        tRem.style.display = bisa && (perluRem || adaRem) ? '' : 'none';
+        if (tRem) tRem.style.display = bisa && (perluRem || adaRem) ? '' : 'none';
         tr.classList.toggle('rbelum', perluRem && atas);
       } };
       baris[s.id].segar();
@@ -3032,7 +3047,8 @@ async function rRekapWali(box, kelas){
   var h1 = h('tr', null, h('th', { rowspan:2 }, 'No'), h('th', { rowspan:2 }, 'Nama siswa')), h2 = h('tr');
   mapel.forEach(function(m){
     var n = (m.p ? 1 : 0) + (m.k ? 1 : 0);
-    h1.appendChild(h('th', { colspan:n, class:'num', title: m.nama }, m.kode || m.nama));
+    // v1.23.2: ketuk nama mapel untuk melihat nilai harian, rubrik, nilai akhir, dan deskripsinya (hanya lihat bila bukan guru mapelnya)
+    h1.appendChild(h('th', { colspan:n, class:'num', title: m.nama + ': ketuk untuk melihat rinciannya', style:{ cursor:'pointer', textDecoration:'underline dotted' }, onclick: function(){ go('raporNilai', { kelas:kelas, mapelId:m.id }); } }, m.kode || m.nama));
     if (m.p) h2.appendChild(h('th', { class:'num' }, 'P')); if (m.k) h2.appendChild(h('th', { class:'num' }, 'K'));
   });
   tbl.appendChild(h('thead', null, h1, h2));
@@ -3053,7 +3069,7 @@ async function rRekapWali(box, kelas){
   });
   tbl.appendChild(tb);
   box.appendChild(h('div', { class:'card' }, h('h3', { class:'mb' }, 'Rekap nilai akhir'),
-    h('p', { class:'small muted mb' }, 'P = pengetahuan, K = keterampilan. Kotak merah = di bawah KKM ' + RS.boot.kkm + '; ketuk untuk melihat alasan dari guru mapel. R = sudah remedial. Nilai diisi oleh guru mapel.'),
+    h('p', { class:'small muted mb' }, 'Ketuk nama mapel untuk melihat nilai harian, rubrik, dan deskripsinya. P = pengetahuan, K = keterampilan. Kotak merah = di bawah KKM ' + RS.boot.kkm + '; ketuk untuk melihat alasan dari guru mapel. R = sudah remedial. Nilai diisi oleh guru mapel.'),
     h('div', { class:'tblwrap' }, tbl)));
 }
 async function rDetailNilai(kelas, m, s, n){
@@ -4330,7 +4346,7 @@ var PAGES = [
   { id:'beranda', label:'Beranda', ico:'beranda', grp:'', semua:true, render: pageBeranda },
   { id:'kejadian', label:'Catatan Kejadian', ico:'kejadian', grp:'', rapor:true, render: pageKejadian },
   { id:'raporBeranda', label:'Beranda Rapor', ico:'beranda', grp:'Nilai & Rapor SD', rapor:true, render: pageRaporBeranda },
-  { id:'raporNilai', label:'Input Nilai SD', ico:'nilai', grp:'Nilai & Rapor SD', rapor:true, perlu:'mapel', render: pageRaporNilai },
+  { id:'raporNilai', label:'Input Nilai SD', ico:'nilai', grp:'Nilai & Rapor SD', rapor:true, perlu:['mapel', 'wali'], render: pageRaporNilai },   // v1.23.2: wali kelas melihat semua mapel kelasnya
   { id:'raporWali', label:'Wali Kelas', ico:'wali', grp:'Nilai & Rapor SD', rapor:true, perlu:'wali', render: pageRaporWali },
   { id:'raporCetak', label:'Cetak Rapor SD', ico:'cetakSd', grp:'Nilai & Rapor SD', rapor:true, perlu:'wali', render: pageRaporCetak },
   { id:'raporAtur', label:'Pengaturan Rapor SD', ico:'pengaturan', grp:'Nilai & Rapor SD', admin:true, render: pageRaporAtur },
@@ -4608,7 +4624,7 @@ function navKelompok(nav, nama, tertutup){
 function bolehHalaman(p){
   if (isAdminSekolah()) return !!(p.semua || p.staf);   // v1.20.0: Admin Sekolah hanya Beranda, Data Siswa, Akun Saya
   var rt = S.boot && S.boot.raporTugas;   // v1.20.7: guru mapel tidak melihat menu wali/cetak, wali tidak melihat input nilai (server lama: tetap tampil)
-  return (!(p.admin || p.staf) || isAdmin()) && (!p.rapor || isAdmin() || !!(S.boot && S.boot.rapor)) && (!p.perlu || isAdmin() || !rt || !!rt[p.perlu]);
+  return (!(p.admin || p.staf) || isAdmin()) && (!p.rapor || isAdmin() || !!(S.boot && S.boot.rapor)) && (!p.perlu || isAdmin() || !rt || [].concat(p.perlu).some(function(k){ return !!rt[k]; }));
 }
 async function go(id, arg){
   if (typeof RN !== 'undefined' && RN.tertunda()) RN.kirim();
