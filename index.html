@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l+v2i355Mx5ZshR8V23AVZc8oHaV0klv+5IOXW/kx7A=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y0k9jlFMxojOMY9shoYDC5bwm7Q9w33mBy7kJdznyUg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -407,6 +407,12 @@ input.rn.beda{border-color:#d97706;background:var(--d-kuning2,#fffbeb)}
 .biogrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr)); gap:4px 12px; margin:6px 0; }
 .biogrid .bioisi.lebar{ grid-column:1/-1; }
 .biogrid textarea{ width:100%; }
+/* v1.23.0: penanda Perlu dicek */
+.cekbaris{ color:var(--d-merahteks,#a4161a); margin-top:2px; }
+.cekdaftar{ margin:4px 0 8px; padding-left:18px; }
+.cekcat{ border:1px solid var(--garis); border-radius:8px; padding:6px 8px; margin:6px 0; display:flex; gap:8px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
+.cekcat.selesai{ opacity:.6; }
+.cekcat .teks{ flex:1 1 240px; white-space:pre-wrap; }
 /* ============ v1.21.0: TAMPILAN GELAP — hanya di layar. Cetakan, PDF, rapor & sertifikat tetap putih. ============ */
 @media screen{
 html[data-tema="gelap"]{color-scheme:dark;
@@ -489,7 +495,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.22.0';
+var APP_VERSION = '1.23.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -5835,7 +5841,7 @@ async function pageSiswa(main){
     clear(tb);
     tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
     tb.appendChild(field('Kelas', sel([{ value:'', label:'Semua' }].concat(S.boot.kelasList), st.kelas, function(v){ st.kelas = v; draw(); })));
-    tb.appendChild(field('Status', sel([{ value:'', label:'Semua' }, { value:'aktif', label:'Aktif' }, { value:'tidak', label:'Tidak aktif' }], st.status, function(v){ st.status = v; draw(); })));
+    tb.appendChild(field('Status', sel([{ value:'', label:'Semua' }, { value:'aktif', label:'Aktif' }, { value:'tidak', label:'Tidak aktif' }, { value:'cek', label:'⚠ Perlu dicek' }], st.status, function(v){ st.status = v; draw(); })));
     var q = h('input', { type:'text', value: st.q, placeholder:'Cari…', oninput: function(){ st.q = q.value; draw(); } });
     tb.appendChild(field('Cari', q));
     tb.appendChild(h('div', { class:'spacer' }));
@@ -5848,15 +5854,23 @@ async function pageSiswa(main){
   function draw(){
     clear(box);
     var f = list.filter(function(s){ var akt = (s.status || 'Aktif') === 'Aktif';
-      return (!st.kelas || s.kelas === st.kelas) && (!st.status || (st.status === 'aktif') === akt) && (!st.q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
+      var cocokSt = !st.status || (st.status === 'cek' ? s.perluCek > 0 : (st.status === 'aktif') === akt);
+      return (!st.kelas || s.kelas === st.kelas) && cocokSt && (!st.q || (s.nama + ' ' + s.nis).toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
     var perKelas = {}, nTidak = 0; list.forEach(function(s){ perKelas[s.kelas] = (perKelas[s.kelas] || 0) + 1; if ((s.status || 'Aktif') !== 'Aktif') nTidak++; });
     box.appendChild(h('div', { class:'row mb small' }, h('b', null, 'Total ' + list.length + ' siswa' + (nTidak ? ' (' + nTidak + ' tidak aktif)' : '') + ':'),
       Object.keys(perKelas).sort(function(a, b){ return S.boot.kelasList.indexOf(a) - S.boot.kelasList.indexOf(b); }).map(function(k){ return h('span', { class:'badge' }, k + ': ' + perKelas[k]); })));
+    var nCek = list.filter(function(s){ return s.perluCek > 0 && (!st.kelas || s.kelas === st.kelas); }).length;   // v1.23.0
+    if (nCek && st.status !== 'cek') box.appendChild(h('div', { class:'note mb small' }, '⚠ ' + nCek + ' siswa' + (st.kelas ? ' di ' + st.kelas : '') + ' datanya perlu dicek. ',
+      h('button', { class:'btn sm', onclick: function(){ st.status = 'cek'; drawTb(); draw(); } }, 'Tampilkan')));
+    if (st.status === 'cek') box.appendChild(h('div', { class:'note mb small' }, 'Daftar siswa yang datanya perlu dicek. Pemeriksaan otomatis (NIK, NISN, tinggi/berat, nomor HP) hilang sendiri setelah biodatanya dibetulkan; catatan ditandai selesai di Biodata siswa.'));
     if (!f.length) { box.appendChild(h('div', { class:'card empty' }, list.length ? 'Tidak ada siswa sesuai filter.' : 'Belum ada siswa. Tambah satu per satu atau upload dari template Excel.')); return; }
     var tbody = h('tbody');
     f.forEach(function(s, i){
       var stt = s.status || 'Aktif';
-      tbody.appendChild(h('tr', { style:{ opacity: stt === 'Aktif' ? 1 : .7 } }, h('td', { class:'num' }, i + 1), h('td', null, s.nama), h('td', null, s.kelas), h('td', { class:'muted' }, s.nis || ''),
+      var cekT = (s.cekOtomatis || []).slice();
+      if (s.cekCatatan) cekT.push(s.cekCatatan + ' catatan');
+      tbody.appendChild(h('tr', { style:{ opacity: stt === 'Aktif' ? 1 : .7 } }, h('td', { class:'num' }, i + 1),
+        h('td', null, s.nama, cekT.length ? h('div', { class:'small cekbaris', title:'Buka Biodata untuk melihat dan menandai selesai' }, '⚠ Perlu dicek: ' + cekT.join('; ')) : null), h('td', null, s.kelas), h('td', { class:'muted' }, s.nis || ''),
         h('td', null, h('span', { class:'badge ' + (STATUS_WARNA[stt] || ''), title: (s.statusTanggal ? 'sejak ' + fmtTanggal(s.statusTanggal) + '. ' : '') + (s.statusAlasan || '') }, stt), stt !== 'Aktif' && s.tampilRapor ? h('div', { class:'small muted' }, 'masih di rapor semester ini') : null),
         h('td', { class:'act' }, h('button', { class:'btn sm', onclick: sibuk(function(){ return formBiodata(s); }, 'Membuka…') }, 'Biodata'), ' ', h('button', { class:'btn sm', onclick: function(){ formSiswa(s); } }, 'Ubah'), ' ',
           isAdmin() && h('button', { class:'btn sm danger', onclick: async function(){
@@ -5979,9 +5993,38 @@ async function pageSiswa(main){
       riw.appendChild(h('tr', null, h('td', null, r.periode), h('td', null, r.kelas), h('td', null, r.adaNilai ? h('span', { class:'badge ok' }, 'ada nilai/rapor') : h('span', { class:'muted' }, '—')), aksi));
     });
     var diubah = d.diubah ? 'Biodata terakhir diubah ' + fmtWaktu(d.diubah.waktu) + ' oleh ' + d.diubah.oleh + '.' : 'Biodata belum pernah diisi.';
+    // v1.23.0: Perlu dicek
+    var cekBox = h('div'), cekJudul = h('span');
+    var cekBaru = h('textarea', { rows:2, maxlength:500, placeholder:'mis. NIK sama dengan saudara kandung, cocokkan dengan KK' });
+    async function aksiCek(action, payload, pesan){
+      var x = await api(action, Object.assign({ siswaId: s.id }, payload), { pesan: pesan });
+      drawCek(x.cek); list = await api('listSiswa', { periodeId: st.periodeId }); drawTb(); draw();
+    }
+    function drawCek(c){
+      clear(cekBox); clear(cekJudul);
+      var buka = c.catatan.filter(function(x){ return x.status === 'buka'; }).length, n = c.otomatis.length + buka;
+      cekJudul.appendChild(n ? h('span', { class:'badge red' }, n) : h('span', { class:'badge ok' }, 'tidak ada'));
+      if (c.otomatis.length) cekBox.appendChild(h('div', null, h('div', { class:'small' }, h('b', null, 'Pemeriksaan otomatis'), ' · hilang sendiri setelah biodata dibetulkan dan disimpan'),
+        h('ul', { class:'cekdaftar' }, c.otomatis.map(function(t){ return h('li', null, t); }))));
+      c.catatan.forEach(function(x){
+        var sudah = x.status === 'selesai';
+        cekBox.appendChild(h('div', { class:'cekcat' + (sudah ? ' selesai' : '') },
+          h('div', { class:'teks' }, sudah ? '✓ ' : '⚠ ', x.catatan, h('div', { class:'small muted' }, 'Ditandai ' + fmtWaktu(x.dibuat) + ' oleh ' + x.oleh + (sudah ? ' · selesai ' + fmtWaktu(x.selesaiAt) + ' oleh ' + x.selesaiOleh : ''))),
+          h('button', { class:'btn sm' + (sudah ? '' : ' primary'), onclick: sibuk(function(){ return aksiCek('selesaiCekSiswa', { id: x.id, selesai: !sudah }, 'Menyimpan…'); }, 'Menyimpan…') }, sudah ? 'Buka lagi' : '✓ Tandai selesai')));
+      });
+      if (!c.otomatis.length && !c.catatan.length) cekBox.appendChild(h('div', { class:'small muted' }, 'Tidak ada yang perlu dicek.'));
+      cekBox.appendChild(h('div', { class:'bioisi lebar mt' }, field('Tambah catatan "perlu dicek"', cekBaru)));
+      cekBox.appendChild(h('button', { class:'btn sm', onclick: sibuk(async function(){
+        if (!cekBaru.value.trim()) { toast('Tulis dulu apa yang perlu dicek.'); return; }
+        await aksiCek('tandaiCekSiswa', { catatan: cekBaru.value }, 'Menandai…'); cekBaru.value = ''; toast('Ditandai perlu dicek.');
+      }, 'Menandai…') }, '+ Tandai perlu dicek'));
+    }
+    drawCek(d.cek || { otomatis: [], catatan: [] });
+    var cekAda = d.cek && (d.cek.otomatis.length || d.cek.catatan.some(function(x){ return x.status === 'buka'; }));
     var body = h('div', { class:'biodata' },
       h('div', { class:'muted small mb' }, s.nama + ' · ' + s.kelas + (s.nis ? ' · NIS ' + s.nis : ' · NIS belum diisi') + ' · ' + diubah),
       !s.nis ? h('div', { class:'note mb small' }, 'Isi NIS lewat tombol Ubah supaya biodata dan status ini tersambung ke data siswa yang sama di semester berikutnya.') : null,
+      h('details', { class:'rdet', open: !!cekAda }, h('summary', null, h('b', null, '⚠ Perlu dicek'), ' ', cekJudul), cekBox),
       h('details', { class:'rdet', open:true }, h('summary', null, h('b', null, 'Status siswa'), ' ', h('span', { class:'badge ' + (STATUS_WARNA[d.status] || '') }, d.status)),
         h('div', { class:'biogrid' }, h('div', { class:'bioisi' }, field('Status', stSel)), stIsi), stInfo,
         d.statusDiubah ? h('div', { class:'small muted' }, 'Status terakhir diubah ' + fmtWaktu(d.statusDiubah.waktu) + ' oleh ' + d.statusDiubah.oleh + '.') : null),
