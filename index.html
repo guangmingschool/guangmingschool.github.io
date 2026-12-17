@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PozdMnwaHW2BvyXMykp8i4YFcu0bmX6ymblNlO0QKMM=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vLq20PXyna41PTZIts1Q/fJFyWHDCY6K3Hx5Mun6Sis=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -423,6 +423,11 @@ div.f>span{ display:block; font-size:13px; color:var(--redup); margin-bottom:4px
 /* v1.24.0: tanda kolom rapor sisipan */
 .rhtabel th .rhsis{font-size:10px;font-weight:normal;color:#b45309;margin-top:2px}
 .rksis{display:inline-flex;align-items:center;gap:2px;font-size:12px;white-space:nowrap}
+/* v1.28.0: asal nilai rubrik */
+.rhasal{border:1px dashed #9db6e6;font:inherit;cursor:pointer;text-decoration:underline dotted}
+.rasal td.c,.rasal th:last-child{text-align:center;width:90px}
+.rasal .rasaljml td{border-top:2px solid #d1d5db}
+.rrjml{text-align:right}
 /* ============ v1.21.0: TAMPILAN GELAP — hanya di layar. Cetakan, PDF, rapor & sertifikat tetap putih. ============ */
 @media screen{
 html[data-tema="gelap"]{color-scheme:dark;
@@ -441,6 +446,7 @@ html[data-tema="gelap"] .sis:hover{box-shadow:0 2px 10px rgba(0,0,0,.4);border-c
 html[data-tema="gelap"] .item.on .nm{color:#e4e6ea}
 html[data-tema="gelap"] .rhro{color:#d4d8de}
 html[data-tema="gelap"] .rhro.rhrub{background:#1c2638}
+html[data-tema="gelap"] .rhasal{border-color:#3b5b91}
 html[data-tema="gelap"] .hadir{border-color:#2f4370;background:#1c2638;color:#b8ccf5}
 html[data-tema="gelap"] .hadir.warn,html[data-tema="gelap"] .sis .hd{border-color:#6b5320;background:#3a3218;color:#f2cf86}
 html[data-tema="gelap"] .sis .hd.lihat{background:#1c2638;color:#b8ccf5}
@@ -506,7 +512,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.27.0';
+var APP_VERSION = '1.28.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -3916,7 +3922,10 @@ async function rHarian(box, kelas, m){
   }
   function inputSel(s, k, kecil){
     var dariRubrik = D.kolomRubrik[k.key];
-    if (dariRubrik || !D.bisaUbah) return h('span', { class: 'rhro' + (dariRubrik ? ' rhrub' : ''), title: dariRubrik ? 'Otomatis dari rubrik "' + dariRubrik.nama + '"' : '' }, nilaiSel(s.id, k.key) || '–');
+    // v1.28.0: nilai dari rubrik bisa diketuk untuk melihat asal nilainya.
+    if (dariRubrik) return h('button', { type:'button', class:'rhro rhrub rhasal', title:'Ketuk untuk melihat asal nilai dari rubrik "' + dariRubrik.nama + '"', 'aria-label':'Asal nilai ' + k.label + ' ' + s.nama,
+      onclick: function(){ rAsalNilai(kelas, m, dariRubrik.id, s.id, k.label); } }, nilaiSel(s.id, k.key) || '–');
+    if (!D.bisaUbah) return h('span', { class:'rhro' }, nilaiSel(s.id, k.key) || '–');
     var inp = h('input', { type:'text', inputmode:'decimal', class:'rn' + (kecil ? ' rhk' : ''), autocomplete:'off', value: nilaiSel(s.id, k.key), 'aria-label': k.label + ' ' + s.nama });
     inp.addEventListener('input', function(){
       var b = RTEMPEL.bacaNilai(inp.value); inp.classList.toggle('salah', !b.ok);
@@ -4196,7 +4205,7 @@ async function rRubrikDaftar(box, kelas, m, bukaId){
       h('button', { class:'btn primary', onclick: function(){ go('raporNilai', { kelas: kelas, mapelId: m.id, tab:'rubrik', rubrik: r.id }); } }, bisa ? 'Nilai' : 'Lihat'),
       bisa ? h('button', { class:'btn', onclick: sibuk(async function(){ var full = await api('raporRubrik', { rubrikId: r.id }, { pesan:'Memuat…' }); rRubrikEditor(kelas, m, D, full, function(){ go('raporNilai', { kelas: kelas, mapelId: m.id, tab:'rubrik' }); }); }, 'Memuat…') }, 'Ubah') : null,
       bisa ? h('button', { class:'btn danger', onclick: sibuk(async function(){
-        if (!(await confirmBox('Hapus rubrik "' + r.nama + '"?\nNilai rubrik ikut terhapus. Nilai yang sudah masuk ke kolom nilai harian tetap ada.', 'Hapus', true))) return;
+        if (!(await confirmBox('Hapus rubrik "' + r.nama + '"?\nSkor tiap indikator ikut terhapus. Nilai yang sudah masuk ke kolom nilai harian tetap ada, tetapi asal nilainya (skor per indikator) tidak bisa dilihat lagi.', 'Hapus', true))) return;
         await api('raporHapusRubrik', { rubrikId: r.id, yakin: true }, { pesan:'Menghapus…' }); go('raporNilai', { kelas: kelas, mapelId: m.id, tab:'rubrik' });
       }, 'Menghapus…') }, 'Hapus') : null));
   });
@@ -4265,6 +4274,35 @@ function rRubrikEditor(kelas, m, D, R, selesai){
       toast('Rubrik "' + d.rubrik.nama + '" tersimpan.'); selesai(d.rubrik);
     } }], true);
 }
+/** v1.28.0: rincian nilai rubrik satu siswa: skor tiap indikator, jumlah, dan rumusnya. Sama dengan nilaiRubrik_ di Code.gs. */
+function rRincianRubrik(rb, d, skala){
+  skala = skala || 5; d = d || {};
+  var baris = rb.indikator.map(function(i){ var v = d[i.id]; return { nama: i.nama, bersama: !!i.bersama, skor: v === undefined || v === '' ? '' : String(v) }; });
+  var terisi = baris.filter(function(b){ return b.skor !== ''; }), jumlah = terisi.reduce(function(a, b){ return a + Number(b.skor); }, 0);
+  var maks = skala * rb.indikator.length, nilai = RHARIAN.nilaiRubrik(rb, d);
+  return { baris: baris, jumlah: jumlah, maks: maks, lengkap: nilai !== '', kurang: baris.length - terisi.length, nilai: nilai,
+    rumus: nilai === '' ? '' : jumlah + ' ÷ ' + maks + ' × 100 = ' + nilai };
+}
+/** v1.28.0: jendela "Asal nilai": kenapa siswa mendapat nilai ini dari rubrik. Hanya membaca. */
+async function rAsalNilai(kelas, m, rubrikId, siswaId, labelKolom){
+  var D = await api('raporRubrik', { rubrikId: rubrikId }, { pesan:'Memuat asal nilai…' });
+  var rb = D.rubrik, s = D.siswa.filter(function(x){ return x.id === siswaId; })[0];
+  var R = rRincianRubrik(rb, D.nilai[siswaId], D.skala), u = (D.ubah || {})[siswaId];
+  var g = rb.mode === 'kelompok' ? rb.kelompok.filter(function(x){ return x.anggota.indexOf(siswaId) >= 0; })[0] : null;
+  var tbl = h('table', { class:'t rasal' }, h('thead', null, h('tr', null, h('th', null, 'Indikator'), h('th', null, 'Skor (1–' + D.skala + ')'))),
+    h('tbody', null, R.baris.map(function(b){ return h('tr', null, h('td', null, b.nama, b.bersama ? h('span', { class:'small muted' }, ' · nilai kelompok') : null), h('td', { class:'c' }, b.skor || '–')); }),
+      h('tr', { class:'rasaljml' }, h('td', null, h('b', null, 'Jumlah skor')), h('td', { class:'c' }, h('b', null, R.jumlah + ' dari ' + R.maks)))));
+  var body = h('div', null,
+    h('p', null, h('b', null, s ? s.nama : 'Siswa'), ' · ', 'Rubrik ', h('b', null, '"' + rb.nama + '"'), labelKolom ? ' · masuk ke ' + labelKolom : '', g ? ' · ' + g.nama : ''),
+    tbl,
+    R.lengkap
+      ? h('div', { class:'note mt' }, 'Nilai = jumlah skor ÷ (', D.skala, ' × ', rb.indikator.length, ' indikator) × 100', h('br'), h('b', null, R.rumus))
+      : h('div', { class:'note mt' }, 'Belum lengkap: ' + R.kurang + ' indikator belum dinilai, jadi nilai rubrik ini belum terisi.'),
+    u ? h('p', { class:'small muted mt' }, 'Terakhir diubah ' + fmtWaktu(u.at) + (u.oleh ? ' oleh ' + u.oleh : '') + '.') : null);
+  var buka = await modal('Asal nilai', body, [{ label:'Tutup', value:false }, { label:'Buka rubrik', value:true, cls:'primary' }], true);
+  if (buka) go('raporNilai', { kelas: kelas, mapelId: m.id, tab:'rubrik', rubrik: rubrikId });
+}
+
 /** Layar menilai rubrik: ketuk 1–5. Kelompok: indikator bersama sekali untuk semua anggota. */
 async function rNilaiRubrik(box, kelas, m, rubrikId){
   var D = await api('raporRubrik', { rubrikId: rubrikId }, { pesan:'Memuat rubrik…' });
@@ -4286,7 +4324,12 @@ async function rNilaiRubrik(box, kelas, m, rubrikId){
   var wrap = h('div'); box.appendChild(wrap);
   function skor(sid, iid){ return (D.nilai[sid] || {})[iid] || ''; }
   function hasilLokal(sid){ return RHARIAN.nilaiRubrik(rb, D.nilai[sid] || {}); }
-  function segarHasil(){ Object.keys(hasilEl).forEach(function(sid){ var v = hasilLokal(sid); clear(hasilEl[sid]).appendChild(h('span', { class:'badge ' + (v === '' ? '' : rBawah(v) ? 'red' : 'ok') }, v === '' ? 'belum lengkap' : 'Nilai ' + v)); }); }
+  function segarHasil(){ Object.keys(hasilEl).forEach(function(sid){
+    var v = hasilLokal(sid), R = rRincianRubrik(rb, D.nilai[sid], D.skala);
+    clear(hasilEl[sid]).appendChild(h('span', { class:'badge ' + (v === '' ? '' : rBawah(v) ? 'red' : 'ok'), title: R.lengkap ? 'Jumlah skor ' + R.rumus : '' }, v === '' ? 'belum lengkap' : 'Nilai ' + v));
+    // v1.28.0: asal nilai langsung terlihat: jumlah skor dari skor maksimal.
+    hasilEl[sid].appendChild(h('div', { class:'small muted rrjml' }, R.lengkap ? 'Jumlah ' + R.jumlah + ' dari ' + R.maks : R.kurang + ' indikator belum dinilai'));
+  }); }
   function setSkor(ids, iid, v){
     ids.forEach(function(sid){ var d = D.nilai[sid] = D.nilai[sid] || {}; if (v === '') delete d[iid]; else d[iid] = v; });
     Q.catat(ids[0], iid, v);   // server menyebarkan indikator bersama ke anggota lain
@@ -4307,7 +4350,7 @@ async function rNilaiRubrik(box, kelas, m, rubrikId){
     return row;
   }
   function kartuSiswa(s, indikator){
-    hasilEl[s.id] = h('span');
+    hasilEl[s.id] = h('div', { class:'rrhasil' });
     var c = h('div', { class:'card mb rrkartu' }, h('div', { class:'row mb' }, h('b', { class:'grow' }, s.nama), hasilEl[s.id]));
     indikator.forEach(function(ind){ c.appendChild(h('div', { class:'rrind' }, h('div', { class:'small' }, ind.nama), tombol([s.id], ind))); });
     return c;
