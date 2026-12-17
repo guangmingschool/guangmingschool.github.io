@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y0k9jlFMxojOMY9shoYDC5bwm7Q9w33mBy7kJdznyUg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-u0OQdygb6QhObarw4y/bafc7ix0BQyqd6KJiTQ3QZl8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -495,7 +495,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.23.0';
+var APP_VERSION = '1.23.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -2625,7 +2625,7 @@ async function pageRaporNilai(main, arg){
   store('rnPilih', JSON.stringify({ kelas:cur.kelas, mapelId:cur.mapelId }));
   var m = rMapel(cur.mapelId);
   main.appendChild(rInfoMasa(cur.kelas));
-  main.appendChild(rTabs([['nilai', 'Nilai akhir'], ['harian', 'Nilai harian'], ['rubrik', 'Rubrik'], ['deskripsi', 'Deskripsi rapor']], tab, function(t){
+  main.appendChild(rTabs([['harian', 'Nilai harian'], ['rubrik', 'Rubrik'], ['nilai', 'Nilai akhir'], ['deskripsi', 'Deskripsi rapor']], tab, function(t){
     if (RN.tertunda() || rqTertunda()) { toast('Tunggu sampai nilai tersimpan.', true); return; }
     go('raporNilai', { kelas:cur.kelas, mapelId:cur.mapelId, tab:t });
   }));
@@ -3798,6 +3798,27 @@ async function rHarian(box, kelas, m){
   }
   gambar();
 }
+/** v1.23.1: jumlah bobot P dan K masing-masing harus tepat 100 %. Dihitung dari kategori yang punya kolom; diperiksa bila ada kolom bertanda jenis itu.
+ *  Aturannya sama dengan cekBobot100_ di server. */
+var RBOBOT = {
+  angka: function(v){ var b = Number(String(v === undefined || v === null || v === '' ? 0 : v).replace(',', '.')); return isFinite(b) ? b : NaN; },
+  cek: function(cfg, m){
+    var out = { jenis: [], ok: true, pesan: '' };
+    [['PNG', 'bobotP', m.p, 'P', 'pengetahuan (P)'], ['KTR', 'bobotK', m.k, 'K', 'keterampilan (K)']].forEach(function(j){
+      if (!j[2]) return;
+      var ada = false, s = 0;
+      cfg.kategori.forEach(function(c){
+        if ((c.tag || []).slice(0, c.kolom).some(function(t){ return t === j[0]; })) ada = true;
+        if (c.kolom > 0) s += RBOBOT.angka(c[j[1]]);
+      });
+      if (!ada) return;
+      var bulat = Math.round(s * 100) / 100, ok = Math.abs(s - 100) < 0.005;
+      out.jenis.push({ huruf: j[3], teks: isFinite(bulat) ? String(bulat).replace('.', ',') : '?', ok: ok });
+      if (!ok && out.ok) { out.ok = false; out.pesan = 'Jumlah bobot ' + j[4] + ' harus tepat 100 % (sekarang ' + (isFinite(bulat) ? String(bulat).replace('.', ',') : 'tidak valid') + ' %). Sesuaikan bobotnya dulu.'; }
+    });
+    return out;
+  }
+};
 /** Dialog kategori, jumlah kolom, tanda PNG/KTR, bobot dan pembulatan. */
 function rAturKomponen(kelas, m, D, selesai){
   var cfg = JSON.parse(JSON.stringify(D.cfg)), isi = h('div');
@@ -3823,11 +3844,11 @@ function rAturKomponen(kelas, m, D, selesai){
         labels.appendChild(h('input', { type:'text', maxlength:40, value: (c.judul && c.judul[i]) || '', placeholder: (i + 1) + '. mis. Pecahan', style:{ width:'150px' }, 'aria-label':'Label ' + c.nama + ' ' + (i + 1),
           oninput: function(e){ c.judul = c.judul || []; while (c.judul.length < c.kolom) c.judul.push(''); c.judul[i] = e.target.value; } }));
       })(j);
-      function bobot(f, ada){ return ada ? h('input', { type:'text', inputmode:'decimal', value: c[f] || 0, style:{ width:'56px' }, oninput: function(e){ c[f] = e.target.value; ringkas(); } }) : h('span', { class:'muted' }, '–'); }
+      function bobot(f, ada){ return ada ? h('span', { style:{ whiteSpace:'nowrap' } }, h('input', { type:'text', inputmode:'decimal', value: c[f] || 0, style:{ width:'56px' }, 'aria-label':'Bobot ' + (f === 'bobotP' ? 'P ' : 'K ') + c.nama + ' (%)', oninput: function(e){ c[f] = e.target.value; ringkas(); } }), ' %') : h('span', { class:'muted' }, '–'); }
       tb.appendChild(h('tr', null, h('td', null, nama), h('td', null, jumlah), h('td', null, tags), h('td', null, labels), h('td', { class:'num' }, bobot('bobotP', m.p)), h('td', { class:'num' }, bobot('bobotK', m.k)),
         h('td', null, /^c\d$/.test(c.id) ? h('button', { class:'btn sm', onclick: function(){ cfg.kategori.splice(ci, 1); gambar(); } }, 'Hapus') : null)));
     });
-    isi.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kategori'), h('th', null, 'Kolom'), h('th', null, 'Tanda tiap kolom'), h('th', null, 'Label tiap kolom (boleh kosong)'), h('th', { class:'num' }, 'Bobot P'), h('th', { class:'num' }, 'Bobot K'), h('th'))), tb)));
+    isi.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kategori'), h('th', null, 'Kolom'), h('th', null, 'Tanda tiap kolom'), h('th', null, 'Label tiap kolom (boleh kosong)'), h('th', { class:'num' }, 'Bobot P (%)'), h('th', { class:'num' }, 'Bobot K (%)'), h('th'))), tb)));
     var lain = cfg.kategori.filter(function(c){ return /^c\d$/.test(c.id); }).length;
     if (lain < D.maks.lain) isi.appendChild(h('button', { class:'btn sm mt', onclick: function(){
       var no = 1; while (cfg.kategori.some(function(c){ return c.id === 'c' + no; })) no++;
@@ -3841,15 +3862,20 @@ function rAturKomponen(kelas, m, D, selesai){
   }
   function ringkas(){
     var el = $('rkRingkas'); if (!el) return;
-    var t = [];
-    if (m.p) t.push('Jumlah bobot P: ' + cfg.kategori.reduce(function(a, c){ return a + (c.kolom ? Number(String(c.bobotP).replace(',', '.')) || 0 : 0); }, 0));
-    if (m.k) t.push('Jumlah bobot K: ' + cfg.kategori.reduce(function(a, c){ return a + (c.kolom ? Number(String(c.bobotK).replace(',', '.')) || 0 : 0); }, 0));
-    el.textContent = t.join(' · ') + ' (boleh tidak 100, dihitung sebanding).';
+    clear(el);
+    var S = RBOBOT.cek(cfg, m);
+    S.jenis.forEach(function(j, i){
+      if (i) el.appendChild(document.createTextNode(' · '));
+      el.appendChild(h('span', { class:'badge ' + (j.ok ? 'ok' : 'red') }, 'Jumlah bobot ' + j.huruf + ': ' + j.teks + ' %'));
+    });
+    el.appendChild(document.createTextNode(S.ok ? ' Jumlah bobot sudah 100 %.' : ' ' + S.pesan));
   }
   gambar();
   modal('Kategori & bobot · ' + m.nama + ' kelas ' + rRomawi(kelas), isi, [
     { label:'Batal', value:null },
     { label:'Simpan', cls:'primary', action: async function(){
+      var S = RBOBOT.cek(cfg, m);
+      if (!S.ok) { toast(S.pesan, true); ringkas(); return false; }
       var d = await api('raporAturKomponen', { kelas: kelas, mapelId: m.id, cfg: cfg }, { pesan:'Menyimpan pengaturan…' });
       toast('Pengaturan nilai harian tersimpan.'); selesai(d);
     } }], true);
