@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-s1TmOLWzQUQbVOmKEtTjIPd8BK1rdiy/BOMbZrk8dHA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PozdMnwaHW2BvyXMykp8i4YFcu0bmX6ymblNlO0QKMM=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -506,7 +506,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.26.0';
+var APP_VERSION = '1.27.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -709,6 +709,37 @@ function fmtUjian(p){
   return p.ujianSelesai && p.ujianSelesai !== p.ujianMulai ? fmtTanggal(p.ujianMulai) + ' – ' + fmtTanggal(p.ujianSelesai) : fmtTanggal(p.ujianMulai);
 }
 function periodeById(id){ return S.boot.periode.filter(function(x){ return x.id === id; })[0] || null; }
+/* v1.27.0 — Kunci otomatis nilai ujian syair: 2 minggu setelah ujian selesai tidak bisa diubah, kecuali dibuka Admin Website. */
+function hariIniWIB(){ return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+function tambahHariJs(ymd, n){ var d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function kunciSyairCatatan(per, setelah){
+  var k = per && per.kunci;
+  if (!k || !k.otomatis) return null;
+  if (k.terkunci) return h('div', { class:'note mb row' },
+    h('span', { class:'grow' }, '🔒 Nilai ujian syair semester ini terkunci otomatis sejak ' + fmtTanggal(k.mulaiKunci) + ' (2 minggu setelah ujian selesai), jadi tidak bisa diubah. ' +
+      (isAdmin() ? 'Buka kuncinya bila ada nilai yang perlu diperbaiki.' : 'Bila ada nilai yang perlu diperbaiki, hubungi Admin Website.')),
+    isAdmin() ? h('button', { class:'btn sm', onclick: function(){ bukaKunciSyair(per, setelah); } }, '🔓 Buka kunci') : null);
+  if (k.dibuka) return h('div', { class:'note mb row' },
+    h('span', { class:'grow' }, '🔓 Kunci dibuka Admin Website' + (k.dibuka.oleh ? ' (' + k.dibuka.oleh + ')' : '') + ' sampai ' + fmtTanggal(k.dibuka.sampai) + '. Setelah itu nilai terkunci lagi otomatis.'),
+    isAdmin() ? h('button', { class:'btn sm', onclick: sibuk(function(){ return aturKunciSyair(per, { buka:false }, setelah); }, 'Mengunci…') }, '🔒 Kunci sekarang') : null);
+  return h('div', { class:'small muted mb' }, '⏳ Nilai ujian syair bisa diubah sampai ' + fmtTanggal(k.batas) + '. Setelah itu terkunci otomatis agar tidak berubah tanpa sengaja.');
+}
+async function aturKunciSyair(per, isi, setelah){
+  var baru = await api('aturKunciSyair', Object.assign({ periodeId: per.id }, isi), { pesan: isi.buka ? 'Membuka kunci…' : 'Mengunci…' });
+  S.boot.periode = S.boot.periode.map(function(x){ return x.id === baru.id ? baru : x; });
+  delete PAKET[baru.id]; try { sessionStorage.removeItem('pk:' + baru.id); } catch (e) {}
+  toast(isi.buka ? 'Kunci nilai ujian syair dibuka sampai ' + fmtTanggal(baru.kunci && baru.kunci.dibuka ? baru.kunci.dibuka.sampai : isi.sampai) + '.' : 'Nilai ujian syair dikunci lagi.');
+  if (setelah) await setelah(baru);
+  return baru;
+}
+async function bukaKunciSyair(per, setelah){
+  var hari = hariIniWIB();
+  var tgl = h('input', { type:'date', value: tambahHariJs(hari, 7), min: hari, max: tambahHariJs(hari, 30) });
+  await modal('Buka kunci nilai ujian syair', h('div', null,
+    h('p', null, 'Nilai, detail syair, dan predikat ', h('b', null, per.label), ' bisa diubah lagi sampai tanggal di bawah. Setelah itu terkunci lagi otomatis. Semua perubahan nilai tetap tercatat.'),
+    field('Dibuka sampai (paling lama 30 hari)', tgl)),
+    [{ label:'Batal', value:null }, { label:'Buka kunci', cls:'primary', action: function(){ return aturKunciSyair(per, { buka:true, sampai: tgl.value }, setelah); } }]);
+}
 function sayaPenguji(periodeId){ var p = periodeById(periodeId); return isAdmin() || !!(p && p.aktif); }
 function periodeOptions(onlyActive){
   var list = S.boot.periode.filter(function(p){ return !onlyActive || p.aktif; });
@@ -4914,11 +4945,12 @@ async function pagePenilaian(main){
   if (!periodeId) { main.appendChild(h('div', { class:'card empty' }, 'Belum ada Tahun Ajaran yang aktif. Hubungi Admin Website.')); return; }
   var st = { periodeId: periodeId, kelas: store('pkls') || '', q:'' };
   var list = [], hadirMap = {}, hadirSig = '';
-  var tb = h('div', { class:'toolbar' }), info = h('div', { class:'muted small mb' }), box = h('div');
-  main.appendChild(tb); main.appendChild(info); main.appendChild(box);
+  var tb = h('div', { class:'toolbar' }), info = h('div', { class:'muted small mb' }), kunciBox = h('div'), box = h('div'), pkNow = null;
+  main.appendChild(tb); main.appendChild(info); main.appendChild(kunciBox); main.appendChild(box);
 
   var kelasSig = '';
   function tampil(pk){
+    pkNow = pk;
     list = ringkasDariPaket(pk);
     var sig = list.map(function(s){ return s.kelas; }).filter(function(k, i, a){ return a.indexOf(k) === i; }).join('|');
     if (sig !== kelasSig || !tb.firstChild) { kelasSig = sig; drawToolbar(); }
@@ -4952,6 +4984,11 @@ async function pagePenilaian(main){
     var uj = fmtUjian(per);
     info.textContent = (uj ? 'Tanggal ujian: ' + uj + '. ' : '') + (isAdmin() ? 'Admin dapat menilai semua siswa.' :
       sayaPenguji(st.periodeId) ? 'Pilih siswa mana saja yang akan dinilai.' : 'Semester ini sudah tidak aktif — nilai hanya bisa dilihat.');
+    clear(kunciBox);
+    var perK = pkNow && pkNow.periode && pkNow.periode.id === st.periodeId ? pkNow.periode : per;
+    var kc = kunciSyairCatatan(perK, function(){ return load(true); });
+    if (kc) kunciBox.appendChild(kc);
+    if (perK && perK.kunci && perK.kunci.terkunci) info.textContent = uj ? 'Tanggal ujian: ' + uj + '.' : '';
     var f = list.filter(function(s){ return (!st.kelas || s.kelas === st.kelas) && (!st.q || s.nama.toLowerCase().indexOf(st.q.toLowerCase()) >= 0); });
     if (!f.length) { box.appendChild(h('div', { class:'card empty' }, list.length ? 'Tidak ada siswa sesuai pencarian.' : 'Belum ada data siswa pada periode ini.')); return; }
     var grid = h('div', { class:'grid' });
@@ -5021,7 +5058,13 @@ async function lembarNilai(siswaId, urutan){
       h('span', { class:'spacer' }),
       h('button', { class:'btn', disabled: !(urutan && idx > 0), onclick: function(){ nav(-1); } }, '‹', h('span', { class:'navtxt' }, ' Sebelumnya')),
       h('button', { class:'btn', disabled: !(urutan && idx >= 0 && idx < urutan.length - 1), onclick: function(){ nav(1); } }, h('span', { class:'navtxt' }, 'Berikutnya '), '›')));
-    if (!bisa()) {
+    var kunciL = data.periode && data.periode.kunci && data.periode.kunci.terkunci;   // v1.27.0
+    if (!bisa() && kunciL) {
+      head.appendChild(h('div', { class:'note mt row' },
+        h('span', { class:'grow' }, '🔒 Mode lihat saja. Nilai ujian syair semester ini terkunci otomatis sejak ' + fmtTanggal(data.periode.kunci.mulaiKunci) + ' (2 minggu setelah ujian selesai).'),
+        isAdmin() ? h('button', { class:'btn sm', onclick: function(){ bukaKunciSyair(data.periode, async function(){ await muatPaket(data.periode.id, true); lembarNilai(siswaId, urutan); }); } }, '🔓 Buka kunci')
+          : h('button', { class:'btn sm', onclick: mintaIzin }, '🔑 Ubah dengan password admin')));
+    } else if (!bisa()) {
       head.appendChild(h('div', { class:'note mt row' },
         h('span', { class:'grow' }, '👁 Mode lihat saja. ' + (isAdmin() ? '' : 'Semester ini sudah tidak aktif.')),
         h('button', { class:'btn sm', onclick: mintaIzin }, '🔑 Ubah dengan password admin')));
@@ -7028,6 +7071,9 @@ async function kartuJadwalSyair(setelahSimpan, gambarAda){
     kartu.appendChild(h('div', { class:'small muted mb' }, 'Berlaku untuk rapor dan sertifikat ujian syair pada semester yang dipilih. Tanggal ujian tampil di Beranda.'));
     kartu.appendChild(field('Tahun ajaran / semester', pilih));
     kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us)), h('div', { class:'grow' }, field('Tanggal yang dicetak di rapor syair', tgl))));
+    kartu.appendChild(h('div', { class:'small muted mb' }, 'Nilai, detail syair, dan predikat ujian syair terkunci otomatis 2 minggu setelah tanggal ujian selesai. Admin Website bisa membuka kuncinya sementara.'));
+    var kcJ = kunciSyairCatatan(p, function(){ gambar(); });
+    if (kcJ) kartu.appendChild(kcJ);
     kartu.appendChild(h('div', { class:'small muted mb' }, 'Penanda tangan rapor syair semester ini. Kosongkan bila sama dengan Tanda Tangan Default di bawah.'));
     kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Nama', nt)), h('div', { class:'grow' }, field('Jabatan', jt))));
     kartu.appendChild(h('div', { class:'small muted', style:{ marginBottom:'4px' } }, 'File tanda tangan (PNG transparan lebih bagus)'));
