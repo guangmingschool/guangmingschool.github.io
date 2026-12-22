@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZlCyozsdixC9Ce5t0lU9nmHfzkcwTpzpN9JJuTWPPMg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VLQ/4TDXP+DLa3KTZ6XsFD/S3o8jj7NeVnz6Hr1NS7M=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSI UJI · data tiruan · Sistem Informasi Guang Ming</title>
@@ -519,7 +519,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_G
 /* ---------- SUPABASE (versi pindah database) ----------
    Website memanggil Edge Function `api` di Supabase. Masuk: password (Supabase Auth) lalu Kode HP (TOTP Supabase, aal2).
    Fungsi server lama (login, loginKode, api, ping) ditiru di sini supaya tampilan lain tidak perlu diubah. */
-var SB_KONFIG = {"url":"https://edhxyftbqhvzgxuxsfqz.supabase.co","anon":"sb_publishable_4cEcljVOQ_VnPfQoJKV95A__UwXyjmA","awalan":"uji:","label":"VERSI UJI · data tiruan"};
+var SB_KONFIG = {"url":"https://edhxyftbqhvzgxuxsfqz.supabase.co","anon":"sb_publishable_4cEcljVOQ_VnPfQoJKV95A__UwXyjmA","awalan":"uji:","label":"VERSI UJI · data tiruan","sesiUji":true};
 /** Penyimpanan per proyek: kunci diberi awalan supaya situs uji/latihan tidak bercampur dengan situs asli di domain yang sama. */
 function buatPenyimpan(asli, awalan){
   function semua(){ var k = []; try { for (var i = 0; i < asli.length; i++) { var x = asli.key(i); if (x && x.indexOf(awalan) === 0) k.push(x.slice(awalan.length)); } } catch (e) {} return k; }
@@ -577,6 +577,11 @@ var SB = {
   aal: function(){ return SB.sesi ? SB.klaim().aal : ''; },
   /** Sesi tersimpan (tab ini, atau perangkat yang dicentang "ingat 30 hari") yang sudah lolos Kode HP. */
   pulihkan: function(){
+    // Hanya di build uji (konfig sesiUji): sesi aal2 dari alat uji lewat #sesi=<base64 JSON>, lalu alamat dibersihkan.
+    if (SB_KONFIG.sesiUji && /^#sesi=/.test(location.hash)) {
+      try { var d = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6))))); SB.simpanSesi(d, false); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    }
     var t = null; try { t = SSN.getItem('sb_sesi') || LSN.getItem('sb_sesi'); } catch (e) {}
     if (!t) return false;
     try { SB.sesi = JSON.parse(t); } catch (e) { SB.hapusSesi(); return false; }
