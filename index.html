@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vLq20PXyna41PTZIts1Q/fJFyWHDCY6K3Hx5Mun6Sis=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yeOmFx89WnMhyeClN+pmazm1Hl8Pnopf8zi63VEwHt0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -512,7 +512,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.28.0';
+var APP_VERSION = '1.28.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
@@ -2759,7 +2759,7 @@ async function pageRaporNilai(main, arg){
   if (!pilihan.length) { main.appendChild(h('div', { class:'card empty' }, isAdmin() ? 'Belum ada mapel aktif. Atur di Pengaturan Rapor SD.' : 'Anda tidak punya tugas guru mapel atau wali kelas semester ini.')); return; }
   var simpan = arg || (function(){ try { return JSON.parse(store('rnPilih') || 'null'); } catch (e) { return null; } })();
   var cur = pilihan.filter(function(p){ return simpan && p.kelas === simpan.kelas && p.mapelId === simpan.mapelId; })[0] || pilihan[0];
-  var tab = (arg && arg.tab) || 'nilai';
+  var tab = (arg && arg.tab) || 'harian';   // v1.28.1: dibuka di tab pertama, Nilai harian
   var opsi = pilihan.map(function(p){ return { value: p.kelas + '|' + p.mapelId, label: 'Kelas ' + rRomawi(p.kelas) + ' · ' + rMapel(p.mapelId).nama + (p.lihat ? ' (lihat saja)' : '') }; });
   main.appendChild(h('div', { class:'toolbar row mb' }, field('Kelas & mata pelajaran', sel(opsi, cur.kelas + '|' + cur.mapelId, function(v){
     if (RN.tertunda() || rqTertunda()) { toast('Tunggu sampai nilai tersimpan.', true); return; }
