@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CRh+WiNgh6ho3codEyidZ6ps4FZGZ5nOhCNWIbFzRYg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ud6m9QtWUgvWWQD+cJrMRLTI/WNI+yoOe2PBjoFq/6Y=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSI GLADI · data asli, hanya untuk dicoba · Sistem Informasi Guang Ming</title>
@@ -561,6 +561,27 @@ var SB = {
     var r = await SB.ambil(SB_KONFIG.url + '/functions/v1/api', { method:'POST', credentials:'omit', signal: sinyal, headers: h0, body: JSON.stringify(isi) });
     if (!r.ok) { var e = new Error('Server error (' + r.status + '). Coba lagi.'); e.jaringan = true; throw e; }
     return r.json();
+  },
+  /** Logo sekolah untuk halaman login, sebelum masuk. Disimpan di perangkat dengan versi (nama file) supaya tidak diunduh ulang. */
+  logoLogin: function(){
+    var simpan = {}; try { simpan = JSON.parse(LSN.getItem('logoLogin') || '{}') || {}; } catch (e) { simpan = {}; }
+    function pasang(d){
+      if (!d || typeof d !== 'string' || d.indexOf('data:image/') !== 0) return;
+      if (!S.images) S.images = {};
+      if (S.images.logo && S.images.logo !== simpan.d) return;
+      S.images.logo = d;
+      var lama = document.querySelectorAll('.loginhead .loginmono, .loginhead img.logo');
+      for (var i = 0; i < lama.length; i++) {
+        var im = document.createElement('img'); im.className = 'logo'; im.src = d; im.alt = 'Logo Guang Ming School';
+        lama[i].parentNode.replaceChild(im, lama[i]);
+      }
+    }
+    if (simpan.d) pasang(simpan.d);
+    SB.ambil(SB_KONFIG.url + '/functions/v1/logo-login', { method:'POST', credentials:'omit', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ v: simpan.d ? (simpan.v || '') : '' }) }).then(function(x){ return x.ok ? x.json() : null; }).then(function(r){
+      if (!r || !r.ok || !r.data || r.data.sama) return;
+      if (r.data.logo) { try { LSN.setItem('logoLogin', JSON.stringify({ v: r.data.v, d: r.data.logo })); } catch (e) {} pasang(r.data.logo); simpan = { v: r.data.v, d: r.data.logo }; }
+      else { try { LSN.removeItem('logoLogin'); } catch (e) {} }
+    }).catch(function(){});
   },
   // ---- sesi ----
   simpanSesi: function(d, ingat){
@@ -7979,6 +8000,7 @@ async function buatBackupExcel(d){
 (async function init(){
   S.images = { logo: logoTersimpan().d || '' };
   if (SB.pulihkan()) store('tk', 'sb'); else store('tk', null);
+  if (!S.images.logo) SB.logoLogin();
   var tk = store('tk');
   if (tk) {
     S.token = tk;
