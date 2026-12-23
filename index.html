@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sBY+slUFREeAgEwT8JwRs+cjWMBa9y4n6rFdszxrH2Q=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EAThkBAZa+WFJpO8CvLmQQZ8mptItDg7kOidjk47iFQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -542,7 +542,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.41.0';
+var APP_VERSION = '1.42.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -4410,6 +4410,53 @@ function pdKepala(main, judul, arg, pindah){
     isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ pindah({ kelas: kelas, periodeId: v }); })) : null));
   return { kelas: kelas, pid: pid };
 }
+/** v1.42.0: ringkasan Rapor PAUD, susunannya seperti Beranda Rapor SD dan SMP. Hanya membaca. */
+async function pagePaudBeranda(main){
+  main.appendChild(h('h2', null, 'Beranda Rapor PAUD'));
+  var B = await api('paudBeranda', {}, { pesan:'Memuat ringkasan rapor PAUD…' }), j = B.jadwal;
+  function kemajuan(k){ return h('div', { class:'bar' }, h('i', { style:{ width: (k.siswa ? Math.round(k.lengkap / k.siswa * 100) : 0) + '%' } })); }
+  function perhatian(k){
+    var m = [];
+    if (!k.wali) m.push(h('span', { class:'badge red' }, 'belum ada wali'));
+    if (!k.siswa) { m.push(h('span', { class:'badge warn' }, 'belum ada siswa')); return m; }
+    if (!k.koku) m.push(h('span', { class:'badge warn' }, 'tema kokurikuler belum diisi'));
+    if (k.pilihan) m.push(h('span', { class:'badge warn' }, k.pilihan + ' indikator belum'));
+    if (k.foto) m.push(h('span', { class:'badge warn' }, k.foto + ' foto belum'));
+    if (k.lain) m.push(h('span', { class:'badge warn', title:'Narasi, deskripsi kokurikuler, atau tinggi dan berat' }, k.lain + ' isian lain belum'));
+    return m;
+  }
+  function buka(k){ return h('button', { class:'btn sm', onclick: function(){ go('paud', { kelas: k.kelas }); } }, 'Buka'); }
+  function cetak(k, teks){ return h('button', { class:'btn sm', onclick: function(){ go('paudCetak', { kelas: k.kelas }); } }, teks); }
+  main.appendChild(h('div', { class:'muted small mb' }, B.periode.label));
+  main.appendChild(h('div', { class:'note mb' + (B.masaBuka || isAdmin() ? '' : ' rtutup') },
+    j.inputMulai || j.inputSelesai ? 'Masa input rapor PAUD: ' + (j.inputMulai ? fmtTanggal(j.inputMulai) : '…') + ' sampai ' + (j.inputSelesai ? fmtTanggal(j.inputSelesai) : '…') + '.' : 'Masa input rapor PAUD belum diatur Admin (input dibuka).',
+    B.masaBuka ? '' : ' Saat ini di luar masa input, jadi isian hanya bisa dilihat.',
+    j.catatanAdmin ? h('div', { class:'mt' }, h('b', null, 'Catatan Admin: '), j.catatanAdmin) : null));
+  if (isAdmin() || punyaPeran('KepsekPAUD')) {
+    var body = h('tbody');
+    B.kelas.forEach(function(k){
+      var m = perhatian(k);
+      body.appendChild(h('tr', null, h('td', null, h('b', null, k.kelas)), h('td', null, k.wali || '-'),
+        h('td', null, k.siswa ? h('div', null, k.lengkap + ' / ' + k.siswa + ' anak', kemajuan(k)) : '-'),
+        h('td', null, m.length ? m : h('span', { class:'badge ok' }, 'aman')),
+        h('td', null, k.terkunci ? h('span', { class:'badge blue' }, 'terkunci') : h('span', { class:'badge' }, 'terbuka')),
+        h('td', { class:'act' }, buka(k), ' ', cetak(k, 'Cetak'))));
+    });
+    main.appendChild(h('div', { class:'card' }, h('h3', { class:'mb' }, 'Ringkasan semua kelas'),
+      h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Wali kelas'), h('th', null, 'Rapor lengkap'), h('th', null, 'Perlu perhatian'), h('th', null, 'Status'), h('th'))), body)),
+      isAdmin() ? h('div', { class:'row mt' }, h('button', { class:'btn primary', onclick: function(){ go('paudAtur', {}); } }, 'Pengaturan Rapor PAUD')) : null));
+    return;
+  }
+  var g = h('div', { class:'grid' });
+  B.kelas.forEach(function(k){
+    var b = buka(k); b.className = 'btn sm primary';
+    g.appendChild(h('div', { class:'sis' }, h('div', { class:'nm' }, 'Wali kelas ' + k.kelas),
+      h('div', { class:'small muted' }, k.lengkap + ' dari ' + k.siswa + ' anak sudah lengkap'), kemajuan(k),
+      h('div', { class:'mb' }, perhatian(k), k.terkunci ? h('span', { class:'badge blue' }, 'terkunci') : null),
+      h('div', { class:'row' }, b, cetak(k, 'Cetak rapor'))));
+  });
+  main.appendChild(g);
+}
 async function pageRaporPaud(main, arg){
   arg = arg || {};
   if (arg.tab === 'atur' && isAdmin()) return go('paudAtur', Object.assign({}, arg, { tab:'jadwal' }));   // v1.39.0: tautan lama; pengaturannya sekarang halaman sendiri
@@ -6450,6 +6497,7 @@ var PAGES = [
   { id:'kuisBuat', label:'Buat Soal', ico:'kuisBuat', grp:'Kuis & Tes', kuis:true, render: pageKuisBuat },
   { id:'kuisHasil', label:'Hasil Kuis', ico:'rekap', grp:'Kuis & Tes', kuis:true, render: pageKuisHasil },
   // v1.39.0: urutan jenjang di menu PAUD, SD, SMP
+  { id:'paudBeranda', label:'Beranda Rapor PAUD', ico:'beranda', grp:'Rapor PAUD', paud:true, render: pagePaudBeranda },   // v1.42.0
   { id:'paud', label:'Rapor PAUD', ico:'wali', grp:'Rapor PAUD', paud:true, render: pageRaporPaud },   // v1.35.0
   { id:'paudCetak', label:'Cetak Rapor PAUD', ico:'cetakSd', grp:'Rapor PAUD', paud:true, render: pagePaudCetak },   // v1.41.0
   { id:'paudAtur', label:'Pengaturan Rapor PAUD', ico:'pengaturan', grp:'Rapor PAUD', admin:true, render: pagePaudAtur },
