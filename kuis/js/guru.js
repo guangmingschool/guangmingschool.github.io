@@ -13,6 +13,8 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   let kabarId; function kabar(t, jenis = 'baik') { const p = $('#kabar'); if (!p) return; p.className = 'pesan ' + jenis; p.textContent = t; p.hidden = false; clearTimeout(kabarId); if (jenis === 'baik') kabarId = setTimeout(() => { p.hidden = true; }, 4000); p.scrollIntoView?.({ block: 'nearest' }); }
   const mapelNama = (id) => D.mapel.find((m) => m.id === id)?.nama || id;
   const pilihan = (d, nilai, kosong) => (kosong !== undefined ? `<option value="">${e(kosong)}</option>` : '') + d.map(([v, t]) => `<option value="${e(v)}" ${String(v) === String(nilai ?? '') ? 'selected' : ''}>${e(t)}</option>`).join('');
+  // Kolom yang judulnya sama dengan nama tes ("Kuis 1", "S2") langsung terpilih; guru tetap bisa menggantinya.
+  const kolomCocok = (judul, kolom) => { const m = /\b(Kuis \d+|S\d+)\b/i.exec(judul || ''), k = m && (kolom || []).find((x) => !x.rubrik && [',', ')'].some((z) => x.nama.toLowerCase().includes('(' + m[1].toLowerCase() + z))); return k ? k.kat + '.' + k.kol : ''; };
   const namaKolom = (x) => x.nama + ({ PNG: ' · pengetahuan', KTR: ' · keterampilan' }[x.tag] || '');
   const TAB = [['kuis', 'Kuis berjalan'], ['tes', 'Tes dan soal'], ['pin', 'PIN siswa'], ['rekap', 'Rekap nilai']];
   const STATUS = { siap: ['Belum dibuka', 'wrn'], buka: ['Sedang dibuka', 'ok'], tutup: ['Ditutup', ''] };
@@ -42,7 +44,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       <div class="baris"><button class="tb utama" data-ya>Buat kode</button><button class="tb" data-batal>Batal</button></div>`), q = (x) => d.querySelector(x);
     const kolom = async () => {
       const t = D.tes.find((x) => x.id === q('#jtes').value), k = q('#jkelas').value; const r = k ? await minta('g.kolom', { mapel: t.mapel_id, kelas: k }) : null; if (!d.open) return;
-      q('#jkolom').innerHTML = pilihan((r?.kolom || []).filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, namaKolom(x)]), '', 'Jangan dimasukkan dulu'); q('#jkolom').disabled = !r?.ada;
+      q('#jkolom').innerHTML = pilihan((r?.kolom || []).filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, namaKolom(x)]), kolomCocok(t.judul, r?.kolom), 'Jangan dimasukkan dulu'); q('#jkolom').disabled = !r?.ada;
       const p = q('#infokolom'); p.hidden = !!r?.ada; p.textContent = 'Kolom nilai ' + mapelNama(t.mapel_id) + ' ' + k + ' belum ada di website. Kuis tetap bisa jalan, dan nilainya bisa dimasukkan belakangan.'; atur();
     };
     const atur = () => { q('#wotomatis').hidden = !q('#jkolom').value; };
