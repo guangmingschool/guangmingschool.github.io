@@ -65,7 +65,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     let H = h; const kol = await minta('g.kolom', { mapel: h.sesi.mapel_id, kelas: h.sesi.kelas }, true); if (saya !== lihat || mati) return;
     isi().innerHTML = '<button class="tb halus" data-balik style="justify-self:start">Semua kuis</button><section class="papan"></section><section id="nilai" class="kartu"></section><div class="gulir"><table class="tumpuk" id="siswa"></table></div><section id="butir" class="kartu"></section>';
     const tampil = (baru) => { if (baru) H = baru; papan(H); tujuan(H, kol); tabel(H); butir(H); };
-    tampil(); segar = setInterval(async () => { if (saya !== lihat || mati) return clearInterval(segar); if (H.sesi.status !== 'buka' || document.hidden || akar.querySelector('dialog') || $('#siswa')?.contains(document.activeElement) && /SELECT|INPUT/.test(document.activeElement.tagName)) return; const b = await minta('g.hasil', { id }, true); if (b && saya === lihat) tampil(b); }, 7000);
+    tampil(); segar = setInterval(async () => { if (saya !== lihat || mati) return clearInterval(segar); if (H.sesi.status !== 'buka' || document.hidden || akar.querySelector('dialog') || $('#siswa')?.contains(document.activeElement) && /SELECT|INPUT/.test(document.activeElement.tagName)) return; const b = await minta('g.hasil', { id }, true); if (b && saya === lihat && !akar.querySelector('dialog') && JSON.stringify(b) !== JSON.stringify(H)) tampil(b); }, 7000); // tanpa perubahan, tombol tidak digambar ulang
     isi().onclick = async (ev) => {
       const b = ev.target.closest('button'); if (!b) return; const x = b.dataset;
       if ('balik' in x) return ke('kuis');
