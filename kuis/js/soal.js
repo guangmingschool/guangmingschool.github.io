@@ -36,7 +36,8 @@ export function normSoal(s, no) {
     if (new Set(isi).size < isi.length) { if (s.kembar !== true) throw new Galat(di + 'ada dua pilihan yang sama.'); o.kembar = true; }
     o.kunci = [...new Set((Array.isArray(s.kunci) ? s.kunci : []).map(Number))].filter((i) => Number.isInteger(i) && i >= 0 && i < o.opsi.length).sort((a, b) => a - b);
     if (!o.kunci.length) throw new Galat(di + 'kunci jawabannya belum dipilih.');
-    if (s.tipe === 'pg' && o.kunci.length > 1) throw new Galat(di + 'pilihan ganda biasa hanya punya satu kunci.');
+    // salahSatu: siswa tetap memilih satu, tetapi lebih dari satu pilihan memang benar (mis. pecahan senilai)
+    if (s.tipe === 'pg' && o.kunci.length > 1) { if (s.salahSatu !== true) throw new Galat(di + 'pilihan ganda biasa hanya punya satu kunci.'); o.salahSatu = true; }
   } else if (s.tipe === 'bsp') {
     normPilihan(o, s, 'opsi', di, 'pernyataan', 1, 10); o.label = LABEL_BS[s.label] ? s.label : 'bs';
     o.kunci = o.opsi.map((_, i) => { const k = s.kunci?.[i]; return k === 1 || k === true ? 1 : k === 0 || k === false ? 0 : null; });
@@ -74,7 +75,7 @@ export function bagianBenar(soal, j, mode = 'penuh') {
     const pilih = [...new Set((Array.isArray(j) ? j : j === undefined || j === null || j === '' ? [] : [j]).map((i) => kembaran(Number(i))))], kena = pilih.filter((i) => soal.kunci.includes(i)).length;
     // pilihan yang salah mengurangi, supaya mencentang semuanya tidak menguntungkan
     x = pilih.length === kena && kena === soal.kunci.length ? 1 : Math.max(0, (kena - (pilih.length - kena)) / soal.kunci.length);
-    if (soal.tipe === 'pg') x = x === 1 ? 1 : 0;
+    if (soal.tipe === 'pg') x = (soal.salahSatu ? pilih.length === 1 && kena === 1 : x === 1) ? 1 : 0;
   }
   return mode === 'sebagian' || x === 1 ? x : 0;
 }
