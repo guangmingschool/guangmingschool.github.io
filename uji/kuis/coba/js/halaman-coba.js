@@ -1,12 +1,12 @@
 // Versi coba: server dan database ditiru di browser ini. Soal dan nama siswa rekaan. Dipakai uji otomatis dan untuk mencoba di browser sungguhan.
-import { layani } from './inti.js?v=c1';
-import { buatDbMemori } from './db-memori.js?v=c1';
-import { dataTiruan } from './data-tiruan.js?v=c1';
-import { TES_CONTOH, GAMBAR_CONTOH } from './tes-contoh.js?v=c1';
-import { pasangGuru } from './guru.js?v=c1';
-import { pasangSiswa } from './siswa.js?v=c1';
-import { tanam } from './tanam.js?v=c1';
-import { e, buatSimpanan, kodeTeks } from './alat.js?v=c1';
+import { layani } from './inti.js?v=c2';
+import { buatDbMemori } from './db-memori.js?v=c2';
+import { dataTiruan } from './data-tiruan.js?v=c2';
+import { TES_CONTOH, GAMBAR_CONTOH } from './tes-contoh.js?v=c2';
+import { pasangGuru } from './guru.js?v=c2';
+import { pasangSiswa } from './siswa.js?v=c2';
+import { tanam } from './tanam.js?v=c2';
+import { e, buatSimpanan, kodeTeks } from './alat.js?v=c2';
 const S = buatSimpanan('kuis_coba_'); let D, db, putus = false;
 const gambar = { tautan: async (n) => Object.fromEntries(n.map((x) => [x, D.gambar?.[x] || GAMBAR_CONTOH[x] || ''])), simpan: async (n, isi, tipe) => { (D.gambar ||= {})[n] = 'data:' + tipe + ';base64,' + isi; }, ada: async (n) => !!(D.gambar?.[n] || GAMBAR_CONTOH[n]) };
 const ctx = (guru) => ({ db, now: () => Date.now(), ip: 'coba', guru, gambar });
@@ -17,9 +17,10 @@ export async function isiContoh() {
 }
 const jeda = () => new Promise((r) => setTimeout(r, 60));
 const panggil = (guru) => async (a, d) => { await jeda(); if (putus && !guru) throw new Error('putus'); const lama = S.baca('data'); if (lama) { D = lama; db = buatDbMemori(D); } const r = await layani(a, JSON.parse(JSON.stringify(d || {})), ctx(guru ? D.profil[0] : null)); S.tulis('data', D); return JSON.parse(JSON.stringify(r)); };
+export const panggilGuru = (a, d) => panggil(true)(a, d), siapkan = async () => { if (!S.baca('data')?.kuis?.tes?.length) await isiContoh(); else D = S.baca('data'); };
 /** cara: 'siswa' = hanya halaman siswa (untuk HP), 'website' = halaman guru ditanam seperti di website. */
 export async function mulaiCoba(akar, { cara = '', kode = '' } = {}) {
-  if (!S.baca('data')?.kuis?.tes?.length) await isiContoh(); else D = S.baca('data');
+  await siapkan();
   if (cara === 'siswa') return pasangSiswa(akar, panggil(false), { awalan: 'kuis_coba_siswa_', kode });
   if (cara === 'website') { let H = null; const pindah = (halaman, arg) => { H?.hentikan(); akar.innerHTML = ''; H = tanam(akar, panggil(true), { awalan: 'kuis_coba_guru_', alamatSiswa: opsiAlamat(), halaman, arg, pindah }); }; pindah('mulai'); return { pindah }; }
   akar.innerHTML = `<div class="pilihan"><div><b>Versi coba</b><div class="tabcoba" role="tablist"><button role="tab" data-p="guru">Halaman guru</button><button role="tab" data-p="siswa">Halaman siswa</button></div><button data-ulang>Mulai dari awal</button></div><p>Soal dan nama siswa di sini rekaan. Yang kamu ubah hanya tersimpan di browser ini.</p></div>
