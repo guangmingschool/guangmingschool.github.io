@@ -1,19 +1,24 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.40.0';
-import { buatPratinjau } from './inti.js?v=1.40.0';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.40.0';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.40.0';
-import { pasangSiswa } from './siswa.js?v=1.40.0';
-import { pasangSusun } from './susun.js?v=1.40.0';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.42.0';
+import { buatPratinjau } from './inti.js?v=1.42.0';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.42.0';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.42.0';
+import { pasangSiswa } from './siswa.js?v=1.42.0';
+import { pasangSusun } from './susun.js?v=1.42.0';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
   const S = buatSimpanan(opsi.awalan || 'kuis_guru_'), GB = {}; let D = null, hal = '', segar = 0, mati = false, lihat = 0;
   const $ = (q) => akar.querySelector(q), $$ = (q) => [...akar.querySelectorAll(q)], isi = () => $('.isi');
-  const minta = async (aksi, data, diam) => {
+  const minta = async (aksi, data, diam, tombol) => {
     let r; try { r = await panggil(aksi, data || {}); } catch (_) { r = { ok: false, error: 'Internet terputus. Coba lagi.' }; }
-    if (!r.ok && !diam) kabar(r.error, 'salah'); if (r.code === 'AUTH') opsi.keluar?.(r.error); return r.ok ? r.data : null;
+    if (!r.ok && !diam) (tombol ? kabarDekat(tombol, r.error) : kabar(r.error, 'salah')); if (r.code === 'AUTH') opsi.keluar?.(r.error); return r.ok ? r.data : null;
   };
   let kabarId; function kabar(t, jenis = 'baik') { const p = $('#kabar'); if (!p) return; p.className = 'pesan ' + jenis; p.textContent = t; p.hidden = false; clearTimeout(kabarId); if (jenis === 'baik') kabarId = setTimeout(() => { p.hidden = true; }, 5000); p.scrollIntoView?.({ block: 'nearest' }); }
+  /** Pesan gagal tepat di bawah tombol yang ditekan, supaya terlihat di HP walaupun daftarnya panjang. */
+  function kabarDekat(tombol, t) {
+    const b = tombol?.isConnected && tombol.closest('.daftar>div,.bawah,.kartu,.baris'); if (!b) return kabar(t, 'salah');
+    let p = b.querySelector(':scope>.dekat'); if (!p) { p = document.createElement('p'); p.className = 'pesan salah dekat'; p.setAttribute('role', 'alert'); b.append(p); } p.textContent = t; p.scrollIntoView?.({ block: 'nearest' });
+  }
   const mapelNama = (id) => D.mapel.find((m) => m.id === id)?.nama || id;
   const pilihan = (d, nilai, kosong) => (kosong !== undefined ? `<option value="">${e(kosong)}</option>` : '') + d.map(([v, t]) => `<option value="${e(v)}" ${String(v) === String(nilai ?? '') ? 'selected' : ''}>${e(t)}</option>`).join('');
   // Kolom yang judulnya sama dengan nama tes ("Kuis 1", "S2") langsung terpilih; guru tetap bisa menggantinya.
@@ -42,7 +47,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       ${[...jalan, ...siap].map((s) => `<div class="berjalan ${s.status}"><div class="grow"><b>${e(s.judul)}</b><div class="kecil">${e(namaKelas(s.kelas))} · ${s.status === 'buka' ? 'sedang berjalan, ' + s.kumpul + ' dari ' + s.mulai + ' sudah mengumpulkan' : 'sudah disiapkan, belum dimulai'}</div></div><button class="tb ${s.status === 'buka' ? 'utama' : ''}" data-sesi="${s.id}">${s.status === 'buka' ? 'Buka layar kuis' : 'Lanjutkan'}</button></div>`).join('')}
       ${langkah(1)}${D.tes.length ? `${mp.length > 1 ? `<div class="cip" role="group" aria-label="Mapel">${[['', 'Semua mapel'], ...mp.map((m) => [m, mapelNama(m)])].map(([v, n]) => `<button data-mapel="${e(v)}" aria-pressed="${(saring.mapel || '') === v}">${e(n)}</button>`).join('')}</div>` : ''}${D.tes.length > 8 ? '<input id="cari" type="search" placeholder="Cari judul tes" aria-label="Cari judul tes" autocomplete="off">' : ''}<div class="daftar" id="dtes"></div>` : '<div class="kartu"><h2>Belum ada soal</h2><p>Buat soal dulu. Bisa dibuatkan AI, ditulis sendiri, atau ditempel dari Word.</p></div>'}
       <button class="tb" data-buat style="justify-self:start">Buat soal baru</button>`;
-    const gambar = () => { const q = $('#dtes'); if (!q) return; const d = D.tes.filter((x) => (!saring.mapel || x.mapel_id === saring.mapel) && (!saring.q || (x.judul + ' ' + mapelNama(x.mapel_id)).toLowerCase().includes(saring.q.toLowerCase()))); q.innerHTML = d.map((x) => `<div><div class="grow"><b>${e(x.judul)}</b><div class="kecil redup">${e(ketTes(x))}</div></div><button class="tb" data-lihat="${x.id}">Lihat soal</button><button class="tb utama" data-pakai="${x.id}" ${x.jenis === 'soal' && !x.jumlah ? 'disabled' : ''}>Pakai</button></div>`).join('') || '<p class="redup" style="padding:14px 16px">Tidak ada tes yang cocok.</p>'; };
+    const gambar = () => { const q = $('#dtes'); if (!q) return; const d = D.tes.filter((x) => (!saring.mapel || x.mapel_id === saring.mapel) && (!saring.q || (x.judul + ' ' + mapelNama(x.mapel_id)).toLowerCase().includes(saring.q.toLowerCase()))); q.innerHTML = d.map((x) => `<div><div class="grow"><b>${e(x.judul)}</b><div class="kecil redup">${e(ketTes(x))}</div></div><button class="tb" data-lihat="${x.id}">Lihat soal</button><button class="tb utama" data-pakai="${x.id}" ${x.jenis === 'soal' && !x.jumlah ? 'disabled' : ''}>Pilih soal ini</button></div>`).join('') || '<p class="redup" style="padding:14px 16px">Tidak ada tes yang cocok.</p>'; };
     if (saring.mapel && !mp.includes(saring.mapel)) saring.mapel = ''; if ($('#cari')) $('#cari').value = saring.q || ''; else saring.q = ''; gambar();
     isi().oninput = (ev) => { if (ev.target.id === 'cari') { saring.q = ev.target.value.trim(); gambar(); } };
     isi().onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const x = b.dataset; if (x.sesi) return layarSesi(x.sesi); if ('mapel' in x) { saring.mapel = x.mapel; $$('[data-mapel]').forEach((y) => y.setAttribute('aria-pressed', y === b)); return gambar(); } if (x.lihat) return lihatSiswa(x.lihat, b); if ('buat' in x) return pindah('buat'); if (x.pakai) layarKelas(D.tes.find((y) => y.id === x.pakai)); };
@@ -170,8 +175,8 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   async function siapkanGambar(t) { const n = gambarTes(t).filter((x) => !GB[x]); if (n.length) Object.assign(GB, (await minta('g.gambar.tautan', { nama: n }, true)) || {}); return GB; }
   /** Pratinjau: halaman siswa yang sesungguhnya, dijalankan di browser guru saja. Tidak ada yang tersimpan atau terkirim. */
   async function lihatSiswa(tes, tombol) {
-    if (tombol) tombol.disabled = true; const t = typeof tes === 'string' ? await minta('g.tes.ambil', { id: tes }) : JSON.parse(JSON.stringify(tes)); if (t) await siapkanGambar(t); if (tombol) tombol.disabled = false; if (!t) return;
-    let P; try { P = buatPratinjau(t.judul ? t : { ...t, judul: 'Tes tanpa judul' }, { kelas: t.isi.kelas?.[0] || D.mapel.find((m) => m.id === t.mapel_id)?.kelas[0] || '', tautan: GB }); } catch (x) { return kabar(x.message, 'salah'); }
+    $$('.dekat').forEach((x) => x.remove()); if (tombol) tombol.disabled = true; const t = typeof tes === 'string' ? await minta('g.tes.ambil', { id: tes }, false, tombol) : JSON.parse(JSON.stringify(tes)); if (t) await siapkanGambar(t); if (tombol) tombol.disabled = false; if (!t) return;
+    let P; try { P = buatPratinjau(t.judul ? t : { ...t, judul: 'Tes tanpa judul' }, { kelas: t.isi.kelas?.[0] || D.mapel.find((m) => m.id === t.mapel_id)?.kelas[0] || '', tautan: GB }); } catch (x) { return kabarDekat(tombol, 'Soal belum bisa ditampilkan. ' + x.message); }
     const d = dialog(akar, `<div class="baris antara"><h2>Yang dilihat siswa</h2><span class="cip" role="group" aria-label="Ukuran layar"><button data-u="hp" aria-pressed="true">HP</button><button data-u="laptop" aria-pressed="false">Laptop</button></span><button class="tb" data-batal>Tutup</button></div><div class="bingkai hp"></div>`), k = d.querySelector('.bingkai'); d.classList.add('pratinjau');
     let H = null; if (opsi.alamatSiswa) { window.KUIS_PRATINJAU = P; const f = document.createElement('iframe'); f.title = 'Pratinjau halaman siswa'; f.src = opsi.alamatSiswa + '#pratinjau'; k.append(f); } else { const q = document.createElement('div'); q.className = 'dalam'; k.append(q); H = pasangSiswa(q, P.panggil, { pratinjau: true, kode: P.kode }); }
     d.querySelector('.cip').onclick = (ev) => { const u = ev.target.closest('button')?.dataset.u; if (!u) return; k.className = 'bingkai ' + u; d.querySelectorAll('[data-u]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.u === u)); }; d.addEventListener('close', () => { H?.hentikan(); delete window.KUIS_PRATINJAU; });
