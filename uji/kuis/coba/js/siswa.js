@@ -1,5 +1,5 @@
-import { e, angka, jamTeks, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=c2';
-import { kepalaSoal, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=c2';
+import { e, angka, jamTeks, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=c3';
+import { kepalaSoal, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=c3';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -194,7 +194,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   const mundur = () => { if (!mengerjakan() && !st.terkunci) return; history.pushState({ kuis: 1 }, '', location.href); const z = [...akar.querySelectorAll('dialog')].pop(); if (z) return z.close(); if (!st.terkunci) dialog(akar, '<h2>Kuis masih berjalan</h2><p>Tombol kembali tidak dipakai selama kuis. Kalau sudah selesai, tekan Kumpulkan.</p><button class="tb utama lebar" data-batal>Lanjut mengerjakan</button>'); };
   const segarGambar = async () => { if (!st.token) return; const r = await minta('s.muat', { token: st.token }); if (r.ok && r.data.tes.gambar) Object.assign(st.gambar, r.data.tes.gambar); };
   const lepasZoom = pasangZoom(akar, () => st.gambar || {}, segarGambar);
-  window.addEventListener('online', daring); document.addEventListener('visibilitychange', terlihat); if (!opsi.pratinjau) { window.addEventListener('blur', kabur); window.addEventListener('focus', fokus); window.addEventListener('popstate', mundur); }
+  window.addEventListener('online', daring); document.addEventListener('visibilitychange', terlihat); window.addEventListener('pagehide', pergi); if (!opsi.pratinjau) { window.addEventListener('blur', kabur); window.addEventListener('focus', fokus); window.addEventListener('popstate', mundur); }
   if (sesi?.token && opsi.kode && sesi.kode !== opsi.kode.toUpperCase()) gantiKuis(sesi); else if (sesi?.token) { st = { token: sesi.token }; muat(); } else layarKode(opsi.kode || '');
-  return { hentikan() { mati = true; berhenti(); window.removeEventListener('online', daring); document.removeEventListener('visibilitychange', terlihat); window.removeEventListener('blur', kabur); window.removeEventListener('focus', fokus); window.removeEventListener('popstate', mundur); lepasLayar(); lepasZoom(); } };
+  return { hentikan() { mati = true; berhenti(); window.removeEventListener('online', daring); document.removeEventListener('visibilitychange', terlihat); window.removeEventListener('pagehide', pergi); window.removeEventListener('blur', kabur); window.removeEventListener('focus', fokus); window.removeEventListener('popstate', mundur); lepasLayar(); lepasZoom(); } };
 }

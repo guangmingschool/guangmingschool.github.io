@@ -1,9 +1,9 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=c2';
-import { buatPratinjau } from './inti.js?v=c2';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=c2';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=c2';
-import { pasangSiswa } from './siswa.js?v=c2';
-import { pasangSusun } from './susun.js?v=c2';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=c3';
+import { buatPratinjau } from './inti.js?v=c3';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=c3';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=c3';
+import { pasangSiswa } from './siswa.js?v=c3';
+import { pasangSusun } from './susun.js?v=c3';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
