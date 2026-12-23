@@ -4,19 +4,47 @@ export const HURUF = 'ABCDEF';
 const rapi = (s, maks) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, maks);
 export const bulat = (x, d = 0) => Math.round(x * 10 ** d + 1e-9) / 10 ** d;
 
+/** Jenis soal:
+ *  pg = satu jawaban; pgk = boleh lebih dari satu jawaban; isian = isian singkat;
+ *  bsp = beberapa pernyataan, masing-masing Benar/Salah: opsi = pernyataan, kunci = [1|0, ...];
+ *  jodoh = menjodohkan: opsi[i] berpasangan dengan pasangan[i], pasangan sisanya pengecoh;
+ *  urut = mengurutkan: opsi ditulis dalam urutan yang benar.
+ *  Semua jenis boleh punya bacaan dan gambar; opsi dan pasangan boleh berupa gambar. */
+export const LABEL_BS = { bs: ['Benar', 'Salah'], ts: ['Sesuai', 'Tidak sesuai'], yt: ['Ya', 'Tidak'] };
+export const RE_GAMBAR = /^g[a-z0-9]{8,30}\.(webp|png|jpg)$/;
+const idGambar = (x) => (RE_GAMBAR.test(x || '') ? x : '');
+/** Semua gambar yang dipakai satu soal. */
+export const gambarSoal = (s) => [...(s.gambar || []), ...(s.opsiGambar || []), ...(s.pasanganGambar || [])].filter(Boolean);
+/** Isi pilihan: teks, gambar, atau keduanya. */
+function normPilihan(o, s, medan, di, sebut, min, maks) {
+  const t = (Array.isArray(s[medan]) ? s[medan] : []).map((x) => rapi(x, 500)), g = t.map((_, i) => idGambar(s[medan + 'Gambar']?.[i]));
+  if (t.length < min || t.length > maks) throw new Galat(di + sebut + ' harus ' + min + ' sampai ' + maks + '.');
+  if (t.some((x, i) => !x && !g[i])) throw new Galat(di + 'ada ' + sebut + ' yang masih kosong.');
+  o[medan] = t; if (g.some(Boolean)) o[medan + 'Gambar'] = g;
+  return t.map((x, i) => x + '|' + g[i]);
+}
 /** Merapikan satu soal dan menolak yang tidak bisa diperiksa otomatis. */
 export function normSoal(s, no) {
   const di = 'Soal nomor ' + no + ': ', o = { id: /^[a-z0-9]{4,24}$/.test(s?.id) ? s.id : null, tipe: s?.tipe, teks: rapi(s?.teks, 2000) };
   if (!o.id) throw new Galat(di + 'kode soal tidak valid.');
+  const bacaan = rapi(s.bacaan, 8000), gambar = (Array.isArray(s.gambar) ? s.gambar : []).map(idGambar).filter(Boolean).slice(0, 6);
   if (!o.teks) throw new Galat(di + 'pertanyaannya masih kosong.');
+  if (bacaan) o.bacaan = bacaan; if (gambar.length) { o.gambar = gambar; if (s.gambarAtas) o.gambarAtas = true; }
   if (s.tipe === 'pg' || s.tipe === 'pgk') {
-    o.opsi = (Array.isArray(s.opsi) ? s.opsi : []).map((x) => rapi(x, 500));
-    if (o.opsi.length < 2 || o.opsi.length > 6) throw new Galat(di + 'pilihannya harus 2 sampai 6.');
-    if (o.opsi.some((x) => !x)) throw new Galat(di + 'ada pilihan yang masih kosong.');
-    if (new Set(o.opsi.map((x) => x.toLowerCase())).size < o.opsi.length && new Set(o.opsi).size < o.opsi.length) throw new Galat(di + 'ada dua pilihan yang sama.');
+    const isi = normPilihan(o, s, 'opsi', di, 'pilihan', 2, 6);
+    // naskah asli kadang memuat dua pilihan yang persis sama: hanya boleh lewat impor sekolah, dan keduanya dinilai sama
+    if (new Set(isi).size < isi.length) { if (s.kembar !== true) throw new Galat(di + 'ada dua pilihan yang sama.'); o.kembar = true; }
     o.kunci = [...new Set((Array.isArray(s.kunci) ? s.kunci : []).map(Number))].filter((i) => Number.isInteger(i) && i >= 0 && i < o.opsi.length).sort((a, b) => a - b);
     if (!o.kunci.length) throw new Galat(di + 'kunci jawabannya belum dipilih.');
     if (s.tipe === 'pg' && o.kunci.length > 1) throw new Galat(di + 'pilihan ganda biasa hanya punya satu kunci.');
+  } else if (s.tipe === 'bsp') {
+    normPilihan(o, s, 'opsi', di, 'pernyataan', 1, 10); o.label = LABEL_BS[s.label] ? s.label : 'bs';
+    o.kunci = o.opsi.map((_, i) => { const k = s.kunci?.[i]; return k === 1 || k === true ? 1 : k === 0 || k === false ? 0 : null; });
+    if (o.kunci.includes(null)) throw new Galat(di + 'pernyataan nomor ' + (o.kunci.indexOf(null) + 1) + ' belum ditentukan ' + LABEL_BS[o.label].join(' atau ').toLowerCase() + '.');
+  } else if (s.tipe === 'jodoh') {
+    normPilihan(o, s, 'opsi', di, 'baris yang dijodohkan', 2, 10); normPilihan(o, s, 'pasangan', di, 'pasangan', o.opsi.length, 14); o.kunci = o.opsi.map((_, i) => i);
+  } else if (s.tipe === 'urut') {
+    const isi = normPilihan(o, s, 'opsi', di, 'langkah yang diurutkan', 2, 10); if (new Set(isi).size < isi.length) throw new Galat(di + 'ada dua langkah yang sama.'); o.kunci = o.opsi.map((_, i) => i);
   } else if (s.tipe === 'isian') {
     o.kunci = (Array.isArray(s.kunci) ? s.kunci : []).map((x) => rapi(x, 200)).filter(Boolean).slice(0, 10);
     if (!o.kunci.length) throw new Galat(di + 'jawaban yang diterima belum diisi.');
@@ -33,16 +61,57 @@ const samakan = (x) => {
   if (/^-?\d+,\d+$/.test(t)) t = t.replace(',', '.');
   return t;
 };
-export function jawabanBenar(soal, j) {
-  if (soal.tipe === 'isian') return j !== undefined && samakan(j) !== '' && soal.kunci.some((k) => samakan(k) === samakan(j));
-  const pilih = (Array.isArray(j) ? j : j === undefined || j === null || j === '' ? [] : [j]).map(Number).sort((a, b) => a - b);
-  return pilih.length === soal.kunci.length && pilih.every((x, i) => x === soal.kunci[i]);
+const samaIsi = (s, medan, a, b) => a === b || (samakan(s[medan][a]) === samakan(s[medan][b]) && (s[medan + 'Gambar']?.[a] || '') === (s[medan + 'Gambar']?.[b] || ''));
+/** Bagian yang benar, 0 sampai 1. mode 'penuh' = harus benar semua; 'sebagian' = dihitung per bagian. */
+export function bagianBenar(soal, j, mode = 'penuh') {
+  let x = 0;
+  if (soal.tipe === 'isian') x = j !== undefined && samakan(j) !== '' && soal.kunci.some((k) => samakan(k) === samakan(j)) ? 1 : 0;
+  else if (soal.tipe === 'bsp') x = soal.kunci.filter((k, i) => j?.[i] === k).length / soal.kunci.length;
+  else if (soal.tipe === 'jodoh') x = soal.kunci.filter((k, i) => Number.isInteger(j?.[i]) && samaIsi(soal, 'pasangan', j[i], k)).length / soal.kunci.length;
+  else if (soal.tipe === 'urut') x = soal.kunci.filter((k, i) => j?.[i] === k).length / soal.kunci.length;
+  else {
+    const kembaran = (i) => (soal.kembar ? soal.kunci.find((k) => soal.opsi[k] === soal.opsi[i] && (soal.opsiGambar?.[k] || '') === (soal.opsiGambar?.[i] || '')) ?? i : i);
+    const pilih = [...new Set((Array.isArray(j) ? j : j === undefined || j === null || j === '' ? [] : [j]).map((i) => kembaran(Number(i))))], kena = pilih.filter((i) => soal.kunci.includes(i)).length;
+    // pilihan yang salah mengurangi, supaya mencentang semuanya tidak menguntungkan
+    x = pilih.length === kena && kena === soal.kunci.length ? 1 : Math.max(0, (kena - (pilih.length - kena)) / soal.kunci.length);
+    if (soal.tipe === 'pg') x = x === 1 ? 1 : 0;
+  }
+  return mode === 'sebagian' || x === 1 ? x : 0;
 }
-export function periksa(daftar, jawaban) {
-  let poin = 0, maks = 0, benar = 0; const rinci = {};
-  for (const s of daftar) { const b = jawabanBenar(s, jawaban[s.id]); rinci[s.id] = b; maks += s.poin; if (b) { poin += s.poin; benar++; } }
-  return { benar, jumlah: daftar.length, poin: bulat(poin, 2), maks: bulat(maks, 2), rinci, nilai: maks ? bulat((100 * poin) / maks, 2) : 0 };
+export const jawabanBenar = (soal, j) => bagianBenar(soal, j) === 1;
+export function periksa(daftar, jawaban, mode = 'penuh') {
+  let poin = 0, maks = 0, benar = 0; const rinci = {}, bagian = {};
+  for (const s of daftar) { const x = bagianBenar(s, jawaban[s.id], mode); rinci[s.id] = x === 1; maks += s.poin; poin += x * s.poin; if (x === 1) benar++; else if (x) bagian[s.id] = bulat(x, 2); }
+  return { benar, jumlah: daftar.length, poin: bulat(poin, 2), maks: bulat(maks, 2), rinci, ...(Object.keys(bagian).length ? { bagian } : {}), nilai: maks ? bulat((100 * poin) / maks, 2) : 0 };
 }
+
+// ---------- soal seperti yang dilihat siswa ----------
+// su = urutan tampil (susunan.opsi[id]). Untuk jodoh dan urut, siswa hanya menerima nomor tampil: nomor asli akan membocorkan kunci.
+const POSISI = { jodoh: 1, urut: 1 }, urutan = (s, su) => su || (s.tipe === 'jodoh' ? s.pasangan : s.opsi || []).map((_, i) => i);
+const satu = (s, medan, i, k) => ({ k, t: s[medan][i], ...(s[medan + 'Gambar']?.[i] ? { g: s[medan + 'Gambar'][i] } : {}) });
+export function tampilSoal(s, su) {
+  const u = urutan(s, su), q = { id: s.id, tipe: s.tipe, teks: s.teks };
+  for (const k of ['bacaan', 'gambar', 'gambarAtas', 'label']) if (s[k]) q[k] = s[k];
+  if (s.tipe === 'jodoh') { q.opsi = s.opsi.map((_, i) => satu(s, 'opsi', i, i)); q.pasangan = u.map((i, n) => satu(s, 'pasangan', i, n)); }
+  else if (s.opsi) q.opsi = u.map((i, n) => satu(s, 'opsi', i, s.tipe === 'urut' ? n : i));
+  return q;
+}
+/** Jawaban tersimpan (nomor asli) menjadi nomor tampil, dan sebaliknya. */
+export const keSiswa = (s, su, j) => (POSISI[s.tipe] && Array.isArray(j) ? j.map((x) => (x === null ? null : urutan(s, su).indexOf(x))) : j);
+export function keAsli(s, su, x) {
+  if (x === undefined || x === null) return undefined;
+  if (s.tipe === 'isian') { const t = String(x).slice(0, 200); return t.trim() ? t : undefined; }
+  const a = Array.isArray(x) ? x : [x];
+  if (s.tipe === 'bsp') { const y = s.opsi.map((_, i) => (a[i] === 1 || a[i] === 0 ? a[i] : null)); return y.some((v) => v !== null) ? y : undefined; }
+  if (POSISI[s.tipe]) {
+    const u = urutan(s, su), pakai = new Set(), y = (s.tipe === 'jodoh' ? s.opsi.map((_, i) => a[i]) : a.slice(0, s.opsi.length)).map((v) => { const o = Number.isInteger(v) ? u[v] : undefined; if (o === undefined || pakai.has(o)) return null; pakai.add(o); return o; });
+    if (s.tipe === 'urut') { const z = y.filter((v) => v !== null); return z.length ? z : undefined; } return pakai.size ? y : undefined;
+  }
+  const y = [...new Set(a.map(Number))].filter((i) => Number.isInteger(i) && i >= 0 && i < s.opsi.length);
+  return y.length ? (s.tipe === 'pg' ? y.slice(0, 1) : y) : undefined;
+}
+/** Soal lengkap dengan kunci, untuk pembahasan (setelah kuis ditutup) dan halaman guru. */
+export const tinjauSoal = (s, su, j) => ({ ...tampilSoal(s, su), jawab: keSiswa(s, su, j) ?? null, kunci: keSiswa(s, su, s.kunci), bahas: s.bahas });
 
 // ---------- tes mengetik ----------
 /** Jumlah salah ketik: jarak sunting terkecil antara ketikan dan awal teks asli (bagian teks yang belum sempat diketik tidak dihitung salah). */
@@ -76,7 +145,7 @@ export function nilaiKetik(h, rubrik, penilaian) {
 // ---------- isi tes ----------
 export function normTes(t) {
   const judul = rapi(t?.judul, 120); if (!judul) throw new Galat('Judul tes masih kosong.');
-  const jenis = t.jenis === 'ketik' ? 'ketik' : 'soal', isi = { judul, jenis, petunjuk: rapi(t.isi?.petunjuk, 1000) };
+  const jenis = t.jenis === 'ketik' ? 'ketik' : 'soal', isi = { judul, jenis, petunjuk: rapi(t.isi?.petunjuk, 1000) }, sumber = rapi(t.isi?.sumber, 300); if (sumber) isi.sumber = sumber;
   if (jenis === 'ketik') {
     const k = t.isi?.ketik || {}, teks = rapi(k.teks, 4000).replace(/\s+/g, ' '), detik = Math.round(Number(k.detik));
     if (teks.length < 40) throw new Galat('Teks yang diketik siswa terlalu pendek (minimal 40 huruf).');
@@ -96,6 +165,7 @@ export function normTes(t) {
   isi.tampil = ['nilai', 'bahas', 'tidak'].includes(t.isi?.tampil) ? t.isi.tampil : 'bahas';
   const ambil = Math.round(Number(t.isi?.ambil || 0));
   isi.ambil = ambil > 0 && ambil < isi.soal.length ? ambil : 0;
+  isi.skor = t.isi?.skor === 'sebagian' ? 'sebagian' : 'penuh';   // tes lama tanpa pilihan ini tetap 'harus benar semua'
   if (isi.ambil && new Set(isi.soal.map((s) => s.poin)).size > 1) throw new Galat('Kalau tiap siswa mendapat soal acak berbeda, poin semua soal harus sama.');
   return { judul, jenis, isi };
 }
@@ -104,6 +174,8 @@ export function normTes(t) {
 const RE_NOMOR = /^(?:soal\s*)?(\d{1,3})\s*[.)\t:|]\s*(.*)$/i, RE_OPSI = /^([*✓✔]?)\s*\(?([A-Fa-f])\s*[.)]\s+(.+)$/;
 const RE_KUNCI = /^(?:kunci(?:\s*jawaban)?|jawaban(?:\s*(?:yang\s*)?benar)?|answer|key)\s*[:=]\s*(.+)$/i;
 const RE_BAHAS = /^(?:pembahasan|penjelasan|alasan|explanation)\s*[:=]\s*(.*)$/i;
+const RE_BUTIR = /^[-•–*]\s+(.+)$/, RE_BACAAN = /^(?:bacaan|teks|stimulus)\s*(?:\(?(?:untuk\s+)?(?:soal|nomor|no\.?)[\s.]*(\d{1,3})\s*(?:-|–|sampai|s\/d|s\.d\.)\s*(\d{1,3})\)?)?\s*:\s*(.*)$/i, RE_AKHIR = /^(?:akhir|selesai)\s+(?:bacaan|teks)\b/i;
+const RE_BS = /^(.+?)\s*(?:=|:|→|->|\||\()\s*(benar|salah|sesuai|tidak sesuai|ya|tidak|b|s)\)?\.?$/i, RE_JODOH = /^(.+?)\s+(?:=|→|->|⇒|\|)\s+(.+)$/;
 const RE_JUDUL_KUNCI = /^(?:kunci|jawaban)\b(?!.*[:=]\s*\S).*$/i;
 /** Memecah "teks A. satu B. dua C. tiga" yang ditulis dalam satu baris. */
 function pecahOpsi(b) {
@@ -119,9 +191,14 @@ function pecahOpsi(b) {
 }
 export function uraiSoal(teks, idBaru) {
   const baris = String(teks ?? '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/\\([_*#$!.()\[\]-])/g, '$1').split('\n')
-    .map((b) => b.replace(/\*\*|__(?=\S)|(?<=\S)__|`/g, '').replace(/^\s*(?:#+|>)\s*/, '').replace(/^\s*[-•]\s+(?=[*✓✔(]?\s*[A-Fa-f][.)]\s)/, '').replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').trim());
-  const soal = [], kunciAkhir = {}; let kini = null, mode = 'soal', bagian = '';
-  for (const b0 of baris) {
+    .map((b) => b.replace(/\*\*|__(?=\S)|(?<=\S)__|`/g, '').replace(/^\s*(?:#+|>)\s*/, '').replace(/^\s*[-•]\s+(?=[*✓✔(]?\s*[A-Fa-f][.)]\s)/, '').trim());
+  const soal = [], kunciAkhir = {}; let kini = null, mode = 'soal', bagian = '', baca = null, bacaan = [];
+  for (const [nb, b1] of baris.entries()) {
+    // bacaan: berlaku untuk soal berikutnya, atau untuk rentang nomor yang ditulis di judulnya
+    if (baca) { const awal = RE_NOMOR.exec(b1); if (RE_AKHIR.test(b1)) { baca = null; continue; } if (baca.pasti || !(awal && baca.lepas && (Number(awal[1]) === soal.length + 1 || Number(awal[1]) === baca.dari))) { baca.isi += '\n' + b1; if (!b1) baca.lepas = true; continue; } baca = null; }
+    const rb = RE_BACAAN.exec(b1); if (rb && mode === 'soal' && !(kini && bagian === 'teks' && !kini.opsi.length && !kini.teks)) { baca = { dari: Number(rb[1]) || soal.length + 1, sampai: Number(rb[2]) || Number(rb[1]) || soal.length + 1, isi: rb[3] }; for (let k = nb + 1; k < baris.length && !RE_BACAAN.test(baris[k]); k++) if (RE_AKHIR.test(baris[k])) { baca.pasti = true; break; } bacaan.push(baca); kini = null; continue; }
+    const tabel = /^\|.*\|$/.test(b1) && kini && bagian === 'teks', b0 = tabel ? b1 : b1.replace(/^\|\s*/, '').replace(/\s*\|\s*$/, '').trim();
+    if (tabel) { kini.teks += '\n' + b1; continue; }
     if (!b0) { if (bagian === 'bahas') bagian = ''; continue; }
     if (/^[-=_|: ]{3,}$/.test(b0)) continue;
     if (RE_JUDUL_KUNCI.test(b0) && b0.length < 60 && !/\?$/.test(b0) && soal.length) { mode = 'kunci'; kini = null; continue; }
@@ -131,6 +208,12 @@ export function uraiSoal(teks, idBaru) {
       if (satu && !/\d\s*[.)]\s*[A-F]\b/i.test(satu[3] || '')) { kunciAkhir[satu[1]] = { k: satu[2], b: satu[3] || '' }; continue; }
       let ada = false; for (const m of isi.matchAll(/(\d{1,3})\s*[.):-]?\s*([A-F])\b/gi)) { kunciAkhir[m[1]] = { k: m[2], b: '' }; ada = true; }
       if (ada || mode === 'kunci') continue;
+    }
+    if (kini && !kini.opsi.length) {   // pernyataan benar/salah, menjodohkan, mengurutkan
+      if (/^urutan(?:\s+yang)?\s+benar(?:nya)?\s*:?$/i.test(b0) || /^(?:urutkan|langkah)\s*:$/i.test(b0)) { kini.urut = []; bagian = 'urut'; continue; }
+      const pc = /^(?:pengecoh|pasangan (?:lain|pengecoh))\s*[:=]\s*(.+)$/i.exec(b0); if (pc && kini.butir?.length) { kini.pengecoh = pc[1].split(/\s+\/\s+|\s*;\s*/).filter(Boolean); continue; }
+      const bt = RE_BUTIR.exec(b0); if (bt && bagian === 'urut') { kini.urut.push(bt[1].trim()); continue; }
+      if (bt && (RE_BS.test(bt[1]) || RE_JODOH.test(bt[1]))) { (kini.butir ||= []).push(bt[1].trim()); bagian = 'butir'; continue; }
     }
     for (const b of pecahOpsi(b0)) {
       const o = RE_OPSI.exec(b), n = RE_NOMOR.exec(b), k = RE_KUNCI.exec(b), p = RE_BAHAS.exec(b);
@@ -150,6 +233,13 @@ export function uraiSoal(teks, idBaru) {
   const hasil = soal.map((s, i) => {
     const akhir = kunciAkhir[s.no]; if (!s.kunciTeks && akhir) s.kunciTeks = akhir.k; if (!s.bahas && akhir) s.bahas = akhir.b;
     const k = s.kunciTeks.replace(/^\(|\)$/g, '').trim(), o = { id: idBaru(), tipe: 'pg', teks: s.teks, opsi: s.opsi, kunci: s.tanda.slice(), poin: 1, bahas: s.bahas, topik: '' };
+    const bc = bacaan.filter((x) => i + 1 >= x.dari && i + 1 <= x.sampai).map((x) => x.isi.trim()).filter(Boolean).join('\n\n'); if (bc) o.bacaan = bc;
+    if (s.urut?.length >= 2) return { ...o, tipe: 'urut', opsi: s.urut, kunci: s.urut.map((_, n) => n) };
+    if (s.butir?.length >= 1) {
+      const m = s.butir.map((x) => RE_BS.exec(x));
+      if (m.every(Boolean)) { const kata = m.map((x) => x[2].toLowerCase()), label = kata.some((x) => /sesuai/.test(x)) ? 'ts' : kata.some((x) => /^(ya|tidak)$/.test(x)) ? 'yt' : 'bs'; return { ...o, tipe: 'bsp', label, opsi: m.map((x) => x[1].trim()), kunci: kata.map((x) => (/^(benar|b|ya|sesuai)$/.test(x) ? 1 : 0)) }; }
+      const p = s.butir.map((x) => RE_JODOH.exec(x)); if (p.every(Boolean) && p.length >= 2) return { ...o, tipe: 'jodoh', opsi: p.map((x) => x[1].trim()), pasangan: [...p.map((x) => x[2].trim()), ...(s.pengecoh || [])], kunci: p.map((_, n) => n) };
+    }
     if (s.opsi.length >= 2) {
       const awal = /^([A-F](?:\s*(?:,|dan|&|;)\s*[A-F])*)(?:\s*[.):-].*)?$/i.exec(k);
       if (awal) o.kunci = awal[1].toUpperCase().match(/\b[A-F]\b/g).map((h) => HURUF.indexOf(h)).filter((x) => x < s.opsi.length);
@@ -163,29 +253,24 @@ export function uraiSoal(teks, idBaru) {
   return { soal: hasil, masalah };
 }
 
-export function perintahAI({ mapel, kelas, topik, jumlah, tipe, tingkat, bahan }) {
-  const ragam = { pg: 'pilihan ganda dengan 4 pilihan (A sampai D) dan tepat satu jawaban benar', bs: 'pernyataan Benar/Salah', isian: 'isian singkat yang jawabannya satu atau dua kata',
-    campur: 'campuran: sebagian besar pilihan ganda (A sampai D, satu jawaban benar), sisanya Benar/Salah dan isian singkat' }[tipe] || '';
+const CONTOH_AI = {
+  pg: 'Pertanyaan pilihan ganda\nA. pilihan\nB. pilihan\nC. pilihan\nD. pilihan\nKunci: B\nPembahasan: alasan singkat',
+  pgk: 'Pertanyaan dengan lebih dari satu jawaban benar\nA. pilihan\nB. pilihan\nC. pilihan\nD. pilihan\nKunci: A, C\nPembahasan: alasan singkat',
+  bsp: 'Tentukan benar atau salah setiap pernyataan.\n- pernyataan pertama = Benar\n- pernyataan kedua = Salah\n- pernyataan ketiga = Benar\nPembahasan: alasan singkat',
+  jodoh: 'Jodohkan bagian kiri dengan kanan.\n- bagian kiri = pasangannya\n- bagian kiri = pasangannya\n- bagian kiri = pasangannya\nPengecoh: pasangan yang tidak dipakai\nPembahasan: alasan singkat',
+  urut: 'Urutkan langkah berikut.\nUrutan benar:\n- langkah pertama\n- langkah kedua\n- langkah ketiga\nPembahasan: alasan singkat',
+  isian: 'Pertanyaan isian singkat\nKunci: jawaban / ejaan lain yang juga diterima\nPembahasan: alasan singkat',
+};
+const RAGAM_AI = { pg: 'pilihan ganda dengan 4 pilihan (A sampai D) dan tepat satu jawaban benar', pgk: 'pilihan ganda dengan lebih dari satu jawaban benar', bsp: 'beberapa pernyataan yang masing-masing benar atau salah', jodoh: 'menjodohkan dua kolom', urut: 'mengurutkan langkah atau kejadian', isian: 'isian singkat yang jawabannya satu atau dua kata' };
+/** tipe: satu kode atau daftar kode jenis soal. */
+export function perintahAI({ mapel, kelas, topik, jumlah, tipe, tingkat, bahan, bacaan }) {
+  const j = (Array.isArray(tipe) ? tipe : tipe === 'campur' ? ['pg', 'pgk', 'bsp', 'isian'] : [tipe]).filter((x) => CONTOH_AI[x]), dipakai = j.length ? j : ['pg'];
   return `Buatkan ${jumlah} soal ${mapel} untuk siswa ${kelas} di Indonesia tentang: ${topik}.
-Jenis soal: ${ragam}.
-Tingkat kesulitan: ${tingkat}.
-Gunakan Bahasa Indonesia yang sederhana. Pengecoh harus masuk akal, letak jawaban benar disebar, dan jangan memakai pilihan "semua benar".
+Jenis soal: ${dipakai.map((x) => RAGAM_AI[x]).join('; ')}.
+Tingkat kesulitan: ${tingkat || 'sedang'}.
+Gunakan Bahasa Indonesia yang sederhana. Pengecoh harus masuk akal, letak jawaban benar disebar, dan jangan memakai pilihan "semua benar". Jangan membuat soal yang membutuhkan gambar.
 ${bahan ? 'Gunakan HANYA bahan berikut sebagai sumber:\n"""\n' + bahan + '\n"""\n' : ''}
-Tulis persis dengan format ini, tanpa pembuka dan penutup:
+Tulis persis dengan format ini, tanpa pembuka dan penutup. Pecahan ditulis {3/4}.
 
-1. Pertanyaan pilihan ganda
-A. pilihan
-B. pilihan
-C. pilihan
-D. pilihan
-Kunci: B
-Pembahasan: alasan singkat
-
-2. Pernyataan benar/salah
-Kunci: Benar
-Pembahasan: alasan singkat
-
-3. Pertanyaan isian singkat
-Kunci: jawaban / ejaan lain yang juga diterima
-Pembahasan: alasan singkat`;
+${bacaan ? 'Bacaan untuk soal 1-3:\nisi bacaan\nAkhir bacaan\n\n' : ''}${dipakai.map((x, i) => i + 1 + '. ' + CONTOH_AI[x]).join('\n\n')}`;
 }

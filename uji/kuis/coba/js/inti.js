@@ -1,7 +1,7 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=c3';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=c4';
 
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
@@ -121,7 +121,7 @@ async function tampilan(ctx, sesi, c, siswa, awas) {
   const h = c.hasil || {};
   if (isi.jenis === 'ketik') v.hasil = { kpm: h.kpm, akurasi: h.akurasi, nilai: c.nilai, dinilai: isi.ketik.dinilai };
   else {
-    v.hasil = { nilai: c.nilai, benar: h.benar, jumlah: h.jumlah };
+    v.hasil = { nilai: c.nilai, benar: h.benar, jumlah: h.jumlah, ...(h.bagian ? { sebagian: Object.keys(h.bagian).length } : {}) };
     if (isi.tampil === 'bahas') {
       v.bahasNanti = sesi.status !== 'tutup';
       if (sesi.status === 'tutup') { const d = soalSiswa(isi, c.susunan); v.bahas = d.map((s) => ({ ...tinjauSoal(s, c.susunan.opsi?.[s.id], c.jawaban[s.id]), benar: h.rinci[s.id], bagian: h.bagian?.[s.id] })); await pasangGambar(d); }

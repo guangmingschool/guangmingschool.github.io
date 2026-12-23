@@ -1,9 +1,9 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=c3';
-import { buatPratinjau } from './inti.js?v=c3';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=c3';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=c3';
-import { pasangSiswa } from './siswa.js?v=c3';
-import { pasangSusun } from './susun.js?v=c3';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=c4';
+import { buatPratinjau } from './inti.js?v=c4';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=c4';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=c4';
+import { pasangSiswa } from './siswa.js?v=c4';
+import { pasangSusun } from './susun.js?v=c4';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -160,7 +160,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   }
   function butir({ butir: b }) {
     const p = $('#butir'), d = b.filter((x) => x.dijawab).sort((x, y) => x.benar / x.dijawab - y.benar / y.dijawab); p.hidden = !d.length; if (!d.length) return;
-    p.innerHTML = `<h2>Soal yang paling sulit</h2>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris">${no}. ${e(polos(x.teks))}</span><b style="white-space:nowrap">${n}% benar</b></div><div class="batang"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
+    p.innerHTML = `<h2>Soal yang paling sulit</h2>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${n}% benar</b></div><div class="batang"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
   }
   async function lihatJawaban(id, nama) {
     const r = await minta('g.hasil.siswa', { id }); if (!r) return; Object.assign(GB, r.gambar || {});

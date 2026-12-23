@@ -1,5 +1,5 @@
-import { e, angka, jamTeks, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=c3';
-import { kepalaSoal, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=c3';
+import { e, angka, jamTeks, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=c4';
+import { kepalaSoal, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=c4';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -165,7 +165,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     berhenti(); lepasLayar(); const h = t.hasil, saya = (st = { token, tes: t, gambar: t.gambar || {} }); window.scrollTo?.(0, 0);
     const kepala = !h ? '<h1>Jawabanmu sudah terkumpul</h1><p>Hasilnya akan diberitahukan gurumu.</p>'
       : t.jenis === 'ketik' ? `<p class="redup">Kecepatanmu</p><p class="nilaibesar">${h.kpm}</p><p>kata per menit, akurasi ${h.akurasi}%</p>${h.dinilai ? `<p>${h.nilai === null ? 'Nilaimu keluar setelah guru menilai teknik mengetikmu.' : 'Nilai: <b>' + angka(h.nilai) + '</b>'}</p>` : ''}`
-        : `<p class="redup">Nilaimu</p><p class="nilaibesar">${angka(h.nilai)}</p><p>${h.benar} dari ${h.jumlah} soal benar</p>`;
+        : `<p class="redup">Nilaimu</p><p class="nilaibesar">${angka(h.nilai)}</p><p>${h.benar} dari ${h.jumlah} soal benar${h.sebagian ? `, ${h.sebagian} benar sebagian` : ''}</p>`;
     akar.innerHTML = `<div class="kepala"><div><b>${e(t.judul)}</b><span>${e(t.siswa)}</span></div></div><div class="isi" style="max-width:760px"><div class="kartu">${kepala}
       ${t.cara === 'waktu' ? '<p class="pesan">Waktu habis. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : t.cara === 'guru' ? '<p class="pesan">Kuis ditutup guru. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : ''}
       ${t.bahasNanti ? '<p class="redup">Pembahasan muncul di sini setelah gurumu menutup kuis.</p>' : ''}<div class="baris"><button class="tb" data-segar>${t.bolehUlang ? 'Kerjakan lagi' : 'Perbarui'}</button>${opsi.pratinjau ? '' : '<button class="tb halus" data-selesai>Keluar</button>'}</div></div>

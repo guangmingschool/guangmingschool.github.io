@@ -24,3 +24,6 @@ export async function salin(teks, tombol) {
   if (ok) { tombol.textContent = 'Tersalin'; setTimeout(() => { tombol.textContent = lama; }, 1800); return; }
   const d = dialog(tombol.closest('[data-akar]') || document.body, '<h2>Salin teks ini</h2><textarea rows="10" readonly></textarea><div class="baris"><button class="tb" data-batal>Tutup</button></div>'), t = d.querySelector('textarea'); t.value = teks; t.select();
 }
+const ROMAWI = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+/** "SD 6" menjadi "Kelas VI", "SMP 1" menjadi "Kelas VII", sama dengan sebutan di website. */
+export const namaKelas = (k) => { const m = /^(SD|SMP) (\d+)$/.exec(k || ''); return m ? 'Kelas ' + ROMAWI[Number(m[2]) + (m[1] === 'SMP' ? 6 : 0)] : String(k || ''); };
