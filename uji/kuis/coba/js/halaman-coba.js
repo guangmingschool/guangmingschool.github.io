@@ -1,12 +1,12 @@
 // Versi coba: server dan database ditiru di browser ini. Soal dan nama siswa rekaan. Dipakai uji otomatis dan untuk mencoba di browser sungguhan.
-import { layani } from './inti.js?v=1.43.0';
-import { buatDbMemori } from './db-memori.js?v=1.43.0';
-import { dataTiruan } from './data-tiruan.js?v=1.43.0';
-import { TES_CONTOH, GAMBAR_CONTOH } from './tes-contoh.js?v=1.43.0';
-import { pasangGuru } from './guru.js?v=1.43.0';
-import { pasangSiswa } from './siswa.js?v=1.43.0';
-import { tanam } from './tanam.js?v=1.43.0';
-import { e, buatSimpanan, kodeTeks } from './alat.js?v=1.43.0';
+import { layani } from './inti.js?v=t1';
+import { buatDbMemori } from './db-memori.js?v=t1';
+import { dataTiruan } from './data-tiruan.js?v=t1';
+import { TES_CONTOH, GAMBAR_CONTOH } from './tes-contoh.js?v=t1';
+import { pasangGuru } from './guru.js?v=t1';
+import { pasangSiswa } from './siswa.js?v=t1';
+import { tanam } from './tanam.js?v=t1';
+import { e, buatSimpanan, kodeTeks } from './alat.js?v=t1';
 const S = buatSimpanan('kuis_coba_'); let D, db, putus = false;
 const gambar = { tautan: async (n) => Object.fromEntries(n.map((x) => [x, D.gambar?.[x] || GAMBAR_CONTOH[x] || ''])), simpan: async (n, isi, tipe) => { (D.gambar ||= {})[n] = 'data:' + tipe + ';base64,' + isi; }, ada: async (n) => !!(D.gambar?.[n] || GAMBAR_CONTOH[n]) };
 const ctx = (guru) => ({ db, now: () => Date.now(), ip: 'coba', guru, gambar });

@@ -16,7 +16,8 @@ export function buatDbMemori(d) {
     pemilik: () => K.tes.find((t) => t.id.startsWith('tesawal'))?.oleh || d.profil.find((x) => x.peran === 'Admin')?.id,
     'kejadian.tambah': (p) => { K.kejadian.push({ id: K.kejadian.length + 1, sesi: p.sesi, coba: p.coba ?? null, jenis: p.jenis, isi: p.isi || {}, waktu: p.now }); return true; },
     'kejadian.daftar': (p) => K.kejadian.filter((e) => ('sesi' in p && e.sesi === p.sesi) || ('coba' in p && e.coba === p.coba)).map((e) => tanpa(e, 'sesi')),
-    'tes.daftar': () => K.tes.filter((t) => !t.arsip).sort((a, b) => T(b.diubah) - T(a.diubah) || (a.judul < b.judul ? -1 : 1)).map((t) => ({ ...tanpa(t, 'isi'), jumlah: (t.isi.soal || []).length, durasi: t.isi.durasi, kelas: t.isi.kelas || [], sumber: t.isi.sumber || '' })),
+    'tes.daftar': () => K.tes.filter((t) => !t.arsip).sort((a, b) => T(b.diubah) - T(a.diubah) || (a.judul < b.judul ? -1 : 1)).map((t) => ({ ...tanpa(t, 'isi'), jumlah: (t.isi.soal || []).length, durasi: t.isi.durasi, kelas: t.isi.kelas || [], sumber: t.isi.sumber || '', sekolah: !!t.isi.sekolah || /^(tesawal|tessmp|tkapaket)[0-9]|^tkadrillomtk$/.test(t.id), salinan: t.isi.salinan ?? null })),
+    nama: (p) => Object.fromEntries(d.profil.filter((x) => p.ids.includes(x.id)).map((x) => [x.id, x.nama_cetak || x.nama])),
     'tes.ambil': (p) => K.tes.find((t) => t.id === p.id && !t.arsip),
     'tes.simpan': (p) => {
       const isi = { judul: p.judul, mapel_id: p.mapel_id, jenis: p.jenis, isi: p.isi, diubah: p.now };

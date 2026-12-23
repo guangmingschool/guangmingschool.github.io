@@ -1,6 +1,6 @@
 // Menampilkan satu soal: dipakai halaman siswa, pratinjau, daftar soal guru, dan pembahasan, supaya yang dilihat guru sama dengan yang dilihat siswa.
-import { e, angka } from './alat.js?v=1.43.0';
-import { LABEL_BS } from './soal.js?v=1.43.0';
+import { e, angka } from './alat.js?v=t1';
+import { LABEL_BS } from './soal.js?v=t1';
 const H = 'ABCDEFGHIJKLMN';
 
 // ---------- teks: pecahan {3/4}, pangkat m^{2}, tabel "a | b" ----------
@@ -25,12 +25,14 @@ const foto = (g, url, alt) => `<button type="button" class="foto" data-zoom="${e
 const fotoKecil = (g, url, alt) => `<span class="fotokecil">${url ? `<img src="${e(url)}" alt="${e(alt)}">` : '<span class="fotogagal">Gambar belum terbuka</span>'}<button type="button" class="kacakecil" data-zoom="${e(g)}" aria-label="Perbesar ${e(alt)}">Perbesar</button></span>`;
 const isiPilihan = (o, gm, nama) => (o.t ? `<span class="tpil">${kayaPendek(o.t)}</span>` : '') + (o.g ? fotoKecil(o.g, gm[o.g], 'gambar ' + nama) : '');
 
-/** Bacaan, gambar, dan pertanyaan. */
-export function kepalaSoal(q, gm = {}) {
+/** Bacaan, gambar, dan pertanyaan. jawab = HTML tempat menjawab: di layar lebar bacaan dan gambar di kiri, pertanyaan dan jawaban di kanan; di HP berurutan ke bawah. */
+export function kepalaSoal(q, gm = {}, jawab) {
   const g = (q.gambar || []).map((x, i) => foto(x, gm[x], 'gambar soal' + (q.gambar.length > 1 ? ' ' + (i + 1) : ''))).join('');
-  return (q.bacaan ? `<div class="bacaan">${kaya(q.bacaan)}</div>` : '') + (g && q.gambarAtas ? `<div class="fotobaris">${g}</div>` : '') + `<div class="tanya">${kaya(q.teks)}</div>` + (g && !q.gambarAtas ? `<div class="fotobaris">${g}</div>` : '');
+  const bacaan = q.bacaan ? `<div class="bacaan">${kaya(q.bacaan)}</div>` : '', blokGambar = g ? `<div class="fotobaris${q.gambarAtas ? ' atas' : ''}">${g}</div>` : '', tanya = `<div class="tanya">${kaya(q.teks)}</div>`;
+  if (jawab === undefined) return bacaan + (q.gambarAtas ? blokGambar : '') + tanya + (q.gambarAtas ? '' : blokGambar);
+  return bacaan || blokGambar ? `<div class="belah"><div class="kiri2">${bacaan}${blokGambar}</div><div class="kanan2">${tanya}${jawab}</div></div>` : tanya + jawab;
 }
-export const PETUNJUK = { pgk: 'Boleh pilih lebih dari satu jawaban.', bsp: 'Tentukan jawaban untuk setiap pernyataan.', jodoh: 'Ketuk kotak di bawah tiap baris, lalu pilih pasangannya.', urut: 'Ketuk satu per satu, mulai dari yang pertama.' };
+export const PETUNJUK = { pgk: 'Jawaban benar lebih dari satu. Pilih semua yang benar.', bsp: 'Tentukan jawaban untuk setiap pernyataan.', jodoh: 'Ketuk kotak di bawah tiap baris, lalu pilih pasangannya.', urut: 'Ketuk satu per satu, mulai dari yang pertama.' };
 export const sudahDijawab = (q, j) => (q.tipe === 'isian' ? !!String(j ?? '').trim() : !Array.isArray(j) ? false : q.tipe === 'bsp' || q.tipe === 'jodoh' ? j.filter((x) => x !== null && x !== undefined).length === q.opsi.length : q.tipe === 'urut' ? j.length === q.opsi.length : j.length > 0);
 export const mulaiDijawab = (q, j) => (Array.isArray(j) ? j.some((x) => x !== null && x !== undefined) : !!String(j ?? '').trim());
 
@@ -38,7 +40,7 @@ export const mulaiDijawab = (q, j) => (Array.isArray(j) ? j.some((x) => x !== nu
 export function htmlJawab(q, j, gm = {}, buka = -1) {
   if (q.tipe === 'isian') return `<label class="f" for="isian">Jawabanmu<input id="isian" data-isian autocomplete="off" autocorrect="off" spellcheck="false" maxlength="200" value="${e(j ?? '')}"></label>`;
   const p = PETUNJUK[q.tipe] ? `<p class="petunjuk">${PETUNJUK[q.tipe]}</p>` : '';
-  if (q.tipe === 'bsp') { const L = LABEL_BS[q.label] || LABEL_BS.bs; return p + `<div class="pernyataan">${q.opsi.map((o, i) => `<div class="prn"><div>${isiPilihan(o, gm, 'pernyataan ' + (i + 1))}</div><div class="dwi" role="radiogroup" aria-label="Pernyataan ${i + 1}">${[1, 0].map((v) => `<button type="button" role="radio" aria-checked="${j?.[i] === v}" data-bs="${i}.${v}">${L[v ? 0 : 1]}</button>`).join('')}</div></div>`).join('')}</div>`; }
+  if (q.tipe === 'bsp') { const L = LABEL_BS[q.label] || LABEL_BS.bs; return p + `<div class="pernyataan"><div class="prn judulprn" aria-hidden="true"><div>Pernyataan</div><div class="dwi"><span>${L[0]}</span><span>${L[1]}</span></div></div>${q.opsi.map((o, i) => `<div class="prn"><div>${isiPilihan(o, gm, 'pernyataan ' + (i + 1))}</div><div class="dwi" role="radiogroup" aria-label="Pernyataan ${i + 1}">${[1, 0].map((v) => `<button type="button" role="radio" aria-checked="${j?.[i] === v}" aria-label="${L[v ? 0 : 1]}" data-bs="${i}.${v}"><i></i></button>`).join('')}</div></div>`).join('')}</div>`; }
   if (q.tipe === 'jodoh') return p + `<div class="jodoh">${q.opsi.map((o, i) => {
     const y = j?.[i], pas = y === null || y === undefined ? null : q.pasangan[y];
     return `<div class="jd ${buka === i ? 'buka' : ''}"><div class="kiri">${isiPilihan(o, gm, 'baris ' + (i + 1))}</div><button type="button" class="kanan ${pas ? 'ada' : ''}" data-buka="${i}" aria-expanded="${buka === i}">${pas ? isiPilihan({ ...pas, g: null }, gm, '') + (pas.g ? `<img class="mini" src="${e(gm[pas.g] || '')}" alt="gambar pasangan">` : '') : 'Pilih pasangannya'}</button>
