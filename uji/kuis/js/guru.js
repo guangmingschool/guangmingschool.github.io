@@ -1,6 +1,7 @@
 import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin } from './alat.js';
 import { uraiSoal, perintahAI, HURUF } from './soal.js';
 import { idBaru, kocok } from './inti.js';
+import { buatQR, qrSvg, qrKanvas } from './qr.js';
 /** Halaman guru. opsi: { awalan, alamatSiswa, keluar(), cetak } */
 export function pasangGuru(akar, panggil, opsi = {}) {
   const S = buatSimpanan(opsi.awalan || 'kuis_guru_'); let D = null, tab = 'kuis', segar = 0, mati = false, kotor = false, lihat = 0;
@@ -69,6 +70,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       const b = ev.target.closest('button'); if (!b) return; const x = b.dataset;
       if ('balik' in x) return ke('kuis');
       if (x.status) { const jalan = H.siswa.filter((s) => s.coba && !s.coba.kumpul).length; if (x.status === 'tutup' && !(await tanya(akar, 'Tutup kuis?', (jalan ? `<b>${jalan} siswa masih mengerjakan.</b> Jawaban mereka yang sudah tersimpan langsung dikumpulkan. ` : '') + 'Setelah ditutup, siswa bisa melihat pembahasan.', 'Tutup kuis'))) return; b.disabled = true; const r = await minta('g.sesi.ubah', { id, status: x.status }); b.disabled = false; if (r) tampil(r); }
+      if ('qr' in x) layarQr(H.sesi);
       if ('salinlink' in x) salin(opsi.alamatSiswa + '#' + H.sesi.kode, b);
       if (x.waktu) aksiSiswa('g.coba.waktu', { id: x.waktu, menit: 5 }, 'Waktu ditambah 5 menit.');
       if (x.ulang && (await tanya(akar, 'Izinkan mengerjakan ulang?', 'Siswa ini boleh mengerjakan sekali lagi dari awal. Yang dipakai adalah nilai terakhir.', 'Izinkan'))) aksiSiswa('g.coba.ulang', { id: x.ulang }, 'Siswa bisa masuk lagi dengan kode yang sama.');
@@ -91,12 +93,25 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       d.querySelector('[data-ya]').onclick = async () => { const timpa = [...d.querySelectorAll(':checked')].map((c) => c.value); d.close(); if (timpa.length) { const b = await minta('g.kirim', { id, timpa }); if (b) { tampil(b); kabar(timpa.length + ' nilai diganti.'); } } };
     }
   }
+  /** QR hanya berisi alamat halaman siswa dan kode kuis; nama dan PIN tetap diisi siswa. */
+  function layarQr(s) {
+    const alamat = opsi.alamatSiswa + '#' + s.kode, m = buatQR(alamat), pendek = opsi.alamatSiswa.replace(/^https?:\/\//, '').replace(/\/$/, ''), judul = s.judul + ' · ' + s.kelas;
+    const d = dialog(akar, `<div class="lembarqr"><h2>${e(judul)}</h2>${qrSvg(m, 'Kode QR untuk membuka kuis')}<p class="kodeqr">${kodeTeks(s.kode)}</p><p>Pindai dengan kamera HP, lalu pilih namamu${s.pakai_pin ? ' dan isi PIN' : ''}.</p><p class="kecil">Tanpa pindai: buka <b>${e(pendek)}</b> lalu ketik kodenya.</p></div>
+      ${s.status === 'siap' ? '<p class="pesan">Kuis ini belum dibuka. Siswa baru bisa masuk setelah kamu menekan "Buka kuis untuk siswa".</p>' : ''}${s.jenis === 'ketik' ? '<p class="pesan">Tes mengetik mengukur 10 jari, jadi sebaiknya dikerjakan di laptop. Siswa yang membukanya di HP diberi peringatan.</p>' : ''}
+      <div class="baris tengah"><button class="tb utama" data-unduh>Unduh gambar</button><button class="tb" data-cetak>Cetak</button><button class="tb" data-batal>Tutup</button></div>`);
+    d.classList.add('layarqr');
+    d.querySelector('[data-unduh]').onclick = () => qrKanvas(m, { judul, kode: kodeTeks(s.kode), alamat: pendek }).toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'QR ' + judul.replace(/[^\p{L}\p{N} -]+/gu, '').replace(/ +/g, ' ').trim() + ' ' + s.kode + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); });
+    d.querySelector('[data-cetak]').onclick = () => {
+      const c = document.createElement('div'); c.className = 'cetakqr'; c.append(d.querySelector('.lembarqr').cloneNode(true)); document.body.append(c); document.body.classList.add('sedangcetakqr');
+      const beres = () => { c.remove(); document.body.classList.remove('sedangcetakqr'); window.removeEventListener('afterprint', beres); }; window.addEventListener('afterprint', beres); window.print();
+    };
+  }
   function papan({ sesi: s, siswa }) {
     const kerja = siswa.filter((x) => x.coba && !x.coba.kumpul).length, kumpul = siswa.filter((x) => x.hasil).length, nilai = siswa.map((x) => x.hasil?.nilai).filter((x) => x !== null && x !== undefined), rata = nilai.length ? Math.round(nilai.reduce((a, b) => a + b, 0) / nilai.length) : null;
     const p = $('.papan'); p.classList.toggle('tutup', s.status === 'tutup');
     p.innerHTML = `<div class="baris antara"><h2>${e(s.judul)} · ${e(s.kelas)}</h2><span>${STATUS[s.status][0]}</span></div><div class="kodebesar" aria-label="Kode kuis ${s.kode}">${kodeTeks(s.kode)}</div>
       <dl><div><dt>Belum mulai</dt><dd>${siswa.length - siswa.filter((x) => x.coba).length}</dd></div><div><dt>Mengerjakan</dt><dd>${kerja}</dd></div><div><dt>Terkumpul</dt><dd>${kumpul}</dd></div>${rata === null ? '' : `<div><dt>Rata-rata</dt><dd>${rata}</dd></div>`}</dl>
-      <div class="baris">${s.status === 'buka' ? '<button class="tb" data-status="tutup">Tutup kuis</button>' : `<button class="tb" data-status="buka">${s.status === 'siap' ? 'Buka kuis untuk siswa' : 'Buka lagi'}</button>`}${opsi.alamatSiswa ? '<button class="tb garis" data-salinlink>Salin tautan siswa</button>' : ''}</div>`;
+      <div class="baris">${s.status === 'buka' ? '<button class="tb" data-status="tutup">Tutup kuis</button>' : `<button class="tb" data-status="buka">${s.status === 'siap' ? 'Buka kuis untuk siswa' : 'Buka lagi'}</button>`}${opsi.alamatSiswa ? '<button class="tb" data-qr>Tampilkan kode QR</button><button class="tb garis" data-salinlink>Salin tautan siswa</button>' : ''}</div>`;
   }
   function tujuan({ sesi: s, siswa }, kol) {
     const ada = kol?.ada, belum = siswa.filter((x) => x.hasil && x.hasil.nilai !== null && !x.kirim?.sama).length, masuk = siswa.filter((x) => x.kirim?.sama).length;

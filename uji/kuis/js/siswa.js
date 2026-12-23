@@ -1,10 +1,12 @@
-import { e, angka, jamTeks, buatSimpanan, tanya } from './alat.js';
+import { e, angka, jamTeks, kodeTeks, buatSimpanan, tanya } from './alat.js';
 /** Halaman siswa. panggil(aksi, data) => {ok, data|error, code}; melempar galat bila jaringan putus. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, simpanId = 0, mati = false;
   const $ = (q) => akar.querySelector(q), kini = () => performance.now();
   const berhenti = () => { clearInterval(jamId); clearTimeout(simpanId); jamId = 0; };
   const pesan = (t, jenis = 'salah') => { const p = $('#pesan'); if (p) { p.className = 'pesan ' + jenis; p.textContent = t; p.hidden = !t; } };
+  /** Layar sentuh tanpa tetikus = HP atau tablet. */
+  const diHP = () => !!window.matchMedia?.('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
   async function minta(aksi, data) { try { return await panggil(aksi, data); } catch (_) { return { ok: false, error: 'Internet terputus. Periksa Wi-Fi lalu coba lagi.', code: 'JARINGAN' }; } }
 
   function layarKode(awal, teks) {
@@ -26,14 +28,15 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
       <label class="f" for="nama">Namamu<select id="nama"><option value="">Pilih nama</option>${k.siswa.map((s) => `<option value="${e(s.id)}">${e(s.nama)}</option>`).join('')}</select></label>
       ${k.pin ? '<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>' : ''}
       ${k.petunjuk ? `<p class="kecil">${e(k.petunjuk)}</p>` : ''}
+      ${ketik && !k.tutup && diHP() ? `<p class="pesan" data-hp>Tes ini mengukur mengetik 10 jari, jadi kerjakan di laptop. Buka <b>${e(location.host + location.pathname.replace(/\/$/, ''))}</b> di laptop, lalu ketik kode <b>${kodeTeks(k.kode)}</b>.</p>` : ''}
       <p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama" style="justify-content:center">${k.tutup ? 'Lihat hasil' : 'Mulai'}</button>
       <p class="kecil redup">${k.tutup ? '' : 'Waktu berjalan begitu kamu menekan Mulai.'}</p><button type="button" class="tb halus" data-ganti>Ganti kode</button></div></form></div>`;
     $('[data-ganti]').onclick = () => layarKode();
     $('form').onsubmit = async (ev) => {
-      ev.preventDefault(); if (!$('#nama').value) return pesan('Pilih namamu dulu.'); const b = $('form button'); b.disabled = true; pesan('');
+      ev.preventDefault(); if (!$('#nama').value) return pesan('Pilih namamu dulu.'); if ($('[data-hp]') && !(await tanya(akar, 'Kerjakan di HP?', 'Hasil mengetik di HP tidak bisa dibandingkan dengan laptop. Kalau gurumu tidak menyuruh memakai HP, pindahlah ke laptop.', 'Tetap di HP'))) return; if (mati) return; const b = $('form button'); b.disabled = true; pesan('');
       const r = await minta('s.mulai', { kode: k.kode, siswa: $('#nama').value, pin: $('#pin')?.value }); if (mati) return; b.disabled = false;
       if (!r.ok) return pesan(r.error);
-      S.tulis('sesi', { token: r.data.token }); buka(r.data.token, r.data.tes, true);
+      S.tulis('sesi', { token: r.data.token, kode: k.kode }); buka(r.data.token, r.data.tes, true);
     };
   }
   /** Membuka tes dari server; jawaban yang lebih baru di laptop ini (belum sempat terkirim) dipakai. */
@@ -53,9 +56,9 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     if (r.ok && r.data.selesai) return muat();
     if (r.ok) { st.terkirim = r.data.versi; st.gagal = 0; st.akhir = kini() + r.data.sisaMs; if (st.versi > st.terkirim) jadwalkan(200); else status('Semua jawaban tersimpan'); return; }
     if (r.code === 'MASUK') return layarKode('', r.error);
-    st.gagal++; status('Belum terkirim. Jawabanmu aman di laptop ini'); jadwalkan(Math.min(15000, 1500 * 2 ** Math.min(st.gagal, 4)));
+    st.gagal++; status('Belum terkirim. Jawabanmu aman di perangkat ini'); jadwalkan(Math.min(15000, 1500 * 2 ** Math.min(st.gagal, 4)));
   }
-  async function muat() { const r = await minta('s.muat', { token: st.token || S.baca('sesi')?.token }); if (mati) return; if (r.ok) buka(st.token || S.baca('sesi').token, r.data.tes); else if (r.code === 'JARINGAN') { layarTunggu('Internet terputus.', 'Jawabanmu aman di laptop ini. Halaman ini mencoba lagi sendiri.'); setTimeout(() => { if (!mati) muat(); }, 4000); } else { S.tulis('sesi', null); layarKode('', r.error); } }
+  async function muat() { const r = await minta('s.muat', { token: st.token || S.baca('sesi')?.token }); if (mati) return; if (r.ok) buka(st.token || S.baca('sesi').token, r.data.tes); else if (r.code === 'JARINGAN') { layarTunggu('Internet terputus.', 'Jawabanmu aman di perangkat ini. Halaman ini mencoba lagi sendiri.'); setTimeout(() => { if (!mati) muat(); }, 4000); } else { S.tulis('sesi', null); layarKode('', r.error); } }
   function layarTunggu(j, t) { akar.innerHTML = `<div class="isi sempit"><div class="kartu"><h2>${e(j)}</h2><p>${e(t)}</p></div></div>`; }
   function detak(sisa) { const j = $('.jam'), s = sisa(); if (j) { j.textContent = jamTeks(s); j.classList.toggle('mepet', s < 60000 && !st.ketik); } if (s <= 0) kumpul(); }
   async function kumpul() {
@@ -64,7 +67,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
       const r = await minta('s.kumpul', { token: st.token, versi: st.versi, jawaban: st.jawab, ms }); if (mati || st !== saya) return;
       if (r.ok) { S.tulis('jawab', null); return layarHasil(r.data.tes, st.token); }
       if (r.code === 'MASUK') return layarKode('', r.error);
-      layarTunggu('Jawabanmu belum terkirim', 'Internet sedang terputus. Jawabanmu aman di laptop ini dan dikirim sendiri begitu tersambung. Jangan tutup halaman ini.');
+      layarTunggu('Jawabanmu belum terkirim', 'Internet sedang terputus. Jawabanmu aman di perangkat ini dan dikirim sendiri begitu tersambung. Jangan tutup halaman ini.');
       await new Promise((k) => setTimeout(k, Math.min(10000, 2000 + 1000 * i)));
     }
   }
@@ -126,12 +129,25 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
       ${t.cara === 'waktu' ? '<p class="pesan">Waktu habis. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : t.cara === 'guru' ? '<p class="pesan">Kuis ditutup guru. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : ''}
       ${t.bahasNanti ? '<p class="redup">Pembahasan muncul di sini setelah gurumu menutup kuis.</p>' : ''}<div class="baris"><button class="tb" data-segar>${t.bolehUlang ? 'Kerjakan lagi' : 'Perbarui'}</button><button class="tb halus" data-selesai>Keluar</button></div></div>
       ${t.bahas ? `<div class="kartu"><h2>Pembahasan</h2>${t.bahas.map((b, i) => `<div class="bahas"><div class="baris antara"><h3>Soal ${i + 1}</h3><span class="cap ${b.benar ? 'ok' : 'err'}">${b.benar ? 'Benar' : 'Belum tepat'}</span></div><p class="tanya" style="font-size:16px">${e(b.teks)}</p>${b.benar ? '' : `<p>Jawabanmu: ${b.jawabanmu ? e(b.jawabanmu) : 'tidak dijawab'}</p>`}<p>Kunci: <b>${e(b.kunci)}</b></p>${b.bahas ? `<p class="redup">${e(b.bahas)}</p>` : ''}</div>`).join('')}</div>` : ''}</div>`;
-    $('[data-segar]').onclick = async (ev) => { if (t.bolehUlang) { S.tulis('sesi', null); return layarKode(); } ev.target.disabled = true; const r = await minta('s.muat', { token }); if (mati || st !== saya) return; if (r.ok) buka(token, r.data.tes); else { ev.target.disabled = false; ev.target.textContent = 'Belum tersambung, coba lagi'; } };
+    $('[data-segar]').onclick = async (ev) => { if (t.bolehUlang) { const k = S.baca('sesi')?.kode; S.tulis('sesi', null); return layarKode(k); } ev.target.disabled = true; const r = await minta('s.muat', { token }); if (mati || st !== saya) return; if (r.ok) buka(token, r.data.tes); else { ev.target.disabled = false; ev.target.textContent = 'Belum tersambung, coba lagi'; } };
     $('[data-selesai]').onclick = () => { S.tulis('sesi', null); S.tulis('jawab', null); layarKode(); };
   }
 
+  /** Kode QR kuis lain dipindai padahal perangkat ini masih menyimpan kuis sebelumnya. */
+  async function gantiKuis(lama) {
+    layarTunggu('Membuka kuis', 'Sebentar.'); const r = await minta('s.muat', { token: lama.token }); if (mati) return;
+    if (r.code === 'JARINGAN') { layarTunggu('Internet terputus.', 'Halaman ini mencoba lagi sendiri.'); setTimeout(() => { if (!mati) gantiKuis(lama); }, 4000); return; }
+    if (!r.ok || r.data.tes.selesai) { S.tulis('sesi', null); return layarKode(opsi.kode); }
+    akar.innerHTML = `<div class="isi sempit"><div class="kartu"><h2>Kuis sebelumnya belum dikumpulkan</h2><p>${e(r.data.tes.siswa)} masih mengerjakan <b>${e(r.data.tes.judul)}</b> di perangkat ini.</p><div class="baris"><button class="tb utama" data-lanjut>Lanjutkan kuis itu</button><button class="tb" data-baru>Buka kuis baru</button></div></div></div>`;
+    $('[data-lanjut]').onclick = () => { st = { token: lama.token }; muat(); }; $('[data-baru]').onclick = () => { S.tulis('sesi', null); layarKode(opsi.kode); };
+  }
+  /** HP yang terkunci bisa menghentikan jam halaman; saat dibuka lagi, sisa waktu diambil dari server. */
+  const terlihat = async () => {
+    if (document.hidden || !st.akhir || st.kirim || st.tes?.jenis === 'ketik') return; const saya = st, r = await minta('s.muat', { token: st.token }); if (mati || st !== saya || st.kirim || !r.ok) return;
+    if (r.data.tes.selesai) buka(st.token, r.data.tes); else st.akhir = kini() + r.data.tes.sisaMs;
+  };
   const sesi = S.baca('sesi'), daring = () => { if (st.jawab && !st.kirim) jadwalkan(0); };
-  window.addEventListener('online', daring);
-  if (sesi?.token) { st = { token: sesi.token }; muat(); } else layarKode(opsi.kode || '');
-  return { hentikan() { mati = true; berhenti(); window.removeEventListener('online', daring); } };
+  window.addEventListener('online', daring); document.addEventListener('visibilitychange', terlihat);
+  if (sesi?.token && opsi.kode && sesi.kode !== opsi.kode.toUpperCase()) gantiKuis(sesi); else if (sesi?.token) { st = { token: sesi.token }; muat(); } else layarKode(opsi.kode || '');
+  return { hentikan() { mati = true; berhenti(); window.removeEventListener('online', daring); document.removeEventListener('visibilitychange', terlihat); } };
 }

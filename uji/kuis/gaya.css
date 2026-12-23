@@ -62,3 +62,12 @@ nav.tab{display:flex;gap:4px;overflow-x:auto;margin-left:auto}nav.tab{max-width:
 
 .qr{display:block;width:200px;height:200px;margin:0 auto;background:#fff;padding:8px;border-radius:8px}.kuncihp{font-family:monospace;font-size:1.05rem;word-break:break-word}
 .kepala nav{scrollbar-width:none}.kepala nav::-webkit-scrollbar{display:none}
+
+/* kode QR: layar penuh supaya terbaca dari belakang kelas */
+.tengah{justify-content:center}
+dialog.layarqr{width:calc(100vw - 24px);max-width:none;height:calc(100dvh - 24px)}dialog.layarqr>*{min-height:100%;align-content:space-between;text-align:center}
+.lembarqr{display:grid;gap:8px;justify-items:center;text-align:center}.lembarqr svg{width:min(88vw,calc(100dvh - 330px));min-width:220px;height:auto;aspect-ratio:1;border-radius:8px}.kodeqr{font-size:clamp(34px,7vh,72px);font-weight:800;letter-spacing:.1em;line-height:1.1}
+.cetakqr{display:none}
+@media print{body.sedangcetakqr>*{display:none!important}body.sedangcetakqr>.cetakqr{display:block!important}.cetakqr .lembarqr{gap:6mm;padding-top:10mm}.cetakqr svg{width:140mm}.cetakqr h2{font-size:22pt}.cetakqr .kodeqr{font-size:48pt}.cetakqr p{font-size:14pt}}
+/* HP */
+@media(max-width:480px){.kepala.lekat>div{padding-block:8px;flex-wrap:nowrap}.kepala.lekat b{font-size:15px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.kerja .kartu{padding:14px}.tanya{font-size:18px}#soal [data-geser]{flex:1;justify-content:center}}
