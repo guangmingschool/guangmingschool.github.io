@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Hs55FWvoPZm1kfNUp2t/AMgM9+bF+6X31KN+grm7tQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sBY+slUFREeAgEwT8JwRs+cjWMBa9y4n6rFdszxrH2Q=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -542,7 +542,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.40.0';
+var APP_VERSION = '1.41.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -3030,7 +3030,7 @@ function rPredikat(v){
 function rBawah(v){ return v !== '' && v !== undefined && v !== null && Number(v) < (RS.boot ? RS.boot.kkm : 75); }
 function rNamaUser(id){ var u = (RS.boot.users || []).filter(function(x){ return x.id === id; })[0]; return u ? u.nama : ''; }
 /* v1.19.1: nama wali di rapor = nama lengkap + gelar di akun (menu Pengguna); isian lama per kelas hanya cadangan */
-function rNamaCetak(id, lama){ var u = (RS.boot.users || []).filter(function(x){ return x.id === id; })[0];
+function rNamaCetak(id, lama, akun){ var u = (akun || RS.boot.users || []).filter(function(x){ return x.id === id; })[0];
   var nc = u && u.namaCetak ? u.namaCetak : (lama || '');
   return { nama: nc || (u ? u.nama : ''), dariAkun: !!(u && u.namaCetak), lama: !(u && u.namaCetak) && !!lama }; }
 function rRentang(p){
@@ -3420,7 +3420,7 @@ async function pageRaporBeranda(main, arg){
     var perKelas = {};
     B.kelas.forEach(function(k){ perKelas[k] = { wali: '', mapel: [], tanpaGuru: [] }; });
     B.semuaTugas.forEach(function(t){
-      if (t.peran === 'wali') perKelas[t.kelas].wali = rNamaCetak(t.userId, t.namaCetak).nama;
+      if (t.peran === 'wali' && perKelas[t.kelas]) perKelas[t.kelas].wali = rNamaCetak(t.userId, t.namaCetak).nama;
     });
     B.kelas.forEach(function(k){
       B.mapel.forEach(function(m){
@@ -4399,36 +4399,50 @@ var PAUD = {
 };
 function fotoSimpanan(){ if (typeof SB === 'undefined' || !SB.foto) throw new Error('Foto hanya bisa dipakai di website versi database baru.'); return SB.foto; }
 function pdBlobUrl(blob){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.onerror = function(){ rej(new Error('Foto gagal dibaca.')); }; r.readAsDataURL(blob); }); }
+/** Judul, pilihan kelas, dan pilihan semester yang sama untuk Rapor PAUD dan Cetak Rapor PAUD. null = belum ada kelas. */
+function pdKepala(main, judul, arg, pindah){
+  main.appendChild(h('h2', null, judul));
+  var daftar = S.boot.kelasPaud || [], pid = isAdmin() && arg.periodeId ? arg.periodeId : '';
+  if (!daftar.length) { main.appendChild(h('div', { class:'card empty' }, 'Anda belum menjadi wali kelas PG atau TK di semester ini.')); return null; }
+  var kelas = daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : daftar.indexOf(store('pdKelas')) >= 0 ? store('pdKelas') : daftar[0]; store('pdKelas', kelas);
+  main.appendChild(h('div', { class:'toolbar row mb' },
+    daftar.length > 1 ? field('Kelas', sel(daftar, kelas, function(v){ pindah({ kelas: v, periodeId: pid }); })) : h('b', null, kelas),
+    isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ pindah({ kelas: kelas, periodeId: v }); })) : null));
+  return { kelas: kelas, pid: pid };
+}
 async function pageRaporPaud(main, arg){
   arg = arg || {};
   if (arg.tab === 'atur' && isAdmin()) return go('paudAtur', Object.assign({}, arg, { tab:'jadwal' }));   // v1.39.0: tautan lama; pengaturannya sekarang halaman sendiri
-  main.appendChild(h('h2', null, 'Rapor PAUD'));
-  var daftar = S.boot.kelasPaud || [], pid = isAdmin() && arg.periodeId ? arg.periodeId : '';
-  if (!daftar.length) { main.appendChild(h('div', { class:'card empty' }, 'Anda belum menjadi wali kelas PG atau TK di semester ini.')); return; }
-  var kelas = daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : daftar.indexOf(store('pdKelas')) >= 0 ? store('pdKelas') : daftar[0], tab = arg.tab || 'isi'; store('pdKelas', kelas);
-  function buka(o){ go('paud', Object.assign({ kelas: kelas, tab: tab, periodeId: pid }, o)); }
-  main.appendChild(h('div', { class:'toolbar row mb' },
-    daftar.length > 1 ? field('Kelas', sel(daftar, kelas, function(v){ buka({ kelas: v }); })) : h('b', null, kelas),
-    isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ buka({ periodeId: v }); })) : null));
-  main.appendChild(rTabs([['isi', 'Isi per anak'], ['koku', 'Kokurikuler'], ['indikator', 'Kalimat indikator'], ['cetak', 'Cetak PDF']], tab, function(t){ buka({ tab: t }); }));
-  var D = await api('paudKelas', { kelas: kelas, periodeId: pid }, { pesan:'Memuat rapor PAUD…' });
+  if (arg.tab === 'cetak') return go('paudCetak', { kelas: arg.kelas, periodeId: arg.periodeId });   // v1.41.0: cetak juga halaman sendiri
+  var tab = arg.tab || 'isi', w = pdKepala(main, 'Rapor PAUD', arg, function(o){ go('paud', Object.assign({ tab: tab }, o)); });
+  if (!w) return;
+  function buka(o){ go('paud', Object.assign({ kelas: w.kelas, tab: tab, periodeId: w.pid }, o)); }
+  main.appendChild(rTabs([['isi', 'Isi per anak'], ['koku', 'Kokurikuler'], ['indikator', 'Kalimat indikator']], tab, function(t){ buka({ tab: t }); }));
+  var D = await api('paudKelas', { kelas: w.kelas, periodeId: w.pid }, { pesan:'Memuat rapor PAUD…' });
   if (D.jadwal.catatanAdmin) main.appendChild(h('div', { class:'note mb' }, D.jadwal.catatanAdmin));
   if (!D.bisaUbah) main.appendChild(h('div', { class:'note mb' }, D.terkunci ? 'Kelas ini sudah dikunci Admin, jadi rapornya hanya bisa dilihat.' : !D.masaBuka && (S.user.role === 'Guru' || isAdmin()) ? 'Masa input rapor PAUD belum mulai atau sudah lewat, jadi isian hanya bisa dilihat.' : 'Rapor ini hanya bisa dilihat.'));
   var box = h('div'); main.appendChild(box);
   if (tab === 'koku') pdKoku(box, D, buka);
   else if (tab === 'indikator') pdIndikator(box, D, buka);
-  else if (tab === 'cetak') pdCetak(box, D);
   else pdIsi(box, D, arg, buka);
+}
+/** v1.41.0: halaman cetak sendiri di menu, seperti Cetak Rapor SD dan SMP. Yang boleh membuka sama dengan Rapor PAUD. */
+async function pagePaudCetak(main, arg){
+  var w = pdKepala(main, 'Cetak Rapor PAUD', arg || {}, function(o){ go('paudCetak', o); });
+  if (!w) return;
+  var D = await api('paudKelas', { kelas: w.kelas, periodeId: w.pid }, { pesan:'Memuat rapor PAUD…' }), box = h('div'); main.appendChild(box);
+  pdCetak(box, D);
 }
 /** v1.39.0: halaman pengaturan sendiri di menu, susunannya seperti Pengaturan Rapor SD dan SMP. */
 async function pagePaudAtur(main, arg){
   arg = arg || {};
   main.appendChild(h('h2', null, 'Pengaturan Rapor PAUD'));
-  var daftar = S.boot.kelasPaud || [], pid = arg.periodeId || '', tab = arg.tab === 'kunci' ? 'kunci' : 'jadwal';
+  var daftar = S.boot.kelasPaud || [], pid = arg.periodeId || '', tab = ['wali', 'kunci'].indexOf(arg.tab) >= 0 ? arg.tab : 'jadwal';
   function buka(o){ return go('paudAtur', Object.assign({ tab: tab, periodeId: pid }, o)); }
   main.appendChild(h('div', { class:'toolbar row mb' }, field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ buka({ periodeId: v }); }))));
-  main.appendChild(rTabs([['jadwal', 'Jadwal & identitas'], ['kunci', 'Kunci rapor']], tab, function(t){ buka({ tab: t }); }));
+  main.appendChild(rTabs([['jadwal', 'Jadwal & identitas'], ['wali', 'Wali kelas'], ['kunci', 'Kunci rapor']], tab, function(t){ buka({ tab: t }); }));
   var box = h('div'); main.appendChild(box);
+  if (tab === 'wali') return pdWali(box, daftar, pid || S.boot.periodeAktifId, buka);
   if (tab === 'kunci') return pdKunci(box, daftar, pid, buka);
   var kelas = daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : daftar.indexOf(store('pdKelas')) >= 0 ? store('pdKelas') : daftar[0];
   pdAtur(box, await api('paudKelas', { kelas: kelas, periodeId: pid }, { pesan:'Memuat pengaturan…' }), buka);
@@ -4647,7 +4661,7 @@ function pdAtur(luar, D, buka){
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Jadwal ' + D.periode.label), h('div', { class:'rform' },
     field('Mulai input', inp('inputMulai', j.inputMulai, 'date')), field('Selesai input', inp('inputSelesai', j.inputSelesai, 'date')), field('Tanggal rapor (dicetak)', inp('tanggalRapor', j.tanggalRapor, 'date')), field('Kota (dicetak)', inp('kotaRapor', j.kotaRapor, 'text', 40)),
     field('Nama kepala sekolah (dicetak)' + (!j.namaKepsekIsi && j.namaKepsek ? ', otomatis dari akunnya: ' + j.namaKepsek : ''), inp('namaKepsek', j.namaKepsekIsi, 'text', 80)), h('label', { class:'f rlebar' }, h('span', null, 'Catatan untuk guru'), cat)),
-    h('p', { class:'small muted' }, 'Wali kelas PG dan TK dipilih di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('raporAtur', { tab:'tugas' }); } }, 'Pengaturan Rapor SD, tab Guru & wali kelas'), '.')));
+    h('p', { class:'small muted' }, 'Wali kelas PG dan TK dipilih di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); buka({ tab:'wali' }); } }, 'tab Wali kelas'), '.')));
   var L = h('div', { class:'rform' }), I = h('div', { class:'rform' });
   Object.keys(j.label).forEach(function(k){ L.appendChild(field('Tulisan Kelompok/Kelas untuk ' + k, inp('l_' + k, j.label[k], 'text', 60))); });
   [['yayasan', 'Nama yayasan'], ['sekolahKop', 'Nama sekolah'], ['alamat1', 'Alamat baris 1'], ['alamat2', 'Alamat baris 2'], ['telepon', 'Telepon']].forEach(function(x){ I.appendChild(field(x[1], inp('i_' + x[0], j.identitas[x[0]]))); });
@@ -4657,6 +4671,18 @@ function pdAtur(luar, D, buka){
     await api('paudAtur', { jenis:'jadwal', periodeId: D.periodeId, jadwal: { inputMulai: f.inputMulai.value, inputSelesai: f.inputSelesai.value, tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim(), namaKepsek: f.namaKepsek.value.trim(), catatanAdmin: cat.value.trim(), label: lab, identitas: idn } }, { pesan:'Menyimpan…' });
     toast('Pengaturan rapor PAUD tersimpan.'); buka({});
   }, 'Menyimpan…') }, 'Simpan'));
+}
+/** v1.41.0: wali kelas PG dan TK. Data akun dan tugasnya sama dengan yang dipakai Pengaturan Rapor SD. */
+async function pdWali(box, daftar, pid, buka){
+  var B = await api('raporBoot', { jenjang:'SD', periodeId: pid }, { pesan:'Memuat daftar guru…' }), T = {};
+  B.semuaTugas.forEach(function(t){ if (t.peran === 'wali') T[t.kelas] = t; });
+  var w = rTabelWali(daftar, T, B.users);
+  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Wali kelas'),
+    h('p', { class:'small muted mb' }, 'Wali kelas mengisi rapor dan data kesehatan siswanya. Nama yang dicetak di rapor (nama lengkap + gelar) diambil dari akunnya. Ubah di menu Pengguna → Ubah.'), w.el));
+  box.appendChild(h('button', { class:'btn primary', onclick: sibuk(async function(){
+    var L = w.isi(); await api('paudAtur', { jenis:'wali', periodeId: pid, wali: L }, { pesan:'Menyimpan…' });
+    toast(L.length + ' wali kelas PAUD tersimpan.'); buka({ tab:'wali' });
+  }, 'Menyimpan…') }, 'Simpan wali kelas'));
 }
 /** Kunci rapor keempat kelas PAUD di satu tabel, seperti tab Kunci nilai di SD dan SMP. */
 async function pdKunci(box, daftar, pid, buka){
@@ -4953,6 +4979,29 @@ function rAturJadwal(luar){
     toast('Pengaturan tersimpan.');
   }, 'Menyimpan…') }, 'Simpan'));
 }
+/** Tabel pilih wali kelas, dipakai Pengaturan Rapor PAUD, SD, dan SMP. wali = { kelas: tugas }. */
+function rTabelWali(kelas, wali, akun){
+  var users = [{ value:'', label:'— belum ada —' }].concat(akun.map(function(u){ return { value:u.id, label: u.nama + ' (' + u.username + ')' }; })), wsel = {}, tw = h('tbody');
+  kelas.forEach(function(k){
+    var t = wali[k] || {}, sel0 = t.userId || '';
+    var wnama = h('td');
+    function gambarNama(){   // v1.19.1: hanya tampil; nama + gelar diisi di menu Pengguna
+      clear(wnama);
+      var id = wsel[k].value;
+      if (!id) { wnama.appendChild(h('span', { class:'muted small' }, '–')); return; }
+      var n = rNamaCetak(id, id === sel0 ? t.namaCetak : '', akun);
+      wnama.appendChild(h('div', null, n.nama));
+      if (!n.dariAkun) wnama.appendChild(h('div', { class:'small', style:{ color:'#b45309' } }, n.lama
+        ? '⚠ Nama ini dari isian lama. Saat disimpan, dipindah ke akun di menu Pengguna.'
+        : '⚠ Nama lengkap + gelar belum diisi di menu Pengguna. Rapor memakai nama akun.'));
+    }
+    wsel[k] = sel(users, sel0, gambarNama, { 'aria-label':'Wali kelas ' + rRomawi(k), style:{ minWidth:'11rem' } });
+    gambarNama();
+    tw.appendChild(h('tr', null, h('td', null, h('b', null, /^(SD|SMP)/.test(k) ? 'Kelas ' + rRomawi(k).replace(/^Kelas /, '') : k)), h('td', null, wsel[k]), wnama));
+  });
+  return { el: h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Akun'), h('th', null, 'Nama dicetak di rapor'))), tw)),
+    isi: function(){ return kelas.filter(function(k){ return wsel[k].value; }).map(function(k){ return { kelas:k, userId: wsel[k].value }; }); } };
+}
 function rAturTugas(box){
   var B = RS.boot, users = [{ value:'', label:'— belum ada —' }].concat(B.users.map(function(u){ return { value:u.id, label: u.nama + ' (' + u.username + ')' }; }));
   var wali = {}, guru = {};
@@ -4960,28 +5009,9 @@ function rAturTugas(box){
     if (t.peran === 'wali') wali[t.kelas] = t;
     else if (!guru[t.kelas + '|' + t.mapelId]) guru[t.kelas + '|' + t.mapelId] = t.userId;
   });
-  var wsel = {}, KW = B.kelasWali || B.kelas;   // v1.32.0: wali kelas untuk PG sampai SMP
-  var tw = h('tbody');
-  KW.forEach(function(k){
-    var t = wali[k] || {}, sel0 = t.userId || '';
-    var wnama = h('td');
-    function gambarNama(){   // v1.19.1: hanya tampil; nama + gelar diisi di menu Pengguna
-      clear(wnama);
-      var id = wsel[k].value;
-      if (!id) { wnama.appendChild(h('span', { class:'muted small' }, '–')); return; }
-      var n = rNamaCetak(id, id === sel0 ? t.namaCetak : '');
-      wnama.appendChild(h('div', null, n.nama));
-      if (!n.dariAkun) wnama.appendChild(h('div', { class:'small', style:{ color:'#b45309' } }, n.lama
-        ? '⚠ Nama ini dari isian lama. Saat disimpan, dipindah ke akun di menu Pengguna.'
-        : '⚠ Nama lengkap + gelar belum diisi di menu Pengguna. Rapor memakai nama akun.'));
-    }
-    wsel[k] = sel(users, sel0, gambarNama);
-    gambarNama();
-    tw.appendChild(h('tr', null, h('td', null, h('b', null, /^(SD|SMP)/.test(k) ? 'Kelas ' + rRomawi(k).replace(/^Kelas /, '') : k)), h('td', null, wsel[k]), wnama));
-  });
+  var w = rTabelWali(B.kelasWali || B.kelas, wali, B.users);   // v1.41.0: kelasWali dari server lama masih memuat PG dan TK
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Wali kelas'),
-    h('p', { class:'small muted mb' }, 'Nama yang dicetak di rapor (nama lengkap + gelar) diambil dari akun wali kelas. Ubah di menu Pengguna → Ubah.' + (rSmp() ? '' : ' Wali kelas PG dan TK mengisi data kesehatan siswanya. Wali kelas SMP diatur di Pengaturan Rapor SMP.')),
-    h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Akun'), h('th', null, 'Nama dicetak di rapor'))), tw))));
+    h('p', { class:'small muted mb' }, 'Nama yang dicetak di rapor (nama lengkap + gelar) diambil dari akun wali kelas. Ubah di menu Pengguna → Ubah.' + (rSmp() ? '' : ' Wali kelas PG dan TK dipilih di Pengaturan Rapor PAUD, wali kelas SMP di Pengaturan Rapor SMP.')), w.el));
   var gsel = {}, tg = h('tbody'), mapel = B.mapel.filter(function(m){ return m.aktif; });
   mapel.forEach(function(m){
     var semua = sel(users, '', function(v){ B.kelas.forEach(function(k){ if (gsel[k + '|' + m.id]) gsel[k + '|' + m.id].value = v; }); }, { title:'Pilih untuk semua kelas' });
@@ -4998,7 +5028,7 @@ function rAturTugas(box){
     h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Mata pelajaran'), B.kelas.map(function(k){ return h('th', null, rRomawi(k)); }))), tg))));
   box.appendChild(h('button', { class:'btn primary', onclick: sibuk(async function(){
     var tugas = [];
-    KW.forEach(function(k){ if (wsel[k].value) tugas.push({ userId: wsel[k].value, peran:'wali', kelas:k, mapelId:'' }); });
+    w.isi().forEach(function(x){ tugas.push({ userId: x.userId, peran:'wali', kelas: x.kelas, mapelId:'' }); });
     Object.keys(gsel).forEach(function(key){ if (gsel[key].value) { var x = key.split('|'); tugas.push({ userId: gsel[key].value, peran:'mapel', kelas:x[0], mapelId:x[1] }); } });
     RS.boot = await api('raporAtur', { jenjang: RS.jenjang, jenis:'tugas', tugas: tugas }, { pesan:'Menyimpan…' });
     toast(tugas.length + ' tugas tersimpan.'); go('raporAtur', { tab:'tugas' });
@@ -6420,7 +6450,8 @@ var PAGES = [
   { id:'kuisBuat', label:'Buat Soal', ico:'kuisBuat', grp:'Kuis & Tes', kuis:true, render: pageKuisBuat },
   { id:'kuisHasil', label:'Hasil Kuis', ico:'rekap', grp:'Kuis & Tes', kuis:true, render: pageKuisHasil },
   // v1.39.0: urutan jenjang di menu PAUD, SD, SMP
-  { id:'paud', label:'Rapor PAUD', ico:'cetakSd', grp:'Rapor PAUD', paud:true, render: pageRaporPaud },   // v1.35.0
+  { id:'paud', label:'Rapor PAUD', ico:'wali', grp:'Rapor PAUD', paud:true, render: pageRaporPaud },   // v1.35.0
+  { id:'paudCetak', label:'Cetak Rapor PAUD', ico:'cetakSd', grp:'Rapor PAUD', paud:true, render: pagePaudCetak },   // v1.41.0
   { id:'paudAtur', label:'Pengaturan Rapor PAUD', ico:'pengaturan', grp:'Rapor PAUD', admin:true, render: pagePaudAtur },
   { id:'raporBeranda', label:'Beranda Rapor', ico:'beranda', grp:'Nilai & Rapor SD', jenjang:'SD', rapor:true, render: pageRaporBeranda },
   { id:'raporNilai', label:'Input Nilai SD', ico:'nilai', grp:'Nilai & Rapor SD', jenjang:'SD', rapor:true, perlu:['mapel', 'wali'], render: pageRaporNilai },   // v1.23.2: wali kelas melihat semua mapel kelasnya
@@ -8754,7 +8785,7 @@ function pilihanPeran(awal, berubah){
 }
 async function pagePengguna(main){
   main.appendChild(h('h2', null, 'Pengguna'));
-  main.appendChild(h('div', { class:'note mb' }, 'Saat akun ditambah atau direset, aplikasi membuat password sementara acak yang hanya ditampilkan sekali. Berikan langsung ke orangnya; password itu wajib diganti saat login pertama dan hanya berlaku 7 hari. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Semua akun wajib memasang Kode HP. Satu akun boleh punya beberapa peran: Admin Website (semua menu), Admin Sekolah (hanya menambah dan mengubah data siswa), Guru (menilai ujian syair semester aktif, serta nilai dan rapor sesuai tugas di Pengaturan Rapor SD), dan Kepala Sekolah PAUD, SD, atau SMP (melihat semua nilai dan rapor jenjangnya tanpa bisa mengubah).'));
+  main.appendChild(h('div', { class:'note mb' }, 'Saat akun ditambah atau direset, aplikasi membuat password sementara acak yang hanya ditampilkan sekali. Berikan langsung ke orangnya; password itu wajib diganti saat login pertama dan hanya berlaku 7 hari. Pengguna yang sudah tidak bekerja cukup diblokir (riwayat nilainya tetap tersimpan). Semua akun wajib memasang Kode HP. Satu akun boleh punya beberapa peran: Admin Website (semua menu), Admin Sekolah (hanya menambah dan mengubah data siswa), Guru (menilai ujian syair semester aktif, serta nilai dan rapor sesuai tugas di Pengaturan Rapor), dan Kepala Sekolah PAUD, SD, atau SMP (melihat semua nilai dan rapor jenjangnya tanpa bisa mengubah).'));
   var aksesBox = h('div', { class:'card mb' }); main.appendChild(aksesBox);
   var box = h('div'); main.appendChild(box);
   var hasil = await Promise.all([api('listUsers'), api('infoAksesPenguji', {}, { silent:true })]);
@@ -8820,7 +8851,7 @@ async function pagePengguna(main){
     nama.oninput = function(){ if (!un.dataset.edit) un.value = nama.value.toLowerCase().trim().replace(/\s+/g, '.').replace(/[^a-z0-9._]/g, '').slice(0, 30); };
     un.oninput = function(){ un.dataset.edit = '1'; };
     await modal('Tambah Pengguna', h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc), field('Username (untuk login)', un), role.el,
-      h('p', { class:'small muted' }, 'Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor SD. Password sementara dibuat otomatis setelah disimpan.')),
+      h('p', { class:'small muted' }, 'Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor PAUD, SD, dan SMP. Password sementara dibuat otomatis setelah disimpan.')),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
         var r = await api('addUser', { nama: nama.value, namaCetak: nc.value, username: un.value, peran: role.nilai() }); users = r.users; draw();
         var peran = role.nilai()[0]; setTimeout(function(){ tampilPasswordSementara(r, peran); }, 0); } }]);
@@ -8857,7 +8888,7 @@ async function pagePengguna(main){
     aturKec();
     await modal('Ubah ' + u.username, h('div', null, field('Nama lengkap', nama), field('Nama lengkap + gelar (dicetak di rapor)', nc),
       h('p', { class:'small muted' }, 'Dipakai sebagai nama wali kelas atau kepala sekolah di rapor. Bila kosong, rapor memakai nama akun.'), role.el, kecBox,
-      u.tugas ? h('p', { class:'small muted' }, 'Tugas: ' + u.tugas + '. Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor SD.') : null),
+      u.tugas ? h('p', { class:'small muted' }, 'Tugas: ' + u.tugas + '. Tugas guru mapel dan wali kelas diatur di Pengaturan Rapor PAUD, SD, dan SMP.') : null),
       [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
         users = await api('updateUser', { id:u.id, nama: nama.value, namaCetak: nc.value, peran: role.nilai(), kecualiAkses: role.nilai().indexOf('Admin') < 0 && kec.checked }); draw();
         try { gambarAkses(await api('infoAksesPenguji', {}, { silent:true })); } catch (e) {}
