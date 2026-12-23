@@ -94,8 +94,9 @@ const kejadianCoba = async (ctx, c) => { const semua = await ctx.db('kejadian.da
 /** Siswa kembali ke halaman: hitung lamanya, catat peringatan, dan kunci pada peringatan terakhir. */
 async function tutupPergi(ctx, sesi, c, kj, n, lama) {
   let k = keadaan(kj); if (k.batal || c.kumpul) return k;
-  const sejak = k.pergi ? (ctx.now() - Date.parse(k.pergi.waktu)) / 1000 : Math.min(Number(lama) || 0, (ctx.now() - Date.parse(c.mulai)) / 1000), detik = Math.round(sejak);
-  if (!k.pergi && !(detik >= JEDA_AWAS)) return k;
+  // lama menurut perangkat hanya bisa memendekkan hitungan server (muat ulang di internet lambat bukan pergi lama); tanpa kabar pergi, dibatasi umur percobaan
+  const batas = (ctx.now() - Date.parse(k.pergi ? k.pergi.waktu : c.mulai)) / 1000, detik = Math.round(Number.isFinite(lama) ? Math.min(Math.max(0, lama), batas) : k.pergi ? batas : 0);
+  if (!k.pergi && (!(detik >= JEDA_AWAS) || (n && n <= k.n))) return k;
   await kejadian(ctx, sesi, c, 'kembali', { n: n ?? k.pergi?.isi.n ?? 0, detik }); k.pergi = null;
   if (detik >= JEDA_AWAS && !k.kunci) {
     await kejadian(ctx, sesi, c, 'peringatan', { detik }); k.peringatan.push({ waktu: iso(ctx.now()), detik }); k.hitung++; k.baru = detik;
@@ -103,6 +104,7 @@ async function tutupPergi(ctx, sesi, c, kj, n, lama) {
   }
   return k;
 }
+const jamPergi = (n) => Math.max(0, Math.min(1e14, Math.floor(Number(n)) || 0));
 const awasSiswa = (k) => ({ peringatan: k.hitung, batas: BATAS_AWAS, ...(k.baru ? { baru: k.baru } : {}) });
 
 /** Yang boleh dilihat siswa. Kunci dan pembahasan hanya ikut setelah guru menutup kuis. Soal tidak ikut selama terkunci. */
@@ -197,20 +199,21 @@ const SISWA = {
     throw new Galat('Belum berhasil mulai. Coba sekali lagi.');
   },
   async 's.muat'(ctx, d) {
-    const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token), k = awas ? await tutupPergi(ctx, sesi, c, kj) : null;
+    // n dan lama ikut bila halaman ini baru dibuka lagi setelah ditinggalkan (membuka situs lain di tab yang sama, tab ditutup)
+    const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token), k = awas ? await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama) : null;
     return { tes: await tampilan(ctx, sesi, c, (await siswaDari(ctx, sesi, c.siswa_id))?.nama || '', k) };
   },
   /** jenis 'pergi' (halaman ditinggalkan, sekaligus menyimpan jawaban terakhir) atau 'kembali'. n = jam perangkat saat pergi, supaya kabar yang terlambat datang tidak salah urut. */
   async 's.awas'(ctx, d) {
     const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token); if (d.jawaban && !c.kumpul) await simpanJawaban(ctx, sesi, c, d);
     if (c.kumpul) return { selesai: true }; if (!awas) return { peringatan: 0, batas: BATAS_AWAS, mati: true };
-    const n = Math.max(0, Math.min(1e14, Math.floor(Number(d.n)) || 0)), k = keadaan(kj);
+    const n = jamPergi(d.n), k = keadaan(kj);
     if (d.jenis === 'pergi') { if (!k.pergi && n > k.n && !k.kunci && kj.length < 400) await kejadian(ctx, sesi, c, 'pergi', { n }); return awasSiswa(k); }
     const b = await tutupPergi(ctx, sesi, c, kj, n, d.lama); return { ...awasSiswa(b), ...(b.kunci ? { terkunci: true } : {}) };
   },
   async 's.simpan'(ctx, d) {
     const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token); if (c.kumpul) return { selesai: true };
-    const r = await simpanJawaban(ctx, sesi, c, d); if (awas && d.hadir && keadaan(kj).pergi) await tutupPergi(ctx, sesi, c, kj);   // siswa jelas sudah di halaman
+    const r = await simpanJawaban(ctx, sesi, c, d); if (awas && d.hadir && keadaan(kj).pergi) await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama);   // siswa jelas sudah di halaman
     return { selesai: !!r.kumpul, versi: Number(r.versi), sisaMs: Math.max(0, Date.parse(c.batas) - ctx.now()) };
   },
   async 's.kumpul'(ctx, d) {
