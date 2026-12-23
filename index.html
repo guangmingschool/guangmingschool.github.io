@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MmiDGn6Ow/ah2YteF+k4cec2cLr5PzPYnF3lXhf3j+Q=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sUSOl05PqI87zvN+YataMneYNeodNeRLrroSZLW1ka0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -563,7 +563,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.43.0';
+var APP_VERSION = '1.44.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -2754,7 +2754,8 @@ var RPDF = (function(){
 
   /* ======================= RAPOR PAUD (v1.35.0) =======================
      Selalu tepat 3 halaman A4. Baris aspek melar mengikuti narasi; bila satu halaman tidak cukup, huruf narasi di halaman itu mengecil. */
-  var PD = { X: [68.6, 87, 274.6, 545], fotoL: 183, fotoT: 112, barisMin: 117, judul: 13, bawah: 802, uk: 9, lh: 1.17, min: 5.5 };
+  var PD = { X: [68.6, 87, 274.6, 545], fotoL: 183, fotoT: 112, barisMin: 117, judul: 13, bawah: 802, uk: 9, lh: 1.17, min: 5.5, koku: { min: 226, maks: 376 } };
+  PD.halaman = [{ aspek: [0, 1, 2], ruang: PD.bawah - 324.6 }, { aspek: [3, 4, 5, 6], ruang: PD.bawah - 54 - 85 }];   // aspek yang berbagi satu halaman
   /** Tinggi baris & ukuran huruf untuk beberapa aspek di ruang yang tersedia. */
   function susunAspek(K, narasi, ruang){
     var lebar = PD.X[3] - PD.X[2] - 7, min = PD.barisMin, uk, r;
@@ -2778,6 +2779,27 @@ var RPDF = (function(){
     });
     return y;
   }
+  /** v1.44.0: kotak deskripsi kokurikuler setinggi contoh rapor sekolah, dan memanjang mengikuti teks sampai batas halaman 3. */
+  var lebarKoku = PD.X[3] - PD.X[0] - 5;
+  function tinggiKoku(K, des){ return Math.min(PD.koku.maks, Math.max(PD.koku.min, K.pecah(des, lebarKoku, PD.uk).length * PD.uk * 1.155 + 6)); }
+  /** v1.44.0: apakah narasi dan deskripsi muat dengan huruf biasa. Memakai ukuran yang sama dengan paud(), jadi selalu cocok dengan cetakan.
+      narasi = 7 teks. Hasil: { narasi: [per halaman], koku }, masing-masing { persen, potong, lebih (kira-kira huruf yang perlu dikurangi), aspek, terpanjang }. */
+  function ukurPaud(jsPDF, narasi, koku){
+    if (!ukurDoc) ukurDoc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait' });
+    var K = kanvasSmp(ukurDoc, { nama: '' }, 'helvetica');
+    /** Huruf paling sedikit yang perlu dibuang dari akhir teks supaya muat; 0 = memendekkan teks ini saja tidak cukup. */
+    function lebih(t, muat){ if (!muat('')) return 0; var a = 0, b = t.length; while (b - a > 1) { var c = (a + b) >> 1; if (muat(t.slice(0, c))) a = c; else b = c; } return t.length - a; }
+    function kotak(t){ return ukurKotak(K, t, lebarKoku, tinggiKoku(K, t) - 1, PD.uk, PD.uk * 1.155); }
+    koku = teks(koku).trim(); var r = kotak(koku), o = { koku: { persen: r.kecil || r.potong ? r.persen : 100, potong: r.potong, lebih: 0 } };
+    if (r.kecil || r.potong) o.koku.lebih = lebih(koku, function(t){ var x = kotak(t); return !x.kecil && !x.potong; });
+    o.narasi = PD.halaman.map(function(H){
+      var nar = H.aspek.map(function(i){ return teks(narasi[i]).trim(); }), R = susunAspek(K, nar, H.ruang), p = 0, x = { aspek: H.aspek.map(function(i){ return i + 1; }), persen: R.uk < PD.uk ? Math.round(R.uk / PD.uk * 100) : 100, potong: !!R.potong, lebih: 0 };
+      nar.forEach(function(t, i){ if (t.length > nar[p].length) p = i; }); x.terpanjang = x.aspek[p];
+      if (x.persen < 100) x.lebih = lebih(nar[p], function(t){ var b = nar.slice(); b[p] = t; return susunAspek(K, b, H.ruang).uk >= PD.uk; });
+      return x;
+    });
+    return o;
+  }
   function paud(doc, d, s, logo, pertama){
     var isi = d.isian[s.id] || {}, J = d.jadwal, idn = J.identitas, X = PD.X, U = PD.uk, K;
     function halaman(n, awal){ halamanBaru(doc, awal); K = kanvasSmp(doc, s, 'helvetica'); K.tulis(n + ' / 3', 573, 819, 9, false, 'right'); }
@@ -2792,16 +2814,16 @@ var RPDF = (function(){
       ['Semester', String(d.periode.semester) === '2' ? 'Genap' : 'Ganjil'], ['Kelompok/Kelas', d.label]].forEach(function(r, i){ var y = 196 + i * 12.85; K.tulis(r[0], 52, y, U); K.tulis(':', 146.5, y, U); K.muat(r[1], 152.6, y - 8.5, y + 4, 390, U, 10, 'left', r[0]); });
     K.tulis('A.', 55, 308.3, U, true); K.tulis('INTRAKURIKULER', 70, 308.3, U, true);
     abu(X[0], X[3], 311.4, 13.2); K.sel('No', (X[0] + X[1]) / 2, 311.4, 324.6, U, 11, true, 'center'); K.sel('Capaian Pembelajaran', (X[1] + X[2]) / 2, 311.4, 324.6, U, 11, true, 'center'); K.sel('Narasi', (X[2] + X[3]) / 2, 311.4, 324.6, U, 11, true, 'center'); K.kotak(X, 311.4, 324.6);
-    aspekPaud(K, d, s, [0, 1, 2], 324.6, PD.bawah - 324.6);
+    aspekPaud(K, d, s, PD.halaman[0].aspek, 324.6, PD.halaman[0].ruang);
 
-    halaman(2); var y = aspekPaud(K, d, s, [3, 4, 5, 6], 54, PD.bawah - 54 - 85) + 19;
+    halaman(2); var y = aspekPaud(K, d, s, PD.halaman[1].aspek, 54, PD.halaman[1].ruang) + 19;
     K.tulis('B.', 54, y, U, true); K.tulis('KOKURIKULER', 70, y, U, true); y += 4;
     abu(X[0], X[3], y, 12.8); K.sel('IDENTITAS KOKURIKULER', X[0] + 1.5, y, y + 12.8, U, 11, true, 'left'); K.kotak([X[0], X[3]], y, y + 12.8); y += 12.8;
     [['Tema', d.koku.tema], ['Topik', d.koku.topik], ['Minggu ke', d.koku.minggu], ['Semester', d.periode.semester]].forEach(function(r){ K.sel(r[0], X[0] + 1.5, y, y + 12.8, U, 11, false, 'left'); K.sel(':', 146.5, y, y + 12.8, U, 11, false, 'left'); K.muat(r[1], 152.6, y, y + 12.8, 390, U, 10.4, 'left', r[0]); K.kotak([X[0], 151, X[3]], y, y + 12.8); y += 12.8; });
 
     halaman(3); K.tulis('DESKRIPSI', 70, 62.5, U, true);
-    var lb = X[3] - X[0] - 5, des = teks(isi.kokuDeskripsi).trim(), maks = 376, br = K.pecah(des, lb, U).length, td = Math.min(maks, Math.max(60, br * U * 1.155 + 6)); y = 66;
-    K.atas(des, X[0] + 2, y + 1, y + td, lb, U, U * 1.155, 'Deskripsi kokurikuler'); K.kotak([X[0], X[3]], y, y + td); y += td + 20;
+    var des = teks(isi.kokuDeskripsi).trim(), td = tinggiKoku(K, des); y = 66;
+    K.atas(des, X[0] + 2, y + 1, y + td, lebarKoku, U, U * 1.155, 'Deskripsi kokurikuler'); K.kotak([X[0], X[3]], y, y + td); y += td + 20;
     K.tulis('C.', 55, y, U, true); K.tulis('KETIDAKHADIRAN', 70, y, U, true); y += 3.5; var XC = [X[0], 87, 271, X[3]];
     abu(X[0], X[3], y, 13); K.sel('No', 77.8, y, y + 13, U, 11, true, 'center'); K.sel('Ketidakhadiran', 179, y, y + 13, U, 11, true, 'center'); K.sel('Keterangan', 408, y, y + 13, U, 11, true, 'center'); K.kotak(XC, y, y + 13); y += 13;
     [['Sakit', isi.sakit], ['Izin', isi.izin], ['Tanpa Keterangan', isi.alpa]].forEach(function(r, i){ var v = teks(r[1]); K.sel(String(i + 1), 77.8, y, y + 13, U, 11, false, 'center'); K.sel(r[0], X[1] + 1.5, y, y + 13, U, 11, false, 'left'); K.sel((v === '' || v === '0' ? '-' : v) + ' hari', 408, y, y + 13, U, 11, false, 'center'); K.kotak(XC, y, y + 13); y += 13; });
@@ -2841,7 +2863,7 @@ var RPDF = (function(){
     });
     return buruk;
   }
-  return { buat: buat, laporan: laporan, ukurDeskripsi: ukurDeskripsi, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
+  return { buat: buat, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
 })();
 /* RAPOR_PDF_SELESAI */
 
@@ -4729,18 +4751,33 @@ async function pagePaudAtur(main, arg){
   var kelas = daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : daftar.indexOf(store('pdKelas')) >= 0 ? store('pdKelas') : daftar[0];
   pdAtur(box, await api('paudKelas', { kelas: kelas, periodeId: pid }, { pesan:'Memuat pengaturan…' }), buka);
 }
+/** Deskripsi kokurikuler karangan sepanjang rapor biasa, supaya contoh di layar mirip rapor jadi. */
+var PV_KOKU = ['Selama kegiatan kokurikuler, Budi mengikuti setiap kegiatan dengan gembira dan penuh rasa ingin tahu. Budi mau mendengarkan cerita sampai selesai, lalu menceritakan kembali bagian yang paling disukainya dengan kalimat sendiri.',
+  'Pada minggu pertama, Budi mengenal berbagai benda di sekitarnya melalui permainan dan pengamatan langsung. Budi dapat menyebutkan nama benda, warna, dan kegunaannya, serta berani bertanya ketika menemukan hal yang baru baginya.',
+  'Pada minggu berikutnya, Budi membuat karya dari kertas, daun kering, dan bahan bekas. Budi menggunting mengikuti garis, menempel dengan rapi, dan memilih warna sesuai keinginannya. Ketika belum berhasil, Budi mau mencoba lagi dan meminta bantuan dengan sopan.',
+  'Budi juga belajar bekerja sama. Budi mau berbagi alat, menunggu giliran, dan membantu teman merapikan tempat bermain setelah kegiatan selesai. Dalam kegiatan bersama, Budi mulai percaya diri menyampaikan pendapat di depan teman-temannya.',
+  'Pada puncak kegiatan, Budi menunjukkan hasil karyanya kepada orang tua dan teman. Budi dapat menjelaskan cara membuatnya dengan suara yang jelas dan wajah yang ceria.',
+  'Secara umum, Budi berkembang dengan baik dalam kemandirian, kerja sama, dan kreativitas. Budi dapat terus didampingi di rumah dengan memberi kesempatan bercerita, memilih sendiri kegiatan yang disukai, dan merapikan mainannya setelah selesai bermain.'].join('\n\n');
 /** Contoh rapor PAUD dengan data karangan. t = isian yang belum disimpan: { jadwal, koku, indikator, pilihan }. */
 function pvPaud(D, t, pilihHal){
-  t = t || {}; var id = PV_SISWA.id, J = Object.assign({}, D.jadwal, t.jadwal || {}), ind = t.indikator || D.indikator, v = t.pilihan || 'BSH', isi = { tinggi:'105', berat:'17', sakit:'1', izin:'0', alpa:'0', kokuDeskripsi:'Contoh deskripsi kokurikuler yang diisi wali kelas untuk setiap anak.' }, foto = {}, k = t.kelas || D.kelas;
+  t = t || {}; var id = PV_SISWA.id, J = Object.assign({}, D.jadwal, t.jadwal || {}), ind = t.indikator || D.indikator, v = t.pilihan || 'BSH', isi = { tinggi:'105', berat:'17', sakit:'1', izin:'0', alpa:'0', kokuDeskripsi: PV_KOKU }, foto = {}, k = t.kelas || D.kelas;
   J.identitas = Object.assign({}, D.jadwal.identitas, (t.jadwal && t.jadwal.identitas) || {}); J.label = Object.assign({}, D.jadwal.label, (t.jadwal && t.jadwal.label) || {});
   ind.forEach(function(a, i){ a.ind.forEach(function(q, j){ if (q) isi['p' + (i + 1) + (j + 1)] = v; }); foto[i + 1] = { w:4, h:3, url:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'%3E%3Crect width='40' height='30' fill='%23e3e3e3'/%3E%3Ctext x='20' y='17' font-size='6' text-anchor='middle' font-family='Arial' fill='%23777'%3EFoto anak%3C/text%3E%3C/svg%3E" }; });
   var d = { periode: D.periode, kelas: k, romawi: k, label: J.label[k], siswa: [PV_SISWA], indikator: ind, koku: t.koku || { tema: D.koku.tema || 'Contoh tema', topik: D.koku.topik || 'Contoh topik', minggu: D.koku.minggu || '14' }, jadwal: J, namaWali: (k === D.kelas && D.namaWali) || 'Nama Guru Kelas', isian: {}, narasi: {}, foto: {} };
   d.isian[id] = isi; d.foto[id] = foto; d.narasi[id] = ind.map(function(a, i){ return PAUD.narasi(a, i + 1, isi); });
   return PRATINJAU.buat('paud', d, PV_SISWA, rLogo(), pilihHal);
 }
-function pdLencana(k){ return k.lengkap ? h('span', { class:'badge ok' }, 'Lengkap') : h('span', null, k.pilihan ? h('span', { class:'badge warn' }, k.pilihan + ' indikator belum') : null, k.pilihan ? ' ' : '', k.foto ? h('span', { class:'badge warn' }, k.foto + ' foto belum') : null, k.foto ? ' ' : '', k.lain.length ? h('span', { class:'badge warn' }, k.lain.join(', ') + ' belum') : null); }
+function pdLencana(k){ return k.lengkap ? h('span', { class:'badge ok' }, 'Lengkap') : h('span', null, k.pilihan ? h('span', { class:'badge warn' }, k.pilihan + ' indikator belum') : null, k.pilihan ? ' ' : '', k.foto ? h('span', { class:'badge warn' }, k.foto + ' foto belum') : null, k.foto ? ' ' : '', k.lain.length ? h('span', { class:'badge warn', style:{ whiteSpace:'normal' } }, k.lain.join(', ') + ' belum') : null); }
 
 /* ---------- Isi per anak ---------- */
+/** v1.44.0: peringatan selagi mengetik bila teks tidak muat dengan huruf biasa. '' = muat. r = hasil RPDF.ukurPaud. */
+function pdPesanMuat(r, koku){
+  if (!r || (r.persen >= 100 && !r.potong)) return '';
+  var a = koku ? null : r.aspek, apa = koku ? 'Deskripsi ini' : 'Narasi aspek ' + a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1] + ' dicetak di satu halaman dan',
+    n = r.lebih ? (r.lebih < 20 ? r.lebih : Math.ceil(r.lebih / 10) * 10) : 0, kurang = n ? ' sekitar ' + n + ' huruf' : '';
+  if (r.potong) return 'Terlalu panjang. ' + apa + ' tidak muat walau hurufnya sudah dikecilkan, jadi bagian akhirnya TIDAK AKAN TERCETAK. Kurangi' + kurang + (koku ? '.' : ', mulai dari aspek ' + r.terpanjang + ' yang paling panjang.');
+  return 'Terlalu panjang. ' + (koku ? apa + ' akan dicetak dengan huruf lebih kecil' : apa + ' hurufnya akan dikecilkan') + ' (' + r.persen + '% dari ukuran biasa). Supaya ukurannya tetap biasa, kurangi' + (kurang || ' isinya') + (koku ? '.' : kurang ? ' di aspek ' + r.terpanjang + ' yang paling panjang.' : ' di beberapa aspek.');
+}
 function pdIsi(box, D, arg, buka){
   if (!D.siswa.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada siswa di kelas ini.')); return; }
   var idx = Math.max(0, D.siswa.findIndex(function(s){ return s.id === (arg.siswaId || store('pdSiswa')); })), bisa = D.bisaUbah;
@@ -4754,10 +4791,18 @@ function pdIsi(box, D, arg, buka){
   function pindah(n){ idx = Math.min(D.siswa.length - 1, Math.max(0, idx + n)); pil.value = String(idx); gambar(); window.scrollTo && window.scrollTo(0, 0); }
   box.appendChild(h('div', { class:'card mb pdatas' }, h('div', { class:'row' }, h('button', { class:'btn', 'aria-label':'Anak sebelumnya', onclick: function(){ pindah(-1); } }, '‹'), pil, h('button', { class:'btn', 'aria-label':'Anak berikutnya', onclick: function(){ pindah(1); } }, '›'), lencana, h('span', { class:'grow' }), h('span', { id:'pdStatus' }))));
   box.appendChild(isi);
+  var ukurSiap = false, ukurNanti = 0, ukur = function(){};   // tanpa jsPDF (internet putus) peringatan ukuran huruf tidak tampil, isian tetap jalan
+  loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI).then(function(){ ukurSiap = !!(window.jspdf && window.jspdf.jsPDF); ukur(); }).catch(function(){});
   function gambar(){
-    var s = D.siswa[idx], x = D.isian[s.id] = D.isian[s.id] || {}, narasiEl = {}, tanda = {}; store('pdSiswa', s.id); clear(isi);
+    var s = D.siswa[idx], x = D.isian[s.id] = D.isian[s.id] || {}, narasiEl = {}, tanda = {}, awas = {}; store('pdSiswa', s.id); clear(isi);
     function catat(k, v){ x[k] = v; if (!v) delete x[k]; Q.catat(s.id, k, v); segar(); }
-    function segar(){ clear(lencana).appendChild(pdLencana(PAUD.kurang(D, s))); }
+    function segar(){ clear(lencana).appendChild(pdLencana(PAUD.kurang(D, s))); clearTimeout(ukurNanti); ukurNanti = setTimeout(function(){ ukur(); }, 180); }
+    function pasang(el, r, koku){ var t = pdPesanMuat(r, koku); el.className = 'small rkotak' + (!t ? '' : r.potong ? ' err' : ' warn'); if (el.textContent !== t) el.textContent = t; }
+    ukur = function(){
+      if (!ukurSiap) return;
+      var r = RPDF.ukurPaud(window.jspdf.jsPDF, D.indikator.map(function(a, i){ return x['narasi' + (i + 1)] || PAUD.narasi(a, i + 1, x); }), x.kokuDeskripsi);
+      r.narasi.forEach(function(p){ p.aspek.forEach(function(n){ pasang(awas[n], p); }); }); pasang(awas.koku, r.koku, true);
+    };
     if (bisa) isi.appendChild(h('div', { class:'row mb' }, h('button', { class:'btn sm', onclick: function(){
       var n = 0; D.indikator.forEach(function(a, i){ a.ind.forEach(function(q, j){ var k = 'p' + (i + 1) + (j + 1); if (q && !x[k]) { x[k] = 'BSH'; Q.catat(s.id, k, 'BSH'); n++; } }); });
       toast(n ? n + ' indikator yang kosong diisi BSH. Ubah yang perlu.' : 'Semua indikator sudah terisi.'); if (n) gambar();
@@ -4780,12 +4825,13 @@ function pdIsi(box, D, arg, buka){
       }
       ta.addEventListener('input', function(){ var v = ta.value.trim(); catat('narasi' + n, v === PAUD.narasi(a, n, x) ? '' : v); keterangan(); });
       ta.value = x['narasi' + n] || ''; susun();
-      kanan.appendChild(h('label', { class:'f mt' }, h('span', null, 'Narasi di rapor'), ta)); kanan.appendChild(info);
+      kanan.appendChild(h('label', { class:'f mt' }, h('span', null, 'Narasi di rapor'), ta)); kanan.appendChild(awas[n] = h('div', { class:'small rkotak', role:'status' })); kanan.appendChild(info);
       kartu.appendChild(h('div', { class:'pdbaris' }, kiri, kanan)); isi.appendChild(kartu);
     });
     var des = h('textarea', { rows:10, maxlength: D.kokuMaks, disabled: !bisa, 'aria-label':'Deskripsi kokurikuler' }); des.value = x.kokuDeskripsi || '';
-    des.addEventListener('input', function(){ catat('kokuDeskripsi', des.value.trim()); });
-    isi.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Kokurikuler'), h('p', { class:'small muted' }, D.koku.tema ? 'Tema ' + D.koku.tema + ', topik ' + (D.koku.topik || '-') + ', minggu ke ' + (D.koku.minggu || '-') + '. ' : 'Tema dan topik belum diisi. ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); buka({ tab:'koku' }); } }, 'Buka tab Kokurikuler')), h('label', { class:'f' }, h('span', null, 'Deskripsi untuk ' + s.nama), des)));
+    var hitung = h('div', { class:'small muted' }), panjang = function(){ hitung.textContent = des.value.length + ' dari ' + D.kokuMaks + ' huruf. Kotak di rapor memuat kira-kira 3.600 huruf dengan ukuran biasa, atau 2.300 huruf kalau dibagi banyak paragraf dengan baris kosong.'; }; panjang();
+    des.addEventListener('input', function(){ catat('kokuDeskripsi', des.value.trim()); panjang(); });
+    isi.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Kokurikuler'), h('p', { class:'small muted' }, D.koku.tema ? 'Tema ' + D.koku.tema + ', topik ' + (D.koku.topik || '-') + ', minggu ke ' + (D.koku.minggu || '-') + '. ' : 'Tema dan topik belum diisi. ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); buka({ tab:'koku' }); } }, 'Buka tab Kokurikuler')), h('label', { class:'f' }, h('span', null, 'Deskripsi untuk ' + s.nama), des), awas.koku = h('div', { class:'small rkotak', role:'status' }), hitung));
     var abs = h('div', { class:'rform' });
     [['sakit', 'Sakit (hari)'], ['izin', 'Izin (hari)'], ['alpa', 'Tanpa keterangan (hari)']].forEach(function(k){
       var el = h('input', { type:'text', inputmode:'numeric', maxlength:3, disabled: !bisa, value: x[k[0]] || '', oninput: function(){ var v = el.value.trim(); if (v && !/^\d{1,3}$/.test(v)) { toast('Jumlah hari harus angka.', true); return; } catat(k[0], v); } }); abs.appendChild(field(k[1], el));
