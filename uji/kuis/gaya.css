@@ -20,7 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tb{min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--garis);background:var(--kartu);cursor:pointer;font-weight:600;text-decoration:none;color:var(--teks);display:inline-flex;align-items:center;gap:6px}
 .tb:hover{border-color:var(--redup)}.tb.utama{background:var(--merah);border-color:var(--merah);color:#fff}.tb.utama:hover{background:#c0242b}.tb.halus{border-color:transparent;background:none;color:var(--merahteks);padding-inline:8px}
 .tb:disabled{opacity:.5;cursor:default}
-label.f{display:grid;gap:5px;font-weight:600;font-size:14px}label.f>*{font-weight:400;font-size:16px}
+label.f{display:grid;gap:5px;align-content:end;font-weight:600;font-size:14px}label.f>*{font-weight:400;font-size:16px}
 input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--garisisi);border-radius:8px;background:var(--isi)}
 textarea{resize:vertical;line-height:1.5}
 label.c{display:flex;gap:10px;align-items:flex-start;min-height:32px;cursor:pointer}input[type=checkbox],input[type=radio]{width:20px;height:20px;margin:2px 0 0;accent-color:var(--merah);flex:none}
@@ -61,3 +61,4 @@ nav.tab{display:flex;gap:4px;overflow-x:auto;margin-left:auto}nav.tab{max-width:
 @media(prefers-reduced-motion:no-preference){.batang i{transition:width .3s}}
 
 .qr{display:block;width:200px;height:200px;margin:0 auto;background:#fff;padding:8px;border-radius:8px}.kuncihp{font-family:monospace;font-size:1.05rem;word-break:break-word}
+.kepala nav{scrollbar-width:none}.kepala nav::-webkit-scrollbar{display:none}
