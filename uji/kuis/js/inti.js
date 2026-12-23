@@ -17,7 +17,7 @@ async function sandiPin(pin, garam) {
   const k = await ACAK.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits']);
   return hex(await ACAK.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(garam), iterations: 10000 }, k, 256));
 }
-const kunciTujuan = (t) => (t && /^(lit|lat|tes|pts|pas|c[1-4])$/.test(t.kat) && Number.isInteger(t.kol) && t.kol >= 0 && t.kol < 15 ? { kat: t.kat, kol: t.kol } : null);
+const kunciTujuan = (t) => (t && /^(lit|lat|tes|pts|pas|prk|tgs|prs|wrl|buk|c[1-4])$/.test(t.kat) && Number.isInteger(t.kol) && t.kol >= 0 && t.kol < 15 ? { kat: t.kat, kol: t.kol } : null);
 
 // ---------- percobaan ----------
 function buatSusunan(isi) {
@@ -212,7 +212,7 @@ async function kolomNilai(ctx, periode, kelas, mapel) {
   const k = await ctx.db('nilai.kolom', { periode, kelas, mapel });
   if (!k) return { ada: false, kolom: [] };
   const kolom = [];
-  for (const g of k.kategori) for (let i = 0; i < g.kolom; i++) kolom.push({ kat: g.id, kol: i, nama: g.nama + ' ' + (i + 1) + (g.judul?.[i] ? ' (' + g.judul[i] + ')' : ''), rubrik: k.rubrik.some((r) => r.kat === g.id && Number(r.kol) === i) });
+  for (const g of k.kategori) for (let i = 0; i < g.kolom; i++) kolom.push({ kat: g.id, kol: i, nama: g.nama + ' ' + (i + 1) + (g.judul?.[i] ? ' (' + g.judul[i] + ')' : ''), tag: g.tag?.[i] || '', rubrik: k.rubrik.some((r) => r.kat === g.id && Number(r.kol) === i) });
   return { ada: true, kolom };
 }
 const GURU = {

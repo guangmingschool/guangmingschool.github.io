@@ -2,6 +2,8 @@ import { KONFIG } from './konfig.js';
 import { buatSambungan } from './sambungan.js';
 import { pasangGuru } from './guru.js';
 import { e } from './alat.js';
+// Dibuka di dalam website (menu Kuis & Tes): memakai sesi website, tanpa masuk lagi. Hanya berlaku di alamat yang sama.
+const induk = (() => { try { return (window.parent !== window && window.parent.GM_KUIS) || null; } catch (_) { return null; } })();
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG); let h = null;
 async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') await sambung.keluar(); layarMasuk(typeof teks === 'string' ? teks : ''); }
 const dalam = () => { h = pasangGuru(akar, sambung.guru, { awalan: KONFIG.awalan + 'guru_', alamatSiswa: new URL('../', location.href).href.split('#')[0], keluar }); };
@@ -36,5 +38,6 @@ async function layarAktif(kunci) {
   }, (x) => layarMasuk('', x.langkah)); $('#p1').focus();
 }
 const undangan = KONFIG.aktivasi && /^#aktif=([0-9a-f]{64})$/.exec(location.hash);
-if (undangan) layarAktif(undangan[1]); else if (sambung.adaSesi()) dalam(); else layarMasuk('');
+if (induk) pasangGuru(akar, induk.guru, { awalan: KONFIG.awalan + 'guru_', alamatSiswa: new URL('../', location.href).href.split('#')[0] });
+else if (undangan) layarAktif(undangan[1]); else if (sambung.adaSesi()) dalam(); else layarMasuk('');
 if (KONFIG.aktivasi) addEventListener('hashchange', () => { if (/^#aktif=/.test(location.hash)) location.reload(); });

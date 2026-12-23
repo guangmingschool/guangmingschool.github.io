@@ -13,6 +13,9 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   let kabarId; function kabar(t, jenis = 'baik') { const p = $('#kabar'); if (!p) return; p.className = 'pesan ' + jenis; p.textContent = t; p.hidden = false; clearTimeout(kabarId); if (jenis === 'baik') kabarId = setTimeout(() => { p.hidden = true; }, 4000); p.scrollIntoView?.({ block: 'nearest' }); }
   const mapelNama = (id) => D.mapel.find((m) => m.id === id)?.nama || id;
   const pilihan = (d, nilai, kosong) => (kosong !== undefined ? `<option value="">${e(kosong)}</option>` : '') + d.map(([v, t]) => `<option value="${e(v)}" ${String(v) === String(nilai ?? '') ? 'selected' : ''}>${e(t)}</option>`).join('');
+  // Kolom yang judulnya sama dengan nama tes ("Kuis 1", "S2") langsung terpilih; guru tetap bisa menggantinya.
+  const kolomCocok = (judul, kolom) => { const m = /\b(Kuis \d+|S\d+)\b/i.exec(judul || ''), k = m && (kolom || []).find((x) => !x.rubrik && [',', ')'].some((z) => x.nama.toLowerCase().includes('(' + m[1].toLowerCase() + z))); return k ? k.kat + '.' + k.kol : ''; };
+  const namaKolom = (x) => x.nama + ({ PNG: ' · pengetahuan', KTR: ' · keterampilan' }[x.tag] || '');
   const TAB = [['kuis', 'Kuis berjalan'], ['tes', 'Tes dan soal'], ['pin', 'PIN siswa'], ['rekap', 'Rekap nilai']];
   const STATUS = { siap: ['Belum dibuka', 'wrn'], buka: ['Sedang dibuka', 'ok'], tutup: ['Ditutup', ''] };
 
@@ -41,7 +44,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       <div class="baris"><button class="tb utama" data-ya>Buat kode</button><button class="tb" data-batal>Batal</button></div>`), q = (x) => d.querySelector(x);
     const kolom = async () => {
       const t = D.tes.find((x) => x.id === q('#jtes').value), k = q('#jkelas').value; const r = k ? await minta('g.kolom', { mapel: t.mapel_id, kelas: k }) : null; if (!d.open) return;
-      q('#jkolom').innerHTML = pilihan((r?.kolom || []).filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, x.nama]), '', 'Jangan dimasukkan dulu'); q('#jkolom').disabled = !r?.ada;
+      q('#jkolom').innerHTML = pilihan((r?.kolom || []).filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, namaKolom(x)]), kolomCocok(t.judul, r?.kolom), 'Jangan dimasukkan dulu'); q('#jkolom').disabled = !r?.ada;
       const p = q('#infokolom'); p.hidden = !!r?.ada; p.textContent = 'Kolom nilai ' + mapelNama(t.mapel_id) + ' ' + k + ' belum ada di website. Kuis tetap bisa jalan, dan nilainya bisa dimasukkan belakangan.'; atur();
     };
     const atur = () => { q('#wotomatis').hidden = !q('#jkolom').value; };
@@ -117,7 +120,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function tujuan({ sesi: s, siswa }, kol) {
     const ada = kol?.ada, belum = siswa.filter((x) => x.hasil && x.hasil.nilai !== null && !x.kirim?.sama).length, masuk = siswa.filter((x) => x.kirim?.sama).length;
     $('#nilai').innerHTML = `<h2>Data nilai</h2>${s.dinilai ? '' : '<p>Tes ini hanya mengukur kecepatan, jadi tidak ada nilai yang dimasukkan.</p>'}${s.dinilai && !ada ? `<p class="pesan">Kolom nilai ${e(mapelNama(s.mapel_id))} ${e(s.kelas)} belum ada di website. Sementara ini pakai "Salin nilai" lalu tempel ke Rekap Nilai.</p>` : ''}
-      ${s.dinilai && ada ? `<div class="dua"><label class="f" for="kolom">Kolom tujuan<select id="kolom">${pilihan(kol.kolom.filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, x.nama]), s.tujuan ? s.tujuan.kat + '.' + s.tujuan.kol : '', 'Belum dipilih')}</select></label></div>${s.tujuan ? `<label class="c"><input type="checkbox" id="otomatis" ${s.otomatis ? 'checked' : ''}><span>Langsung masukkan nilai begitu siswa mengumpulkan</span></label><p class="kecil redup">${masuk} nilai sudah masuk${belum ? ', ' + belum + ' belum' : ''}.</p>` : ''}` : ''}
+      ${s.dinilai && ada ? `<div class="dua"><label class="f" for="kolom">Kolom tujuan<select id="kolom">${pilihan(kol.kolom.filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, namaKolom(x)]), s.tujuan ? s.tujuan.kat + '.' + s.tujuan.kol : '', 'Belum dipilih')}</select></label></div>${s.tujuan ? `<label class="c"><input type="checkbox" id="otomatis" ${s.otomatis ? 'checked' : ''}><span>Langsung masukkan nilai begitu siswa mengumpulkan</span></label><p class="kecil redup">${masuk} nilai sudah masuk${belum ? ', ' + belum + ' belum' : ''}.</p>` : ''}` : ''}
       <div class="baris">${s.dinilai && ada && s.tujuan ? `<button class="tb ${belum ? 'utama' : ''}" data-kirim>Masukkan nilai sekarang</button>` : ''}<button class="tb" data-salinnilai>Salin nilai</button><label class="c" style="align-items:center"><input type="checkbox" id="pakaipin" ${s.pakai_pin ? 'checked' : ''}><span>Siswa memakai PIN</span></label></div>`;
   }
   function tabel({ sesi: s, siswa }) {
