@@ -1,6 +1,0 @@
-// Soal hitungan sederhana, hanya untuk memeriksa tampilan. Bukan soal kuis sekolah.
-const S = (a, topik) => Array.from({ length: 10 }, (_, i) => ({ id: a + String(i + 1).padStart(3, '0'), tipe: 'pg', teks: `Berapa ${i + 2} + ${i + 3}?`, opsi: [2 * i + 5, 2 * i + 6, 2 * i + 7, 2 * i + 4].map(String), kunci: [0], poin: 1, bahas: `${i + 2} + ${i + 3} = ${2 * i + 5}.`, topik }));
-const kuis = (judul, a) => ({ judul, jenis: 'soal', isi: { petunjuk: 'Contoh.', durasi: 10, acakSoal: true, acakOpsi: true, ambil: 0, tampil: 'bahas', soal: S(a, judul) } });
-const T = 'Ini hanya teks contoh untuk memeriksa tampilan tes mengetik. Isinya bukan bahan ujian sekolah dan boleh diketik oleh siapa saja. Pagi ini udara segar, burung berkicau, dan anak anak berjalan ke sekolah sambil bercerita tentang libur mereka di desa.';
-const ketik = (judul, dinilai) => ({ judul, jenis: 'ketik', isi: { petunjuk: 'Contoh.', tampil: 'nilai', ketik: { teks: T, detik: 120, dinilai, rubrik: { kpm: [15, 12, 9], akurasi: [90, 85, 80], naik: [5, 3, 1] } } } });
-export const TES_AWAL = [kuis('Contoh kuis satu', 'contohsatu'), kuis('Contoh kuis dua', 'contohdua'), ketik('Pre-test contoh', false), ketik('Tes mengetik contoh', true), ketik('Tes mengetik contoh dua', true)];
