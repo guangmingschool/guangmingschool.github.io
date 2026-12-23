@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dds51y2i6vMJJxuGIS1Qlh9KmiQiPl1KUJVkTBAbUwY=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RU9ffbo5mUoCYjAp/uDDf1PwGMmNg61ye694dGgKdOI=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSI UJI · data tiruan · Sistem Informasi Guang Ming</title>
@@ -4996,7 +4996,7 @@ function rTabelWali(kelas, wali, akun){
         ? '⚠ Nama ini dari isian lama. Saat disimpan, dipindah ke akun di menu Pengguna.'
         : '⚠ Nama lengkap + gelar belum diisi di menu Pengguna. Rapor memakai nama akun.'));
     }
-    wsel[k] = sel(users, sel0, gambarNama, { 'aria-label':'Wali kelas ' + rRomawi(k) });
+    wsel[k] = sel(users, sel0, gambarNama, { 'aria-label':'Wali kelas ' + rRomawi(k), style:{ minWidth:'11rem' } });
     gambarNama();
     tw.appendChild(h('tr', null, h('td', null, h('b', null, /^(SD|SMP)/.test(k) ? 'Kelas ' + rRomawi(k).replace(/^Kelas /, '') : k)), h('td', null, wsel[k]), wnama));
   });
