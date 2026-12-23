@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yeOmFx89WnMhyeClN+pmazm1Hl8Pnopf8zi63VEwHt0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec https://script.googleusercontent.com/macros/echo; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-75ozzheLBhy19Iz9acuhuGspPOO6AlwMJs0gCBTkQlM=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -514,7 +514,235 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
    ===================================================================== */
 var APP_VERSION = '1.28.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
-var API_URL = 'https://script.google.com/macros/s/AKfycbyuSZI-1632j9f_S6_fUdRt_GShgAb4nVBp9N2FnWiIzMYUg177p4kWJPKw7-w7E9u_jQ/exec';
+var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
+/* ---------- SUPABASE (versi pindah database) ----------
+   Website memanggil Edge Function `api` di Supabase. Masuk: password (Supabase Auth) lalu Kode HP (TOTP Supabase, aal2).
+   Fungsi server lama (login, loginKode, api, ping) ditiru di sini supaya tampilan lain tidak perlu diubah. */
+var SB_KONFIG = {"url":"https://ustccgzsrscpbrlzfilw.supabase.co","anon":"sb_publishable_OukI_UGadk-TWznyVUE8Zg_jf1z3dnV","awalan":"sb:","label":""};
+/** Penyimpanan per proyek: kunci diberi awalan supaya situs uji/latihan tidak bercampur dengan situs asli di domain yang sama. */
+function buatPenyimpan(asli, awalan){
+  function semua(){ var k = []; try { for (var i = 0; i < asli.length; i++) { var x = asli.key(i); if (x && x.indexOf(awalan) === 0) k.push(x.slice(awalan.length)); } } catch (e) {} return k; }
+  var api = {
+    getItem: function(k){ return asli.getItem(awalan + k); },
+    setItem: function(k, v){ asli.setItem(awalan + k, v); },
+    removeItem: function(k){ asli.removeItem(awalan + k); },
+    key: function(i){ return semua()[i] === undefined ? null : semua()[i]; },
+    clear: function(){ semua().forEach(function(k){ asli.removeItem(awalan + k); }); }
+  };
+  if (!awalan) return asli;
+  return new Proxy(api, {
+    get: function(t, p){ if (p === 'length') return semua().length; return t[p]; },
+    ownKeys: function(){ return semua(); },
+    getOwnPropertyDescriptor: function(t, p){ return semua().indexOf(p) >= 0 ? { enumerable:true, configurable:true, value: asli.getItem(awalan + p) } : undefined; }
+  });
+}
+var LSN = buatPenyimpan(window.localStorage, SB_KONFIG.awalan || '');
+var SSN = buatPenyimpan(window.sessionStorage, SB_KONFIG.awalan || '');
+
+var SB = {
+  sesi: null, janjiSegar: null, faktorBaru: null, gantiKode: false, pwMasuk: '', unameMasuk: '',
+  PESAN_SALAH: 'Username atau password salah.',
+  galatJaringan: function(m){ var e = new Error(m || 'Koneksi gagal. Periksa internet lalu coba lagi.'); e.jaringan = true; return e; },
+  ambil: function(url, opsi){
+    return fetch(url, opsi).catch(function(e){ if (e && e.name === 'AbortError') throw e; throw SB.galatJaringan(); });
+  },
+  auth: async function(path, metode, isi, bearer, sinyal){
+    var r = await SB.ambil(SB_KONFIG.url + '/auth/v1' + path, { method: metode || 'GET', credentials:'omit', signal: sinyal,
+      headers: bearer ? { 'Content-Type':'application/json', apikey: SB_KONFIG.anon, Authorization: 'Bearer ' + bearer } : { 'Content-Type':'application/json', apikey: SB_KONFIG.anon },
+      body: isi === undefined ? undefined : JSON.stringify(isi) });
+    var t = await r.text(), d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = t; }
+    if (r.status >= 500) throw SB.galatJaringan('Server masuk sedang bermasalah (' + r.status + '). Coba lagi.');
+    return { ok: r.ok, status: r.status, data: d };
+  },
+  fungsi: async function(isi, bearer, sinyal){
+    var h0 = { 'Content-Type':'application/json' };
+    if (bearer) h0.Authorization = 'Bearer ' + bearer;
+    var r = await SB.ambil(SB_KONFIG.url + '/functions/v1/api', { method:'POST', credentials:'omit', signal: sinyal, headers: h0, body: JSON.stringify(isi) });
+    if (!r.ok) { var e = new Error('Server error (' + r.status + '). Coba lagi.'); e.jaringan = true; throw e; }
+    return r.json();
+  },
+  /** Logo sekolah untuk halaman login, sebelum masuk. Disimpan di perangkat dengan versi (nama file) supaya tidak diunduh ulang. */
+  logoLogin: function(){
+    var simpan = {}; try { simpan = JSON.parse(LSN.getItem('logoLogin') || '{}') || {}; } catch (e) { simpan = {}; }
+    function pasang(d){
+      if (!d || typeof d !== 'string' || d.indexOf('data:image/') !== 0) return;
+      if (!S.images) S.images = {};
+      if (S.images.logo && S.images.logo !== simpan.d) return;
+      S.images.logo = d;
+      var lama = document.querySelectorAll('.loginhead .loginmono, .loginhead img.logo');
+      for (var i = 0; i < lama.length; i++) {
+        var im = document.createElement('img'); im.className = 'logo'; im.src = d; im.alt = 'Logo Guang Ming School';
+        lama[i].parentNode.replaceChild(im, lama[i]);
+      }
+    }
+    if (simpan.d) pasang(simpan.d);
+    SB.ambil(SB_KONFIG.url + '/functions/v1/logo-login', { method:'POST', credentials:'omit', headers: { 'Content-Type':'application/json' }, body: JSON.stringify({ v: simpan.d ? (simpan.v || '') : '' }) }).then(function(x){ return x.ok ? x.json() : null; }).then(function(r){
+      if (!r || !r.ok || !r.data || r.data.sama) return;
+      if (r.data.logo) { try { LSN.setItem('logoLogin', JSON.stringify({ v: r.data.v, d: r.data.logo })); } catch (e) {} pasang(r.data.logo); simpan = { v: r.data.v, d: r.data.logo }; }
+      else { try { LSN.removeItem('logoLogin'); } catch (e) {} }
+    }).catch(function(){});
+  },
+  // ---- sesi ----
+  simpanSesi: function(d, ingat){
+    var lama = SB.sesi || {};
+    SB.sesi = { access_token: d.access_token, refresh_token: d.refresh_token, expires_at: d.expires_at || (Math.floor(Date.now() / 1000) + (d.expires_in || 3600)),
+      user: d.user || lama.user, ingat: ingat === undefined ? !!lama.ingat : !!ingat, ingatSampai: lama.ingatSampai || 0 };
+    if (SB.sesi.ingat && !SB.sesi.ingatSampai) SB.sesi.ingatSampai = Date.now() + 30 * 86400000;
+    var teks = JSON.stringify(SB.sesi);
+    try { SSN.setItem('sb_sesi', teks); } catch (e) {}
+    try { if (SB.sesi.ingat && SB.aal() === 'aal2') LSN.setItem('sb_sesi', teks); else LSN.removeItem('sb_sesi'); } catch (e) {}
+  },
+  hapusSesi: function(){ SB.sesi = null; SB.faktorBaru = null; SB.gantiKode = false; SB.pwMasuk = ''; try { SSN.removeItem('sb_sesi'); LSN.removeItem('sb_sesi'); } catch (e) {} },
+  klaim: function(){ try { var p = SB.sesi.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; } },
+  aal: function(){ return SB.sesi ? SB.klaim().aal : ''; },
+  /** Sesi tersimpan (tab ini, atau perangkat yang dicentang "ingat 30 hari") yang sudah lolos Kode HP. */
+  pulihkan: function(){
+    var t = null; try { t = SSN.getItem('sb_sesi') || LSN.getItem('sb_sesi'); } catch (e) {}
+    if (!t) return false;
+    try { SB.sesi = JSON.parse(t); } catch (e) { SB.hapusSesi(); return false; }
+    if (SB.sesi.ingat && SB.sesi.ingatSampai && Date.now() > SB.sesi.ingatSampai) { SB.hapusSesi(); return false; }
+    if (SB.aal() !== 'aal2') { SB.hapusSesi(); return false; }
+    return true;
+  },
+  token: async function(){
+    if (!SB.sesi) return '';
+    if (SB.sesi.expires_at * 1000 - Date.now() > 90000) return SB.sesi.access_token;
+    if (!SB.janjiSegar) SB.janjiSegar = (async function(){
+      var r = await SB.auth('/token?grant_type=refresh_token', 'POST', { refresh_token: SB.sesi.refresh_token });
+      if (!r.ok) { SB.hapusSesi(); return ''; }
+      SB.simpanSesi(r.data);
+      return SB.sesi.access_token;
+    })().finally(function(){ SB.janjiSegar = null; });
+    return SB.janjiSegar;
+  },
+  faktor: function(semua){ var f = (SB.sesi && SB.sesi.user && SB.sesi.user.factors) || []; return f.filter(function(x){ return x.factor_type === 'totp' && (semua || x.status === 'verified'); }); },
+  segarkanUser: async function(){ var r = await SB.auth('/user', 'GET', undefined, await SB.token()); if (r.ok && SB.sesi) { SB.sesi.user = r.data; SB.simpanSesi({ access_token: SB.sesi.access_token, refresh_token: SB.sesi.refresh_token, expires_at: SB.sesi.expires_at, user: r.data }); } return r.ok; },
+  verifikasi: async function(fid, kode){
+    kode = String(kode || '').replace(/\s+/g, '');
+    if (!/^\d{6}$/.test(kode)) return { ok:false, error:'Ketik 6 angka dari aplikasi Authenticator.' };
+    var c = await SB.auth('/factors/' + fid + '/challenge', 'POST', {}, SB.sesi.access_token);
+    if (!c.ok) return { ok:false, error: c.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode HP belum bisa diperiksa. Coba lagi.' };
+    var v = await SB.auth('/factors/' + fid + '/verify', 'POST', { challenge_id: c.data.id, code: kode }, SB.sesi.access_token);
+    if (!v.ok) return { ok:false, error: v.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode salah atau sudah terpakai. Masukkan 6 angka terbaru dari aplikasi (pastikan jam HP diatur otomatis).' };
+    return { ok:true, data: v.data };
+  },
+  apiLangsung: async function(aksi, data, sinyal){ return SB.fungsi({ aksi: aksi, data: data || {}, versi: APP_VERSION }, await SB.token(), sinyal); },
+  // ---- tiruan fungsi server lama ----
+  login: async function(username, pw){
+    username = String(username || '').trim().toLowerCase(); pw = String(pw || '');
+    var m = await SB.fungsi({ aksi:'masuk', username: username, password: pw });
+    if (!m.ok) return m;
+    var t = await SB.auth('/token?grant_type=password', 'POST', { email: m.data.email, password: pw });
+    if (!t.ok) {
+      var pesan = t.data && (t.data.error_code || t.data.msg || t.data.message || '') || '';
+      if (/banned/i.test(pesan)) return { ok:false, error:'Akun ini diblokir. Hubungi Admin Website.' };
+      if (t.status === 429) return { ok:false, error:'Terlalu banyak percobaan login. Tunggu beberapa menit lalu coba lagi.', code:'LOCKED' };
+      return { ok:false, error: SB.PESAN_SALAH };
+    }
+    SB.simpanSesi(t.data, false);
+    SB.pwMasuk = pw; SB.unameMasuk = username;
+    if (SB.faktor().length) return { ok:true, data:{ perluKode:true, tantangan:'sb', cadangan:false, nama: username } };
+    // Belum punya Kode HP: pasang dulu (data sekolah baru bisa dibuka setelah Kode HP aktif)
+    return { ok:true, data:{ token:'sb', device:'', awal:null, user:{ id:'', username: username, nama: username, role:'Guru', mustChange:false, kodeHP:false, wajibKodeHP:true } } };
+  },
+  setelahKode: async function(opsi){
+    await SB.apiLangsung('catatMasuk').catch(function(){});
+    var me = await SB.apiLangsung('me');
+    if (!me.ok) return me;
+    var awal = null;
+    if (!me.data.mustChange && opsi !== false) { try { var a = await SB.apiLangsung('mulai', opsi || {}); if (a.ok) awal = a.data; } catch (e) {} }
+    return { ok:true, data:{ token:'sb', user: me.data, device:'', awal: awal } };
+  },
+  loginKode: async function(kode, ingat, opsi){
+    if (!SB.sesi) return { ok:false, error:'Sesi masuk berakhir. Silakan ulangi.', code:'ULANG' };
+    var f = SB.faktor()[0];
+    if (!f) return { ok:false, error:'Kode HP belum terpasang. Silakan masuk ulang.', code:'ULANG' };
+    var v = await SB.verifikasi(f.id, kode);
+    if (!v.ok) return v;
+    SB.simpanSesi(v.data, !!ingat);
+    var hasil = await SB.setelahKode(opsi);
+    if (hasil.ok && hasil.data.user.mustChange) S.oldPw = SB.pwMasuk;
+    SB.pwMasuk = '';
+    return hasil;
+  },
+  siapkanKode: async function(){
+    await SB.segarkanUser();
+    // faktor yang belum selesai dipasang dibuang dulu
+    var sisa = SB.faktor(true).filter(function(x){ return x.status !== 'verified'; });
+    for (var i = 0; i < sisa.length; i++) await SB.auth('/factors/' + sisa[i].id, 'DELETE', undefined, SB.sesi.access_token);
+    var e = await SB.auth('/factors', 'POST', { factor_type:'totp', friendly_name:'HP ' + new Date().toISOString().slice(0, 16), issuer:'Guang Ming' }, SB.sesi.access_token);
+    if (!e.ok) return { ok:false, error:'Kode QR belum bisa dibuat. Coba lagi.' };
+    SB.faktorBaru = e.data.id;
+    var rahasia = e.data.totp.secret, uri = e.data.totp.uri;
+    return { ok:true, data:{ uri: uri, rahasia: rahasia, penerbit: 'Guang Ming' } };
+  },
+  aktifkanKode: async function(kode){
+    if (!SB.faktorBaru) return { ok:false, error:'Kode QR sudah tidak berlaku. Muat ulang halaman lalu pasang lagi.' };
+    var lama = SB.faktor().map(function(x){ return x.id; });
+    var v = await SB.verifikasi(SB.faktorBaru, kode);
+    if (!v.ok) return v;
+    SB.simpanSesi(v.data);
+    if (SB.gantiKode) for (var i = 0; i < lama.length; i++) if (lama[i] !== SB.faktorBaru) await SB.auth('/factors/' + lama[i], 'DELETE', undefined, SB.sesi.access_token);
+    SB.faktorBaru = null; SB.gantiKode = false;
+    await SB.segarkanUser();
+    var hasil = await SB.setelahKode(false);
+    if (!hasil.ok) return hasil;
+    if (hasil.data.user.mustChange && SB.pwMasuk) S.oldPw = SB.pwMasuk;
+    SB.pwMasuk = '';
+    return { ok:true, data:{ user: hasil.data.user, kodeDevice:'', kodeCadangan: [] } };
+  },
+  matikanKode: async function(kode){
+    var f = SB.faktor()[0];
+    if (!f) return { ok:false, error:'Kode HP belum aktif.' };
+    var v = await SB.verifikasi(f.id, kode);
+    if (!v.ok) return v;
+    SB.simpanSesi(v.data);
+    SB.gantiKode = true;   // Kode HP lama baru dihapus setelah Kode HP baru berhasil dipasang
+    var u = {}; for (var k in S.user) u[k] = S.user[k];
+    u.kodeHP = false; u.wajibKodeHP = true;
+    return { ok:true, data:{ user: u } };
+  },
+  logout: async function(){
+    var r = { ok:true, data:true };
+    try { if (SB.sesi) r = await SB.apiLangsung('logout'); } catch (e) {}
+    SB.hapusSesi();
+    return r;
+  },
+  panggil: async function(fn, args, sinyal){
+    if (fn === 'ping') return SB.fungsi({ aksi:'ping' }, null, sinyal);
+    if (fn === 'login') return SB.login(args[0], args[1]);
+    if (fn === 'loginKode') return SB.loginKode(args[1], args[2], args[4]);
+    if (fn !== 'api') throw new Error('Fungsi tidak dikenal: ' + fn);
+    var aksi = args[1], data = args[2] || {};
+    if (aksi === 'siapkanKodeHP') return SB.siapkanKode();
+    if (aksi === 'aktifkanKodeHP') return SB.aktifkanKode(data.kode);
+    if (aksi === 'matikanKodeHP') return SB.matikanKode(data.kode);
+    if (aksi === 'logout') return SB.logout();
+    if (!SB.sesi) return { ok:false, error:'Sesi berakhir. Silakan login kembali.', code:'AUTH' };
+    var tk = await SB.token();
+    if (!tk) return { ok:false, error:'Sesi berakhir. Silakan login kembali.', code:'AUTH' };
+    return SB.fungsi({ aksi: aksi, data: data, versi: args[3] }, tk, sinyal);
+  }
+};
+
+/** Pengganti gsOpsi lama: batas waktu, pembatalan dan indikator jaringan tetap sama. */
+function gsOpsi(fn, args, o){
+  o = o || {};
+  var mulai = Date.now(), batas = o.timeout || 0;
+  function galat(pesan, batal){ var e = new Error(pesan); e.jaringan = true; if (batal) e.batal = true; return e; }
+  NET.mulai();
+  var ctrl = window.AbortController ? new AbortController() : null, habis = false, tm = null;
+  if (ctrl && batas) tm = setTimeout(function(){ habis = true; ctrl.abort(); }, batas);
+  if (ctrl && o.signal) { if (o.signal.aborted) ctrl.abort(); else o.signal.addEventListener('abort', function(){ ctrl.abort(); }); }
+  var p = SB.panggil(fn, args, ctrl ? ctrl.signal : undefined).then(function(v){ clearTimeout(tm); return v; }, function(e){
+    clearTimeout(tm);
+    if (e && e.name === 'AbortError') throw habis ? galat('Server tidak menjawab dalam ' + Math.round(batas / 1000) + ' detik (jaringan lambat atau terputus).') : galat('Pengiriman dibatalkan.', true);
+    throw e;
+  });
+  return p.then(function(v){ NET.selesai(true, Date.now() - mulai); return v; },
+    function(e){ NET.selesai(!(e && e.jaringan), Date.now() - mulai, e); throw e; });
+}
+
 var EXCELJS_URL = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
 var JSZIP_URL = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
 // Sidik jari (SRI) file pustaka: browser menolak menjalankan file bila isinya diubah orang di CDN.
@@ -545,7 +773,7 @@ var S = { token:'', user:null, boot:null, page:'', images:null, oldPw:'' };
 /* TEMA_MULAI */
 /* =====================================================================
    v1.21.0: TAMPILAN Terang / Gelap / Ikuti perangkat.
-   Pilihan disimpan di perangkat ini (localStorage), bukan di akun; bawaan Terang.
+   Pilihan disimpan di perangkat ini (LSN), bukan di akun; bawaan Terang.
    Hanya mengubah layar: cetakan, PDF, rapor dan sertifikat tetap putih (CSS gelap dibatasi @media screen).
    ===================================================================== */
 var TEMA = {
@@ -556,7 +784,7 @@ var TEMA = {
     { id:'otomatis', label:'Perangkat', judul:'Ikuti pengaturan terang/gelap perangkat ini' }
   ],
   tombol: [],
-  pilihan: function(){ try { var v = window.localStorage.getItem(TEMA.KUNCI); return v === 'gelap' || v === 'otomatis' ? v : 'terang'; } catch (e) { return 'terang'; } },
+  pilihan: function(){ try { var v = LSN.getItem(TEMA.KUNCI); return v === 'gelap' || v === 'otomatis' ? v : 'terang'; } catch (e) { return 'terang'; } },
   mq: function(){ try { return window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; } catch (e) { return null; } },
   efektif: function(p){ p = p || TEMA.pilihan(); if (p !== 'otomatis') return p; var m = TEMA.mq(); return m && m.matches ? 'gelap' : 'terang'; },
   terapkan: function(){
@@ -566,7 +794,7 @@ var TEMA = {
     return t;
   },
   pilih: function(p){
-    try { if (p === 'terang') window.localStorage.removeItem(TEMA.KUNCI); else window.localStorage.setItem(TEMA.KUNCI, p); } catch (e) {}
+    try { if (p === 'terang') LSN.removeItem(TEMA.KUNCI); else LSN.setItem(TEMA.KUNCI, p); } catch (e) {}
     TEMA.terapkan();
   },
   pasang: function(){
@@ -702,13 +930,13 @@ function kelasRapor(k){
   var m = String(k).match(/^(SD|SMP|SMA) (\d)$/);
   return m ? m[2] + ' ' + m[1] : k;
 }
-function store(k, v){ try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { return null; } }
+function store(k, v){ try { if (v === undefined) return SSN.getItem(k); if (v === null) SSN.removeItem(k); else SSN.setItem(k, v); } catch (e) { return null; } }
 // Kunci perangkat: tanda bahwa perangkat ini pernah berhasil login (bukan password).
-function devGet(u){ try { return localStorage.getItem('dv_' + u) || ''; } catch (e) { return ''; } }
-function devSet(u, t){ try { if (t) localStorage.setItem('dv_' + u, t); } catch (e) {} }
+function devGet(u){ try { return LSN.getItem('dv_' + u) || ''; } catch (e) { return ''; } }
+function devSet(u, t){ try { if (t) LSN.setItem('dv_' + u, t); } catch (e) {} }
 // Tanda bahwa perangkat ini sudah memasukkan Kode HP (berlaku 30 hari). Bukan kode/rahasia.
-function kdGet(u){ try { return localStorage.getItem('kd_' + u) || ''; } catch (e) { return ''; } }
-function kdSet(u, t){ try { if (t) localStorage.setItem('kd_' + u, t); else localStorage.removeItem('kd_' + u); } catch (e) {} }
+function kdGet(u){ try { return LSN.getItem('kd_' + u) || ''; } catch (e) { return ''; } }
+function kdSet(u, t){ try { if (t) LSN.setItem('kd_' + u, t); else LSN.removeItem('kd_' + u); } catch (e) {} }
 function isAdmin(){ return S.user && S.user.role === 'Admin'; }
 function fmtUjian(p){
   if (!p || !p.ujianMulai) return '';
@@ -733,7 +961,7 @@ function kunciSyairCatatan(per, setelah){
 async function aturKunciSyair(per, isi, setelah){
   var baru = await api('aturKunciSyair', Object.assign({ periodeId: per.id }, isi), { pesan: isi.buka ? 'Membuka kunci…' : 'Mengunci…' });
   S.boot.periode = S.boot.periode.map(function(x){ return x.id === baru.id ? baru : x; });
-  delete PAKET[baru.id]; try { sessionStorage.removeItem('pk:' + baru.id); } catch (e) {}
+  delete PAKET[baru.id]; try { SSN.removeItem('pk:' + baru.id); } catch (e) {}
   toast(isi.buka ? 'Kunci nilai ujian syair dibuka sampai ' + fmtTanggal(baru.kunci && baru.kunci.dibuka ? baru.kunci.dibuka.sampai : isi.sampai) + '.' : 'Nilai ujian syair dikunci lagi.');
   if (setelah) await setelah(baru);
   return baru;
@@ -778,7 +1006,7 @@ function buatPembatal(){
  * o.signal = untuk membatalkan dari aplikasi. Galat jaringan ditandai e.jaringan, pembatalan e.batal.
  * Setiap hasil dicatat ke indikator jaringan (NET).
  */
-function gsOpsi(fn, args, o){
+function gsOpsiLama(fn, args, o){
   o = o || {};
   var mulai = Date.now(), batas = o.timeout || 0, p;
   function galat(pesan, batal){ var e = new Error(pesan); e.jaringan = true; if (batal) e.batal = true; return e; }
@@ -954,7 +1182,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden &
 function lamaDetik(d){ return d < 60 ? d + ' detik' : Math.round(d / 60) + ' menit'; }
 
 /* ---------- ANTREAN SIMPAN NILAI ----------
-   Setiap perubahan nilai dicatat dulu di perangkat (localStorage, per akun), lalu dikirim ke server.
+   Setiap perubahan nilai dicatat dulu di perangkat (LSN, per akun), lalu dikirim ke server.
    Catatan baru dihapus setelah server memastikan tersimpan. Jadi nilai tidak hilang walau internet putus,
    tab tertutup, HP mati, atau sesi berakhir: dikirim otomatis saat akun yang sama login lagi di perangkat ini. */
 var OVERRIDE = {};   // siswaId -> token izin admin (berlaku 15 menit)
@@ -964,8 +1192,8 @@ var ANTRE = {
   user: '', isi: { siswa: {} }, galat: {}, sedang: false, timer: null, jeda: 0, gagalJaringan: '', lembar: null,
   ctrl: null, ulang: false, mulaiKirim: 0, berikut: 0, hasil: null, lapor: false, pantau: null,
   kunci: function(u){ return 'ob_' + (u || this.user); },
-  baca: function(u){ try { var x = JSON.parse(localStorage.getItem(this.kunci(u)) || 'null'); return x && x.siswa && typeof x.siswa === 'object' ? x : { siswa: {} }; } catch (e) { return { siswa: {} }; } },
-  tulis: function(){ if (!this.user) return; try { if (this.jumlah()) localStorage.setItem(this.kunci(), JSON.stringify(this.isi)); else localStorage.removeItem(this.kunci()); } catch (e) {} },
+  baca: function(u){ try { var x = JSON.parse(LSN.getItem(this.kunci(u)) || 'null'); return x && x.siswa && typeof x.siswa === 'object' ? x : { siswa: {} }; } catch (e) { return { siswa: {} }; } },
+  tulis: function(){ if (!this.user) return; try { if (this.jumlah()) LSN.setItem(this.kunci(), JSON.stringify(this.isi)); else LSN.removeItem(this.kunci()); } catch (e) {} },
   mulai: function(u){
     if (this.user === u) { this.render(); if (this.jumlahKirim()) this.kirim(); return; }
     this.berhenti(); this.user = u; this.isi = this.baca(u);
@@ -1153,10 +1381,10 @@ var ANTRE = {
 function antreDiPerangkat(){
   var out = [];
   try {
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
+    for (var i = 0; i < LSN.length; i++) {
+      var k = LSN.key(i);
       if (!k || k.indexOf('ob_') !== 0) continue;
-      var x = JSON.parse(localStorage.getItem(k) || 'null'), n = 0;
+      var x = JSON.parse(LSN.getItem(k) || 'null'), n = 0;
       if (x && x.siswa) Object.keys(x.siswa).forEach(function(s){ n += Object.keys(x.siswa[s].items || {}).length; });
       if (n) out.push({ u: k.slice(3), n: n });
     }
@@ -1258,7 +1486,7 @@ function viewKode(uname, d, pw){
     } },
     h('p', { class:'small' }, 'Halo, ', h('b', null, d.nama), '. Buka aplikasi ', h('b', null, 'Google Authenticator'), ' di HP Anda, lalu ketik 6 angka untuk “Sistem Informasi Guang Ming” (bila dipasang sebelum 13 Des 2026, namanya “Ujian Syair Guang Ming”).'),
     field('Kode HP', k),
-    h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, ingat, 'Ingat perangkat ini 30 hari (jangan dicentang di komputer bersama)'),
+    h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, ingat, 'Ingat perangkat ini 30 hari: tidak perlu password dan Kode HP lagi di perangkat ini (jangan dicentang di komputer bersama)'),
     msg, btn,
     h('p', { class:'small muted mt' }, d.cadangan ? 'HP hilang atau rusak? Ketik salah satu kode cadangan Anda (contoh: abcd-2345) sebagai pengganti 6 angka.' : 'HP hilang atau ganti HP? Minta Admin Website mereset Kode HP Anda.'),
     h('p', { class:'small' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); viewLogin(); } }, '← Kembali')));
@@ -1277,7 +1505,7 @@ function viewPasangKode(){
     h('p', { class:'muted small' }, 'Demi keamanan data nilai dan rapor, semua akun sekarang wajib memakai Kode HP: setelah password, Anda memasukkan 6 angka dari aplikasi Google Authenticator di HP Anda. Cukup pasang sekali (± 2 menit). Di laptop/HP yang sudah pernah memasukkan kode, kode hanya diminta sebulan sekali. Bila HP hilang atau ganti HP, minta Admin Website mereset Kode HP Anda.'),
     isi,
     h('p', { class:'small mt' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); logout(); } }, 'Keluar')))));
-  formPasangKode(isi, function(){ mulai(); });
+  formPasangKode(isi, function(){ if (S.user && S.user.mustChange) viewGantiPassword(true); else mulai(); });
 }
 
 /** Gambar kode QR di kanvas (tanpa layanan luar: kunci rahasia tidak keluar dari browser). */
@@ -1433,7 +1661,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ SB.hapusSesi(); hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* RAPOR_TEMPEL_MULAI — membaca teks yang ditempel dari Excel/Google Sheets (tanpa DOM, diuji di node). */
 var RTEMPEL = (function(){
@@ -2496,13 +2724,13 @@ function kartuSiswaSekolah(B){
  *  Batas disimpan per sesi, jadi tanda New tidak hilang hanya karena Beranda dimuat ulang. */
 function batasBaruKkm(){
   var u = (S.user && S.user.username) || '', kl = 'kkmLihat_' + u, ks = 'kkmBatas_' + u, batas = null;
-  try { batas = sessionStorage.getItem(ks); } catch (e) {}
+  try { batas = SSN.getItem(ks); } catch (e) {}
   if (!batas) {
-    try { batas = localStorage.getItem(kl); } catch (e) {}
+    try { batas = LSN.getItem(kl); } catch (e) {}
     if (!batas) batas = new Date(Date.now() - 3 * 864e5).toISOString();
-    try { sessionStorage.setItem(ks, batas); } catch (e) {}
+    try { SSN.setItem(ks, batas); } catch (e) {}
   }
-  try { localStorage.setItem(kl, new Date().toISOString()); } catch (e) {}
+  try { LSN.setItem(kl, new Date().toISOString()); } catch (e) {}
   return batas;
 }
 function kartuBawahKkm(B){
@@ -2628,11 +2856,11 @@ async function unduhNilaiSaya(otomatis){
   if (!otomatis) toast('File nilai diunduh: ' + nmFile);
   return { file: nmFile, bagian: d.bagian.length };
 }
-/** Backup otomatis nilai di perangkat ini. Pilihan per akun per perangkat (localStorage), tidak dikirim ke server. */
+/** Backup otomatis nilai di perangkat ini. Pilihan per akun per perangkat (LSN), tidak dikirim ke server. */
 var BACKUP_NILAI = {
   kunci: function(){ return 'bn_' + (S.user ? S.user.username : ''); },
-  baca: function(){ try { var x = JSON.parse(localStorage.getItem(this.kunci()) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } },
-  tulis: function(x){ try { if (x && x.mode) localStorage.setItem(this.kunci(), JSON.stringify(x)); else localStorage.removeItem(this.kunci()); } catch (e) {} },
+  baca: function(){ try { var x = JSON.parse(LSN.getItem(this.kunci()) || '{}'); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } },
+  tulis: function(x){ try { if (x && x.mode) LSN.setItem(this.kunci(), JSON.stringify(x)); else LSN.removeItem(this.kunci()); } catch (e) {} },
   bisa: function(){ return !!S.user && peranSaya() === 'Guru' && !!(S.boot && S.boot.rapor); },
   jatuhTempo: function(x){
     if (!x.mode) return false;
@@ -4562,7 +4790,7 @@ async function rKejadianGuru(box, kelas, m){
 async function rBagiRapor(box, kelas){
   var D = await api('raporBagiRapor', { kelas: kelas }, { pesan:'Menyiapkan panel bagi rapor…' });
   var kunciLokal = 'rbSudah_' + RS.boot.periode.id + '_' + kelas, sudah = {};
-  try { sudah = JSON.parse(localStorage.getItem(kunciLokal) || '{}'); } catch (e) {}
+  try { sudah = JSON.parse(LSN.getItem(kunciLokal) || '{}'); } catch (e) {}
   var cari = h('input', { type:'search', placeholder:'Cari nama siswa…' });
   var daftar = h('div');
   box.appendChild(h('p', { class:'small muted mb' }, 'Bantuan saat membagikan rapor ke orang tua: catatan kejadian, nilai di bawah KKM beserta alasannya, remedial, dan kehadiran. Panel ini tidak dicetak. Tanda "sudah bertemu" hanya tersimpan di perangkat ini.'));
@@ -4574,7 +4802,7 @@ async function rBagiRapor(box, kelas){
     var q = cari.value.trim().toLowerCase(), n = 0;
     D.siswa.forEach(function(x, i){
       if (q && x.siswa.nama.toLowerCase().indexOf(q) < 0) return;
-      var hadir = x.hadir, cek = h('input', { type:'checkbox', checked: !!sudah[x.siswa.id], onchange: function(e){ if (e.target.checked) sudah[x.siswa.id] = 1; else delete sudah[x.siswa.id]; try { localStorage.setItem(kunciLokal, JSON.stringify(sudah)); } catch (er) {} hitung(); } });
+      var hadir = x.hadir, cek = h('input', { type:'checkbox', checked: !!sudah[x.siswa.id], onchange: function(e){ if (e.target.checked) sudah[x.siswa.id] = 1; else delete sudah[x.siswa.id]; try { LSN.setItem(kunciLokal, JSON.stringify(sudah)); } catch (er) {} hitung(); } });
       var c = h('div', { class:'card mb' + (sudah[x.siswa.id] ? ' rbsudah' : '') },
         h('div', { class:'row' }, h('b', { class:'grow' }, (i + 1) + '. ' + x.siswa.nama), h('label', { class:'small row', style:{ gap:'4px' } }, cek, 'sudah bertemu')),
         h('div', { class:'small muted' }, 'Sakit ' + (hadir.sakit || 0) + ' · Izin ' + (hadir.izin || 0) + ' · Alpa ' + (hadir.alpa || 0)));
@@ -4718,8 +4946,8 @@ async function mulai(awal){
   setTimeout(function(){ BACKUP_NILAI.cek(); }, 4000);   // v1.20.0: backup otomatis nilai guru (bila dipilih di perangkat ini)
 }
 function opsiMulai(){ var pg = store('page'); return { paket: true, periodeId: store('periode') || '', logoV: logoTersimpan().v || '', logoNanti: true, beranda: !pg || pg === 'beranda' }; }
-function logoTersimpan(){ try { return JSON.parse(localStorage.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
-function logoSimpan(v, d){ try { if (d) localStorage.setItem('logo', JSON.stringify({ v: v, d: d })); else localStorage.removeItem('logo'); } catch (e) {} }
+function logoTersimpan(){ try { return JSON.parse(LSN.getItem('logo') || '{}') || {}; } catch (e) { return {}; } }
+function logoSimpan(v, d){ try { if (d) LSN.setItem('logo', JSON.stringify({ v: v, d: d })); else LSN.removeItem('logo'); } catch (e) {} }
 
 /* ---------- PAKET PENILAIAN: data satu semester disimpan di browser ---------- */
 var PAKET = {};
@@ -4729,13 +4957,13 @@ function simpanPaket(pk){
   PAKET[pk.periode.id] = pk; simpanPaketSesi(pk);
   return pk;
 }
-function simpanPaketSesi(pk){ try { sessionStorage.setItem('pk:' + pk.periode.id, JSON.stringify(pk, function(k, v){ return k === 'siswaById' ? undefined : v; })); } catch (e) {} }
+function simpanPaketSesi(pk){ try { SSN.setItem('pk:' + pk.periode.id, JSON.stringify(pk, function(k, v){ return k === 'siswaById' ? undefined : v; })); } catch (e) {} }
 function paketTersimpan(pid){
   if (PAKET[pid]) return PAKET[pid];
-  try { var t = sessionStorage.getItem('pk:' + pid); if (t) { var pk = JSON.parse(t); pk.diterima = 1; return simpanPaket(pk); } } catch (e) {}
+  try { var t = SSN.getItem('pk:' + pid); if (t) { var pk = JSON.parse(t); pk.diterima = 1; return simpanPaket(pk); } } catch (e) {}
   return null;
 }
-function hapusPaket(){ PAKET = {}; try { Object.keys(sessionStorage).forEach(function(k){ if (k.indexOf('pk:') === 0) sessionStorage.removeItem(k); }); } catch (e) {} }
+function hapusPaket(){ PAKET = {}; try { Object.keys(SSN).forEach(function(k){ if (k.indexOf('pk:') === 0) SSN.removeItem(k); }); } catch (e) {} }
 async function muatPaket(pid, diam){ var pk = await api('paketPenilaian', { periodeId: pid }, { silent: !!diam, pesan:'Memuat data penilaian…' }); pk.diterima = Date.now(); return simpanPaket(pk); }
 function paketSiswa(sid){ for (var k in PAKET) if (PAKET[k].siswaById[sid]) return PAKET[k]; return null; }
 function autoBatasJs(max){ return { mode:'auto', b1: Math.floor(max * 0.75) + 1, b2: Math.floor(max * 0.5) + 1, b3: Math.floor(max * 0.25) + 1, maxTotal: max }; }
@@ -4934,14 +5162,14 @@ function renderShell(){
 }
 
 /** Kelompok menu yang bisa dibuka/tutup; pilihan tutup disimpan di perangkat. */
-function navTutup(){ try { var x = JSON.parse(localStorage.getItem('navTutup') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+function navTutup(){ try { var x = JSON.parse(LSN.getItem('navTutup') || '[]'); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
 function navKelompok(nav, nama, tertutup){
   var isi = h('div', { class:'nisi' });
   var kp = h('div', { class:'ngrp' + (tertutup ? ' tutup' : ''), 'data-grp': nama });
   var tb = h('button', { type:'button', class:'grp', 'aria-expanded': tertutup ? 'false' : 'true', onclick: function(){
       var jadiTutup = !kp.classList.contains('tutup'); kp.classList.toggle('tutup', jadiTutup); tb.setAttribute('aria-expanded', jadiTutup ? 'false' : 'true');
       var t = navTutup().filter(function(x){ return x !== nama; }); if (jadiTutup) t.push(nama);
-      try { localStorage.setItem('navTutup', JSON.stringify(t)); } catch (e) {} } },
+      try { LSN.setItem('navTutup', JSON.stringify(t)); } catch (e) {} } },
     h('span', null, nama), h('span', { class:'panah', 'aria-hidden':'true' }, '▾'));
   kp.appendChild(tb); kp.appendChild(isi); nav.appendChild(kp);
   return isi;
@@ -7153,51 +7381,40 @@ async function pageBackup(main){
     h('h3', null, '⇧ Pulihkan dari file Excel backup'),
     h('p', null, 'Mengembalikan data (tahun ajaran, siswa, detail syair, nilai, predikat, pengaturan rapor, logo & tanda tangan, serta Nilai & Rapor SD) persis seperti saat file backup dibuat. ',
       h('b', null, 'Akun, password, dan Kode HP pengguna tidak ikut diubah.'), ' File backup lama yang belum berisi data Nilai & Rapor SD tetap bisa dipakai: data rapor sekarang dibiarkan.'),
-    h('p', { class:'small muted' }, 'Sebelum memulihkan, data saat ini otomatis disalin dulu ke Google Drive (cadangan "sebelum pulih"), jadi masih bisa dikembalikan bila salah pilih file. Hanya file backup dari versi 1.10 ke atas yang bisa dipulihkan.'),
+    h('p', { class:'small muted' }, 'Sebelum memulihkan, data saat ini otomatis disimpan dulu sebagai cadangan "sebelum pulih" (lihat daftar di bawah), jadi masih bisa dikembalikan bila salah pilih file. Riwayat perubahan nilai tidak ditimpa. Hanya file backup dari versi 1.10 ke atas yang bisa dipulihkan.'),
     h('button', { class:'btn', onclick: sibuk(pulihkanDariExcel, 'Membaca file…') }, '⇧ Pilih File Backup Excel…')));
-  // 3. Google Drive
-  var driveBox = h('div', { class:'card' }, h('h3', null, '☁ Backup otomatis Google Drive'), h('div', { class:'muted small' }, 'Memuat…'));
+  // 3. Cadangan di database & backup otomatis (versi Supabase)
+  var JUDUL_CAD = 'Cadangan & backup otomatis';
+  var driveBox = h('div', { class:'card' }, h('h3', null, JUDUL_CAD), h('div', { class:'muted small' }, 'Memuat…'));
   main.appendChild(driveBox);
   var info = null;
   try { info = await api('infoBackupDrive', {}, { silent:true }); }
-  catch (e) {
-    clear(driveBox).appendChild(h('h3', null, '☁ Backup otomatis Google Drive'));
-    driveBox.appendChild(h('div', { class:'note' }, 'Fitur Google Drive belum bisa dipakai: ' + e.message + ' — pemilik script perlu menjalankan fungsi IZINKAN_BACKUP_DRIVE sekali dari editor Apps Script (lihat Panduan bagian K).'));
-    return;
-  }
+  catch (e) { clear(driveBox).appendChild(h('h3', null, JUDUL_CAD)); driveBox.appendChild(h('div', { class:'note' }, 'Daftar cadangan belum bisa dimuat: ' + e.message)); return; }
   function gambarDrive(){
     clear(driveBox);
-    driveBox.appendChild(h('h3', null, '☁ Backup otomatis Google Drive'));
-    var simpan = sel([{ value:3, label:'3 backup otomatis terakhir (±3 bulan)' }, { value:6, label:'6 backup otomatis terakhir (±6 bulan)' }, { value:12, label:'12 backup otomatis terakhir (±1 tahun)' }], info.simpan,
-      async function(v){ info = await api('aturBackupDrive', { simpan: Number(v) }, { pesan:'Menyimpan…' }); gambarDrive(); toast('Disimpan.'); });
+    driveBox.appendChild(h('h3', null, JUDUL_CAD));
+    var L = info.luar || {}, dr = L.drive, gh = L.github;
+    driveBox.appendChild(h('p', null, 'Backup otomatis berjalan sendiri di luar aplikasi, tanpa perlu diatur di sini: ', h('b', null, 'cermin di Google Drive'), ' setiap malam dan ', h('b', null, 'salinan di GitHub'), ' setiap minggu.'));
     driveBox.appendChild(h('div', { class:'row mb' },
-      info.aktif ? h('span', { class:'badge ok', style:{ fontSize:'14px', padding:'6px 10px' } }, '● Aktif') : h('span', { class:'badge', style:{ fontSize:'14px', padding:'6px 10px' } }, '○ Tidak aktif'),
-      h('span', null, info.aktif ? 'Backup dibuat otomatis setiap tanggal 1, sekitar pukul 01.00 WIB.' : 'Backup bulanan belum diaktifkan.'),
-      h('span', { class:'spacer' }),
-      h('button', { class:'btn ' + (info.aktif ? '' : 'primary'), onclick: sibuk(async function(){
-        info = await api('aturBackupDrive', { aktif: !info.aktif }, { pesan: info.aktif ? 'Mematikan…' : 'Mengaktifkan & membuat backup pertama…' }); gambarDrive();
-        toast(info.aktif ? 'Backup otomatis bulanan aktif.' : 'Backup otomatis dimatikan.'); }, 'Memproses…') }, info.aktif ? 'Matikan' : 'Aktifkan backup bulanan')));
-    driveBox.appendChild(h('div', { class:'row mb' }, field('Simpan di Drive', simpan),
-      h('div', { class:'small muted grow', style:{ minWidth:'220px' } }, 'Backup yang lebih lama otomatis dipindah ke Sampah Drive (terhapus permanen setelah 30 hari). Backup manual disimpan ' + info.simpanLain.manual + ' terakhir, cadangan "sebelum pulih" ' + info.simpanLain['sebelum-pulih'] + ' terakhir.')));
+      h('span', { class:'badge ' + (dr ? 'ok' : 'warn') }, 'Google Drive: ' + (dr ? 'terakhir ' + fmtWaktu(dr.terakhir) : 'belum berjalan')),
+      h('span', { class:'badge ' + (gh ? 'ok' : 'warn') }, 'GitHub: ' + (gh ? 'terakhir ' + fmtWaktu(gh.terakhir) : 'belum berjalan'))));
+    driveBox.appendChild(h('p', { class:'small muted' }, 'Cadangan di bawah ini disimpan di database aplikasi dan bisa dipulihkan langsung dari sini. Cadangan manual disimpan ' + info.simpanLain.manual + ' terakhir, cadangan "sebelum pulih" ' + info.simpanLain['sebelum-pulih'] + ' terakhir.'));
     driveBox.appendChild(h('div', { class:'row mb' },
-      h('button', { class:'btn', onclick: sibuk(async function(){ info = await api('backupDriveSekarang', {}, { pesan:'Menyalin database ke Google Drive…' }); gambarDrive(); toast('Backup tersimpan di Google Drive.'); }, 'Membuat backup…') }, '☁ Backup ke Drive sekarang'),
-      h('a', { href: info.folderUrl, target:'_blank', rel:'noopener noreferrer', class:'btn' }, '📁 Buka folder di Google Drive'),
-      info.terakhir ? h('span', { class:'small muted' }, 'Backup otomatis terakhir: ' + fmtWaktu(info.terakhir)) : null));
-    if (!info.daftar.length) { driveBox.appendChild(h('div', { class:'empty' }, 'Belum ada backup di Google Drive.')); return; }
-    var jenisLbl = { otomatis:'Otomatis', manual:'Manual', 'sebelum-pulih':'Sebelum pulih' };
+      h('button', { class:'btn', onclick: sibuk(async function(){ info = await api('backupDriveSekarang', {}, { pesan:'Membuat cadangan…', timeout: 300000 }); gambarDrive(); toast('Cadangan tersimpan.'); }, 'Membuat cadangan…') }, 'Buat cadangan sekarang')));
+    if (!info.daftar.length) { driveBox.appendChild(h('div', { class:'empty' }, 'Belum ada cadangan di database.')); return; }
+    var jenisLbl = { manual:'Manual', 'sebelum-pulih':'Sebelum pulih' };
     var tbody = h('tbody');
     info.daftar.forEach(function(b){
-      tbody.appendChild(h('tr', null, h('td', null, fmtWaktu(b.dibuat)), h('td', null, h('span', { class:'badge ' + (b.jenis === 'otomatis' ? 'blue' : b.jenis === 'manual' ? 'ok' : 'warn') }, jenisLbl[b.jenis] || b.jenis)),
-        h('td', { class:'small muted' }, b.nama),
-        h('td', { class:'act' }, h('a', { href: b.url, target:'_blank', rel:'noopener noreferrer', class:'btn sm' }, 'Buka'), ' ',
-          h('button', { class:'btn sm danger', onclick: sibuk(async function(){
-            var r = await konfirmasiPulih('backup Google Drive tanggal ' + fmtWaktu(b.dibuat) + ' (' + (jenisLbl[b.jenis] || b.jenis) + ')', null);
+      tbody.appendChild(h('tr', null, h('td', null, fmtWaktu(b.dibuat)), h('td', null, h('span', { class:'badge ' + (b.jenis === 'manual' ? 'ok' : 'warn') }, jenisLbl[b.jenis] || b.jenis)),
+        h('td', { class:'small muted' }, b.oleh || ''),
+        h('td', { class:'act' }, h('button', { class:'btn sm danger', onclick: sibuk(async function(){
+            var r = await konfirmasiPulih('cadangan tanggal ' + fmtWaktu(b.dibuat) + ' (' + (jenisLbl[b.jenis] || b.jenis) + ')', null);
             if (!r) return;
-            var x = await api('pulihkanDrive', { id: b.id, password: r }, { pesan:'Memulihkan data… jangan tutup halaman' });
+            var x = await api('pulihkanDrive', { id: b.id, password: r }, { pesan:'Memulihkan data… jangan tutup halaman', timeout: 300000 });
             await setelahPulih(x);
           }, 'Memulihkan…') }, 'Pulihkan'))));
     });
-    driveBox.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tanggal'), h('th', null, 'Jenis'), h('th', null, 'Nama file'), h('th', null, ''))), tbody)));
+    driveBox.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tanggal'), h('th', null, 'Jenis'), h('th', null, 'Dibuat oleh'), h('th', null, ''))), tbody)));
   }
   gambarDrive();
 }
@@ -7207,7 +7424,7 @@ async function konfirmasiPulih(sumber, ringkas){
   var pw = h('input', { type:'password', autocomplete:'current-password' });
   var setuju = h('input', { type:'checkbox' });
   var res = await modal('Pulihkan data', h('div', null,
-    h('div', { class:'note mb' }, h('b', null, '⚠ Data sekarang akan DIGANTI'), ' dengan isi ' + sumber + '. Nilai yang diinput setelah backup itu dibuat akan hilang dari aplikasi (tetapi tersimpan di cadangan "sebelum pulih" di Google Drive).'),
+    h('div', { class:'note mb' }, h('b', null, '⚠ Data sekarang akan DIGANTI'), ' dengan isi ' + sumber + '. Nilai yang diinput setelah backup itu dibuat akan hilang dari aplikasi (tetapi tersimpan di cadangan "sebelum pulih").'),
     ringkas ? h('div', { class:'row mb' }, ringkas.map(function(x){ return h('span', { class:'badge blue' }, x); })) : null,
     h('p', { class:'small muted' }, 'Akun & password pengguna tidak berubah. Sebaiknya lakukan di luar jam ujian.'),
     field('Password Anda (Admin)', pwKotak(pw)),
@@ -7225,7 +7442,7 @@ async function setelahPulih(x){
     x.jumlah.raporTabel ? h('p', null, 'Nilai & Rapor SD: ', h('b', null, x.jumlah.raporTabel + ' tabel' + (x.jumlah.raporNilai !== null ? ', ' + x.jumlah.raporNilai + ' baris nilai akhir' : '')), ' dipulihkan.' +
       (x.jumlah.raporTidakAda && x.jumlah.raporTidakAda.length ? ' Tidak ada di backup (dibiarkan seperti sekarang): ' + x.jumlah.raporTidakAda.join(', ') + '.' : ''))
       : h('p', { class:'small' }, 'Backup ini tidak berisi data Nilai & Rapor SD, jadi data rapor sekarang dibiarkan.'),
-    h('p', { class:'small muted' }, 'Data sebelum dipulihkan tersimpan di Google Drive sebagai "' + x.cadangan.nama + '". Pengguna lain sebaiknya memuat ulang halaman (F5).')));
+    h('p', { class:'small muted' }, 'Data sebelum dipulihkan tersimpan sebagai cadangan "' + x.cadangan.nama + '" di daftar Cadangan.' + (x.jumlah.riwayatTetap ? ' Riwayat perubahan nilai tidak ditimpa.' : '') + ' Pengguna lain sebaiknya memuat ulang halaman (F5).')));
   await mulai();
 }
 async function pulihkanDariExcel(){
@@ -7322,9 +7539,10 @@ async function gambarKartuKode(kartu){
     if (st.sisaCadangan !== null) kartu.appendChild(h('p', { class:'small', style:{ color: st.sisaCadangan <= 2 ? '#9b1c1c' : '' } },
       'Kode cadangan tersisa: ' + st.sisaCadangan + ' dari 8.' + (st.sisaCadangan <= 2 ? ' Pilih "Pasang ulang" untuk mendapat kode cadangan baru.' : '')));
     kartu.appendChild(h('p', { class:'small muted' }, isAdmin()
-      ? 'Ganti HP, atau kode cadangan hampir habis? Pilih Pasang ulang: masukkan kode dari HP lama (atau satu kode cadangan), lalu pindai kode QR baru dengan HP baru.'
+      ? 'Ganti HP? Pilih Pasang ulang: masukkan kode dari HP lama, lalu pindai kode QR baru dengan HP baru. Supaya tetap bisa masuk bila HP hilang, pasang juga Kode HP di HP kedua lewat Tambah HP cadangan.'
       : 'Login dari perangkat baru meminta 6 angka dari aplikasi. Bila HP hilang, minta Admin Website mereset Kode HP Anda.'));
     kartu.appendChild(h('button', { class:'btn', onclick: matikan }, isAdmin() || st.wajib ? 'Pasang ulang (ganti HP)' : 'Matikan Kode HP'));
+    if (isAdmin()) { var isiCad = h('div'); kartu.appendChild(h('button', { class:'btn', style:{ marginLeft:'8px' }, onclick: function(ev){ ev.currentTarget.remove(); kartu.appendChild(isiCad); SB.gantiKode = false; formPasangKode(isiCad, function(){ toast('Kode HP di HP cadangan sudah aktif.'); gambarKartuKode(kartu); }); } }, 'Tambah HP cadangan')); }
   } else {
     kartu.appendChild(h('p', { class:'small' }, 'Setelah Kode HP dipasang, login dari perangkat baru meminta 6 angka dari aplikasi Google Authenticator di HP Anda.'));
     var isi = h('div');
@@ -7340,9 +7558,9 @@ async function gambarKartuKode(kartu){
       h('p', { class:'small' }, ulang && !isAdmin()
         ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru. Bila HP lama hilang, minta Admin Website mereset Kode HP Anda.'
         : isAdmin()
-        ? 'Masukkan 6 angka dari aplikasi di HP lama, atau satu kode cadangan. Setelah itu Anda langsung diminta memindai kode QR baru (kode cadangan lama tidak berlaku lagi).'
+        ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru.'
         : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka && !st.akses.dikecualikan ? ' Karena login sedang ditutup Admin Website, Anda akan langsung keluar.' : '')),
-      field(isAdmin() ? 'Kode HP / kode cadangan' : 'Kode HP', k)),
+      field('Kode HP', k)),
       [{ label:'Batal', value:null }, { label: ulang ? 'Lanjut' : 'Matikan', cls:'primary', action: async function(){ return await api('matikanKodeHP', { kode: k.value }); } }]);
     if (!r) return;
     S.user = r.user; kdSet(S.user.username, '');
@@ -7769,6 +7987,8 @@ async function buatBackupExcel(d){
    ===================================================================== */
 (async function init(){
   S.images = { logo: logoTersimpan().d || '' };
+  if (SB.pulihkan()) store('tk', 'sb'); else store('tk', null);
+  if (!S.images.logo) SB.logoLogin();
   var tk = store('tk');
   if (tk) {
     S.token = tk;
