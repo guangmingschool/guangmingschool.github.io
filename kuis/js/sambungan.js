@@ -2,10 +2,10 @@
 export function buatSambungan(K) {
   const KS = 'kuis_sesi_guru'; let sesi = null, segar = null; try { sesi = JSON.parse(sessionStorage.getItem(KS)); } catch (_) { /* kosong */ }
   const catat = (s) => { sesi = s; try { if (s) sessionStorage.setItem(KS, JSON.stringify(s)); else sessionStorage.removeItem(KS); } catch (_) { /* tab ini saja */ } };
-  async function kirim(url, isi, bearer) {
+  async function kirim(url, isi, bearer, x) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
     try {
-      const r = await fetch(K.url + url, { method: 'POST', credentials: 'omit', signal: ctl.signal, body: JSON.stringify(isi), headers: { 'Content-Type': 'application/json', apikey: K.anon, ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) } });
+      const r = await fetch(K.url + url, { method: 'POST', credentials: 'omit', keepalive: !!x?.bertahan, signal: ctl.signal, body: JSON.stringify(isi), headers: { 'Content-Type': 'application/json', apikey: K.anon, ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) } });
       const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (_) { /* bukan JSON */ } if (r.status >= 500 || (r.ok && !d)) throw new Error('server'); return { ok: r.ok, data: d };
     } finally { clearTimeout(tm); }
   }
@@ -23,7 +23,7 @@ export function buatSambungan(K) {
   }
   return {
     adaSesi: () => !!sesi,
-    siswa: async (aksi, data) => (await kirim('/functions/v1/kuis', { aksi, data })).data,
+    siswa: async (aksi, data, x) => (await kirim('/functions/v1/kuis', { aksi, data }, null, x)).data,
     guru: async (aksi, data) => { const t = await token(); if (!t) return { ok: false, code: 'AUTH', error: 'Sesi berakhir. Silakan masuk kembali.' }; return (await kirim('/functions/v1/kuis', { aksi, data }, t)).data; },
     async password(username, password) {
       const m = await kirim('/functions/v1/api', { aksi: 'masuk', username, password }); if (!m.data?.ok) return { ok: false, error: m.data?.error || SALAH };

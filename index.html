@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T2ibLvVWhaWx+g7V52a6SxnRq/lMyoJdGfcIL73Mrl4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/Hs55FWvoPZm1kfNUp2t/AMgM9+bF+6X31KN+grm7tQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -399,7 +399,6 @@ select.rsiswa{width:auto;min-width:14em;max-width:100%}
 .rkejlap{border-left:4px solid #d97706}
 .rkejlap.selesai{border-left-color:#16a34a}
 input.rn.beda{border-color:#d97706;background:var(--d-kuning2,#fffbeb)}
-.kuisbingkai{display:block;width:100%;height:calc(100vh - 210px);min-height:560px;border:1px solid var(--garis);border-radius:12px;background:#fff}
 .rrkartu .rrind{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--d-garis2,#f0eeea)}
 .rrkartu .rrind:first-of-type{border-top:0}
 .rrskor{display:inline-flex;gap:6px}
@@ -543,7 +542,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.39.0';
+var APP_VERSION = '1.40.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -5860,15 +5859,20 @@ async function pageRubrik(main, arg){
   var box = h('div'); main.appendChild(box);
   await rRubrikDaftar(box, cur.kelas, m, arg.rubrik);
 }
-/* ---------- v1.37.0: KUIS & TES ---------- */
-/** Halaman guru aplikasi kuis, dibuka di dalam website dengan sesi yang sama (tanpa login lagi). */
-async function pageKuis(main){
-  window.GM_KUIS = { guru: function(aksi, data){ return SB.kuis(aksi, data); } };
-  var kuki = h('iframe', { src:'kuis/guru/', title:'Kuis & Tes', class:'kuisbingkai' });
-  main.appendChild(h('div', { class:'row mb' }, h('h2', { class:'grow' }, 'Kuis & Tes'), h('a', { class:'btn', href:'kuis/', target:'_blank', rel:'noopener' }, 'Halaman siswa')));
-  main.appendChild(h('p', { class:'small muted mb' }, 'Buat tes, jalankan di kelas, dan nilainya masuk ke kolom Nilai harian yang kamu pilih. Siswa membuka halaman siswa atau memindai kode QR.'));
-  main.appendChild(kuki);
+/* ---------- v1.37.0, v1.40.0: KUIS & TES ---------- */
+var KUIS_HAL = { mulai:'kuis', buat:'kuisBuat', hasil:'kuisHasil' };
+function kuisMuat(alamat){ return import(alamat); }
+/** Halaman guru kuis ditaruh langsung di halaman ini (kuis/js/tanam.js), memakai sesi website. Tanpa jendela di dalam halaman. */
+async function kuisTanam(main, halaman, arg){
+  var ini = S.nav, m;
+  try { m = await kuisMuat('./kuis/js/tanam.js?v=' + APP_VERSION); }
+  catch (e) { if (S.nav === ini) main.appendChild(h('div', { class:'card' }, h('p', null, 'Halaman kuis belum bisa dimuat. Periksa internet lalu coba lagi.'), h('button', { class:'btn', onclick: function(){ go(KUIS_HAL[halaman], arg); } }, 'Coba lagi'))); return; }
+  if (S.nav !== ini) return;
+  S.kuis = m.tanam(main, function(aksi, data){ return SB.kuis(aksi, data); }, { awalan: 'kuis_guru_' + S.user.id + '_', halaman: halaman, arg: arg || {}, pindah: function(ke, a){ go(KUIS_HAL[ke], a || {}); } });
 }
+function pageKuisMulai(main, arg){ return kuisTanam(main, 'mulai', arg); }
+function pageKuisBuat(main, arg){ return kuisTanam(main, 'buat', arg); }
+function pageKuisHasil(main, arg){ return kuisTanam(main, 'hasil', arg); }
 var UMUM_KELAS = {};   // kelas → label (VII, TK A, …); juga untuk guru yang tidak punya tugas rapor
 function rLabelKelas(k){ return UMUM_KELAS[k] || rRomawi(k); }
 function rUmumIkut(D){ (D.kelas || []).forEach(function(k){ UMUM_KELAS[k.id] = k.label; }); return D; }
@@ -6391,7 +6395,8 @@ var IKON = {
   mataTutup: [['path', { d:'M10.6 5.1A10.6 10.6 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.9 3.9' }], ['path', { d:'M6.6 6.6C3.7 8.5 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6' }], ['path', { d:'M9.9 9.9a3 3 0 0 0 4.2 4.2' }], ['path', { d:'m2 2 20 20' }]],
   cetakSd: [['path', { d:'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z' }], ['path', { d:'M14 3v6h6' }], ['path', { d:'M12 18v-6' }], ['path', { d:'m9 15 3 3 3-3' }]],
   kesehatan: [['path', { d:'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z' }], ['path', { d:'M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27' }]],
-  kuis: [['circle', { cx:12, cy:12, r:10 }], ['path', { d:'M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4' }], ['path', { d:'M12 17h.01' }]],
+  kuisMulai: [['circle', { cx:12, cy:12, r:10 }], ['polygon', { points:'10 8 16 12 10 16 10 8' }]],
+  kuisBuat: [['path', { d:'M12 20h9' }], ['path', { d:'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' }]],
   rubrik: [['rect', { x:3, y:3, width:18, height:18, rx:2 }], ['path', { d:'M3 9h18' }], ['path', { d:'M9 21V9' }], ['path', { d:'m13 15 2 2 3-4' }]],
   kejadian: [['path', { d:'M9 2h6v4H9z' }], ['path', { d:'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2' }], ['path', { d:'M12 10v4' }], ['path', { d:'M12 17h.01' }]],
   bintang: [['polygon', { points:'12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]]
@@ -6410,7 +6415,10 @@ var PAGES = [
   { id:'kejadian', label:'Catatan Kejadian', ico:'kejadian', grp:'', rapor:true, jenjang:'SEMUA', render: pageKejadian },
   { id:'kesehatan', label:'Kesehatan Siswa', ico:'kesehatan', grp:'', kesehatan:true, render: pageKesehatan },   // v1.32.0: semua jenjang
   { id:'rubrik', label:'Rubrik', ico:'rubrik', grp:'', jenjang:'SEMUA', rubrik:true, render: pageRubrik },   // v1.36.0: rubrik pelajaran & kegiatan sekolah
-  { id:'kuis', label:'Kuis & Tes', ico:'kuis', grp:'', kuis:true, render: pageKuis },   // v1.37.0
+  // v1.40.0: Kuis & Tes jadi kelompok menu sendiri
+  { id:'kuis', label:'Mulai Kuis', ico:'kuisMulai', grp:'Kuis & Tes', kuis:true, render: pageKuisMulai },
+  { id:'kuisBuat', label:'Buat Soal', ico:'kuisBuat', grp:'Kuis & Tes', kuis:true, render: pageKuisBuat },
+  { id:'kuisHasil', label:'Hasil Kuis', ico:'rekap', grp:'Kuis & Tes', kuis:true, render: pageKuisHasil },
   // v1.39.0: urutan jenjang di menu PAUD, SD, SMP
   { id:'paud', label:'Rapor PAUD', ico:'cetakSd', grp:'Rapor PAUD', paud:true, render: pageRaporPaud },   // v1.35.0
   { id:'paudAtur', label:'Pengaturan Rapor PAUD', ico:'pengaturan', grp:'Rapor PAUD', admin:true, render: pagePaudAtur },
@@ -6716,7 +6724,7 @@ function bolehHalaman(p){
   if (p.semua || (p.staf && punyaPeran('AdminSekolah'))) return true;
   if (p.paud) return !!(S.boot && S.boot.kelasPaud && S.boot.kelasPaud.length);   // v1.35.0: wali kelas PG/TK, Kepala Sekolah PAUD, Admin
   if (p.kesehatan) return !!(S.boot && S.boot.kelasKesehatan && S.boot.kelasKesehatan.length);   // v1.32.0: wali kelas semua jenjang, kepala sekolah, Admin
-  if (p.kuis) return isAdmin() && typeof SB !== 'undefined' && !!SB.kuis;   // v1.37.0: sementara Admin saja, sama dengan aturan server kuis
+  if (p.kuis) return (isAdmin() || punyaPeran('Guru')) && typeof SB !== 'undefined' && !!SB.kuis;   // v1.40.0: semua guru; mapel dan kelasnya dibatasi server sesuai tugas
   if (p.rubrik) return isAdmin() || isKepsek() || punyaPeran('Guru');   // v1.36.0
   if (isAdminSekolah()) return false;   // v1.20.0: Admin Sekolah hanya Beranda, Data Siswa, Akun Saya
   var rt = S.boot && S.boot.raporTugas;   // v1.20.7: guru mapel tidak melihat menu wali/cetak, wali tidak melihat input nilai (server lama: tetap tampil)
@@ -6733,7 +6741,7 @@ async function go(id, arg){
   if (/^(rapor|smp)Nilai$/.test(id) && arg && arg.tab === 'rubrik') { id = 'rubrik'; arg = Object.assign({}, arg, { tab:'pelajaran' }); }   // v1.36.0: tautan lama ke tab Rubrik
   var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'beranda'; })[0];
   hadirStop(p.id !== 'penilaian'); rJenjang(p.jenjang);
-  ANTRE.lembar = null;
+  ANTRE.lembar = null; if (S.kuis) { S.kuis.hentikan(); S.kuis = null; }
   S.page = p.id; store('page', p.id); S.nav = (S.nav || 0) + 1;
   document.querySelectorAll('nav.side a').forEach(function(a){ a.classList.remove('on'); });
   var af = $('navf-' + p.id); if (af) af.classList.add('on');
