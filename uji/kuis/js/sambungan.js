@@ -15,6 +15,12 @@ export function buatSambungan(K) {
     segar ||= kirim('/auth/v1/token?grant_type=refresh_token', { refresh_token: sesi.r }).then((r) => { catat(r.ok ? dariToken(r.data) : null); return sesi?.a || null; }).finally(() => { segar = null; }); return segar;
   }
   const SALAH = 'Username atau password salah.';
+  /** Hanya situs uji: memasang Kode HP pertama kali di halaman ini. */
+  async function pasangKode(a) {
+    const r = await kirim('/auth/v1/factors', { factor_type: 'totp', friendly_name: 'HP ' + new Date().toISOString().slice(0, 19), issuer: 'Kuis Guang Ming (uji)' }, a), t = r.data?.totp;
+    if (!r.ok || !t) return { ok: false, error: 'Kode HP belum bisa dipasang. Coba sekali lagi.' };
+    return { ok: true, langkah: { a, f: r.data.id, pasang: { qr: /^data:/.test(t.qr_code) ? t.qr_code : 'data:image/svg+xml;utf-8,' + encodeURIComponent(t.qr_code), rahasia: t.secret, uri: t.uri } } };
+  }
   return {
     adaSesi: () => !!sesi,
     siswa: async (aksi, data) => (await kirim('/functions/v1/kuis', { aksi, data })).data,
@@ -23,9 +29,11 @@ export function buatSambungan(K) {
       const m = await kirim('/functions/v1/api', { aksi: 'masuk', username, password }); if (!m.data?.ok) return { ok: false, error: m.data?.error || SALAH };
       const r = await kirim('/auth/v1/token?grant_type=password', { email: m.data.data.email, password }); if (!r.ok) return { ok: false, error: SALAH };
       const f = (r.data.user?.factors || []).find((x) => x.factor_type === 'totp' && x.status === 'verified');
+      if (!f && K.aktivasi) return pasangKode(r.data.access_token);
       if (!f) return { ok: false, error: 'Akun ini belum memasang Kode HP. Masuk dulu di website utama untuk memasangnya.' };
       return { ok: true, langkah: { a: r.data.access_token, f: f.id } };
     },
+    aktif: async (kunci, password) => (await kirim('/functions/v1/kuis-aktif', { kunci, password })).data,
     async kode(langkah, kode) {
       const c = await kirim(`/auth/v1/factors/${langkah.f}/challenge`, {}, langkah.a); if (!c.ok) return { ok: false, error: 'Belum berhasil. Ulangi dari password.' };
       const v = await kirim(`/auth/v1/factors/${langkah.f}/verify`, { challenge_id: c.data.id, code: kode }, langkah.a); if (!v.ok) return { ok: false, error: 'Kode HP salah atau sudah berganti. Coba kode yang baru.' };

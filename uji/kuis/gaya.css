@@ -59,3 +59,5 @@ nav.tab{display:flex;gap:4px;overflow-x:auto;margin-left:auto}nav.tab{max-width:
 @media(max-width:640px){.tumpuk thead{display:none}.tumpuk tr{display:grid;padding:10px 0;border-bottom:1px solid var(--garis)}.tumpuk tr:last-child{border:0}.tumpuk td{border:0;padding:4px 12px;display:grid;grid-template-columns:116px minmax(0,1fr);gap:8px;text-align:left}.tumpuk td::before{content:attr(data-l);color:var(--redup);font-size:14px}.tumpuk td:empty{display:none}}
 @media print{.kepala,.bawah,.tb,.pesan,nav{display:none!important}body{background:#fff;color:#000}.gulir,.kartu{border:0}}
 @media(prefers-reduced-motion:no-preference){.batang i{transition:width .3s}}
+
+.qr{display:block;width:200px;height:200px;margin:0 auto;background:#fff;padding:8px;border-radius:8px}.kuncihp{font-family:monospace;font-size:1.05rem;word-break:break-word}
