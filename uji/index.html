@@ -3,10 +3,10 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h+HNtusvjyC9WGO+RgvUOA5hN6di7b669RPo9l++fnA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dDrQy83dsSwdBw3iKBcwD0GeonqgPcL1qC07b9xk5qc=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VERSI UJI · data tiruan · Sistem Informasi Guang Ming</title>
+<title>LATIHAN · Sistem Informasi Guang Ming</title>
 <link rel="icon" type="image/png" sizes="32x32" href="https://guangmingschool.github.io/aset/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="https://guangmingschool.github.io/aset/favicon-192.png">
 <link rel="apple-touch-icon" href="https://guangmingschool.github.io/aset/apple-touch-icon.png">
@@ -617,9 +617,10 @@ nav.side .tema button:hover{background:var(--d-hover,#faf5ef)}
 nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,var(--merah));font-weight:600}
 
 </style>
+<style>#pitaLatihan{background:repeating-linear-gradient(135deg,#9a3412 0 18px,#7c2d12 18px 36px);color:#fff;text-align:center;font:600 14px/1.5 system-ui,sans-serif;padding:5px 8px}#pitaLatihan b{letter-spacing:.06em}.topbar{background:repeating-linear-gradient(135deg,#9a3412 0 18px,#7c2d12 18px 36px)!important}.topbar .judulbaris::before{content:"LATIHAN";background:#fff;color:#9a3412;font-weight:800;font-size:12px;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-right:8px;align-self:center}@media (max-width:860px){body:has(.topbar) #pitaLatihan,.topbar .ver{display:none}}</style>
 </head>
 <body>
-<div style="position:sticky;top:0;z-index:9999;background:#b45309;color:#fff;text-align:center;font:600 14px/1.6 system-ui,sans-serif;padding:4px 8px">VERSI UJI · data tiruan — bukan website asli; data di sini tidak dipakai untuk rapor</div>
+<div id="pitaLatihan" role="note"><b>WEBSITE LATIHAN</b> · semua siswa, guru, dan nilai di sini karangan, jadi bebas dicoba</div>
 <div id="app"></div>
 <div id="printArea"></div>
 <div id="toast"></div>
@@ -628,13 +629,13 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.51.0';
+var APP_VERSION = '1.52.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
    Website memanggil Edge Function `api` di Supabase. Masuk: password (Supabase Auth) lalu Kode HP (TOTP Supabase, aal2).
    Fungsi server lama (login, loginKode, api, ping) ditiru di sini supaya tampilan lain tidak perlu diubah. */
-var SB_KONFIG = {"url":"https://edhxyftbqhvzgxuxsfqz.supabase.co","anon":"sb_publishable_4cEcljVOQ_VnPfQoJKV95A__UwXyjmA","awalan":"uji:","label":"VERSI UJI · data tiruan"};
+var SB_KONFIG = {"url":"https://edhxyftbqhvzgxuxsfqz.supabase.co","anon":"sb_publishable_4cEcljVOQ_VnPfQoJKV95A__UwXyjmA","awalan":"uji:","label":"WEBSITE LATIHAN"};
 /** Penyimpanan per proyek: kunci diberi awalan supaya situs uji/latihan tidak bercampur dengan situs asli di domain yang sama. */
 function buatPenyimpan(asli, awalan){
   function semua(){ var k = []; try { for (var i = 0; i < asli.length; i++) { var x = asli.key(i); if (x && x.indexOf(awalan) === 0) k.push(x.slice(awalan.length)); } } catch (e) {} return k; }
@@ -2271,6 +2272,101 @@ var RPDF = (function(){
   function semesterTeks(s){ return /^(1|ganjil)$/i.test(String(s || '').trim()) ? '1 (Ganjil)' : '2 (Genap)'; }
   function teks(v){ return v === undefined || v === null ? '' : String(v); }
 
+  /* v1.52.0 — huruf yang tidak ada di Helvetica/Times bawaan PDF (Mandarin, pinyin seperti ā dan ǐ) dulu tercetak jadi huruf acak.
+     Sekarang huruf itu saja yang digambar oleh browser lalu ditempel (cara yang sama dengan lembar soal kuis), jadi tidak ada
+     berkas huruf besar yang harus diunduh. Teks tanpa huruf itu lewat jalan lama, hasilnya sama persis. */
+  // pelukis diisi di luar modul ini: { ukur(huruf, keluarga, gaya) → lebar, lukis(teks, keluarga, gaya, warna) → { url, w, atas, tinggi, tepi } }, satuan em; null bila perangkat tidak bisa.
+  // gagal = teks yang hurufnya terpaksa diganti tanda tanya (untuk diberitahukan ke pengguna)
+  var HURUF = { pelukis: null, gagal: [] };
+  var ASLI = '\\u0000-\\u007e\\u00a0-\\u00ff\\u0152\\u0153\\u0160\\u0161\\u0178\\u017d\\u017e\\u0192\\u02c6\\u02dc\\u2013\\u2014\\u2018-\\u201a\\u201c-\\u201e\\u2020-\\u2022\\u2026\\u2030\\u2039\\u203a\\u20ac\\u2122';
+  var RE_ASING = new RegExp('[^' + ASLI + ']'), RE_POTONG = new RegExp('[' + ASLI + ']+|[^' + ASLI + ']+', 'g'), RE_CJK = /[\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]|[\ud840-\ud87f][\udc00-\udfff]/;
+  var LEBAR_KHUSUS = '\u00ec\u00ed\u00ee\u00ef\u00cc\u00cd\u00ce\u00cf\u2018\u2019\u201c\u201d\u201a\u201e\u2013\u2014\u2026\u2022\u00b7\u00b0\u00ab\u00bb\u2039\u203a\u00d7\u00bd\u00bc\u00be\u0153\u0152\u00e6\u00c6\u00f8\u00d8\u00df\u00d0\u00f0\u00fe\u00de\u00a7\u00a9\u00ae\u2122\u20ac\u00a3\u00a5\u00bf\u00a1\u2020\u2021', LEBAR = {   // lebar resmi huruf 32 sampai 126, lalu LEBAR_KHUSUS, dalam perseribu ukuran huruf
+    'helvetica': '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584 278 278 278 278 278 278 278 278 222 222 333 333 222 333 556 1000 1000 350 333 400 556 556 333 333 584 834 834 834 944 1000 889 1000 611 778 611 722 556 556 667 556 737 737 1000 556 556 556 611 333 556 556',
+    'helvetica-bold': '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584 278 278 278 278 278 278 278 278 278 278 500 500 278 500 556 1000 1000 350 333 400 556 556 333 333 584 834 834 834 944 1000 889 1000 611 778 611 722 611 611 667 556 737 737 1000 556 556 556 611 333 556 556',
+    'times': '250 333 408 500 500 833 778 180 333 333 500 564 250 333 250 278 500 500 500 500 500 500 500 500 500 500 278 278 564 564 564 444 921 722 667 667 722 611 556 722 722 333 389 722 611 889 722 722 556 722 667 556 611 722 722 944 722 722 611 333 278 333 469 500 333 444 500 444 500 444 333 500 500 278 278 500 278 778 500 500 500 500 333 389 278 500 500 722 500 500 444 480 200 480 541 278 278 278 278 333 333 333 333 333 333 444 444 333 444 500 1000 1000 350 333 400 500 500 333 333 564 750 750 750 722 889 667 889 500 722 500 722 500 500 556 500 760 760 980 500 500 500 444 333 500 500',
+    'times-bold': '250 333 555 500 500 1000 833 278 333 333 500 570 250 333 250 278 500 500 500 500 500 500 500 500 500 500 333 333 570 570 570 500 930 722 667 722 722 667 611 778 778 389 500 778 667 944 722 778 611 778 722 556 667 722 722 1000 722 722 667 333 278 333 581 500 333 500 556 444 556 444 333 500 556 278 333 556 278 833 556 500 556 556 444 389 333 556 500 722 500 500 444 394 220 394 520 278 278 278 278 389 389 389 389 333 333 500 500 333 500 500 1000 1000 350 333 400 500 500 333 333 570 750 750 750 722 1000 722 1000 500 778 556 722 500 556 611 500 747 747 1000 500 500 500 500 333 500 500',
+    'times-italic': '250 333 420 500 500 833 778 214 333 333 500 675 250 333 250 278 500 500 500 500 500 500 500 500 500 500 333 333 675 675 675 500 920 611 611 667 722 611 611 722 722 333 444 667 556 833 667 722 611 722 611 500 556 722 611 833 611 556 556 389 278 389 422 500 333 500 500 444 500 444 278 500 500 278 278 444 278 722 500 500 500 500 389 389 278 500 444 667 444 444 389 400 275 400 541 278 278 278 278 333 333 333 333 333 333 556 556 333 556 500 889 889 350 250 400 500 500 333 333 675 750 750 750 667 944 667 889 500 722 500 722 500 500 611 500 760 760 980 500 500 500 500 389 500 500'
+  };
+  Object.keys(LEBAR).forEach(function(k){ LEBAR[k] = LEBAR[k].split(' ').map(Number); });
+  /** Daftar huruf yang utuh: pasangan sandi, huruf dengan tanda di atasnya, dan emoji gabungan tidak dibelah. */
+  function pisahHuruf(t){ return t.match(/(?:[\ud800-\udbff][\udc00-\udfff]|[\s\S])(?:[\u0300-\u036f\ufe0f\u20e3]|\ud83c[\udffb-\udfff]|\u200d(?:[\ud800-\udbff][\udc00-\udfff]|[\s\S]))*/g) || []; }
+  /** Menyambung baris yang sudah dipenggal: tulisan Mandarin tidak memakai spasi. */
+  function satukan(baris){ return baris.reduce(function(a, b){ return a + (a && !(RE_CJK.test(a.slice(-1)) && RE_CJK.test(b.slice(0, 1))) ? ' ' : '') + b; }, ''); }
+  function pasangHuruf(doc){
+    if (doc.__huruf) return doc;
+    doc.__huruf = true;
+    var tulis0 = doc.text, lebar0 = doc.getTextWidth, pecah0 = doc.splitTextToSize, ingat = {}, ukuran = {}, nomor = 0;
+    function asing(t){ return typeof t === 'string' && RE_ASING.test(t); }
+    function rapi(t){ return t.normalize ? t.normalize('NFC') : t; }
+    function gambar(t){
+      var F = doc.getFont(), warna = doc.getTextColor ? doc.getTextColor() : '#000000', k = [F.fontName, F.fontStyle, warna, t].join('|');
+      if (!(k in ingat)) { var g = HURUF.pelukis && HURUF.pelukis.lukis(t, F.fontName, F.fontStyle, warna); if (g) g.nama = 'huruf' + (++nomor); ingat[k] = g || null; }
+      return ingat[k];
+    }
+    /** Lebar huruf yang harus digambar, tanpa menggambarnya; null bila perangkat tidak bisa. */
+    function lebarGambar(t){
+      var F = doc.getFont(), n = 0;
+      pisahHuruf(t).forEach(function(c){
+        var k = F.fontName + '|' + F.fontStyle + '|' + c; if (!(k in ukuran)) ukuran[k] = HURUF.pelukis ? HURUF.pelukis.ukur(c, F.fontName, F.fontStyle) : null;
+        n = n === null || ukuran[k] === null ? null : n + ukuran[k];
+      });
+      return n;
+    }
+    /** Tidak bisa digambar: huruf berpangkat tanda jadi huruf dasarnya, sisanya tanda tanya. */
+    function dasar(t){ return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(new RegExp('[\\ud800-\\udbff][\\udc00-\\udfff]|[^' + ASLI + ']', 'g'), '?'); }
+    /** Lebar yang benar-benar tergambar, untuk meletakkan huruf sesudahnya. getTextWidth tidak dipakai: ia merapatkan pasangan huruf
+        seperti "Te" (PDF-nya tidak) dan membulatkan lebar huruf, jadi huruf berikutnya menempel. */
+    function maju(t){
+      var F = doc.getFont(), kel = F.fontName === 'times' ? 'times' : 'helvetica', g = String(F.fontStyle), L = LEBAR[kel + (/bold/.test(g) ? '-bold' : /italic/.test(g) && kel === 'times' ? '-italic' : '')], u = doc.getFontSize();
+      return Array.from(t).reduce(function(n, c){
+        var x = LEBAR_KHUSUS.indexOf(c), k = c === '\u00a0' ? 32 : x >= 0 ? 0 : c.normalize('NFD').charCodeAt(0);
+        return n + (x >= 0 ? L[95 + x] * u / 1000 : k >= 32 && k < 127 ? L[k - 32] * u / 1000 : lebar0.call(doc, c));
+      }, 0);
+    }
+    function lebar(t){
+      return (rapi(t).match(RE_POTONG) || []).reduce(function(n, p){
+        if (!asing(p)) return n + maju(p);
+        var w = lebarGambar(p); return n + (w === null ? maju(dasar(p)) : w * doc.getFontSize());
+      }, 0);
+    }
+    doc.getTextWidth = function(t){ return asing(t) ? lebar(t) : lebar0.apply(doc, arguments); };
+    doc.text = function(t, x, y){
+      if (!asing(t)) return tulis0.apply(doc, arguments);
+      (rapi(t).match(RE_POTONG) || []).forEach(function(p){
+        var g = asing(p) ? gambar(p) : null, u = doc.getFontSize();
+        if (g) { doc.addImage(g.url, 'PNG', x - g.tepi * u, y - g.atas * u, (g.w + 2 * g.tepi) * u, g.tinggi * u, g.nama, 'FAST'); x += g.w * u; }
+        else { var b = asing(p) ? dasar(p) : p; if (b !== p && HURUF.gagal.indexOf(t) < 0) HURUF.gagal.push(t); tulis0.call(doc, b, x, y); x += maju(b); }
+      });
+      return doc;
+    };
+    /** Tulisan Mandarin tidak memakai spasi, jadi boleh dipotong di antara dua huruf; tanda bacanya tidak boleh di awal baris. */
+    doc.splitTextToSize = function(t, maks){
+      if (!asing(t)) return pecah0.apply(doc, arguments);
+      var out = [], kini = '', n = 0, keping = [];
+      rapi(t).split(/( +)/).forEach(function(kata){
+        if (!RE_CJK.test(kata)) { if (kata) keping.push(kata); return; }
+        var k = '';
+        pisahHuruf(kata).forEach(function(c){
+          if (k && (RE_CJK.test(c) || RE_CJK.test(k)) && !/[\u3001\u3002\uff01\uff09\uff0c\uff1a\uff1b\uff1f\u300b\u300d\u201d\u2019.,;:!?)]/.test(c)) { keping.push(k); k = ''; }
+          k += c;
+        });
+        if (k) keping.push(k);
+      });
+      function tutup(){ if (kini.trim()) out.push(kini.replace(/ +$/, '')); kini = ''; n = 0; }
+      keping.forEach(function(k){
+        var spasi = /^ +$/.test(k), w = lebar1(k);
+        if (spasi || n + w <= maks) { if (!spasi || kini) { kini += k; n += w; } return; }   // spasi di ujung baris tidak dihitung
+        tutup();
+        if (w <= maks) { kini = k; n = w; return; }
+        pisahHuruf(k).forEach(function(c){ var wc = lebar1(c); if (kini && n + wc > maks) tutup(); kini += c; n += wc; });   // satu kata lebih lebar daripada kotaknya
+      });
+      tutup();
+      return out;
+    };
+    function lebar1(t){ return asing(t) ? lebar(t) : maju(t); }
+    return doc;
+  }
+
   /** Kanvas lembar: px → pt dengan skala s dan titik asal (ox, oy). */
   function Kanvas(doc, s, ox, oy){
     var K = { doc: doc, s: s, ox: ox, oy: oy };
@@ -2342,7 +2438,7 @@ var RPDF = (function(){
     }
     var n = Math.max(1, Math.floor((ruang + 1e-6) / lh)), sisa = b.slice(0, n), akhir = sisa[n - 1] || '';
     K.huruf(uk);
-    while (akhir && K.doc.getTextWidth(akhir + '...') / K.s > lebarPx) akhir = akhir.slice(0, -1).replace(/\s+$/, '');
+    while (akhir && K.doc.getTextWidth(akhir + '...') / K.s > lebarPx) akhir = pisahHuruf(akhir).slice(0, -1).join('').replace(/\s+$/, '');
     sisa[n - 1] = akhir + '...';
     return { baris: sisa, uk: uk, lh: lh, kecil: uk < uk0, potong: true, persen: Math.round(uk / uk0 * 100) };
   }
@@ -2379,6 +2475,7 @@ var RPDF = (function(){
     function rapi(t){ return teks(t).replace(/[\u2018\u2019]/g, "'").replace(/[^\u0020-\u007e\u00a0-\u00ff]/g, function(c){ return { '\u0141':'L', '\u0142':'l', '\u0110':'D', '\u0111':'d' }[c] || c.normalize('NFD').replace(/[^\u0020-\u007e]/g, ''); }).replace(/\s+/g, ' ').trim(); }   // huruf di luar ini tidak ada di huruf PDF
     var k = rapi(nama).split(' ').filter(function(w){ return /[0-9A-Za-z\u00c0-\u00ff]/.test(w); }), m = String(kelas || '').match(/^(SD|SMP) (\d)$/), ta = teks(periode && periode.tahunAjaran).trim(), sm = teks(periode && periode.semester).trim();
     var n = k.slice(0, 1).concat(k.slice(1).map(function(w){ var h1 = w.replace(/^[^0-9A-Za-z\u00c0-\u00ff]+/, '').charAt(0); return h1 ? h1.toUpperCase() + '.' : ''; }).filter(Boolean)).join(' ');
+    if (!n) n = (teks(nama).match(/[\u3400-\u9fff\uf900-\ufaff]+/g) || []).join(' ');   // v1.52.0: nama yang seluruhnya huruf Mandarin
     return [n, m ? ANGKA_ROMAWI[m[1]][m[2] - 1] || kelas : rapi(kelas), rapi(nis) ? 'NIS ' + rapi(nis) : '', ta ? ta + (sm ? ' Smt ' + (/^(1|ganjil)$/i.test(sm) ? '1' : '2') : '') : ''].filter(Boolean).join(' | ');
   }
   function tulisPenanda(doc){
@@ -2867,7 +2964,7 @@ var RPDF = (function(){
     var tinggi = brs.map(function(r){ return Math.max(27, r.b.length * 13.4 + 3); }), tot = tinggi.reduce(function(a, b){ return a + b; }, 0), rs = tot > 520 ? 520 / tot : 1;
     brs.forEach(function(r, i){
       var hh = tinggi[i] * rs; K.sel(r.no + '.', 61, yk, yk + hh, 11, 13, false, 'center'); K.sel(K.pecah(r.nama, 108, 11), 91.2, yk, yk + hh, 11, 14, false, 'left'); K.sel(r.v, 240.4, yk, yk + hh, 11, 13, false, 'center');
-      K.muat(r.b.join(' '), 270.6, yk, yk + hh, 304, 11.5, 13.4, 'left', 'Keterangan ' + r.nama); K.kotak(XK, yk, yk + hh); yk += hh;
+      K.muat(satukan(r.b), 270.6, yk, yk + hh, 304, 11.5, 13.4, 'left', 'Keterangan ' + r.nama); K.kotak(XK, yk, yk + hh); yk += hh;
     });
     yk += 32; ttdBaris(K, 124, yk, 'Mengetahui,', 11); ttdBaris(K, 485, yk, kotaTgl(d, d.jadwal.tanggalRapor), 11); yk += 14.5; ttdBaris(K, 124, yk, 'Orang Tua,', 11); ttdBaris(K, 485, yk, 'Wali Kelas', 11);
     yk = Math.min(yk + 92, 815); ttdBaris(K, 124, yk, '( ___________________ )', 11); ttdBaris(K, 485, yk, d.namaWali, 11);
@@ -2969,7 +3066,7 @@ var RPDF = (function(){
   /** v1.44.0: apakah narasi dan deskripsi muat dengan huruf biasa. Memakai ukuran yang sama dengan paud(), jadi selalu cocok dengan cetakan.
       narasi = 7 teks. Hasil: { narasi: [per halaman], koku }, masing-masing { persen, potong, lebih (kira-kira huruf yang perlu dikurangi), aspek, terpanjang }. */
   function ukurPaud(jsPDF, narasi, koku){
-    if (!ukurDoc) ukurDoc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait' });
+    if (!ukurDoc) ukurDoc = pasangHuruf(new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait' }));
     var K = kanvasSmp(ukurDoc, { nama: '' }, 'helvetica');
     /** Huruf paling sedikit yang perlu dibuang dari akhir teks supaya muat; 0 = memendekkan teks ini saja tidak cukup. */
     function lebih(t, muat){ if (!muat('')) return 0; var a = 0, b = t.length; while (b - a > 1) { var c = (a + b) >> 1; if (muat(t.slice(0, c))) a = c; else b = c; } return t.length - a; }
@@ -3020,7 +3117,7 @@ var RPDF = (function(){
   /** Buat satu PDF berisi rapor untuk daftar siswa (satu siswa = satu berkas, atau satu kelas). */
   function buat(jsPDF, jenis, d, daftarSiswa, logo){
     var J = JENIS[jenis]; if (!J) throw new Error('Jenis rapor tidak dikenal.');
-    var doc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait', compress: true });
+    var doc = pasangHuruf(new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait', compress: true }));
     doc.setProperties({ title: J.label + ' ' + d.romawi, creator: 'Sistem Informasi Guang Ming' });
     daftarSiswa.forEach(function(s, i){
       doc.__penanda = PENANDA.tampil((d.jadwal || {}).penanda) ? { teks: teksPenanda(s.nama, d.romawi || d.kelas, s.nis, d.periode), y: /^smp/.test(jenis) ? PENANDA.ySmp : PENANDA.y } : null;
@@ -3041,7 +3138,7 @@ var RPDF = (function(){
   function ukurDeskripsi(jsPDF, teksDesk, jenis, panggilan){
     teksDesk = teks(teksDesk).trim();
     if (!teksDesk) return { persen: 100, potong: false, nama: '' };
-    if (!ukurDoc) ukurDoc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait' });
+    if (!ukurDoc) ukurDoc = pasangHuruf(new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait' }));
     var K = Kanvas(ukurDoc, AK.s, AK.ox, AK.oy), lebar = DESK_KOTAK[jenis] || DESK_KOTAK.PNG, buruk = null;
     var nama = (panggilan && panggilan.length ? panggilan : ['']).filter(function(x, i, a){ return a.indexOf(x) === i; });
     nama.forEach(function(n){
@@ -3050,9 +3147,37 @@ var RPDF = (function(){
     });
     return buruk;
   }
-  return { buat: buat, penanda: PENANDA, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
+  return { buat: buat, huruf: HURUF, penanda: PENANDA, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
 })();
 /* RAPOR_PDF_SELESAI */
+/** v1.52.0: menggambar huruf yang tidak dimiliki PDF (Mandarin, pinyin) dengan huruf yang ada di perangkat. */
+RPDF.huruf.pelukis = (function(){
+  var P = 100, TEPI = 10, ATAS = 1.08, x0 = null, bisa = {};
+  function gaya(kel, g){ return (/italic/.test(g) ? 'italic ' : '') + (/bold/.test(g) ? 'bold ' : '') + P + 'px ' + (kel === 'times' ? '"Times New Roman", Times, SimSun, "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif' : 'Arial, Helvetica, "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", sans-serif'); }
+  function gambar(t, f, warna, w){
+    var c = document.createElement('canvas'); c.width = Math.ceil(w) + 2 * TEPI; c.height = Math.ceil(P * 1.45);
+    var x = c.getContext('2d'); x.font = f; x.fillStyle = warna || '#000'; x.textBaseline = 'alphabetic'; x.fillText(t, TEPI, P * ATAS);
+    var url = c.toDataURL('image/png'); if (!/^data:image\/png;base64,.{40}/.test(url)) throw new Error('kanvas kosong');
+    return { url: url, w: w / P, atas: ATAS, tinggi: c.height / P, tepi: TEPI / P, lebar: c.width / P };
+  }
+  /** Kanvas diblokir, atau perangkat tidak punya huruf Mandarin (dua huruf berbeda tergambar sebagai kotak yang sama): dianggap tidak bisa. */
+  function sanggup(t){
+    var j = /[\u2e80-\u9fff\uf900-\ufaff]/.test(t) ? 'mandarin' : 'lain';
+    if (!(j in bisa)) {
+      try { var f = gaya('helvetica', ''); x0 = x0 || document.createElement('canvas').getContext('2d'); bisa[j] = !!x0 && gambar(j === 'lain' ? '\u01ce' : '\u6797', f, '#000', P).url !== gambar(j === 'lain' ? '\u012b' : '\u660e', f, '#000', P).url; }
+      catch (e) { bisa[j] = false; }
+    }
+    return bisa[j];
+  }
+  function ukur(t, kel, g){ if (!sanggup(t)) return null; x0.font = gaya(kel, g); return x0.measureText(t).width / P; }
+  return { ukur: ukur, lukis: function(t, kel, g, warna){ var w = ukur(t, kel, g); if (w === null) return null; try { return gambar(t, gaya(kel, g), warna, w * P); } catch (e) { return null; } } };
+})();
+/** Diberitahukan sesudah PDF dibuat bila ada huruf yang terpaksa diganti tanda tanya. */
+function hurufGagal(){
+  var g = RPDF.huruf.gagal.splice(0);
+  if (g.length) modal('Ada huruf yang tidak tercetak', h('div', null, h('p', null, TEKS_HURUF_GAGAL), h('ul', { class:'small' }, g.slice(0, 20).map(function(t){ return h('li', null, t); }))));
+}
+var TEKS_HURUF_GAGAL = 'Perangkat ini tidak bisa mencetak huruf Mandarin atau emoji, jadi di kertas diganti tanda tanya. Coba cetak dari laptop atau HP lain dengan Chrome terbaru.';
 
 /* PRATINJAU_MULAI — v1.39.0: hasil cetak dilihat dulu di layar.
    Rapor digambar oleh mesin PDF yang sama (RPDF, tidak diubah); perintah gambarnya dicatat lalu ditampilkan sebagai SVG,
@@ -3102,6 +3227,7 @@ var PRATINJAU = (function(){
   function buat(jenis, d, siswa, logo, pilihHal){
     var doc = RPDF.buat(perekam(window.jspdf.jsPDF), jenis, d, [siswa], logo), rusak = [];
     doc.__hal.forEach(function(h1){ h1.forEach(function(x){ if (x.rusak) rusak.push(x.t); }); });
+    rusak = rusak.concat(RPDF.huruf.gagal.splice(0));   // hanya bila perangkat tidak bisa menggambar hurufnya
     var list = doc.__hal.map(function(x, i){ return { x: x, no: i + 1 }; });
     if (pilihHal) list = list.filter(function(p){ return pilihHal.indexOf(p.no) >= 0 || pilihHal.indexOf(p.no - 1 - doc.__hal.length) >= 0; });   // -1 = halaman terakhir
     return { hal: list.map(function(p){ return halaman(p.x, RPDF.JENIS[jenis].label + ' halaman ' + p.no); }), jumlah: doc.__hal.length, laporan: RPDF.laporan(doc), rusak: rusak };
@@ -3141,7 +3267,7 @@ function pvKertas(){
 }
 function pvCatatan(r, tambahan){
   var c = h('div'); (tambahan || []).forEach(function(t){ if (t) c.appendChild(h('div', { class:'note small mb' }, t)); });
-  if (r.rusak.length) c.appendChild(h('div', { class:'note small mb' }, 'Teks merah di pratinjau memuat huruf yang tidak bisa dicetak di PDF (misalnya huruf Mandarin atau emoji): ' + r.rusak.slice(0, 3).join('; ') + '. Ganti dulu supaya tidak rusak di kertas.'));
+  if (r.rusak.length) c.appendChild(h('div', { class:'note small mb' }, TEKS_HURUF_GAGAL + ' Tulisannya: ' + r.rusak.slice(0, 3).join('; ') + '.'));
   if (r.laporan.length) c.appendChild(rDaftarPanjang(r.laporan));
   return c;
 }
@@ -4206,6 +4332,25 @@ async function kartuBackupGuru(){
 }
 
 /* ---------- BERANDA RAPOR ---------- */
+/** Tabel semua kelas di Beranda Rapor SD/SMP: Admin dan (hanya melihat) kepala sekolah. */
+function rRingkasanKelas(baris, bawah){
+  var body = h('tbody');
+  baris.forEach(function(p){
+    var k = p.kelas, masalah = [];
+    if (!p.wali) masalah.push(h('span', { class:'badge red' }, 'belum ada wali'));
+    if (p.tanpaGuru.length) masalah.push(h('span', { class:'badge warn', title: p.tanpaGuru.join(', ') }, p.tanpaGuru.length + ' mapel tanpa guru'));
+    if (p.tanpaAlasan) masalah.push(h('span', { class:'badge red' }, p.tanpaAlasan + ' nilai < KKM tanpa alasan'));
+    body.appendChild(h('tr', null,
+      h('td', null, h('b', null, rRomawi(k))), h('td', null, p.wali || '-'),
+      h('td', null, p.siswa ? h('div', null, p.terisi + ' / ' + p.siswa, h('div', { class:'bar' }, h('i', { style:{ width: Math.round(p.terisi / p.siswa * 100) + '%' } }))) : '-'),
+      h('td', null, masalah.length ? masalah : h('span', { class:'badge ok' }, 'aman')),
+      h('td', null, p.terkunci ? h('span', { class:'badge blue' }, 'terkunci') : h('span', { class:'badge' }, 'terbuka')),
+      h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ go('raporWali', { kelas:k }); } }, 'Rekap'), ' ',
+        h('button', { class:'btn sm', onclick: function(){ go('raporCetak', { kelas:k }); } }, 'Cetak'))));
+  });
+  return h('div', { class:'card' }, h('h3', { class:'mb' }, 'Ringkasan semua kelas'), h('div', { class:'tblwrap' },
+    h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Wali kelas'), h('th', null, 'Nilai terisi'), h('th', null, 'Perlu perhatian'), h('th', null, 'Status'), h('th'))), body)), bawah || null);
+}
 async function pageRaporBeranda(main, arg){
   await raporBoot(!RS.boot && !RS.janji);
   var nav = S.nav, gen = SEGAR.gen, lama = RS.boot;
@@ -4221,7 +4366,7 @@ async function pageRaporBeranda(main, arg){
   var B = RS.boot;
   if (isAdmin()) {
     var perKelas = {};
-    B.kelas.forEach(function(k){ perKelas[k] = { wali: '', mapel: [], tanpaGuru: [] }; });
+    B.kelas.forEach(function(k){ perKelas[k] = { kelas: k, wali: '', tanpaGuru: [], terisi: 0, siswa: 0, tanpaAlasan: 0, terkunci: !!B.kunci[k] }; });
     B.semuaTugas.forEach(function(t){
       if (t.peran === 'wali' && perKelas[t.kelas]) perKelas[t.kelas].wali = rNamaCetak(t.userId, t.namaCetak).nama;
     });
@@ -4231,31 +4376,15 @@ async function pageRaporBeranda(main, arg){
         var ada = B.semuaTugas.some(function(t){ return t.peran === 'mapel' && t.kelas === k && t.mapelId === m.id; });
         if (!ada) perKelas[k].tanpaGuru.push(m.nama);
         var pr = B.progres[k + '|' + m.id];
-        if (pr) perKelas[k].mapel.push({ m: m, pr: pr });
+        if (pr) { perKelas[k].terisi += pr.terisi; perKelas[k].siswa += pr.siswa; perKelas[k].tanpaAlasan += pr.tanpaAlasan; }
       });
     });
-    var tb = h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Kelas'), h('th', null, 'Wali kelas'), h('th', null, 'Nilai terisi'), h('th', null, 'Perlu perhatian'), h('th', null, 'Status'), h('th'))));
-    var body = h('tbody');
-    B.kelas.forEach(function(k){
-      var p = perKelas[k], isi = 0, total = 0, tanpa = 0;
-      p.mapel.forEach(function(x){ isi += x.pr.terisi; total += x.pr.siswa; tanpa += x.pr.tanpaAlasan; });
-      var masalah = [];
-      if (!p.wali) masalah.push(h('span', { class:'badge red' }, 'belum ada wali'));
-      if (p.tanpaGuru.length) masalah.push(h('span', { class:'badge warn', title: p.tanpaGuru.join(', ') }, p.tanpaGuru.length + ' mapel tanpa guru'));
-      if (tanpa) masalah.push(h('span', { class:'badge red' }, tanpa + ' nilai < KKM tanpa alasan'));
-      body.appendChild(h('tr', null,
-        h('td', null, h('b', null, rRomawi(k))), h('td', null, p.wali || '-'),
-        h('td', null, total ? h('div', null, isi + ' / ' + total, h('div', { class:'bar' }, h('i', { style:{ width: Math.round(isi / total * 100) + '%' } }))) : '-'),
-        h('td', null, masalah.length ? masalah : h('span', { class:'badge ok' }, 'aman')),
-        h('td', null, B.kunci[k] ? h('span', { class:'badge blue' }, 'terkunci') : h('span', { class:'badge' }, 'terbuka')),
-        h('td', { class:'act' }, h('button', { class:'btn sm', onclick: function(){ go('raporWali', { kelas:k }); } }, 'Rekap'), ' ',
-          h('button', { class:'btn sm', onclick: function(){ go('raporCetak', { kelas:k }); } }, 'Cetak'))));
-    });
-    tb.appendChild(body);
-    main.appendChild(h('div', { class:'card' }, h('h3', { class:'mb' }, 'Ringkasan semua kelas'), h('div', { class:'tblwrap' }, tb),
+    main.appendChild(rRingkasanKelas(B.kelas.map(function(k){ return perKelas[k]; }),
       h('div', { class:'row mt' }, h('button', { class:'btn primary', onclick: function(){ go('raporAtur', {}); } }, 'Pengaturan Rapor ' + RS.jenjang))));
     return;
   }
+  if (B.ringkasan && B.ringkasan.length) main.appendChild(rRingkasanKelas(B.ringkasan));   // v1.52.0: kepala sekolah, sama seperti Beranda Rapor PAUD
+  if (!B.tugas.length && B.ringkasan && B.ringkasan.length) return;
   if (!B.tugas.length) { main.appendChild(h('div', { class:'card empty' }, 'Akun ini belum punya tugas rapor. Hubungi Admin Website.')); return; }
   var g = h('div', { class:'grid' });
   B.tugas.filter(function(t){ return t.peran === 'wali'; }).forEach(function(t){
@@ -5553,6 +5682,7 @@ async function pdUnduh(D, ids, cara){
   } finally { loading(false); }
   if (panjang.some(function(x){ return x.potong; })) modal('Rapor selesai, tapi ada teks yang terlalu panjang', h('div', null, h('p', null, 'Akhir teks berikut tidak tercetak. Ringkas lalu buat PDF lagi.'), rDaftarPanjang(panjang)));
   else toast('Rapor PAUD ' + d.kelas + ' selesai dibuat.' + (panjang.length ? ' Huruf di ' + panjang.length + ' bagian dicetak lebih kecil supaya tetap tiga halaman.' : ''));
+  hurufGagal();
 }
 
 /* ---------- Pengaturan (Admin) ---------- */
@@ -5828,6 +5958,7 @@ async function rUnduhPdf(kelas, jenis, label, cara, C, hanya, pid){
       h('p', null, 'Teks di kotak berikut terlalu panjang walau hurufnya sudah diperkecil, jadi akhir kalimatnya tidak tercetak. Ringkas teksnya lalu buat PDF lagi.'),
       rDaftarPanjang(panjang)));
   } else toast(label + (hanya ? ' ' + d.siswa[0].nama : ' kelas ' + d.romawi) + ' selesai dibuat.' + (panjang.length ? ' ' + panjang.length + ' kotak teks dicetak dengan huruf lebih kecil karena teksnya panjang.' : ''));
+  hurufGagal();
 }
 
 /* ---------- PENGATURAN RAPOR SD (Admin) ---------- */
@@ -9081,6 +9212,7 @@ async function rCetakSatuSiswa(r, jenis, label, lihat){
     unduhBlob(doc.output('blob'), namaAman(label + ' ' + d.siswa[0].nama + ' ' + d.romawi + ' ' + String(d.periode.tahunAjaran).replace('/', '-') + ' S' + d.periode.semester) + '.pdf');
   } finally { loading(false); }
   toast(label + ' ' + d.siswa[0].nama + ' selesai dibuat.');
+  hurufGagal();
 }
 async function pageSiswa(main){
   main.appendChild(h('h2', null, 'Data Siswa'));
