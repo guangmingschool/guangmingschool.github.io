@@ -1,5 +1,5 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.45.0k';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.45.0k';
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.45.0m';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.45.0m';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -37,7 +37,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     const ketik = k.jenis === 'ketik'; window.scrollTo?.(0, 0);
     akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(siswa.nama)}</h1><p>${e(k.judul)} · ${ringkas(k)}</p></div></div>
       <form class="isi sempit"><div class="kartu">${k.pin ? '<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>' : ''}
-      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>Waktu mulai berjalan begitu kamu menekan Mulai.</li><li>Jawabanmu tersimpan sendiri.</li>${ketik ? '' : '<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun, misalnya dari nomor 15 kembali ke nomor 5.</li>'}${k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
+      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>${ketik ? 'Waktu berjalan setelah hitungan mundur 3, 2, 1.' : 'Waktu mulai berjalan begitu kamu menekan Mulai.'}</li><li>Jawabanmu tersimpan sendiri.</li>${ketik ? '' : '<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun, misalnya dari nomor 15 kembali ke nomor 5.</li>'}${k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
       ${ketik && diHP() ? `<p class="pesan" data-hp>Tes ini mengukur mengetik 10 jari, jadi kerjakan di laptop. Buka <b>${e(location.host + location.pathname.replace(/\/$/, ''))}</b> di laptop, lalu ketik kode <b>${kodeTeks(k.kode)}</b>.</p>` : ''}
       <p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama lebar besar">Mulai sebagai ${e(siswa.nama)}</button><button type="button" class="tb halus" data-salah>Itu bukan aku</button>${k.sumber ? `<p class="kecil redup">Sumber soal: ${e(k.sumber)}</p>` : ''}</div></form></div>`;
     $('[data-salah]').onclick = () => layarNama(k);
@@ -47,9 +47,11 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     };
   }
   async function mulai(k, siswa, pin) {
+    // perangkat yang sama, nama yang sama, dan kuisnya dibuka lagi oleh guru: langsung dilanjutkan
+    const tadi = S.baca('tadi'); if (!k.pin && tadi?.kode === k.kode && tadi.siswa === siswa.id) { const r = await minta('s.muat', { token: tadi.token }); if (mati) return; if (r.ok && !r.data.tes.selesai) { S.tulis('sesi', tadi); return buka(tadi.token, r.data.tes); } }
     const r = await minta('s.mulai', { kode: k.kode, siswa: siswa.id, pin }); if (mati) return;
     if (!r.ok) { if (r.code === 'DIPAKAI') layarNama(k, r.error); else pesan(r.error); return; }
-    S.tulis('sesi', { token: r.data.token, kode: k.kode }); buka(r.data.token, r.data.tes, true);
+    S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); buka(r.data.token, r.data.tes, true);
   }
 
   // ---------- menjaga layar ----------
@@ -66,7 +68,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     const lama = l.lama ?? Math.round((Date.now() - l.t) / 1000); S.tulis('luar', { n: l.n, k: st.token, lama });
     const r = await minta('s.awas', { token: st.token, jenis: 'kembali', n: l.n, lama }); if (mati || st !== saya) return;
     if (!r.ok) { if (r.code === 'MASUK') return layarKode('', r.error); luar = { ...l, lama }; setTimeout(kembali, 4000); return; } S.tulis('luar', null);
-    if (r.data.selesai) return muat(); if (r.data.terkunci) { st.terkunci = true; return layarKunci(); } if (r.data.baru) peringatan(r.data);
+    if (r.data.selesai) return sudahDikumpulkan(); if (r.data.terkunci) { st.terkunci = true; return layarKunci(); } if (r.data.baru) peringatan(r.data);
   }
   function peringatan(a) {
     akar.querySelectorAll('dialog.awas').forEach((d) => d.close());
@@ -82,8 +84,9 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   // ---------- menyimpan ----------
   /** Membuka tes dari server; jawaban yang lebih baru di perangkat ini (belum sempat terkirim) dipakai. */
   function buka(token, tes, baru) {
-    if (tes.selesai) return layarHasil(tes, token);
-    const lokal = S.baca('jawab'), pakai = lokal && lokal.token === token && lokal.versi > tes.versi, no = st.token === token ? st.no : lokal?.token === token ? lokal.no : undefined; luar = null;
+    const lokal = S.baca('jawab');
+    if (tes.selesai) { if (tes.cara === 'waktu' && lokal?.token === token && lokal.versi > tes.versi && !lokal.tolak) { st = { token, tes, jawab: lokal.jawab, versi: lokal.versi, terkirim: tes.versi }; return kumpul(true); } return layarHasil(tes, token); }
+    const pakai = lokal && lokal.token === token && lokal.versi > tes.versi, no = (st.token === token ? st.no : undefined) ?? (lokal?.token === token ? lokal.no : undefined); luar = null;
     st = { token, tes, jawab: pakai ? lokal.jawab : tes.jawaban || {}, versi: pakai ? lokal.versi : tes.versi, terkirim: tes.versi, ragu: (lokal?.token === token && lokal.ragu) || {}, akhir: kini() + tes.sisaMs, no, gagal: 0, gambar: tes.gambar || {} };
     if (tes.terkunci) return layarKunci(); jagaLayar(); if (!opsi.pratinjau && !history.state?.kuis) history.pushState?.({ kuis: 1 }, '', location.href);
     if (tes.jenis === 'ketik') layarKetik(baru); else layarSoal();
@@ -96,34 +99,39 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   async function simpan() {
     if (st.kirim || st.sibuk || st.terkunci || mati) return; if (st.versi <= st.terkirim) return status('Jawaban tersimpan'); const saya = st, v = st.versi; st.sibuk = true;
     const r = await minta('s.simpan', { token: st.token, versi: v, jawaban: st.jawab, hadir: !document.hidden, ...(luar?.lama !== undefined ? { n: luar.n, lama: luar.lama } : {}) }); saya.sibuk = false; if (mati || st !== saya || st.kirim) return;
-    if (r.ok && r.data.selesai) return muat();
+    if (r.ok && r.data.selesai) return sudahDikumpulkan();
     if (r.ok) { st.terkirim = r.data.versi; st.gagal = 0; aturAkhir(r.data.sisaMs); if (st.versi > st.terkirim) jadwalkan(200); else status('Jawaban tersimpan'); return; }
     if (r.code === 'MASUK') return layarKode('', r.error);
     st.gagal++; status('Belum terkirim. Jawabanmu aman di perangkat ini'); jadwalkan(Math.min(15000, 1500 * 2 ** Math.min(st.gagal, 4)));
   }
+  /** Server sudah mengumpulkan (waktu habis atau ditutup guru). Jawaban yang masih tertahan di perangkat ini dikirim menyusul. */
+  const sudahDikumpulkan = () => (st.versi > st.terkirim ? kumpul(true) : muat());
   async function muat() { const tk = st.token || S.baca('sesi')?.token, r = await minta('s.muat', { token: tk, ...tadiPergi(tk) }); if (mati) return; if (r.ok) S.tulis('luar', null); if (r.ok) buka(st.token || S.baca('sesi').token, r.data.tes); else if (r.code === 'JARINGAN' || r.code === 'SERVER') { layarTunggu('Internet terputus.', 'Jawabanmu aman di perangkat ini. Halaman ini mencoba lagi sendiri.'); setTimeout(() => { if (!mati) muat(); }, 4000); } else { S.tulis('sesi', null); layarKode('', r.error); } }
   function layarTunggu(j, t) { akar.innerHTML = `<div class="isi sempit"><div class="kartu"><h2>${e(j)}</h2><p>${e(t)}</p></div></div>`; }
   /** Sisa waktu menurut server. Bertambah berarti guru menambah waktu: siswa diberi tahu. */
   function aturAkhir(sisaMs) {
-    const baru = kini() + sisaMs, tambah = Math.round((baru - st.akhir) / 60000), jelas = baru - st.akhir > 45000; st.akhir = baru; if (!jelas) return;
-    akar.querySelectorAll('.kabarwaktu').forEach((x) => x.remove()); const p = document.createElement('p'); p.className = 'kabarwaktu'; p.setAttribute('role', 'status'); p.textContent = `Gurumu menambah waktu ${tambah} menit.`; akar.append(p); setTimeout(() => p.remove(), 8000);
+    const baru = kini() + sisaMs, tambah = Math.round((baru - st.akhir) / 60000), jelas = baru - st.akhir > 45000; st.akhir = baru; if (jelas) kabarWaktu(`Gurumu menambah waktu ${tambah} menit.`);
+  }
+  function kabarWaktu(t) {
+    akar.querySelectorAll('.kabarwaktu').forEach((x) => x.remove()); const p = document.createElement('p'); p.className = 'kabarwaktu'; p.setAttribute('role', 'status'); p.textContent = t; akar.append(p); setTimeout(() => p.remove(), 8000);
   }
   /** Ditanya berkala ke server selama mengerjakan: tambahan waktu, dikunci, atau ditutup guru langsung terlihat. */
   async function tanyaJam() {
     if (opsi.pratinjau || !mengerjakan() || st.terkunci || st.ketik || document.hidden) return; const saya = st, r = await minta('s.jam', { token: st.token }); if (mati || st !== saya || st.kirim || st.terkunci || !r.ok) return;
-    if (r.data.selesai || r.data.terkunci) return muat(); aturAkhir(r.data.sisaMs);
+    if (r.data.selesai) return sudahDikumpulkan(); if (r.data.terkunci) return muat(); aturAkhir(r.data.sisaMs);
   }
   function detak(sisa) { const j = $('.jam'), s = sisa(); if (j) { j.textContent = st.panjang ? jamPanjang(s) : jamTeks(s); j.classList.toggle('mepet', s < 60000 && !st.ketik); } if (s <= 0) waktuHabis(); }
   /** Sebelum dikumpulkan karena waktu habis, tanyakan sekali lagi: guru mungkin baru saja menambah waktu. */
   async function waktuHabis() {
     if (st.kirim || st.cekHabis) return; if (st.ketik || opsi.pratinjau || st.tes.jenis === 'ketik') return kumpul(); const saya = st; st.cekHabis = true;
-    const r = await Promise.race([minta('s.jam', { token: st.token }), new Promise((k) => setTimeout(() => k({ ok: false }), 4000))]); if (mati || st !== saya) return; st.cekHabis = false; if (r.ok && r.data.sisaMs > 1500) return aturAkhir(r.data.sisaMs); kumpul();
+    const r = await Promise.race([minta('s.jam', { token: st.token }), new Promise((k) => setTimeout(() => k({ ok: false }), 4000))]); if (mati || st !== saya) return; st.cekHabis = false; if (r.ok && r.data.sisaMs > 1500) return aturAkhir(r.data.sisaMs); kumpul(true);
   }
-  async function kumpul() {
+  /** habis = dikumpulkan halaman karena waktunya habis, bukan karena siswa menekan Selesai Tes. */
+  async function kumpul(habis) {
     if (st.kirim) return; st.kirim = true; const ms = st.msKetik?.(); berhenti(); const saya = st; layarTunggu('Mengirim jawabanmu', 'Jangan tutup halaman ini.');
     for (let i = 0; !mati && st === saya; i++) {
-      const r = await minta('s.kumpul', { token: st.token, versi: st.versi, jawaban: st.jawab, ms }); if (mati || st !== saya) return;
-      if (r.ok) { if (r.data.tes.terkunci) { st.kirim = false; return layarKunci(); } S.tulis('jawab', null); return layarHasil(r.data.tes, st.token); }
+      const r = await minta('s.kumpul', { token: st.token, versi: st.versi, jawaban: st.jawab, ms, ...(habis ? { habis: true } : {}), ...(i ? { tertahan: true } : {}) }); if (mati || st !== saya) return;
+      if (r.ok) { if (r.data.tes.terkunci) { st.kirim = false; return layarKunci(); } if (!r.data.tes.selesai) { st.kirim = false; buka(st.token, r.data.tes); return kabarWaktu('Gurumu menambah waktu. Silakan lanjut.'); } const l = S.baca('jawab'); S.tulis('jawab', r.data.terima === false && l ? { ...l, tolak: true } : null); return layarHasil(r.data.tes, st.token); }
       if (r.code === 'MASUK') return layarKode('', r.error);
       layarTunggu('Jawabanmu belum terkirim', 'Internet sedang terputus. Jawabanmu aman di perangkat ini dan dikirim sendiri begitu tersambung. Jangan tutup halaman ini.');
       await new Promise((k) => setTimeout(k, Math.min(10000, 2000 + 1000 * i)));
@@ -189,7 +197,8 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     const sekaligus = (dari, ke) => { if (pernah.has(ke)) return false; let a = 0, z = 0; while (a < dari.length && a < ke.length && dari[a] === ke[a]) a++; while (z < dari.length - a && z < ke.length - a && dari[dari.length - 1 - z] === ke[ke.length - 1 - z]) z++; const masuk = ke.slice(a, ke.length - z).trim(); return masuk.length > 30 || /\s/.test(masuk); };
     for (const n of ['paste', 'drop']) area.addEventListener(n, (ev) => { ev.preventDefault(); tolak(); });
     area.addEventListener('beforeinput', (ev) => { const t = String(ev.data ?? ev.dataTransfer?.getData?.('text/plain') ?? '').trim(); if (/^insertFrom(Paste|Drop|Yank)/.test(ev.inputType) || (/^insert(ReplacementText|Text)$/.test(ev.inputType) && (t.length > 30 || /\s/.test(t)))) { if (ev.cancelable) { ev.preventDefault(); tolak(); } } });
-    area.addEventListener('input', (ev) => { if (sekaligus(lalu, area.value)) { ev.stopImmediatePropagation(); area.value = lalu; area.setSelectionRange?.(lalu.length, lalu.length); return tolak(); } lalu = area.value; pernah.add(lalu); });
+    const hapusPesan = () => { const p = $('#pesan'); if (p && !p.hidden) pesan(''); };
+    area.addEventListener('input', (ev) => { if (sekaligus(lalu, area.value)) { ev.stopImmediatePropagation(); area.value = lalu; area.setSelectionRange?.(lalu.length, lalu.length); return tolak(); } lalu = area.value; pernah.add(lalu); hapusPesan(); });
     for (const n of ['copy', 'contextmenu', 'dragstart']) kotak.addEventListener(n, (ev) => ev.preventDefault());
     if (!baru) return jalan(Math.max(0, penuh + 6000 - t.sisaMs - 3000));
     let n = 3; jamId = setInterval(() => { if (--n > 0) { $('.hitung').textContent = n; return; } clearInterval(jamId); $('.hitung').hidden = true; akar.querySelector('label[for=ketikan]').hidden = false; jalan(0); }, 1000);
@@ -201,11 +210,13 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
       : t.jenis === 'ketik' ? `<p class="redup">Kecepatanmu</p><p class="nilaibesar">${h.kpm}</p><p>kata per menit, akurasi ${h.akurasi}%</p>${h.dinilai ? `<p>${h.nilai === null ? 'Nilaimu keluar setelah guru menilai teknik mengetikmu.' : 'Nilai: <b>' + angka(h.nilai) + '</b>'}</p>` : ''}`
         : `<p class="redup">Nilaimu</p><p class="nilaibesar">${angka(h.nilai)}</p><p>${h.benar} dari ${h.jumlah} soal benar${h.sebagian ? `, ${h.sebagian} benar sebagian` : ''}</p>`;
     akar.innerHTML = `<div class="kepala"><div><b>${e(t.judul)}</b><span>${e(t.siswa)}</span></div></div><div class="isi" style="max-width:760px"><div class="kartu">${kepala}
-      ${t.cara === 'waktu' ? '<p class="pesan">Waktu habis. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : t.cara === 'guru' ? '<p class="pesan">Kuis ditutup guru. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : ''}
+      ${t.cara === 'waktu' ? '<p class="pesan">Waktu habis. Yang dinilai adalah jawaban yang sudah tersimpan.' + (t.jenis === 'ketik' || t.bahas ? '' : ' Kalau gurumu menambah waktu, soalnya terbuka lagi di sini.') + '</p>' : t.cara === 'guru' ? '<p class="pesan">Kuis ditutup guru. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : ''}
       ${t.bahasNanti ? '<p class="redup">Pembahasan muncul di sini setelah gurumu menutup kuis.</p>' : ''}<div class="baris"><button class="tb" data-segar>${t.bolehUlang ? 'Kerjakan lagi' : 'Perbarui'}</button>${opsi.pratinjau ? '' : '<button class="tb halus" data-selesai>Keluar</button>'}</div></div>
       ${t.bahas ? `<div class="kartu"><h2>Pembahasan</h2>${t.bahas.map((b, i) => `<div class="bahas"><div class="baris antara"><h3>Soal ${i + 1}</h3>${capHasil(b)}</div>${tinjau(b, st.gambar)}</div>`).join('')}</div>` : ''}</div>`;
     $('[data-segar]').onclick = async (ev) => { if (opsi.pratinjau) return layarKode(opsi.kode); if (t.bolehUlang) { const k = S.baca('sesi')?.kode; S.tulis('sesi', null); return layarKode(k); } ev.target.disabled = true; const r = await minta('s.muat', { token }); if (mati || st !== saya) return; if (r.ok) buka(token, r.data.tes); else { ev.target.disabled = false; ev.target.textContent = 'Belum tersambung, coba lagi'; } };
-    const k = $('[data-selesai]'); if (k) k.onclick = () => { S.tulis('sesi', null); S.tulis('jawab', null); layarKode(); };
+    // guru masih bisa menambah waktu untuk siswa ini: halaman melihatnya sendiri, tanpa menekan Perbarui
+    if (!opsi.pratinjau && t.jenis !== 'ketik' && (t.cara === 'waktu' || t.cara === 'guru') && !t.bolehUlang) { let kali = 0; tanyaId = setInterval(async () => { if (document.hidden || mati || st !== saya) return; if (++kali > 120) return clearInterval(tanyaId); const r = await minta('s.jam', { token }); if (mati || st !== saya || !r.ok || r.data.selesai) return; clearInterval(tanyaId); const m = await minta('s.muat', { token }); if (mati || st !== saya || !m.ok) return; buka(token, m.data.tes); if (!m.data.tes.selesai) kabarWaktu('Gurumu menambah waktu. Silakan lanjut.'); }, 10000); }
+    const k = $('[data-selesai]'); if (k) k.onclick = () => { const x = S.baca('sesi'); if (x) S.tulis('tadi', x); S.tulis('sesi', null); S.tulis('jawab', null); layarKode(); };
   }
 
   /** Kode QR kuis lain dipindai padahal perangkat ini masih menyimpan kuis sebelumnya. */
@@ -220,7 +231,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   const terlihat = async () => {
     if (document.hidden) return void pergi(); if (mengerjakan()) jagaLayar(); if (st.tes?.awas && luar) await kembali();
     if (document.hidden || !st.akhir || st.kirim || st.terkunci || st.tes?.jenis === 'ketik') return; const saya = st, r = await minta('s.muat', { token: st.token }); if (mati || st !== saya || st.kirim || !r.ok) return;
-    if (r.data.tes.selesai || r.data.tes.terkunci) buka(st.token, r.data.tes); else aturAkhir(r.data.tes.sisaMs);
+    if (r.data.tes.selesai) sudahDikumpulkan(); else if (r.data.tes.terkunci) buka(st.token, r.data.tes); else aturAkhir(r.data.tes.sisaMs);
   };
   const sesi = S.baca('sesi'), daring = () => { if (st.jawab && !st.kirim) jadwalkan(0); };
   // di laptop, memakai jendela lain di sebelah kuis tidak menyembunyikan halaman, jadi kehilangan fokus ikut dihitung; di HP tidak (papan ketik dan cubit bisa memicunya)
