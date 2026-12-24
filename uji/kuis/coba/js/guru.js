@@ -1,12 +1,12 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=sem4';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=sem4';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=sem4';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=sem4';
-import { pasangSiswa } from './siswa.js?v=sem4';
-import { pasangSusun } from './susun.js?v=sem4';
-import { pasangAnalisis } from './analisis.js?v=sem4';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=sem4';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=sem4';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=sem5';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=sem5';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=sem5';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=sem5';
+import { pasangSiswa } from './siswa.js?v=sem5';
+import { pasangSusun } from './susun.js?v=sem5';
+import { pasangAnalisis } from './analisis.js?v=sem5';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=sem5';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=sem5';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -184,14 +184,14 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   const belumPilih = (s) => s.dinilai && !s.tujuan && !s.takmasuk;
   /** Kotak paling atas selama ada nilai yang belum masuk. */
   function ingatSesi({ sesi: s, siswa }, kol) {
-    const p = $('#ingat'), st = s.status_nilai, pilih = belumPilih(s), kosong = siswa.filter((x) => x.nasib === 'belum'), beda = siswa.filter((x) => x.nasib === 'beda'), luar = siswa.filter((x) => x.nasib === 'luar'), n = kosong.length; p.hidden = !s.dinilai || s.takmasuk || !(pilih || n || beda.length || st.tunggu || luar.length); if (p.hidden) return tulis(p, '');
+    const p = $('#ingat'), st = s.status_nilai, kosong = siswa.filter((x) => x.nasib === 'belum'), beda = siswa.filter((x) => x.nasib === 'beda'), luar = siswa.filter((x) => x.nasib === 'luar'), n = kosong.length, pilih = belumPilih(s) && !(s.status === 'tutup' && !n && luar.length); p.hidden = !s.dinilai || s.takmasuk || !(pilih || n || beda.length || st.tunggu || luar.length); if (p.hidden) return tulis(p, '');
     const bisa = kol?.ada && !kol.tolak, daftar = (d, f) => d.slice(0, 6).map(f).join(', ') + (d.length > 6 ? `, dan ${d.length - 6} siswa lain` : ''), tolak = kol?.tolak ? ` ${e(kol.tolak)} Minta Admin Website memasukkannya, karena Admin masih bisa. Nilainya tetap aman di Hasil Kuis.` : '', teks = [], tb = [];
     const judul = n ? `${n} nilai siswa belum masuk ke Input Nilai` : beda.length ? `${beda.length} siswa punya dua nilai` : st.tunggu ? `${st.tunggu} siswa menunggu skor dari kamu` : luar.length ? `${luar.length} siswa sudah pindah kelas` : 'Nilai kuis ini belum punya tempat di Input Nilai';
     if (s.lampau && !s.bolehNilai) teks.push('Semester ini sudah selesai, jadi nilainya hanya bisa dimasukkan Admin Website. Nilainya tetap aman di Hasil Kuis.');
     else if (pilih) { teks.push(bisa ? `${n ? 'Tempat nilainya belum dipilih' : 'Pilih tempatnya supaya nilai siswa langsung masuk'}. Tekan "Pilih tempat nilainya".` : tolak || 'Mapel ini belum punya kolom di Input Nilai. Nilainya tetap aman di Hasil Kuis.'); if (bisa) tb.push('<button class="tb utama" data-tempat>Pilih tempat nilainya</button>'); if (!kol?.tolak) tb.push('<button class="tb" data-takmasuk>Tidak masuk ke data nilai</button>'); }
     else if (n) { teks.push(daftar(kosong, (x) => e(x.nama)) + '.' + tolak); if (!kol?.tolak) tb.push('<button class="tb utama" data-kirim>Masukkan sekarang</button>'); }
     if (beda.length && !(s.lampau && !s.bolehNilai)) { teks.push(`${n ? `${beda.length} siswa punya dua nilai. ` : ''}${beda.slice(0, 6).map((x) => `<b>${e(x.nama)}:</b> ${e(angka(x.sekarang))} di Input Nilai, ${e(angka(x.hasil.nilai))} dari kuis terakhir`).join('. ')}${beda.length > 6 ? `. Dan ${beda.length - 6} siswa lain` : ''}. Pilih yang dipakai.${n ? '' : tolak}`); if (!n && !kol?.tolak) tb.push('<button class="tb utama" data-kirim>Pilih nilainya</button>'); tb.push('<button class="tb" data-biarkan>Tetap pakai nilai di Input Nilai</button>'); }
-    if (luar.length && !(s.lampau && !s.bolehNilai)) { teks.push(`${luar.slice(0, 6).map((x) => `<b>${e(x.nama)}:</b> nilai ${e(angka(x.hasil.nilai))}, sekarang di ${e(namaKelas(x.pindah))}`).join('. ')}${luar.length > 6 ? `. Dan ${luar.length - 6} siswa lain` : ''}. Karena sudah pindah kelas, nilainya tidak bisa masuk sendiri. Kalau perlu dipakai, minta guru kelas barunya menulis nilai itu di Input Nilai.`); tb.push('<button class="tb" data-luar>Sudah saya urus</button>'); }
+    if (luar.length && !(s.lampau && !s.bolehNilai)) { teks.push(`${luar.slice(0, 6).map((x) => `<b>${e(x.nama)}:</b> nilai ${e(angka(x.hasil.nilai))}, sekarang di ${e(namaKelas(x.pindah))}`).join('. ')}${luar.length > 6 ? `. Dan ${luar.length - 6} siswa lain` : ''}. Karena sudah pindah kelas, nilainya tidak bisa masuk sendiri. Kalau perlu dipakai, minta guru kelas barunya menulis nilai itu di Input Nilai.`); if (!tb.length && !pilih && !n && !beda.length) tb.push('<button class="tb utama" data-luar>Sudah saya urus</button>'); }   // muncul terakhir, supaya tidak dikira membereskan nilai siswa lain
     if (st.tunggu && !(s.lampau && !s.bolehNilai)) teks.push(`${n || beda.length ? `${st.tunggu} siswa menunggu skor dari kamu. ` : ''}Isi angka pre-test dan skor teknik di tabel, lalu nilainya keluar.`);
     tulis(p, `<div class="barisseru">${seru}<div><h2>${judul}</h2>${teks.map((x) => `<p>${x}</p>`).join('')}</div></div>${tb.length ? `<div class="baris">${tb.join('')}</div>` : ''}`);
   }
