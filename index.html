@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zq3eCwhVjc5qXZKS+8e+l7bzgVlMWAf/uY7AMWnDJ7w=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5kCwWPRCzCCX/iiewoE+imuOJBRtcYcEdRLjc5ofO0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -310,6 +310,8 @@ table.rp td.c{text-align:center}
 table.rp td.no{text-align:center;font-weight:bold;width:14%}
 table.rp td.pt{text-align:center;width:28%}
 table.rp tr.tot td{font-weight:bold;text-align:center}
+.rp-tanda{position:absolute;left:12.7mm;bottom:7.5mm;font:7pt/1.2 Arial,Helvetica,sans-serif;color:#6e6e6e;white-space:nowrap}
+.pv-penanda{gap:6px;cursor:pointer}
 .rp-ttd{margin-top:5mm;margin-left:auto;width:62mm;text-align:center;font-size:10.5pt}
 .rp-ttd .img{height:22mm;display:flex;align-items:center;justify-content:center}
 .rp-ttd img{max-height:22mm;max-width:50mm}
@@ -579,7 +581,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.45.0';
+var APP_VERSION = '1.46.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -2320,7 +2322,24 @@ var RPDF = (function(){
     var t = teks(d.deskripsi[mid + '|' + jenis + '|' + pr]).trim();
     return t ? namaPanggil(s) + ' ' + t : '';
   }
-  function halamanBaru(doc, pertama){ if (!pertama) doc.addPage(HAL, 'portrait'); }
+  /* v1.46.0 — penanda kecil di kiri bawah tiap halaman rapor, supaya lembar yang tercecer tahu milik siapa.
+     nyala = pilihan kotak centang di halaman cetak (kembali tercentang setiap aplikasi dibuka). */
+  var PENANDA = { nyala: true, x: 36, y: KAKI.garis, ySmp: 824, uk: 7, abu: 110, teks: teksPenanda };
+  var ANGKA_ROMAWI = { SD: ['I', 'II', 'III', 'IV', 'V', 'VI'], SMP: ['VII', 'VIII', 'IX'] };
+  /** 'Budi S. | VI | NIS 123456 | 2026/2027 Smt 1'. Kata pertama nama utuh, sisanya inisial; bagian yang kosong dilewati. */
+  function teksPenanda(nama, kelas, nis, periode){
+    function rapi(t){ return teks(t).replace(/[\u2018\u2019]/g, "'").replace(/[^\u0020-\u007e\u00a0-\u00ff]/g, function(c){ return { '\u0141':'L', '\u0142':'l', '\u0110':'D', '\u0111':'d' }[c] || c.normalize('NFD').replace(/[^\u0020-\u007e]/g, ''); }).replace(/\s+/g, ' ').trim(); }   // huruf di luar ini tidak ada di huruf PDF
+    var k = rapi(nama).split(' ').filter(function(w){ return /[0-9A-Za-z\u00c0-\u00ff]/.test(w); }), m = String(kelas || '').match(/^(SD|SMP) (\d)$/), ta = teks(periode && periode.tahunAjaran).trim(), sm = teks(periode && periode.semester).trim();
+    var n = k.slice(0, 1).concat(k.slice(1).map(function(w){ var h1 = w.replace(/^[^0-9A-Za-z\u00c0-\u00ff]+/, '').charAt(0); return h1 ? h1.toUpperCase() + '.' : ''; }).filter(Boolean)).join(' ');
+    return [n, m ? ANGKA_ROMAWI[m[1]][m[2] - 1] || kelas : rapi(kelas), rapi(nis) ? 'NIS ' + rapi(nis) : '', ta ? ta + (sm ? ' Smt ' + (/^(1|ganjil)$/i.test(sm) ? '1' : '2') : '') : ''].filter(Boolean).join(' | ');
+  }
+  function tulisPenanda(doc){
+    var t = doc.__penanda; if (!t) return;
+    var uk = PENANDA.uk; doc.setFont('helvetica', 'normal'); doc.setFontSize(uk);
+    while (uk > 5.5 && doc.getTextWidth(t.teks) > 400) { uk -= 0.5; doc.setFontSize(uk); }
+    doc.setTextColor(PENANDA.abu); doc.text(t.teks, PENANDA.x, t.y); doc.setTextColor(0);
+  }
+  function halamanBaru(doc, pertama){ if (!pertama) doc.addPage(HAL, 'portrait'); tulisPenanda(doc); }
 
   /* ======================= RAPOR AKHIR SEMESTER ======================= */
   var AK = { s: 0.69982, ox: 34.29, oy: 45.49 };
@@ -2492,7 +2511,7 @@ var RPDF = (function(){
       });
       kaki(doc, idn, hi + 1, N);
     });
-    doc.addPage(HAL, 'portrait');
+    halamanBaru(doc);
     var KL = Kanvas(doc, AK.s, AK.ox, AK.oy); KL.siapa = s.nama;
     halamanAkhirLain(KL, d, s, isi);
     kaki(doc, idn, N, N);
@@ -2536,7 +2555,7 @@ var RPDF = (function(){
     d.kepribadian.forEach(function(kr, ki){
       if (ki === KP_PECAH_SETELAH) {
         kaki(doc, idn, 1, 2);
-        doc.addPage(HAL, 'portrait');
+        halamanBaru(doc);
         K = Kanvas(doc, KP.s, KP.ox, KP.oy - y * KP.s);
         K.datar(y, -1, 755.5, 1); awalHal = y;
       }
@@ -2737,10 +2756,12 @@ var RPDF = (function(){
   function ttdBaris(K, x, y, teksnya, uk){ K.tulis(teksnya, x, y, uk, false, 'center'); }
   function kotaTgl(d, tgl){ return (d.jadwal.kotaRapor || 'Surabaya') + ', ' + tglIndo(tgl); }
 
+  /** v1.46.0: nomor halaman rapor akhir SMP, di kanan bawah seperti rapor PAUD. */
+  function nomorSmp(doc, s, n, N){ kanvasSmp(doc, s, 'helvetica').tulis(n + ' / ' + N, 573, PENANDA.ySmp, 9, false, 'right'); }
   /** Rapor akhir semester SMP: 1) capaian kompetensi 2) catatan prestasi 3) penilaian karakter. */
   function smpAkhir(doc, d, s, pertama){
     var isi = d.isian[s.id] || {}, idn = d.jadwal.identitas, nil = d.nilai[s.id] || {}, sik = (d.smp && d.smp.sikap[s.id]) || {}, U = 10;
-    halamanBaru(doc, pertama);
+    halamanBaru(doc, pertama); nomorSmp(doc, s, 1, 3);
     var K = kanvasSmp(doc, s, 'times');
     function kiri(l, v, y, uk){ K.tulis(l, 41.4, y, U, true); K.tulis(':', 135.6, y, U, true); if (uk) K.muat(v, 141.4, y - 11, y + 4, 240, uk, uk * 1.2, 'left', l); else K.tulis(v, 141.4, y, U, true); }
     function kanan(l, v, y){ K.tulis(l, 390.1, y, U, true); K.tulis(':', 466.5, y, U, true); K.tulis(v, 472.3, y, U, true); }
@@ -2783,13 +2804,13 @@ var RPDF = (function(){
     y += 22; K.tulis('Kepala Sekolah', 51.8, y, 11); ttdBaris(K, 300, y, 'Orang Tua', 11); ttdBaris(K, 489, y, 'Wali Kelas', 11);
     y = Math.min(y + 95, 812); K.tulis(d.jadwal.namaKepsek, 51.8, y, 11); ttdBaris(K, 300, y, '(_____________________)', 11); ttdBaris(K, 489, y, d.namaWali, 11);
 
-    halamanBaru(doc); K = kanvasSmp(doc, s, 'helvetica');
+    halamanBaru(doc); nomorSmp(doc, s, 2, 3); K = kanvasSmp(doc, s, 'helvetica');
     K.tulis('CATATAN PRESTASI YANG PERNAH DICAPAI', 302.5, 48.6, 14, true, 'center');
     [['Nama Peserta Didik', s.nama, 102.6, 12], ['Nama Sekolah', idn.namaSekolah, 131.4, 10], ['Nomor Induk/NISN', nisNisn(s), 158.7, 10]].forEach(function(r){ K.font = 'helvetica'; K.tulis(r[0], 46.4, r[2], 10, true); K.tulis(':', 180, r[2], 10, true); K.font = 'times'; K.tulis(r[1], 189.4, r[2], r[3], true); });
     K.font = 'helvetica'; K.sel('No.', 57.5, 205, 237, 10, 12, true, 'center'); K.sel('Prestasi yang pernah dicapai', 295.5, 205, 237, 10, 12, true, 'center'); K.kotak([42, 73, 518], 205, 237);
     for (var i = 1; i <= 9; i++) { var yp = 237 + (i - 1) * 24.2; K.sel(String(i), 57.5, yp, yp + 24.2, 11, 13, false, 'center'); K.muat(isi['prestasiSmp' + i], 79, yp, yp + 24.2, 434, 11, 11.5, 'left', 'Prestasi ' + i); K.kotak([42, 73, 518], yp, yp + 24.2); }
 
-    halamanBaru(doc); K = kanvasSmp(doc, s, 'times');
+    halamanBaru(doc); nomorSmp(doc, s, 3, 3); K = kanvasSmp(doc, s, 'times');
     K.tulis('CAPAIAN PENILAIAN KARAKTER', 302.9, 48.8, 14, true, 'center'); K.tulis('Tahun Ajaran ' + taRapat(d), 302.9, 65, 14, true, 'center');
     [['Nama', s.nama, 95, 12], ['Kelas', d.romawi, 108, 11], ['NISN', s.nisn, 120.6, 11]].forEach(function(r){ K.tulis(r[0], 46.4, r[2], 11); K.tulis(':', 108, r[2], 11); K.tulis(r[1], 113.8, r[2], r[3]); });
     [['Tahun Pelajaran', taRapat(d), 108], ['Semester', d.periode.semester, 120.6]].forEach(function(r){ K.tulis(r[0], 360, r[2], 11); K.tulis(':', 468, r[2], 11); K.tulis(r[1], 473.7, r[2], 11); });
@@ -2953,7 +2974,10 @@ var RPDF = (function(){
     var J = JENIS[jenis]; if (!J) throw new Error('Jenis rapor tidak dikenal.');
     var doc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait', compress: true });
     doc.setProperties({ title: J.label + ' ' + d.romawi, creator: 'Sistem Informasi Guang Ming' });
-    daftarSiswa.forEach(function(s, i){ J.fn(doc, d, s, logo, i === 0); });
+    daftarSiswa.forEach(function(s, i){
+      doc.__penanda = PENANDA.nyala || s.contoh ? { teks: teksPenanda(s.nama, d.romawi || d.kelas, s.nis, d.periode), y: /^smp/.test(jenis) ? PENANDA.ySmp : PENANDA.y } : null;
+      J.fn(doc, d, s, logo, i === 0);
+    });
     return doc;
   }
   /** Jenis rapor yang berlaku untuk kelas ini. */
@@ -2978,7 +3002,7 @@ var RPDF = (function(){
     });
     return buruk;
   }
-  return { buat: buat, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
+  return { buat: buat, penanda: PENANDA, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
 })();
 /* RAPOR_PDF_SELESAI */
 
@@ -2992,14 +3016,15 @@ var PRATINJAU = (function(){
   /** Pengganti jsPDF: pengukuran huruf tetap memakai jsPDF asli, perintah gambar masuk ke doc.__hal. */
   function perekam(jsPDF){
     return function(opsi){
-      var doc = new jsPDF(opsi), hal = [[]], g = { tebal: 1, garis: '#000', isi: '#000' }, tambah = doc.addPage.bind(doc), tebal = doc.setLineWidth.bind(doc);
+      var doc = new jsPDF(opsi), hal = [[]], g = { tebal: 1, garis: '#000', isi: '#000', teks: '' }, tambah = doc.addPage.bind(doc), tebal = doc.setLineWidth.bind(doc), warnaTeks = doc.setTextColor.bind(doc);
       function catat(x){ hal[hal.length - 1].push(x); }
       function warna(a){ return a.length < 3 ? 'rgb(' + [a[0], a[0], a[0]].join() + ')' : 'rgb(' + [a[0], a[1], a[2]].join() + ')'; }
       doc.addPage = function(){ hal.push([]); tambah.apply(null, arguments); return doc; };
       doc.setLineWidth = function(v){ g.tebal = v; tebal(v); return doc; };
       doc.setDrawColor = function(){ g.garis = warna(arguments); return doc; };
       doc.setFillColor = function(){ g.isi = warna(arguments); return doc; };
-      doc.text = function(t, x, y){ t = String(t); var f = doc.getFont(); catat({ j:'t', t:t, x:x, y:y, uk: doc.getFontSize(), w: doc.getTextWidth(t), f: f.fontName, g: f.fontStyle, rusak: LUAR.test(t) }); return doc; };
+      doc.setTextColor = function(){ g.teks = arguments[0] ? warna(arguments) : ''; warnaTeks.apply(null, arguments); return doc; };
+      doc.text = function(t, x, y){ t = String(t); var f = doc.getFont(); catat({ j:'t', t:t, x:x, y:y, uk: doc.getFontSize(), w: doc.getTextWidth(t), f: f.fontName, g: f.fontStyle, warna: g.teks, rusak: LUAR.test(t) }); return doc; };
       doc.line = function(x1, y1, x2, y2){ catat({ j:'g', d:'M' + [x1, y1, x2, y2].map(angka2).join(' '), tebal: g.tebal, warna: g.garis }); return doc; };
       doc.lines = function(arr, x, y){ catat({ j:'g', d:'M' + angka2(x) + ' ' + angka2(y) + arr.map(function(a){ return 'l' + angka2(a[0]) + ' ' + angka2(a[1]); }).join(''), tebal: g.tebal, warna: g.garis }); return doc; };
       doc.rect = function(x, y, w, t){ catat({ j:'k', x:x, y:y, w:w, t:t, warna: g.isi }); return doc; };
@@ -3015,7 +3040,7 @@ var PRATINJAU = (function(){
     var s = el('svg', { viewBox:'0 0 ' + RPDF.HAL.join(' '), 'class':'pv-hal', role:'img', 'aria-label': label || 'Halaman rapor' });
     isi.forEach(function(x){
       if (x.j === 't') {
-        var a = { x: angka2(x.x), y: angka2(x.y), 'font-size': angka2(x.uk), 'font-family': HURUF[x.f] || HURUF.helvetica, fill: x.rusak ? '#c62828' : '#000', textLength: angka2(x.w), lengthAdjust:'spacingAndGlyphs' };
+        var a = { x: angka2(x.x), y: angka2(x.y), 'font-size': angka2(x.uk), 'font-family': HURUF[x.f] || HURUF.helvetica, fill: x.rusak ? '#c62828' : x.warna || '#000', textLength: angka2(x.w), lengthAdjust:'spacingAndGlyphs' };
         if (/bold/.test(x.g)) a['font-weight'] = 700; if (/italic/.test(x.g)) a['font-style'] = 'italic';
         if (x.rusak) delete a.textLength;
         var t = el('text', a, x.t); if (t.setAttributeNS) t.setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve'); s.appendChild(t);
@@ -3035,6 +3060,15 @@ var PRATINJAU = (function(){
   }
   return { perekam: perekam, buat: buat, halaman: halaman };
 })();
+/** v1.46.0: kotak centang penanda di kaki rapor, sama di semua halaman cetak. segar = gambar ulang pratinjau yang sedang terbuka. */
+function pvPenanda(segar){
+  var c = h('input', { type:'checkbox', checked: RPDF.penanda.nyala, onchange: function(){
+    RPDF.penanda.nyala = c.checked;
+    [].slice.call(document.querySelectorAll('.rp-tanda')).forEach(function(e){ e.style.display = c.checked ? '' : 'none'; });   // rapor syair yang sudah tampil
+    if (segar) return segar();
+  } });
+  return h('label', { class:'row small pv-penanda' }, c, h('span', null, 'Penanda kecil di kiri bawah lembar rapor (nama singkat, kelas, NIS, semester). Berlaku untuk semua cetakan rapor.'));
+}
 /** Kertas pratinjau + tombol besar/kecil. Mengembalikan { el, isi(hal) }. */
 function pvKertas(){
   var kotak = h('div', { class:'preview-wrap pv-kotak' }), tb = h('button', { type:'button', class:'btn sm', onclick: function(){ var b = !kotak.classList.contains('besar'); kotak.classList.toggle('besar', b); clear(tb).appendChild(document.createTextNode(b ? 'Kecilkan' : 'Perbesar')); } }, 'Perbesar');
@@ -3053,10 +3087,12 @@ async function pvRapor(box, o){
   var pil = pilihSiswa(o.siswa.map(function(s, j){ return { value: String(j), label: (j + 1) + '. ' + s.nama }; }), String(i), sibuk(function(){ return buka(Number(pil.value)); }), { class:'pv-pilih', 'aria-label':'Pilih siswa' });
   var seb = h('button', { type:'button', class:'btn', 'aria-label':'Siswa sebelumnya', onclick: function(){ return buka(i - 1).catch(galat); } }, '‹'), ber = h('button', { type:'button', class:'btn', 'aria-label':'Siswa berikutnya', onclick: function(){ return buka(i + 1).catch(galat); } }, '›');
   function galat(e){ toast(e.message, true); }
+  function segar(){ return buka(i).catch(galat); }
+  box.pvSegar = segar;
   clear(box);
-  box.appendChild(h('div', { class:'card mt pv' }, h('div', { class:'row mb' }, h('h3', { class:'grow', style:{ margin:0 } }, o.judul), o.tanpaTutup ? null : h('button', { type:'button', class:'btn sm', onclick: function(){ urut++; clear(box); } }, 'Tutup')),
+  box.appendChild(h('div', { class:'card mt pv' }, h('div', { class:'row mb' }, h('h3', { class:'grow', style:{ margin:0 } }, o.judul), o.tanpaTutup ? null : h('button', { type:'button', class:'btn sm', onclick: function(){ urut++; box.pvSegar = null; clear(box); } }, 'Tutup')),
     h('div', { class:'row mb' }, n > 1 ? [seb, pil, ber] : h('b', null, o.siswa[0].nama), K.tombol, h('span', { class:'grow' }),
-      o.unduh ? h('button', { type:'button', class:'btn', onclick: sibuk(function(){ return o.unduh(o.siswa[i]); }, 'Membuat PDF…') }, o.labelUnduh || 'Unduh PDF siswa ini') : null), info, K.el));
+      o.unduh ? h('button', { type:'button', class:'btn', onclick: sibuk(function(){ return o.unduh(o.siswa[i]); }, 'Membuat PDF…') }, o.labelUnduh || 'Unduh PDF siswa ini') : null), o.penanda ? h('div', { class:'mb' }, pvPenanda(segar)) : null, info, K.el));
   async function buka(j){
     if (j < 0 || j >= n) return;
     var ini = ++urut; i = j; pil.value = String(j); seb.disabled = j === 0; ber.disabled = j === n - 1;
@@ -3069,7 +3105,7 @@ async function pvRapor(box, o){
 }
 
 /* ---------- Contoh hasil di halaman pengaturan ---------- */
-var PV_SISWA = { id:'contoh', nama:'Budi Contoh', nis:'2600001', nisn:'0012345678', namaPanggilan:'Budi' };
+var PV_SISWA = { id:'contoh', contoh: true, nama:'Budi Contoh', nis:'2600001', nisn:'0012345678', namaPanggilan:'Budi' };
 /** Data karangan berbentuk sama dengan raporCetakData / raporCetakSisipan. t = isian halaman yang belum disimpan. */
 function pvDataContoh(jenis, kelas, t){
   t = t || {};
@@ -5059,7 +5095,7 @@ function pdCetak(box, D){
   var umum = []; if (!D.koku.tema || !D.koku.topik) umum.push('tema atau topik kokurikuler belum diisi'); if (!D.jadwal.tanggalRapor) umum.push('tanggal rapor belum diatur Admin'); if (!D.namaWali) umum.push('wali kelas belum ditugaskan'); if (!D.jadwal.namaKepsek) umum.push('nama Kepala Sekolah PAUD belum ada');
   if (umum.length) box.appendChild(h('div', { class:'note mb' }, 'Yang masih kosong untuk satu kelas: ' + umum.join(', ') + '.'));
   var cara = sel([{ value:'kelas', label:'Satu PDF untuk satu kelas' }, { value:'siswa', label:'Satu PDF per anak (ZIP)' }], store('rcCara') || 'kelas', function(v){ store('rcCara', v); });
-  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('p', { class:'small muted mb' }, 'Tiga halaman A4 per anak. Cetak dengan ukuran asli / 100%. Foto kelas ini: ' + nFoto + ' foto, ' + pdUkuran(byte) + '.'),
+  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('p', { class:'small muted mb' }, 'Tiga halaman A4 per anak. Cetak dengan ukuran asli / 100%. Foto kelas ini: ' + nFoto + ' foto, ' + pdUkuran(byte) + '.'), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); })),
     h('div', { class:'row' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(''); }, 'Menyiapkan…') }, '👁 Tampilkan rapor'), field('Bentuk unduhan', cara), h('button', { class:'btn', onclick: sibuk(async function(){ if (belum && !(await confirmBox(belum + ' anak belum lengkap. Bagian yang kosong tercetak kosong. Tetap buat PDF?', 'Tetap buat'))) return; await pdUnduh(D, null, cara.value); }, 'Membuat PDF…') }, 'Unduh rapor ' + D.kelas))));
   box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama'), h('th', null, 'Kelengkapan'), h('th', null, ''))), tb)));
   box.appendChild(pvBox);
@@ -5261,7 +5297,7 @@ async function pageRaporCetak(main, arg){
         return r; },
       unduh: function(s){ return rUnduhPdf(kelas, j[0], j[1], 'kelas', C, s.id); } });
   }
-  var card = h('div', { class:'card' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('div', { class:'row mb' }, field('Bentuk unduhan', cara)),
+  var card = h('div', { class:'card' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('div', { class:'row mb' }, field('Bentuk unduhan', cara)), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); })),
     h('p', { class:'small muted mb' }, (rSmp() ? 'Tata letak mengikuti rapor SMP sekolah, kertas A4.' : 'Tata letak sama dengan rapor spreadsheet sebelumnya (A4).') + ' Buka PDF lalu cetak dengan ukuran asli / 100%.'));
   jenis.forEach(function(j){
     card.appendChild(h('div', { class:'row mb' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(j); }, 'Menyiapkan…') }, '👁 Tampilkan ' + j[1]),
@@ -7821,6 +7857,7 @@ async function pageRapor(main){
     tb.appendChild(field('Syair', sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }, { value:'Semua', label:'Mandarin + Inggris' }], st.bahasa, function(v){ st.bahasa = v; })));
     tb.appendChild(h('button', { class:'btn primary', onclick: sibuk(tampilkan, 'Menyiapkan rapor…') }, '👁 Tampilkan Rapor'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(pilihZip, 'Memproses…'), disabled: !siswa.length }, '🗜 Unduh PDF (ZIP per kelas)'));
+    tb.appendChild(pvPenanda());
   }
   async function pilihZip(){
     var nKelas = siswa.filter(function(s){ return s.kelas === st.kelas; }).length, nPilih = Object.keys(st.pilih).length;
@@ -7902,7 +7939,8 @@ function raporPage(p, periode, set, img){
       h('div', null, (function(){ var t = tanggalRaporBahasa(p.bahasa, periode, set); return (set.kota || '') + (t ? ', ' + fmtTanggal(t) : ''); })()),
       h('div', null, set.jabatanTtd),
       h('div', { class:'img' }, img && img.ttd ? h('img', { src: img.ttd }) : null),
-      h('div', null, set.namaTtd))));
+      h('div', null, set.namaTtd))),
+    h('div', { class:'rp-tanda', style:{ display: RPDF.penanda.nyala || p.siswa.contoh ? '' : 'none' } }, RPDF.penanda.teks(p.siswa.nama, p.siswa.kelas, p.siswa.nis, periode)));
 }
 
 /** Bila isi rapor lebih panjang dari 1 halaman A4, isinya diperkecil sedikit agar tetap 1 halaman. */
@@ -8497,7 +8535,7 @@ async function rCetakSatuSiswa(r, jenis, label, lihat){
   var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { periodeId: r.periodeId, kelas: r.kelas, siswaId: r.siswaId, lihat: !!lihat }, { pesan:'Mengambil data rapor…' });
   if (!d.siswa || !d.siswa.length) throw new Error('Data rapor siswa ini tidak ditemukan.');
   if (lihat) {   // v1.39.0
-    var isi = h('div'); await pvRapor(isi, { judul: d.siswa[0].nama, siswa: d.siswa, tanpaTutup: true, buat: async function(s){ return PRATINJAU.buat(jenis, d, s, (S.images && S.images.logo) || ''); }, unduh: function(){ return rCetakSatuSiswa(r, jenis, label); }, labelUnduh: 'Unduh PDF' });
+    var isi = h('div'); await pvRapor(isi, { judul: d.siswa[0].nama, siswa: d.siswa, tanpaTutup: true, penanda: true, buat: async function(s){ return PRATINJAU.buat(jenis, d, s, (S.images && S.images.logo) || ''); }, unduh: function(){ return rCetakSatuSiswa(r, jenis, label); }, labelUnduh: 'Unduh PDF' });
     modal(label + ' kelas ' + d.romawi + ', ' + r.periode, isi, null, true); return;
   }
   loading(true, 'Membuat PDF…'); await jeda();
@@ -8775,6 +8813,7 @@ async function pageSiswa(main){
         d.statusDiubah ? h('div', { class:'small muted' }, 'Status terakhir diubah ' + fmtWaktu(d.statusDiubah.waktu) + ' oleh ' + d.statusDiubah.oleh + '.') : null),
       bagian.map(function(b, i){ return h('details', { class:'rdet', open: i === 0 }, h('summary', null, h('b', null, b)), h('div', { class:'biogrid' }, perBagian[b])); }),
       h('details', { class:'rdet', open:true }, h('summary', null, h('b', null, 'Riwayat kelas & rapor')),
+        d.admin && d.riwayat.some(function(r){ return r.rapor && r.adaNilai; }) ? h('div', { class:'mb' }, pvPenanda()) : null,
         d.riwayat.length ? h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran / Semester'), h('th', null, 'Kelas'), h('th', null, 'Nilai/rapor'), h('th', null, ''))), riw)) : h('div', { class:'muted small' }, 'Belum ada riwayat.'),
         d.admin ? h('div', { class:'small muted mt' }, 'Rapor siswa yang sudah pindah atau keluar tetap bisa dicetak ulang dari sini.') : null));
     await modal('Biodata Siswa', body, [{ label:'Tutup', value:null }, { label:'Simpan', cls:'primary', action: async function(){
@@ -9352,7 +9391,7 @@ function contohRaporSyair(bahasa, set, images, tanggal){
   var bak = S.boot.settings; S.boot.settings = set;
   try {
     var items = [["Y Man's Guide, page 1 No. 1", 1, 1], ["Y Man's Guide, page 2 No. 4", 2, 2], ["Lincoln's Gettysburg Address, page 3 No. 1", 2, 1], ['Stopping by The woods on a snowy evening page 6 no 1', 1, 1]];
-    var pg = raporPage({ siswa:{ nama: PV_SISWA.nama, kelas:'SD 1' }, bahasa: bahasa, items: items.map(function(x, i){ return { no:i + 1, namaSyair:x[0], maxPoin:x[1], poin:x[2] }; }), total:5, predikat:'Baik' }, { tanggalRapor: tanggal || '2025-12-10' }, set, images || {});
+    var pg = raporPage({ siswa:{ contoh: true, nama: PV_SISWA.nama, nis: PV_SISWA.nis, kelas:'SD 1' }, bahasa: bahasa, items: items.map(function(x, i){ return { no:i + 1, namaSyair:x[0], maxPoin:x[1], poin:x[2] }; }), total:5, predikat:'Baik' }, { tanggalRapor: tanggal || '2025-12-10', tahunAjaran:'2026/2027', semester:'1' }, set, images || {});
     pg.style.transform = 'scale(.62)'; pg.style.transformOrigin = 'top left'; pg.style.margin = '0';
     return h('div', { style:{ width:'calc(210mm * .62)', height:'calc(297mm * .62)', overflow:'hidden', margin:'0 auto' } }, pg);
   } finally { S.boot.settings = bak; }
