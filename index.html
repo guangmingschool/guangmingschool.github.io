@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-e2MIhFZGWITTrjhsqvKIh4Y1BhMvD6uYd0darEftDcU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IGSBK4PoJNMFAnHkDmAd7Hf6wRXHV3lj6JUWIEbThMI=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -556,6 +556,26 @@ table.t.jdwt5 td.kini{box-shadow:inset 3px 0 0 var(--biru)}
   .agdbaris{flex-wrap:wrap}.agdbaris .grow{flex:1 1 60%}.agdact{width:100%;padding-left:58px}
 }
 @media (min-width:761px) and (max-width:1150px){.jdwkol:not(.jdwhp){grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+/* Cetak Kaldik */
+.pv-hal.mendatar{aspect-ratio:842.88/595.92}
+.pv-kotak.mendatar .pv-lembar{max-width:1150px}
+.pv-kotak.mendatar.besar .pv-lembar{width:1500px;max-width:none}
+.pv-dua.kdk{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.kdkpenuh.pv-contoh{position:static}.kdkpenuh .pv-kotak{max-height:none}
+.kdkbulan{margin:14px 0 2px;font-size:14px}
+.kdkbaris{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-top:1px solid var(--garis);padding:6px 0}
+.kdkbaris.mati .kdkpilih,.kdkbaris.mati input[type=text]{opacity:.45}
+.kdktgl{font-size:13px;cursor:pointer;white-space:nowrap}
+.kdkbaris input[type=text]{width:100%;min-width:0}
+.kdkpilih{display:flex;gap:6px;align-items:center}.kdkpilih select{width:150px}
+.kdksimpan{position:sticky;top:var(--tb,57px);z-index:4;background:var(--bg);padding:8px 0 1px}
+.kdkwarna{width:16px;height:16px;border:1px solid var(--garis);border-radius:4px;flex:none}
+.kdknota{grid-column:1/-1}
+.kdkcek{border-top:1px solid var(--garis);padding:8px 0}.kdkcek .row{gap:12px;margin-top:4px}
+@media (max-width:1500px) and (min-width:1241px){.kdkbaris{grid-template-columns:minmax(0,1fr) auto}.kdkbaris input[type=text]{grid-column:1/-1;grid-row:2}}
+@media (max-width:1240px){.pv-dua.kdk{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.kdkbaris{grid-template-columns:minmax(0,1fr) auto}.kdkbaris input[type=text]{grid-column:1/-1;grid-row:2}}
+@media (max-width:860px){.pv-kotak.mendatar.besar .pv-lembar{width:1000px}}
 /* v1.43.0: Pantauan Kepala Sekolah */
 .ptbaris{border-top:1px solid var(--garis);padding:10px 0;margin-top:10px}
 .ptalasan{margin-top:4px}.ptaturan{margin:4px 0 12px;padding-left:20px}.mt0{margin-top:4px}
@@ -692,7 +712,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.55.0';
+var APP_VERSION = '1.56.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -3211,7 +3231,7 @@ var RPDF = (function(){
     });
     return buruk;
   }
-  return { buat: buat, huruf: HURUF, penanda: PENANDA, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
+  return { buat: buat, huruf: HURUF, pasangHuruf: pasangHuruf, penanda: PENANDA, laporan: laporan, ukurDeskripsi: ukurDeskripsi, ukurPaud: ukurPaud, namaPanggil: namaPanggil, MUAT_MIN_PT: MUAT_MIN_PT, jenisUntuk: jenisUntuk, JENIS: JENIS, bagiHalamanAkhir: bagiHalamanAkhir, tglIndo: tglIndo, tglDua: tglDua, SI: SI, PD: PD, semesterTeks: semesterTeks, deskripsiSiswa: deskripsiSiswa, HAL: HAL };
 })();
 /* RAPOR_PDF_SELESAI */
 /** v1.52.0: menggambar huruf yang tidak dimiliki PDF (Mandarin, pinyin) dengan huruf yang ada di perangkat. */
@@ -3272,9 +3292,9 @@ var PRATINJAU = (function(){
   }
   function angka2(v){ return Math.round(v * 100) / 100; }
   function el(nama, atr, isi){ var e = document.createElementNS(NS, nama); Object.keys(atr).forEach(function(k){ e.setAttribute(k, String(atr[k])); }); if (isi !== undefined) e.appendChild(document.createTextNode(isi)); return e; }
-  /** Satu halaman = satu gambar SVG berukuran A4. */
-  function halaman(isi, label){
-    var s = el('svg', { viewBox:'0 0 ' + RPDF.HAL.join(' '), 'class':'pv-hal', role:'img', 'aria-label': label || 'Halaman rapor' });
+  /** Satu halaman = satu gambar SVG berukuran A4. ukuran = [lebar, tinggi] bila kertasnya mendatar. */
+  function halaman(isi, label, ukuran){
+    var s = el('svg', { viewBox:'0 0 ' + (ukuran || RPDF.HAL).join(' '), 'class':'pv-hal' + (ukuran ? ' mendatar' : ''), role:'img', 'aria-label': label || 'Halaman rapor' });
     isi.forEach(function(x){
       if (x.j === 't') {
         var a = { x: angka2(x.x), y: angka2(x.y), 'font-size': angka2(x.uk), 'font-family': HURUF[x.f] || HURUF.helvetica, fill: x.rusak ? '#c62828' : x.warna || '#000', textLength: angka2(x.w), lengthAdjust:'spacingAndGlyphs' };
@@ -6713,6 +6733,325 @@ async function pageAgenda(main, arg){
 }
 /* AGENDA_SELESAI */
 
+/* =====================================================================
+   CETAK KALDIK: kalender akademik satu halaman A4 mendatar per semester, terpisah untuk siswa, guru, dan staf.
+   Isinya selalu dari Agenda Sekolah; yang disimpan di sini hanya cara mencetaknya.
+   ===================================================================== */
+/* KALDIK_MULAI — susun() dan gambar() tidak memakai DOM supaya bisa diuji di node. */
+var KALDIK = {
+  KERTAS: [842.88, 595.92],
+  SIAPA: { siswa: 'Siswa', guru: 'Guru', staf: 'Staf' },
+  /** nama, warna kotak, warna angka. */
+  WARNA: { merah: ['Merah', [237, 28, 36], [255, 255, 255]], hijau: ['Hijau', [0, 158, 71], [255, 255, 255]], kuning: ['Kuning', [255, 242, 0], [0, 0, 0]], biru: ['Biru', [0, 104, 183], [255, 255, 255]], krem: ['Krem', [255, 224, 150], [0, 0, 0]], polos: ['Tanpa warna', [255, 255, 255], [0, 0, 0]] },
+  BLN: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+  CATATAN: 'NB: JADWAL BISA BERUBAH SEWAKTU-WAKTU TANPA PEMBERITAHUAN',
+  awal: function(ta, sem){ return { judul: ['Kalender Akademik Sekolah Guang Ming Surabaya', 'Tahun Pelajaran ' + ta, 'SEMESTER ' + sem], catatan: KALDIK.CATATAN, nomor: false, mulai: '', kegiatan: {} }; },
+  /** Merah libur, kuning pembagian rapor, krem PDP, hijau graduation, biru ujian dan hari masuk; sama dengan kaldik sekolah 2025/2026. */
+  warnaAwal: function(a){
+    var t = a.judul;
+    if (a.jenis === 'libur') return 'merah';
+    if (/\bgraduation\b/i.test(t) && !/persiapan|tour|gladi|latihan/i.test(t)) return 'hijau';
+    if (/teacher.? parents? meeting|\bTPM\b|pembagian rap/i.test(t)) return 'kuning';
+    if (/\bPDP\b/i.test(t)) return 'krem';
+    if (/^proses (nilai|rap)/i.test(t)) return 'polos';
+    return a.jenis === 'ujian' || /\bmasuk\b/i.test(t) ? 'biru' : 'polos';
+  },
+  /** Hari masuk atau libur sekolah, bukan kegiatan lain yang kebetulan memuat kata "masuk" (tes masuk, persiapan masuk SD, tamu masuk kelas). */
+  masukLibur: function(a){
+    var t = a.judul; if (a.jenis === 'libur' || /\bsiswa\b.*\b(libur|masuk (sekolah|kembali|semester|smstr))\b|\blibur\b.*\bsiswa\b/i.test(t)) return true;
+    if (/\b(MPLS|tes|ujian|seleksi|persiapan|rapat|tamu|observasi)\b|\bmasuk (kelas|PG|KB|TK|SD|SMP|SMA)\b/i.test(t)) return false;
+    return /\bmasuk\b|\bhari pertama (masuk|sekolah|belajar)\b|\bkembali ke sekolah\b/i.test(t);
+  },
+  /** Di kaldik siswa "Guru, Staff yang merayakan, Siswa Libur Hari Raya Imlek" cukup ditulis "Libur Hari Raya Imlek": untuk siapanya sudah ada di judul. */
+  teksAwal: function(a, siapa){
+    var t = String(a.judul).replace(/\s+/g, ' ').trim(); if (siapa !== 'siswa' && (a.peserta || []).indexOf(siapa) < 0) return /\bsiswa\b/i.test(t) ? t : 'Siswa: ' + t;   // tanggal siswa di kaldik guru atau staf
+    var m = siapa === 'siswa' && /^(.*?)\b(libur\b.*)$/i.exec(t);
+    return m && m[1] && /siswa/i.test(m[1]) && !/\b(guru|staff?)\b/i.test(m[2]) && !/[^\s,&\/]/.test(m[1].replace(/\b(siswa|guru|staff?|yang|merayakan|dan)\b/gi, '')) ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : t;
+  },
+  tgl: function(a){
+    var x = a.mulai.split('-').map(Number), y = a.selesai.split('-').map(Number), bx = KALDIK.BLN[x[1] - 1], by = KALDIK.BLN[y[1] - 1];
+    return a.mulai === a.selesai ? x[2] + ' ' + bx : x[0] === y[0] && x[1] === y[1] ? x[2] + '-' + y[2] + ' ' + by : x[2] + ' ' + bx + ' - ' + y[2] + ' ' + by;
+  },
+  iso: function(y, m, d){ return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2); },
+  geser: function(iso, n){ var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); },
+  hari: function(iso){ return new Date(iso + 'T00:00:00Z').getUTCDay(); },
+  /** Rentang semester. Semester 2 memuat juga kegiatan Juli sesudahnya (libur akhir tahun, masuk tahun ajaran baru), ditulis di bulan Juni. */
+  rentang: function(ta, sem){ var y = Number(String(ta).slice(0, 4)); return String(sem) === '2' ? { y: y + 1, m: 1, dari: (y + 1) + '-01-01', akhir: (y + 1) + '-06-30', sampai: (y + 1) + '-07-31' } : { y: y, m: 7, dari: y + '-07-01', akhir: y + '-12-31', sampai: y + '-12-31' }; },
+  /** Semua yang akan dicetak. agenda = daftar agenda satu tahun ajaran; hanya yang bertanda untuk kelompok ini yang ikut.
+      Hasil: { judul, catatan, bulan: [{ no, nama, tahun, minggu: [{ hari: [{ d, w } | null × 7], no }], daftar: [{ tgl, teks }] }], kegiatan: [...], lain: [...], dicek: [...] } */
+  susun: function(agenda, ta, sem, siapa, set, lewat){
+    if (Object.keys(KALDIK.SIAPA).indexOf(siapa) < 0) throw new Error('Pilih dulu kaldik untuk siapa.');
+    var R = KALDIK.rentang(ta, sem), S1 = set || KALDIK.awal(ta, sem), atur = S1.kegiatan || {}, urutan = Object.keys(KALDIK.WARNA);
+    var tulisSiswa = siapa !== 'siswa' && S1.tanpaSiswa !== true;   // tanggal masuk dan libur siswa ikut ditulis di kaldik guru dan staf, tanpa warna
+    var kena = agenda.filter(function(a){ return a.selesai >= R.dari && a.mulai <= R.sampai; }).sort(function(a, b){ return a.mulai < b.mulai ? -1 : a.mulai > b.mulai ? 1 : a.selesai < b.selesai ? -1 : a.selesai > b.selesai ? 1 : 0; });
+    function untuk(a, s){ return (a.peserta || []).indexOf(s) >= 0; }
+    function milikSiswa(a){ return !untuk(a, siapa) && untuk(a, 'siswa') && KALDIK.masukLibur(a); }
+    function ikut(a){ return untuk(a, siapa) || (tulisSiswa && milikSiswa(a)); }
+    var M = { ta: ta, semester: String(sem), siapa: siapa, judul: [S1.judul[0], S1.judul[1], (S1.judul[2] ? S1.judul[2] + ' ' : '') + '(UNTUK ' + KALDIK.SIAPA[siapa].toUpperCase() + ')'].filter(Boolean), catatan: S1.catatan || '', bulan: [],
+      dicek: kena.filter(function(a){ return !(a.peserta || []).length && (lewat || []).indexOf(a.id) < 0; }), lain: kena.filter(function(a){ return (a.peserta || []).length ? !ikut(a) : (lewat || []).indexOf(a.id) >= 0; }) };
+    M.kegiatan = kena.filter(ikut).map(function(a){
+      var x = atur[a.id] || {}, sis = milikSiswa(a), w = sis ? 'polos' : KALDIK.WARNA[x.w] ? x.w : KALDIK.warnaAwal(a);
+      return { id: a.id, siswa: sis, mulai: a.mulai, selesai: a.selesai, judul: a.judul, tgl: KALDIK.tgl(a), teks: x.t || KALDIK.teksAwal(a, siapa), warna: w, cetak: !x.x };
+    });
+    var cetak = M.kegiatan.filter(function(k){ return k.cetak; });
+    // tulisan sama, tanggal bertumpuk tetapi berbeda: pembaca tidak tahu mana yang benar
+    M.kembar = []; cetak.forEach(function(b, i){ cetak.slice(0, i).forEach(function(a){ if (a.teks.toLowerCase() === b.teks.toLowerCase() && a.tgl !== b.tgl && a.selesai >= b.mulai && b.selesai >= a.mulai) M.kembar.push('"' + a.teks + '" tertulis dua kali: ' + a.tgl + ' dan ' + b.tgl); }); });
+    function warnaTgl(iso){
+      var h = KALDIK.hari(iso), w = 'polos', lama = 0; if (h === 0) return 'merah';
+      cetak.forEach(function(k){
+        if (k.warna === 'polos' || iso < k.mulai || iso > k.selesai) return;
+        // Sabtu di tengah kegiatan yang lebih dari tiga hari tidak diwarnai, seperti kaldik sekolah; staf tetap, karena liburnya bisa jatuh di hari Sabtu
+        if (h === 6 && siapa !== 'staf' && KALDIK.geser(k.mulai, 2) < k.selesai && iso !== k.mulai && iso !== k.selesai) return;
+        // libur selalu menang; selain itu kegiatan yang lebih singkat, supaya PDP tiga hari tidak tertutup ujian dua minggu
+        var n = (Date.parse(k.selesai) - Date.parse(k.mulai)) / 864e5; if (w === 'polos' || (w !== 'merah' && (k.warna === 'merah' || n < lama || (n === lama && urutan.indexOf(k.warna) < urutan.indexOf(w))))) { w = k.warna; lama = n; }
+      });
+      return w;
+    }
+    var nomor = S1.nomor ? KALDIK.nomorMinggu(agenda, R, S1.mulai) : null;
+    for (var i = 0; i < 6; i++) {
+      var y = R.y, m = R.m + i, n = new Date(Date.UTC(y, m, 0)).getUTCDate(), h0 = KALDIK.hari(KALDIK.iso(y, m, 1)), minggu = [];
+      for (var d = 1 - h0; d <= n; d += 7) {
+        var hr = []; for (var q = 0; q < 7; q++) hr.push(d + q >= 1 && d + q <= n ? { d: d + q, w: warnaTgl(KALDIK.iso(y, m, d + q)) } : null);
+        minggu.push({ hari: hr, no: nomor ? nomor(KALDIK.geser(KALDIK.iso(y, m, 1), d - 1), hr) : '' });
+      }
+      var a1 = KALDIK.iso(y, m, 1), a2 = i === 5 ? R.sampai : KALDIK.iso(y, m, n);
+      M.bulan.push({ no: m, nama: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][m - 1].toUpperCase(), tahun: y, minggu: minggu,
+        daftar: cetak.filter(function(k){ return k.mulai <= a2 && (k.mulai >= a1 || (i === 0 && k.mulai < a1)); }).map(function(k){ return { tgl: k.tgl, teks: k.teks }; }) });   // yang mulai sebelum semester ini ditulis di bulan pertama
+    }
+    return M;
+  },
+  /** Nomor minggu belajar SISWA (di kaldik mana pun): minggu dengan sedikitnya satu hari belajar diberi nomor urut; minggu tanpa hari belajar di antaranya diberi garis.
+      Hari belajar = Senin sampai Jumat yang bukan libur, proses nilai, atau pembagian rapor. */
+  nomorMinggu: function(agenda, R, mulai){
+    var sis = agenda.filter(function(a){ return (a.peserta || []).indexOf('siswa') >= 0; }), tutup = sis.filter(function(a){ return a.jenis === 'libur' || KALDIK.warnaAwal(a) === 'kuning' || /^proses (nilai|rap)/i.test(a.judul); });
+    if (!KALDIK.mulaiSah(mulai, R)) mulai = KALDIK.hariPertama(agenda, R); var no = {}, urut = 0, akhir = '';
+    for (var s = KALDIK.geser(R.dari, -KALDIK.hari(R.dari)); s <= R.akhir; s = KALDIK.geser(s, 7)) {
+      var ada = [1, 2, 3, 4, 5].some(function(n){ var t = KALDIK.geser(s, n); return t >= mulai && t >= R.dari && t <= R.akhir && !tutup.some(function(a){ return a.mulai <= t && a.selesai >= t; }); });
+      if (ada) { no[s] = ++urut; akhir = s; }
+    }
+    /** Minggu yang terbelah dua bulan: nomornya di bulan yang hari kerjanya lebih banyak. */
+    return function(ahad, hr){
+      var kerja = hr.slice(1, 6).filter(Boolean).length; if (!kerja) return '';
+      if (no[ahad]) return kerja >= 3 || !KALDIK.terbelah(ahad, R) ? String(no[ahad]) : '';
+      return KALDIK.geser(ahad, 6) >= mulai && ahad < akhir ? '-' : '';
+    };
+  },
+  /** Senin sampai Jumat minggu ini jatuh di dua bulan yang sama-sama tercetak. */
+  terbelah: function(ahad, R){ var a = KALDIK.geser(ahad, 1), b = KALDIK.geser(ahad, 5); return a.slice(0, 7) !== b.slice(0, 7) && a >= R.dari && b <= R.akhir; },
+  mulaiSah: function(t, R){ return !!t && t >= R.dari && t <= R.akhir; },
+  hariPertama: function(agenda, R){
+    var x = agenda.filter(function(a){ return (a.peserta || []).indexOf('siswa') >= 0 && a.jenis !== 'libur' && /\bmasuk\b|\bMPLS\b/i.test(a.judul) && a.mulai >= R.dari && a.mulai <= KALDIK.geser(R.dari, 45); }).map(function(a){ return a.mulai; }).sort();
+    return x[0] || R.dari;
+  },
+  /** Menggambar satu halaman ke doc (jsPDF atau perekam pratinjau). Hasil: { huruf, potong: [teks], sisa } untuk peringatan. */
+  gambar: function(doc, M){
+    var W = KALDIK.KERTAS[0], H = KALDIK.KERTAS[1], X0 = 24, NO = 13, SEL = 26, TGL = 58, SELA = 14, LEBAR = (W - 2 * X0 - SELA) / 2, KIRI = NO + 7 * SEL, TEKS = LEBAR - KIRI - TGL, KEPALA = 28, lap = { huruf: 0, potong: [], sisa: 0 };
+    function huruf(u, tebal){ doc.setFont('helvetica', tebal ? 'bold' : 'normal'); doc.setFontSize(u); }
+    function lebar(t){ return doc.getTextWidth(t); }
+    function tulis(t, x, y, u, tebal, rata, warna){ if (t === '' || t === undefined) return; t = String(t); huruf(u, tebal); warna = warna || [0, 0, 0]; if (warna[0] || warna[1] || warna[2]) doc.setTextColor(warna[0], warna[1], warna[2]); else doc.setTextColor(0); doc.text(t, rata === 'tengah' ? x - lebar(t) / 2 : rata === 'kanan' ? x - lebar(t) : x, y); }
+    function isi(x, y, w, t, c){ doc.setFillColor(c[0], c[1], c[2]); doc.rect(x, y, w, t, 'F'); }
+    function garis(x1, y1, x2, y2, tebal){ doc.setLineWidth(tebal || 0.6); doc.setDrawColor(0); doc.line(x1, y1, x2, y2); }
+    function pecah(t, u, tebal, w){ huruf(u, tebal); return doc.splitTextToSize(String(t), w); }
+    function pas(t, u, tebal, w){ huruf(u, tebal); var n = lebar(String(t)); return n > w ? u * w / n : u; }
+    function potongBaris(b, maks, u){ if (b.length <= maks) return b; var x = b.slice(0, maks), a = x[maks - 1]; huruf(u, true); while (a && lebar(a + '...') > TEKS - 7) a = a.slice(0, -1); x[maks - 1] = a.replace(/\s+$/, '') + '...'; return x; }
+
+    // judul
+    var y = 32; M.judul.forEach(function(t, i){ var u = pas(t, i === M.judul.length - 1 ? 17 : 14, true, W - 2 * X0); tulis(t, W / 2, y, u, true, 'tengah'); y += i === M.judul.length - 2 ? 19 : 17; });
+    var atas = y - 4, uN = 9.5, cat = M.catatan ? pecah(M.catatan, uN, true, W - 2 * X0 - 60) : []; if (cat.length > 2) { uN = 7; cat = pecah(M.catatan, uN, true, W - 2 * X0 - 60).slice(0, 3); }
+    var tN = cat.length ? cat.length * uN * 1.2 + 8 : 0, bawah = H - 20 - (tN ? tN + 7 : 0), JARAK = 8, ruang = bawah - atas - 2 * JARAK;
+
+    /** Tinggi daftar satu bulan pada ukuran huruf u; lega = baris paling pendek setinggi kotak tanggal. */
+    function ukur(b, u, maks, lega){ var L = b.daftar.map(function(k){ var br = potongBaris(pecah(k.teks, u, true, TEKS - 7), maks, u); return { tgl: k.tgl, br: br, t: Math.max(lega, br.length * u * 1.13 + 3.4), potong: maks < 99 && pecah(k.teks, u, true, TEKS - 7).length > maks ? k.teks : '' }; }); L.tinggi = L.reduce(function(n, k){ return n + k.t; }, 0); return L; }
+    function coba(u, maks, lega){
+      var L = M.bulan.map(function(b){ return ukur(b, u, maks, lega); }), butuh = [0, 1, 2].map(function(r){ return KEPALA + Math.max(12.6 * Math.max(M.bulan[2 * r].minggu.length, M.bulan[2 * r + 1].minggu.length), L[2 * r].tinggi, L[2 * r + 1].tinggi); });
+      return { u: u, L: L, butuh: butuh, sisa: ruang - butuh[0] - butuh[1] - butuh[2] };
+    }
+    var P = coba(8, 99, 15); for (var u = 8; P.sisa < 0 && u >= 5.6; u = Math.round((u - 0.2) * 10) / 10) P = coba(u, 99, u > 7 ? 13 : 0);
+    if (P.sisa < 0) P = coba(5.6, 2, 0); if (P.sisa < 0) P = coba(5.6, 1, 0);
+    // masih tidak muat walau satu baris per kegiatan: yang terakhir di bulan paling penuh diganti "dan n kegiatan lain"
+    var buang = [0, 0, 0, 0, 0, 0];
+    while (P.sisa < 0) { var q = 0; P.L.forEach(function(L, i){ if (L.tinggi > P.L[q].tinggi) q = i; }); if (P.L[q].length < 2) break; P.L[q].pop(); buang[q]++; P.L[q].tinggi = P.L[q].reduce(function(n, k){ return n + k.t; }, 0) + 5.6 * 1.13 + 3.4;
+      P.butuh = [0, 1, 2].map(function(r){ return KEPALA + Math.max(12.6 * Math.max(M.bulan[2 * r].minggu.length, M.bulan[2 * r + 1].minggu.length), P.L[2 * r].tinggi, P.L[2 * r + 1].tinggi); }); P.sisa = ruang - P.butuh[0] - P.butuh[1] - P.butuh[2]; }
+    P.L.forEach(function(L, i){ if (buang[i]) { L.push({ tgl: '', br: ['dan ' + buang[i] + ' kegiatan lain'], t: 5.6 * 1.13 + 3.4 }); lap.sisa += buang[i]; } L.forEach(function(k){ if (k.potong) lap.potong.push(k.potong); }); });
+    lap.huruf = P.u;
+    var lebih = Math.max(0, P.sisa) / 3, tinggi = P.butuh.map(function(t){ return t + lebih; }), rh = 17;
+    [0, 1, 2].forEach(function(r){ rh = Math.min(rh, (tinggi[r] - KEPALA) / Math.max(M.bulan[2 * r].minggu.length, M.bulan[2 * r + 1].minggu.length)); });
+
+    M.bulan.forEach(function(b, i){
+      var r = Math.floor(i / 2), x = X0 + (i % 2) * (LEBAR + SELA), xt = x + NO, y0 = atas + JARAK * r + tinggi.slice(0, r).reduce(function(n, t){ return n + t; }, 0), y1 = y0 + 14, y2 = y0 + KEPALA, xk = xt + 7 * SEL, uk = Math.min(8.6, rh * 0.62);
+      isi(xt, y0, 7 * SEL, 14, [46, 117, 182]); tulis(b.nama + ' ' + b.tahun, xt + 3.5 * SEL, y0 + 10, 8, true, 'tengah', [255, 255, 255]);
+      ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].forEach(function(h, k){ isi(xt + k * SEL, y1, SEL, 14, k ? [112, 240, 222] : [237, 28, 36]); tulis(h, xt + (k + 0.5) * SEL, y1 + 9.6, 6.6, true, 'tengah', k ? null : [255, 255, 255]); });
+      b.minggu.forEach(function(w, n){
+        var yy = y2 + n * rh;
+        w.hari.forEach(function(d, k){
+          var c = d ? KALDIK.WARNA[d.w] : null, warna = c ? c[1] : n === 0 ? [191, 191, 191] : null;   // kotak sebelum tanggal 1 abu-abu
+          if (warna && (!d || d.w !== 'polos')) isi(xt + k * SEL, yy, SEL, rh, warna);
+          if (d) tulis(d.d, xt + (k + 0.5) * SEL, yy + rh / 2 + uk * 0.35, uk, true, 'tengah', c[2]);
+        });
+        if (w.no) tulis(w.no === '-' ? '\u2013' : w.no, x + NO - 3, yy + rh / 2 + uk * 0.35, uk, true, 'kanan', [0, 128, 60]);
+      });
+      var yb = y2 + b.minggu.length * rh;
+      [y0, y1, y2].concat(b.minggu.map(function(_, n){ return y2 + (n + 1) * rh; })).forEach(function(yy){ garis(xt, yy, xk, yy); });
+      for (var k = 0; k <= 7; k++) garis(xt + k * SEL, k === 0 || k === 7 ? y0 : y1, xt + k * SEL, yb);
+      isi(xk + 0.3, y0 - 0.3, TGL, KEPALA + 0.3, [91, 155, 213]); tulis(b.no, xk + TGL / 2, y0 + 23.5, 27, true, 'tengah', [255, 255, 255]);
+      tulis(b.nama, xk + TGL + TEKS / 2, y0 + 12, 10, true, 'tengah'); tulis(b.tahun, xk + TGL + TEKS / 2, y0 + 24, 9.5, true, 'tengah');
+      var yd = y2;
+      P.L[i].forEach(function(o){
+        isi(xk + 0.3, yd, TGL + TEKS - 0.3, o.t, [226, 226, 226]);
+        tulis(o.tgl, xk + TGL / 2, yd + o.t / 2 + P.u * 0.35, pas(o.tgl, P.u, true, TGL - 4), true, 'tengah');
+        o.br.forEach(function(t, n){ tulis(t, xk + TGL + 4, yd + o.t / 2 + P.u * 0.35 + (n - (o.br.length - 1) / 2) * P.u * 1.13, P.u, true); });
+        yd += o.t;
+      });
+      P.L[i].reduce(function(yg, o){ yg += o.t; garis(xk, yg, xk + TGL + TEKS, yg, 0.5); return yg; }, y2);   // sesudah semua kotak abu-abu, supaya garisnya tidak tertutup
+    });
+    if (cat.length) {
+      huruf(uN, true); var wN = Math.max.apply(null, cat.map(lebar)) + 40, yN = H - 20 - tN; isi((W - wN) / 2, yN, wN, tN, KALDIK.WARNA.kuning[1]);
+      cat.forEach(function(t, n){ tulis(t, W / 2, yN + 4 + uN * 0.95 + n * uN * 1.2, uN, true, 'tengah'); });
+    }
+    return lap;
+  },
+  /** jsPDF berisi satu halaman kaldik; catatan ukurannya di doc.__kaldik. */
+  buat: function(jsPDF, M){
+    var doc = new jsPDF({ unit: 'pt', format: KALDIK.KERTAS, orientation: 'landscape', compress: true }); RPDF.pasangHuruf(doc);
+    doc.setProperties({ title: M.judul.join(' '), creator: 'Sistem Informasi Guang Ming' });
+    doc.__kaldik = KALDIK.gambar(doc, M); return doc;
+  },
+  namaFile: function(M){ return 'Kaldik ' + KALDIK.SIAPA[M.siapa] + ' ' + M.ta.replace('/', '-') + ' Semester ' + M.semester + '.pdf'; }
+};
+/* KALDIK_SELESAI */
+async function pageKaldik(main){
+  main.appendChild(h('h2', null, 'Cetak Kaldik'));
+  main.appendChild(h('div', { class:'muted small mb' }, 'Kalender akademik satu halaman A4 per semester, diambil dari Agenda Sekolah.'));
+  var D = await api('kaldikLihat', { ta: store('kdkTa') || '' }, { pesan:'Memuat kaldik…' }), pdf = loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI).then(function(){ return true; }, function(){ return false; });
+  var sem = store('kdkSem') || D.semesterAktif || '1', siapa = KALDIK.SIAPA[store('kdkSiapa')] ? store('kdkSiapa') : D.bisaUbah || !punyaPeran('Guru') ? 'siswa' : 'guru', st, awalTeks = '', berubah = false, tunda = null, urut = 0;
+  var alat = h('div'), box = h('div'); main.appendChild(alat); main.appendChild(box);
+  function salin(o){ return JSON.parse(JSON.stringify(o)); }
+  function kunci(){ return sem + ':' + siapa; }
+  function sidik(){ return JSON.stringify([st.judul, st.catatan, st.nomor, st.mulai, st.tanpaSiswa === true, Object.keys(st.kegiatan).sort().map(function(k){ var x = st.kegiatan[k]; return [k, x.x, x.w, x.t]; })]); }   // urutan mengubah tidak dihitung sebagai perubahan
+  function muat(){ st = salin(D.setelan[kunci()] || KALDIK.awal(D.ta, sem)); awalTeks = sidik(); berubah = false; }
+  function model(){ return KALDIK.susun(D.agenda, D.ta, sem, siapa, st, D.lewat); }
+  async function pindah(f){
+    if (berubah && !(await confirmBox('Pengaturan ' + nama() + ' belum disimpan. Lanjut tanpa menyimpan?', 'Lanjut'))) { gambarAlat(); return; }
+    try { await f(); } catch (e) { toast(e.message, true); gambarAlat(); return; }   // gagal memuat: pilihan kembali ke yang sedang tampil
+    store('kdkSem', sem); store('kdkSiapa', siapa); store('kdkTa', D.ta); muat(); gambar();
+  }
+  function nama(){ return 'Kaldik ' + KALDIK.SIAPA[siapa] + ' semester ' + sem; }
+  function gambarAlat(){
+    clear(alat).appendChild(h('div', { class:'toolbar row mb' },
+      field('Kaldik untuk', sel(Object.keys(KALDIK.SIAPA).map(function(k){ return { value:k, label:KALDIK.SIAPA[k] }; }), siapa, function(v){ return pindah(function(){ siapa = v; }); })),
+      field('Semester', sel([{ value:'1', label:'Semester 1 (Juli sampai Desember)' }, { value:'2', label:'Semester 2 (Januari sampai Juni)' }], sem, function(v){ return pindah(function(){ sem = v; }); })),
+      D.daftarTa.length > 1 ? field('Tahun ajaran', sel(D.daftarTa, D.ta, function(v){ return pindah(async function(){ var N = await api('kaldikLihat', { ta: v }, { pesan:'Memuat kaldik…' }); D = N; }); })) : null,
+      h('button', { class:'btn primary', onclick: sibuk(unduh, 'Membuat PDF…') }, 'Unduh PDF')));
+  }
+
+  // ---------- contoh hasil ----------
+  var K = pvKertas(), info = h('div'), kiri = h('div', { class:'pv-isi' }), simpanBox = h('div', { class:'kdksimpan' }), hitungBox = h('span', { class:'small muted' });
+  K.el.classList.add('mendatar');
+  async function gambarContoh(){
+    var ini = ++urut;
+    if (!(await pdf) || !window.jspdf) { clear(info).appendChild(h('div', { class:'note small mb' }, 'Contoh belum bisa ditampilkan karena internet terputus. Muat ulang halaman ini.')); return; }
+    if (ini !== urut) return;
+    var M = model(), doc = KALDIK.buat(PRATINJAU.perekam(window.jspdf.jsPDF), M), rusak = RPDF.huruf.gagal.splice(0);   // hanya bila perangkat tidak bisa menggambar hurufnya
+    doc.__hal.forEach(function(x){ x.forEach(function(y){ if (y.rusak) rusak.push(y.t); }); });
+    var atas = K.el.scrollTop; K.isi(doc.__hal.map(function(x){ return PRATINJAU.halaman(x, M.judul.join(', '), KALDIK.KERTAS); })); K.el.scrollTop = atas;
+    clear(info).appendChild(pvCatatan({ rusak: rusak, laporan: [] }, catatan(M, doc.__kaldik)));
+    hitungBox.textContent = M.kegiatan.filter(function(k){ return k.cetak; }).length + ' dari ' + M.kegiatan.length + ' kegiatan dicetak.';
+  }
+  function catatan(M, lap){
+    return [!M.kegiatan.length ? 'Belum ada kegiatan bertanda ' + KALDIK.SIAPA[siapa] + ' di semester ini. Isi kaldik diambil dari Agenda Sekolah.' : '',
+      M.dicek.length && !D.bisaUbah ? M.dicek.length + ' kegiatan belum ikut tercetak karena belum ditandai untuk siapa. Minta Admin Website menandainya.' : '',
+      lap.potong.length ? 'Kegiatan semester ini sangat banyak, jadi ' + lap.potong.length + ' tulisan terpotong. ' + (D.bisaUbah ? 'Pendekkan tulisannya, atau hapus centang kegiatan yang tidak perlu dicetak.' : 'Minta Admin Website memendekkannya.') : lap.huruf < 6.6 && M.kegiatan.length ? 'Kegiatan semester ini banyak, jadi hurufnya diperkecil supaya tetap satu halaman.' : '',
+      lap.sisa ? lap.sisa + ' kegiatan tidak muat di kertas. ' + (D.bisaUbah ? 'Hapus centang kegiatan yang tidak perlu dicetak.' : 'Minta Admin Website memilih kegiatan yang perlu dicetak.') : '',
+      M.kembar.length && D.bisaUbah ? M.kembar.join('. ') + '. Hapus centang yang salah supaya pembaca tidak bingung.' : '',
+      st.nomor && st.mulai && !KALDIK.mulaiSah(st.mulai, KALDIK.rentang(D.ta, sem)) ? 'Hari pertama belajar yang diisi ada di luar semester ini, jadi dipakai ' + fmtTanggal(KALDIK.hariPertama(D.agenda, KALDIK.rentang(D.ta, sem))) + '.' : ''];
+  }
+  function segar(langsung){ clearTimeout(tunda); if (langsung === true) return gambarContoh(); tunda = setTimeout(gambarContoh, 180); }
+  async function unduh(){
+    if (!(await pdf) || !window.jspdf) throw new Error('PDF belum bisa dibuat karena internet terputus. Muat ulang halaman ini.');
+    var M = model(); if (!M.kegiatan.some(function(k){ return k.cetak; }) && !(await confirmBox('Belum ada kegiatan yang dicetak di ' + nama() + '. Tetap buat PDF?', 'Tetap buat'))) return;
+    var doc = KALDIK.buat(window.jspdf.jsPDF, M); unduhBlob(doc.output('blob'), namaAman(KALDIK.namaFile(M))); if (typeof hurufGagal === 'function') hurufGagal();
+  }
+
+  // ---------- pengaturan (Admin Website) ----------
+  function ubah(){
+    berubah = sidik() !== awalTeks; gambarSimpan(); segar();
+  }
+  function gambarSimpan(){
+    clear(simpanBox).appendChild(h('div', { class:'row mb' }, h('button', { class:'btn primary', disabled: !berubah, onclick: sibuk(simpan, 'Menyimpan…') }, 'Simpan pengaturan'),
+      D.setelan[kunci()] ? h('button', { class:'btn', onclick: sibuk(kembalikan) }, 'Kembalikan ke awal') : null,
+      berubah ? h('span', { class:'small', id:'belumsimpan', 'data-pesan':'Pengaturan kaldik belum disimpan. Tinggalkan halaman ini?' }, h('b', null, 'Belum disimpan.')) : h('span', { class:'small muted' }, D.setelan[kunci()] ? 'Tersimpan.' : '')));
+  }
+  async function kirim(isi, pesan){
+    var lama = D.setelan[kunci()]; D = await api('kaldikSimpan', { ta: D.ta, semester: sem, siapa: siapa, setelan: isi, versi: (lama && lama.versi) || '' }, { pesan:'Menyimpan…' });
+    muat(); gambar(); toast(pesan);
+  }
+  function simpan(){ return kirim(st, 'Pengaturan ' + nama() + ' tersimpan.'); }
+  async function kembalikan(){ if (await confirmBox('Kembalikan semua pengaturan ' + nama() + ' ke bentuk awal? Judul, catatan, warna, tulisan, dan semua centang ikut kembali, jadi kegiatan yang tadinya tidak dicetak akan tercetak lagi. Agenda Sekolah tidak berubah.', 'Kembalikan')) await kirim(null, nama() + ' kembali ke bentuk awal.'); }
+  function isian(nilai, saat, atr){ var i = h('input', Object.assign({ type:'text', oninput: function(){ saat(i.value); ubah(); } }, atr || {})); i.value = nilai; return i; }
+  var bukaJudul = false, centang = {};   // tetap sama saat halaman digambar ulang
+  function kartuJudul(){
+    var mulai = isian(st.mulai || KALDIK.hariPertama(D.agenda, KALDIK.rentang(D.ta, sem)), function(v){ st.mulai = v; }, { type:'date', min: KALDIK.rentang(D.ta, sem).dari, max: KALDIK.rentang(D.ta, sem).akhir }), bMulai = h('div', { style:{ display: st.nomor ? '' : 'none' } }, field('Hari pertama belajar', mulai));
+    var c = h('input', { type:'checkbox', checked: st.nomor, onchange: function(){ st.nomor = c.checked; bMulai.style.display = c.checked ? '' : 'none'; ubah(); } });
+    return h('details', { class:'card mb rdet', open: bukaJudul, ontoggle: function(e){ bukaJudul = e.target.open; } }, h('summary', null, 'Judul, catatan, dan nomor minggu'),
+      ['Judul baris 1', 'Judul baris 2', 'Judul baris 3'].map(function(l, i){ return field(l, isian(st.judul[i], function(v){ st.judul[i] = v; }, { maxlength:120 })); }),
+      h('p', { class:'small muted mb' }, 'Tulisan "(UNTUK ' + KALDIK.SIAPA[siapa].toUpperCase() + ')" selalu ditambahkan di baris terakhir, supaya kaldik siswa, guru, dan staf tidak tertukar.'),
+      field('Catatan di bawah (kosongkan bila tidak perlu)', isian(st.catatan, function(v){ st.catatan = v; }, { maxlength:300 })),
+      h('label', { class:'row small mb', style:{ gap:'6px' } }, c, 'Tampilkan nomor minggu belajar' + (siapa === 'siswa' ? '' : ' siswa') + ' di kiri kalender'), bMulai);
+  }
+  function kartuKegiatan(M){
+    var bulan = '', isi = [], cSiswa = h('input', { type:'checkbox', checked: st.tanpaSiswa !== true, onchange: function(){ if (cSiswa.checked) delete st.tanpaSiswa; else st.tanpaSiswa = true; ubah(); setTimeout(gambar, 0); } });
+    M.kegiatan.forEach(function(k){
+      var b = (k.mulai < KALDIK.rentang(D.ta, sem).dari ? KALDIK.rentang(D.ta, sem).dari : k.mulai).slice(0, 7); if (b !== bulan) { bulan = b; isi.push(h('h4', { class:'kdkbulan' }, BULAN[Number(b.slice(5)) - 1] + ' ' + b.slice(0, 4))); }
+      function setel(nama, v){ var x = st.kegiatan[k.id] = st.kegiatan[k.id] || {}; if (v === null) { delete x[nama]; if (nama === 't') delete x.a; } else x[nama] = v; if (!Object.keys(x).length) delete st.kegiatan[k.id]; ubah(); }
+      var asal = D.agenda.filter(function(a){ return a.id === k.id; })[0], wAwal = KALDIK.warnaAwal(asal), tAwal = KALDIK.teksAwal(asal, siapa), simpanan = st.kegiatan[k.id] || {}, baris;
+      var c = h('input', { type:'checkbox', checked: k.cetak, 'aria-label':'Cetak ' + k.judul, onchange: function(){ baris.classList.toggle('mati', !c.checked); setel('x', c.checked ? null : 1); } });
+      var t = h('input', { type:'text', maxlength:200, 'aria-label':'Tulisan di kaldik', placeholder: tAwal, oninput: function(){ var v = JDW.rapi(t.value); setel('t', !v || v === tAwal ? null : v); if (st.kegiatan[k.id] && st.kegiatan[k.id].t) st.kegiatan[k.id].a = k.judul; else if (st.kegiatan[k.id]) delete st.kegiatan[k.id].a; } }); t.value = k.teks;
+      var contoh = h('span', { class:'kdkwarna', 'aria-hidden':'true' }), w = sel(Object.keys(KALDIK.WARNA).map(function(x){ return { value:x, label:KALDIK.WARNA[x][0] }; }), k.warna, function(v){ warnai(v); setel('w', v === wAwal ? null : v); }, { 'aria-label':'Warna tanggal' });
+      function warnai(v){ contoh.style.background = 'rgb(' + KALDIK.WARNA[v][1].join(',') + ')'; }
+      warnai(k.warna);
+      baris = h('div', { class:'kdkbaris' + (k.cetak ? '' : ' mati') }, h('label', { class:'kdktgl' }, c, ' ' + k.tgl), t, k.siswa ? h('div', { class:'kdkpilih small muted' }, 'Tanggal siswa') : h('div', { class:'kdkpilih' }, contoh, w), simpanan.t && simpanan.a && simpanan.a !== k.judul ? h('div', { class:'small rmerah kdknota' }, 'Nama di Agenda Sekolah sudah berubah menjadi "' + k.judul + '". Periksa tulisan ini.') : null); isi.push(baris);
+    });
+    return h('div', { class:'card mb' }, h('h3', null, 'Kegiatan yang dicetak'),
+      h('p', { class:'small muted mb' }, 'Hapus centang bila tidak perlu dicetak. Tulisan dan warna di sini hanya mengubah hasil cetak, bukan Agenda Sekolah. Warna awalnya: merah libur, biru ujian dan hari masuk, kuning pembagian rapor, krem PDP, hijau graduation.'), siapa === 'siswa' ? null : h('label', { class:'row mb', style:{ gap:'6px' } }, cSiswa, 'Tulis juga tanggal siswa masuk dan libur (tanpa warna)'), h('div', { class:'mb' }, hitungBox),
+      isi.length ? isi : h('div', { class:'empty' }, 'Belum ada kegiatan untuk ' + KALDIK.SIAPA[siapa].toLowerCase() + ' di semester ini.'),
+      h('div', { class:'mt' }, h('button', { class:'btn sm', onclick: function(){ go('agenda'); } }, 'Buka Agenda Sekolah')));
+  }
+  /** Belum jelas untuk siapa: tidak dicetak di kaldik mana pun sampai Admin menandainya. Tandanya memang disimpan ke Agenda. */
+  function kartuDicek(M){
+    if (!M.dicek.length) return null;
+    return h('div', { class:'card mb rkejlap' }, h('h3', null, 'Perlu dicek (' + M.dicek.length + ')'), h('p', { class:'small mb' }, 'Kegiatan ini belum jelas untuk siapa, jadi belum dicetak di kaldik mana pun. Centang untuk siapa saja (boleh lebih dari satu), lalu Simpan. Tandanya disimpan di Agenda Sekolah.'),
+      M.dicek.map(function(a){
+        var P = AGD.siapaPilih(centang[a.id] || [], a.judul); P.el.addEventListener('change', function(){ centang[a.id] = P.ambil(); });
+        return h('div', { class:'kdkcek' }, h('div', null, h('b', null, a.judul), h('div', { class:'small muted' }, AGD.tanggal(a))), h('div', { class:'row' }, P.el,
+          h('button', { class:'btn sm', onclick: sibuk(async function(){
+            var pilih = P.ambil(); if (!pilih.length) { toast('Centang dulu untuk siapa.', true); return; }
+            await tandai(a, { peserta: pilih }); toast('Tersimpan di Agenda Sekolah.');
+          }) }, 'Simpan'), h('button', { class:'btn sm', onclick: sibuk(async function(){ await tandai(a, { lewat: true }); toast('Tidak dicetak di kaldik mana pun. Agenda Sekolah tidak berubah.'); }) }, 'Tidak perlu dicetak')));
+      }));
+  }
+  /** Hanya tanda satu kegiatan ini yang diganti di layar. Pengaturan yang sedang diubah dan versinya tetap, supaya perubahan Admin lain tetap ketahuan saat disimpan. */
+  async function tandai(a, isi){
+    var r = await api('kaldikTandai', Object.assign({ id: a.id, tahu: a.mulai + '|' + a.selesai + '|' + a.judul }, isi), { pesan:'Menyimpan…' });
+    D.agenda = D.agenda.map(function(x){ return x.id === a.id ? r.agenda : x; }); D.lewat = r.lewat; delete centang[a.id]; setTimeout(gambar, 0);
+  }
+  function kartuLain(M){
+    if (!M.lain.length) return null;
+    return h('details', { class:'card mb rdet' }, h('summary', null, 'Tidak ikut di kaldik ini (' + M.lain.length + ')'),
+      h('ul', { class:'small' }, M.lain.map(function(a){ return h('li', null, AGD.tanggal(a) + ': ' + a.judul + ' (' + (a.peserta.length ? 'untuk ' + AGD.siapaTeks(a.peserta) : 'tidak perlu dicetak') + ') ', !a.peserta.length && D.bisaUbah ? h('button', { class:'btn sm', onclick: sibuk(function(){ return tandai(a, { lewat: false }); }) }, 'Tandai ulang') : null); })));
+  }
+  function gambar(){
+    gambarAlat(); clear(box); clear(kiri);
+    var M = model(), kartu = h('div', { class:'card pv-contoh' }, h('div', { class:'row mb' }, h('h3', { class:'grow', style:{ margin:0 } }, 'Contoh hasil'), K.tombol, D.bisaUbah ? h('button', { type:'button', class:'btn sm pv-hp', onclick: function(){ kiri.scrollIntoView({ behavior:'smooth', block:'start' }); } }, '↑ Ke isian') : null), info, K.el);
+    if (D.bisaUbah) {
+      gambarSimpan(); [kartuDicek(M), simpanBox, kartuJudul(), kartuKegiatan(M), kartuLain(M)].forEach(function(k){ if (k) kiri.appendChild(k); });
+      box.appendChild(h('div', { class:'pv-dua kdk' }, h('div', { class:'pv-kiri' }, kiri, h('div', { class:'pv-lihat' }, h('button', { type:'button', class:'btn primary', onclick: function(){ kartu.scrollIntoView({ behavior:'smooth', block:'start' }); } }, '👁 Lihat contoh'))), kartu));
+    } else { kartu.classList.add('kdkpenuh'); box.appendChild(kartu); add(box, kartuLain(M)); }
+    segar(true);
+  }
+  muat(); gambar();
+}
+/* KALDIK_HALAMAN_SELESAI */
+
 /** Beranda: jadwal guru hari ini dan agenda dua minggu ke depan (v1.55.0). */
 function kartuJadwalSaya(B){
   var J = B.jadwalSaya;
@@ -8846,6 +9185,7 @@ var PAGES = [
   // jadwal dan agenda punya kelompok menu sendiri (permintaan Panji, 24 Des 2026)
   { id:'jadwal', label:'Jadwal Pelajaran', ico:'jadwal', grp:'Jadwal & Agenda', semua:true, render: pageJadwal },
   { id:'agenda', label:'Agenda Sekolah', ico:'periode', grp:'Jadwal & Agenda', semua:true, render: pageAgenda },
+  { id:'kaldik', label:'Cetak Kaldik', ico:'cetakSd', grp:'Jadwal & Agenda', semua:true, render: pageKaldik },   // kalender akademik satu halaman
   // v1.40.0: Kuis & Tes jadi kelompok menu sendiri
   { id:'kuis', label:'Mulai Kuis', ico:'kuisMulai', grp:'Kuis & Tes', kuis:true, render: pageKuisMulai },
   { id:'kuisBuat', label:'Buat Soal', ico:'kuisBuat', grp:'Kuis & Tes', kuis:true, render: pageKuisBuat },
@@ -9171,7 +9511,7 @@ var HALAMAN_SMP = { raporBeranda:'smpBeranda', raporNilai:'smpNilai', raporWali:
 async function go(id, arg){
   // v1.34.0: tautan di dalam halaman rapor (selalu membawa arg) mengikuti kelasnya, atau jenjang halaman yang sedang dibuka
   if (HALAMAN_SMP[id] && arg && (arg.kelas ? /^SMP/.test(arg.kelas) : /^smp/.test(S.page || ''))) id = HALAMAN_SMP[id];
-  if ($('belumsimpan') && !(await confirmBox('Hasil unggahan belum disimpan. Tinggalkan halaman ini?', 'Tinggalkan'))) return;   // v1.55.0: tinjauan jadwal dan agenda
+  if ($('belumsimpan') && !(await confirmBox($('belumsimpan').getAttribute('data-pesan') || 'Hasil unggahan belum disimpan. Tinggalkan halaman ini?', 'Tinggalkan'))) return;   // v1.55.0: tinjauan jadwal dan agenda
   if (typeof RN !== 'undefined' && RN.tertunda()) RN.kirim();
   if (typeof RQ !== 'undefined') RQ.forEach(function(q){ if (q.tertunda()) q.kirim(); });
   if (/^(rapor|smp)Nilai$/.test(id) && arg && arg.tab === 'rubrik') { id = 'rubrik'; arg = Object.assign({}, arg, { tab:'pelajaran' }); }   // v1.36.0: tautan lama ke tab Rubrik

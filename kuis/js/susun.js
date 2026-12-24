@@ -1,8 +1,8 @@
 // Halaman Buat Soal: daftar tes, penyusun soal, bantuan AI, tempelan Word, dan bank soal.
-import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=1.54.0b';
-import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=1.54.0b';
-import { idBaru, kocok } from './inti.js?v=1.54.0b';
-import { tinjau, polos } from './tampil-soal.js?v=1.54.0b';
+import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=1.56.0';
+import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=1.56.0';
+import { idBaru, kocok } from './inti.js?v=1.56.0';
+import { tinjau, polos } from './tampil-soal.js?v=1.56.0';
 export const JENIS = { pg: 'Pilihan ganda', pgk: 'Jawaban lebih dari satu', bsp: 'Benar atau salah', jodoh: 'Menjodohkan', urut: 'Mengurutkan', isian: 'Isian singkat' };
 const KET = { pg: 'Pilih bulatan di depan jawaban yang benar.', pgk: 'Centang semua jawaban yang benar.', bsp: 'Tentukan jawaban untuk tiap pernyataan.', jodoh: 'Tulis pasangan yang benar di baris yang sama. Urutannya diacak sendiri saat dikerjakan siswa.', urut: 'Tulis dalam urutan yang benar. Urutannya diacak sendiri saat dikerjakan siswa.', isian: 'Pisahkan ejaan lain yang juga benar dengan garis miring yang diapit spasi. Huruf besar dan kecil dianggap sama.' };
 const SEBUT = { pg: 'Pilihan', pgk: 'Pilihan', bsp: 'Pernyataan', jodoh: 'Baris', urut: 'Urutan ke-' };
