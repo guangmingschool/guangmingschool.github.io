@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sUSOl05PqI87zvN+YataMneYNeodNeRLrroSZLW1ka0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zq3eCwhVjc5qXZKS+8e+l7bzgVlMWAf/uY7AMWnDJ7w=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -44,6 +44,22 @@ input[type=text],input[type=password],input[type=number],input[type=date],select
   border:1px solid var(--d-input,#d6d1c8);border-radius:8px;padding:8px 10px;background:var(--d-kartu,#fff);min-width:0;width:100%}
 input:focus,select:focus,textarea:focus{outline:2px solid #f0b4b6;border-color:var(--merah)}
 label.f{display:block;margin-bottom:10px}
+/* v1.45.0: pilihan siswa yang bisa dicari */
+.psis{display:flex;align-items:center;width:100%;min-width:0;text-align:left;cursor:pointer;border:1px solid var(--d-input,#d6d1c8);border-radius:8px;padding:8px 10px;background:var(--d-kartu,#fff);color:var(--teks)}
+.psis:after{content:"";flex:none;width:7px;height:7px;margin:-4px 3px 0 10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.psis:focus-visible,.psis[aria-expanded="true"]{outline:2px solid #f0b4b6;border-color:var(--merah)}
+.psisteks{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.psispop{position:fixed;z-index:120;display:flex;flex-direction:column;overflow:hidden;background:var(--d-kartu,#fff);color:var(--teks);border:1px solid var(--d-input,#d6d1c8);border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.25)}
+.psisatas{display:flex;gap:8px;padding:8px;border-bottom:1px solid var(--garis);flex:none}
+.psisatas input{flex:1}.psistutup{display:none;flex:none}.psispop.hp .psistutup{display:block}
+.psisdaftar{position:relative;flex:1 1 auto;min-height:0;overflow-y:scroll;overscroll-behavior:contain;padding:4px;outline:none;scrollbar-width:thin;scrollbar-color:#a8a29a transparent}
+.psisopsi{padding:7px 10px;border-radius:7px;cursor:pointer;overflow-wrap:anywhere}
+.psispop.hp .psisopsi{padding:12px 10px}
+.psisopsi:hover{background:var(--d-th,#f6f3ee)}
+.psisopsi.kini{font-weight:600}.psisopsi.kini:after{content:" ✓";color:var(--hijau)}
+.psisopsi.aktif{background:var(--merah);color:#fff}.psisopsi.aktif:after{color:#fff}
+.psiskosong{padding:14px 10px;color:var(--redup)}
+.psiskaki{flex:none;padding:6px 12px;border-top:1px solid var(--garis);font-size:13px;color:var(--redup)}
 label.f>span{display:block;font-size:13px;color:var(--redup);margin-bottom:4px}
 .inline select,.inline input{width:auto}
 label.row{flex-wrap:nowrap;cursor:pointer}
@@ -367,7 +383,7 @@ table.rrekap th,table.rrekap td{padding:5px 6px;font-size:13px}
 .rseg button.on{background:var(--hijau);color:#fff}
 select.rselkecil{max-width:150px;font-size:13px}
 .rsishp{display:none}
-@media (max-width:860px){.rdua{flex-direction:column;align-items:stretch}.rdua>*{width:100%;min-width:0}.rsislist{width:100%;max-height:none;overflow:visible}.rsislist .rsis{display:none}.rsishp{display:flex;gap:6px;align-items:center}.rsishp select{flex:1;min-width:0}}
+@media (max-width:860px){.rdua{flex-direction:column;align-items:stretch}.rdua>*{width:100%;min-width:0}.rsislist{width:100%;max-height:none;overflow:visible}.rsislist .rsis{display:none}.rsishp{display:flex;gap:6px;align-items:center}.rsishp .psis{flex:1;min-width:0}}
 .rhtabel th,.rhtabel td{padding:4px 3px}
 .rhtabel .rhnama{position:sticky;left:0;background:var(--d-kartu,#fff);z-index:1;min-width:140px;max-width:200px;text-align:left}
 .rhtabel thead .rhnama{background:inherit}
@@ -394,7 +410,7 @@ td.rhna{font-weight:700}
 .rhitung{font-size:11px;color:#6b7280;white-space:nowrap}
 .rbeda{color:#b45309;font-weight:600}
 .rkotak{margin-top:4px}.rkotak:empty{display:none}.rkotak.warn{color:#b45309}.rkotak.err{color:#b71c1c;font-weight:600}
-select.rsiswa{width:auto;min-width:14em;max-width:100%}
+.psis.rsiswa{width:auto;min-width:14em;max-width:100%}
 .rkejtl{border-left:3px solid #16a34a;background:var(--d-hijau2,#f0fdf4);padding:6px 10px;border-radius:6px;white-space:pre-wrap}
 .rkejlap{border-left:4px solid #d97706}
 .rkejlap.selesai{border-left-color:#16a34a}
@@ -418,7 +434,7 @@ input.rn.beda{border-color:#d97706;background:var(--d-kuning2,#fffbeb)}
 .pv-hal{display:block;width:100%;height:auto;aspect-ratio:595.92/842.88;background:#fff}
 .pv-hal text{white-space:pre}
 .pv-kotak.besar .pv-lembar{width:1100px;max-width:none}
-select.pv-pilih{flex:1;min-width:130px;max-width:340px}
+.psis.pv-pilih{flex:1;min-width:130px;max-width:340px}
 .pv-dua{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:14px;align-items:start}
 .pv-dua.bawah{grid-template-columns:minmax(0,1fr)}
 .pv-contoh{position:sticky;top:calc(var(--tb,57px) + 8px);scroll-margin-top:calc(var(--tb,57px) + 8px)}
@@ -563,7 +579,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.44.0';
+var APP_VERSION = '1.45.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -926,6 +942,105 @@ function sel(options, value, onchange, attrs){
       return h('option', { value:o.value, selected: String(o.value) === String(value) }, o.label); }));
   return s;
 }
+/** v1.45.0: pilihan siswa, dipakai di semua halaman. Cara pakainya sama dengan sel(), tetapi daftarnya selalu muat di layar dan namanya bisa dicari.
+    Yang dikembalikan sebuah tombol dengan .value (id yang dipilih). options: [{ value, label }]. */
+var PSIS = { tutup: null };
+function pilihSiswa(options, value, onchange, attrs){
+  var opsi = options.map(function(o){ return { v: String(o.value), t: String(o.label), c: PSIS.polos(o.label) }; }), nilai = '', teks = h('span', { class:'psisteks' });
+  attrs = Object.assign({}, attrs || {}); attrs['class'] = 'psis ' + (attrs['class'] || '');
+  var b = h('button', Object.assign({ type:'button', 'aria-haspopup':'listbox', 'aria-expanded':'false', onclick: function(){ if (PSIS.milik === b) PSIS.tutup(); else buka(''); },
+    onkeydown: function(e){
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); buka(''); }
+      else if (e.key && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); buka(e.key); }
+    } }, attrs), teks);
+  function setel(v){ v = String(v); var o = opsi.filter(function(x){ return x.v === v; })[0] || opsi[0]; nilai = o ? o.v : ''; teks.textContent = o ? o.t : 'Belum ada siswa'; b.setAttribute('title', o ? o.t : ''); }
+  Object.defineProperty(b, 'value', { get: function(){ return nilai; }, set: setel, configurable: true });
+  setel(value === null || value === undefined ? '' : value);
+
+  function buka(awal){
+    if (PSIS.tutup) PSIS.tutup();
+    if (!opsi.length) return;
+    var sentuh = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches), id = 'psis' + (PSIS.urut = (PSIS.urut || 0) + 1), tampil = [], aktif = -1,
+      jumlah = opsi.filter(function(o){ return o.v !== ''; }).length,
+      cari = h('input', { type:'text', class:'psiscari', placeholder:'Ketik nama untuk mencari', role:'combobox', 'aria-label':'Cari nama siswa', 'aria-autocomplete':'list', 'aria-expanded':'true', 'aria-controls': id, autocomplete:'off', autocapitalize:'off', spellcheck:'false', enterkeyhint:'done' }),
+      daftar = h('div', { class:'psisdaftar', id: id, role:'listbox', 'aria-label':'Daftar siswa', tabindex:'-1' }), kaki = h('div', { class:'psiskaki', role:'status' }),
+      panel = h('div', { class:'psispop' }, h('div', { class:'psisatas' }, cari, h('button', { type:'button', class:'btn sm psistutup', onclick: function(){ tutup(true); } }, 'Tutup')), daftar, kaki);
+    function tandai(i, gulir){
+      if (tampil[aktif]) { tampil[aktif].el.classList.remove('aktif'); }
+      aktif = tampil.length ? Math.min(tampil.length - 1, Math.max(0, i)) : -1;
+      if (aktif < 0) { cari.removeAttribute && cari.removeAttribute('aria-activedescendant'); return; }
+      var el = tampil[aktif].el; el.classList.add('aktif'); cari.setAttribute('aria-activedescendant', el.id);
+      if (gulir === 'tengah') daftar.scrollTop = el.offsetTop - (daftar.clientHeight - el.offsetHeight) / 2;
+      else if (el.offsetTop < daftar.scrollTop) daftar.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > daftar.scrollTop + daftar.clientHeight) daftar.scrollTop = el.offsetTop + el.offsetHeight - daftar.clientHeight;
+    }
+    function gambar(awalBuka){
+      var kata = PSIS.polos(cari.value).split(' ').filter(Boolean); clear(daftar); aktif = -1;
+      tampil = opsi.map(function(o, i){ return { o: o, i: i, p: kata.length ? PSIS.cocok(o.c, kata) : 0 }; }).filter(function(x){ return x.p >= 0; })
+        .sort(function(a, b){ return a.p - b.p || a.i - b.i; }).map(function(x, i){ var o = x.o;
+        return { o: o, el: h('div', { class:'psisopsi' + (o.v === nilai ? ' kini' : ''), id: id + '_' + i, role:'option', 'aria-selected': o.v === nilai ? 'true' : 'false', onclick: function(){ pilih(o); } }, o.t) };
+      });
+      tampil.forEach(function(x){ daftar.appendChild(x.el); });
+      if (!tampil.length) daftar.appendChild(h('div', { class:'psiskosong' }, 'Tidak ada nama yang cocok.'));
+      var n = tampil.filter(function(x){ return x.o.v !== ''; }).length; kaki.textContent = kata.length ? n + ' dari ' + jumlah + ' siswa' : jumlah + ' siswa';
+      var kini = tampil.map(function(x){ return x.o.v; }).indexOf(nilai); tandai(kata.length ? 0 : Math.max(0, kini), awalBuka ? 'tengah' : ''); letak();
+    }
+    function pilih(o){ var beda = o.v !== nilai; tutup(true); if (beda) { setel(o.v); if (onchange) onchange(o.v); } }
+    /** Tinggi daftar mengikuti ruang layar yang benar-benar terlihat (papan ketik HP ikut dihitung). */
+    function letak(){
+      var vv = window.visualViewport, T = vv ? vv.height : window.innerHeight, L = vv ? vv.width : window.innerWidth, y0 = vv ? vv.offsetTop : 0, r = b.getBoundingClientRect(), st = panel.style;
+      if (b.isConnected === false) return tutup(false);
+      panel.classList.toggle('hp', L <= 600);
+      if (L <= 600) { st.left = '8px'; st.width = (L - 16) + 'px'; st.top = (y0 + 8) + 'px'; st.maxHeight = (T - 16) + 'px'; return; }
+      if (r.bottom < 0 || r.top > window.innerHeight) return tutup(false);
+      var lebar = Math.min(Math.max(r.width, 320), L - 16), mau = Math.min(460, T - 16), isi, atas, bawah = y0 + T - 8 - r.bottom - 4, naik = r.top - 4 - y0 - 8;
+      st.left = Math.max(8, Math.min(r.left, L - lebar - 8)) + 'px'; st.width = lebar + 'px'; st.maxHeight = mau + 'px';
+      isi = Math.min(mau, panel.offsetHeight || mau);
+      if (isi <= bawah) atas = r.bottom + 4;
+      else if (bawah >= 260) { isi = Math.floor(bawah); st.maxHeight = isi + 'px'; atas = r.bottom + 4; }
+      else if (isi <= naik) atas = r.top - 4 - isi;
+      else if (naik >= 260) { isi = Math.floor(naik); st.maxHeight = isi + 'px'; atas = r.top - 4 - isi; }
+      else atas = Math.max(y0 + 8, y0 + T - 8 - isi);   // layar pendek: daftar boleh menutupi tombolnya, asal seluruhnya terlihat
+      st.top = atas + 'px';
+    }
+    function luar(e){ if (panel.contains(e.target) || b.contains(e.target)) return; tutup(false); }
+    function gulir(e){ if (e.target === daftar) return; letak(); }
+    function tutup(fokus){
+      if (PSIS.milik !== b) return;
+      PSIS.milik = null; PSIS.tutup = null; panel.remove(); b.setAttribute('aria-expanded', 'false');
+      document.removeEventListener('mousedown', luar, true); document.removeEventListener('touchstart', luar, true); window.removeEventListener('scroll', gulir, true); window.removeEventListener('resize', letak); window.removeEventListener('popstate', pergi);
+      if (window.visualViewport) { window.visualViewport.removeEventListener('resize', letak); window.visualViewport.removeEventListener('scroll', letak); }
+      if (fokus) b.focus();
+    }
+    function pergi(){ tutup(false); }
+    panel.addEventListener('keydown', function(e){
+      var k = e.key; e.stopPropagation(); if (e.isComposing) return;
+      if (k === 'ArrowDown') { e.preventDefault(); tandai(aktif + 1); }
+      else if (k === 'ArrowUp') { e.preventDefault(); tandai(aktif - 1); }
+      else if (k === 'PageDown') { e.preventDefault(); tandai(aktif + 8); }
+      else if (k === 'PageUp') { e.preventDefault(); tandai(aktif - 8); }
+      else if (k === 'Enter' && !(e.target && e.target.classList && e.target.classList.contains('psistutup'))) { e.preventDefault(); if (tampil[aktif]) pilih(tampil[aktif].o); }
+      else if (k === 'Escape' || k === 'Esc') { e.preventDefault(); tutup(true); }
+      else if (k && k.length === 1 && e.target === daftar && !e.ctrlKey && !e.metaKey) cari.focus();   // tablet dengan papan ketik: langsung bisa mengetik nama
+      else if (k === 'Tab') tutup(true);   // fokus kembali ke tombol dulu, lalu browser pindah ke isian berikutnya
+    });
+    cari.addEventListener('input', function(){ gambar(); });
+    PSIS.milik = b; PSIS.tutup = pergi; b.setAttribute('aria-expanded', 'true');
+    cari.value = awal; document.body.appendChild(panel); gambar(true);
+    if (sentuh) daftar.focus({ preventScroll:true }); else cari.focus({ preventScroll:true });   // di HP papan ketik baru muncul kalau kotak cari diketuk
+    document.addEventListener('mousedown', luar, true); document.addEventListener('touchstart', luar, true); window.addEventListener('scroll', gulir, true); window.addEventListener('resize', letak); window.addEventListener('popstate', pergi);
+    if (window.visualViewport) { window.visualViewport.addEventListener('resize', letak); window.visualViewport.addEventListener('scroll', letak); }
+  }
+  return b;
+}
+/** Huruf kecil tanpa tanda baca dan aksen, supaya "Cherish Ann" ketemu walau ditulis "cherish-ann". */
+/** Seberapa cocok nama n dengan kata yang diketik: 0 = urutannya persis dari awal kata, 1 = tiap kata cocok dengan awal kata yang berbeda, 2 = hanya ada di tengah kata, -1 = tidak cocok. */
+PSIS.cocok = function(n, kata){
+  if ((' ' + n).indexOf(' ' + kata.join(' ')) >= 0) return 0;
+  var sisa = n.split(' '); if (kata.every(function(k){ for (var j = 0; j < sisa.length; j++) if (sisa[j].indexOf(k) === 0) { sisa.splice(j, 1); return true; } return false; })) return 1;
+  return kata.every(function(k){ return n.indexOf(k) >= 0; }) ? 2 : -1;
+};
+PSIS.polos = function(t){ t = String(t === null || t === undefined ? '' : t).toLowerCase(); if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return t.replace(/['’.,\-()]+/g, ' ').replace(/\s+/g, ' ').trim(); };
 function field(label, input){ return h('label', { class:'f' }, h('span', null, label), input); }
 /** Salin teks ke clipboard. Bila browser menolak, teks ditampilkan terpilih agar bisa disalin manual. */
 async function salinTeks(teks, pesan){
@@ -983,7 +1098,7 @@ function modal(title, body, buttons, wide){
     bg.appendChild(h('div', { class:'modal' + (wide ? ' wide' : '') }, h('h3', null, title), body, foot));
     bg.addEventListener('mousedown', function(e){ if (e.target === bg && !(buttons && buttons.some(function(b){ return b.action; }))) close(null); });
     document.body.appendChild(bg);
-    var f = bg.querySelector('input,select,textarea'); if (f) setTimeout(function(){ f.focus(); }, 50);
+    var f = bg.querySelector('input,select,textarea,.psis'); if (f) setTimeout(function(){ f.focus(); }, 50);
   });
 }
 function confirmBox(msg, okLabel, danger){
@@ -2935,7 +3050,7 @@ function pvCatatan(r, tambahan){
     o: { judul, siswa: [...], buat: async function(s) → hasil PRATINJAU.buat + { catatan: [...] }, unduh: async function(s) (boleh kosong), labelUnduh } */
 async function pvRapor(box, o){
   var i = Math.max(0, o.siswa.findIndex(function(s){ return s.id === o.awal; })), urut = 0, K = pvKertas(), info = h('div'), n = o.siswa.length;
-  var pil = sel(o.siswa.map(function(s, j){ return { value: String(j), label: (j + 1) + '. ' + s.nama }; }), String(i), sibuk(function(){ return buka(Number(pil.value)); }), { class:'pv-pilih', 'aria-label':'Pilih siswa' });
+  var pil = pilihSiswa(o.siswa.map(function(s, j){ return { value: String(j), label: (j + 1) + '. ' + s.nama }; }), String(i), sibuk(function(){ return buka(Number(pil.value)); }), { class:'pv-pilih', 'aria-label':'Pilih siswa' });
   var seb = h('button', { type:'button', class:'btn', 'aria-label':'Siswa sebelumnya', onclick: function(){ return buka(i - 1).catch(galat); } }, '‹'), ber = h('button', { type:'button', class:'btn', 'aria-label':'Siswa berikutnya', onclick: function(){ return buka(i + 1).catch(galat); } }, '›');
   function galat(e){ toast(e.message, true); }
   clear(box);
@@ -3136,8 +3251,7 @@ function tabTampak(el){
 }
 /** v1.20.2: di HP daftar siswa (tombol berderet) diganti pilihan + tombol sebelumnya/berikutnya agar muat layar. */
 function rPilihSiswaHP(siswa, idx, teks, pilih){
-  var s = h('select', { class:'rsissel', 'aria-label':'Pilih siswa', onchange: function(){ pilih(+s.value); } },
-    siswa.map(function(x, i){ return h('option', { value: i, selected: i === idx }, teks(x, i)); }));
+  var s = pilihSiswa(siswa.map(function(x, i){ return { value: i, label: teks(x, i) }; }), idx, function(v){ pilih(+v); }, { class:'rsissel', 'aria-label':'Pilih siswa' });
   return h('div', { class:'rsishp' },
     h('button', { type:'button', class:'btn icon', title:'Siswa sebelumnya', 'aria-label':'Siswa sebelumnya', disabled: idx <= 0, onclick: function(){ pilih(idx - 1); } }, '◀'),
     s,
@@ -3432,7 +3546,7 @@ async function pagePantauan(main, arg){
     function ke(id){ store('ptAnak', id); gambar(); }
     box.appendChild(h('div', { class:'toolbar ptpilih' },
       field('Kelas', sel(isi.map(function(x){ return { value: x.kelas, label: PT.kelas(x.label) }; }), c.kelas, function(v){ ke(isi.filter(function(x){ return x.kelas === v; })[0].anak[0].id); })),
-      field('Anak', sel(c.anak.map(function(a){ return { value: a.id, label: a.nama }; }), c.anak[i].id, ke)),
+      field('Anak', pilihSiswa(c.anak.map(function(a){ return { value: a.id, label: a.nama }; }), c.anak[i].id, ke)),
       h('button', { class:'btn icon', title:'Anak sebelumnya', 'aria-label':'Anak sebelumnya', disabled: i <= 0, onclick: function(){ ke(c.anak[i - 1].id); } }, '◀'),
       h('button', { class:'btn icon', title:'Anak berikutnya', 'aria-label':'Anak berikutnya', disabled: i >= c.anak.length - 1, onclick: function(){ ke(c.anak[i + 1].id); } }, '▶')));
     box.appendChild(hasil);
@@ -4787,7 +4901,7 @@ function pdIsi(box, D, arg, buka){
       if (Q.antre[id]) return; var x = D.isian[id] = D.isian[id] || {}; Object.keys(x).forEach(function(k){ delete x[k]; }); Object.assign(x, r.isian[id]);
     });
   }, 900);
-  var pil = sel(D.siswa.map(function(s, i){ return { value: String(i), label: (i + 1) + '. ' + s.nama }; }), String(idx), function(v){ idx = Number(v); gambar(); }), lencana = h('span'), isi = h('div');
+  var pil = pilihSiswa(D.siswa.map(function(s, i){ return { value: String(i), label: (i + 1) + '. ' + s.nama }; }), String(idx), function(v){ idx = Number(v); gambar(); }, { class:'pv-pilih', 'aria-label':'Pilih anak' }), lencana = h('span'), isi = h('div');
   function pindah(n){ idx = Math.min(D.siswa.length - 1, Math.max(0, idx + n)); pil.value = String(idx); gambar(); window.scrollTo && window.scrollTo(0, 0); }
   box.appendChild(h('div', { class:'card mb pdatas' }, h('div', { class:'row' }, h('button', { class:'btn', 'aria-label':'Anak sebelumnya', onclick: function(){ pindah(-1); } }, '‹'), pil, h('button', { class:'btn', 'aria-label':'Anak berikutnya', onclick: function(){ pindah(1); } }, '›'), lencana, h('span', { class:'grow' }), h('span', { id:'pdStatus' }))));
   box.appendChild(isi);
@@ -6530,7 +6644,7 @@ async function rKejadian(box, kelas){
   box.appendChild(info);
   var daftar = h('div');
   if (bisa) box.appendChild(h('button', { class:'btn primary mb', onclick: function(){ ubah(null); } }, '+ Catatan baru'));
-  box.appendChild(h('div', { class:'row mb' }, field('Tampilkan', sel([{ value:'', label:'Semua siswa' }].concat(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; })), saring, function(v){ saring = v; store('rkSiswa_' + kelas, v); gambar(); }, { class:'rsiswa' }))));
+  box.appendChild(h('div', { class:'row mb' }, field('Tampilkan', pilihSiswa([{ value:'', label:'Semua siswa' }].concat(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; })), saring, function(v){ saring = v; store('rkSiswa_' + kelas, v); gambar(); }, { class:'rsiswa' }))));
   box.appendChild(daftar);
   function gambar(){
     clear(daftar); clear(info);
@@ -6556,7 +6670,7 @@ async function rKejadian(box, kelas){
   }
   function ubah(k){
     var t = new Date(), hari = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
-    var sis = sel(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; }), k ? k.siswaId : (saring || D.siswa[0] && D.siswa[0].id), null, { class:'rsiswa' });
+    var sis = pilihSiswa(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; }), k ? k.siswaId : (saring || D.siswa[0] && D.siswa[0].id), null, { class:'rsiswa' });
     var tgl = h('input', { type:'date', value: k ? k.tanggal : hari, max: hari });
     var kat = sel(D.kategori, k ? k.kategori : 'Perilaku');
     var teks = h('textarea', { rows:5, maxlength: D.maks, placeholder:'Apa yang terjadi, dan apa yang perlu disampaikan ke orang tua' }); teks.value = k ? k.teks : '';
@@ -6621,7 +6735,7 @@ async function rKejadianGuru(box, kelas, m){
   function ubah(k){
     if (!D.siswa.length) { toast('Belum ada siswa di kelas ini.', true); return; }
     var t = new Date(), hari = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
-    var sis = sel(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; }), k ? k.siswaId : D.siswa[0].id, null, { class:'rsiswa' });
+    var sis = pilihSiswa(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; }), k ? k.siswaId : D.siswa[0].id, null, { class:'rsiswa' });
     var tgl = h('input', { type:'date', value: k ? k.tanggal : hari, max: hari });
     var kat = sel(D.kategori, k ? k.kategori : 'Perilaku');
     var teks = h('textarea', { rows:5, maxlength: D.maks, placeholder:'Apa yang terjadi, dan apa yang perlu diketahui wali kelas' }); teks.value = k ? k.teks : '';
