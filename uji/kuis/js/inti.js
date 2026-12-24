@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.52.0';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.53.0a';
 
-export const ATURAN = 'a59673966711';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '580d0a0ed337';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -69,11 +69,11 @@ async function kumpulkan(ctx, sesi, c, jawaban, cara, ms) {
   if (r.baru) await kirimOtomatis(ctx, sesi, r);
   return r;
 }
-/** Nasib nilai satu siswa: 'masuk' (ada di Input Nilai), 'biar' (guru memilih mempertahankan nilai yang sudah ada), 'beda' (belum masuk karena di sana ada nilai lain), atau 'belum'. Sama dengan kuis.nilai_status di SQL. */
-export function nasibNilai(sesi, c, k, sekarang = '') {
+/** Nasib nilai satu siswa: 'masuk' (ada di Input Nilai), 'biar' (guru memilih mempertahankan nilai yang sudah ada), 'beda' (belum masuk karena di sana ada nilai lain), 'luar' (siswanya sudah pindah kelas, jadi nilainya diurus guru sendiri), atau 'belum'. Sama dengan kuis.nilai_status di SQL. */
+export function nasibNilai(sesi, c, k, sekarang = '', pindah = false) {
   if (!c || c.nilai === null || c.nilai === undefined) return ''; const t = sesi.tujuan, sama = (x) => x !== undefined && x !== null && Number(x) === Number(c.nilai);
-  if (!t || sekarang === '') return 'belum'; const b = c.keadaan?.biar;
-  return k && k.kat === t.kat && k.kol === t.kol && sama(k.nilai) ? 'masuk' : b && b.ke === t.kat + '.' + t.kol && sama(b.biar) ? 'biar' : 'beda';
+  const b = c.keadaan?.biar, n = !t || sekarang === '' ? 'belum' : k && k.kat === t.kat && k.kol === t.kol && sama(k.nilai) ? 'masuk' : b && b.ke === t.kat + '.' + t.kol && sama(b.biar) ? 'biar' : 'beda';
+  return !pindah || n === 'masuk' || n === 'biar' ? n : sama(c.keadaan?.luar) ? 'biar' : 'luar';
 }
 /** Nama tes untuk ditulis di atas kolom nilai: paling panjang 40 huruf (batas website). Kalau terlalu panjang, nama mapel dan kelas dibuang dulu, lalu bagian tengahnya. */
 export function labelKolom(judul, mapel = '') {
@@ -98,9 +98,9 @@ async function siapkanKolom(ctx, L, s, t) {
   if (s.tujuan && !(h && h.kat === s.tujuan.kat && h.kol === s.tujuan.kol)) await ctx.db('nilai.lepas', { ...dasar, ...s.tujuan });
   return h && { kat: h.kat, kol: h.kol };
 }
-async function kirimOtomatis(ctx, sesi, c) {
+async function kirimOtomatis(ctx, sesi, c, oleh = sesi.oleh) {
   if (!sesi.otomatis || !sesi.tujuan || c.nilai === null || c.nilai === undefined) return;
-  try { await kirimSatu(ctx, sesi, c, sesi.oleh, false); } catch (e) { console.error('kirim otomatis', e?.message); }   // hasil siswa tetap tersimpan; guru bisa kirim ulang
+  try { await kirimSatu(ctx, sesi, c, oleh, false); } catch (e) { console.error('kirim otomatis', e?.message); }   // hasil siswa tetap tersimpan; guru bisa kirim ulang
 }
 const kirimSatu = (ctx, sesi, c, oleh, timpa) => ctx.db('nilai.kirim', { sesi: sesi.id, periode: sesi.periode_id, kelas: sesi.kelas, mapel: sesi.mapel_id, siswa: c.siswa_id,
   kat: sesi.tujuan.kat, kol: sesi.tujuan.kol, nilai: String(Number(c.nilai)), oleh, timpa, jaga: c.ke > 1, now: iso(ctx.now()) });   // jaga: nilai hasil mengulang tidak mengganti nilai yang sudah masuk tanpa dipilih guru
@@ -119,7 +119,7 @@ export function keadaan(kj) {
   for (const e of kj) {
     if (e.jenis === 'pergi') { if ((e.isi.n ?? 0) > k.n) k.pergi = e; } else if (e.jenis === 'kembali') { k.pergi = null; k.n = Math.max(k.n, e.isi.n ?? 0); }
     else if (e.jenis === 'peringatan') { k.peringatan.push(keluar(e.waktu, e.isi.detik)); if (!e.isi.catat) k.hitung++; } else if (e.jenis === 'kunci') k.kunci = e.waktu; else if (e.jenis === 'buka') { k.kunci = null; k.hitung = 0; }
-    else if (e.jenis === 'lepas') k.lepas = true; else if (e.jenis === 'pakai') k.lepas = false; else if (e.jenis === 'batal') k.batal = true; else if (e.jenis === 'ditolak') k.ditolak++; else if (e.jenis === 'atur' && e.isi.susulan) k.susulan = e.waktu; else if (e.jenis === 'atur' && 'biar' in e.isi) k.biar = e.isi;
+    else if (e.jenis === 'lepas') k.lepas = true; else if (e.jenis === 'pakai') k.lepas = false; else if (e.jenis === 'batal') k.batal = true; else if (e.jenis === 'ditolak') k.ditolak++; else if (e.jenis === 'atur' && e.isi.susulan) k.susulan = e.waktu; else if (e.jenis === 'atur' && 'biar' in e.isi) k.biar = e.isi; else if (e.jenis === 'atur' && 'luar' in e.isi) k.luar = e.isi.luar;
   }
   return k;
 }
@@ -176,7 +176,8 @@ async function tampilan(ctx, sesi, c, siswa, awas) {
   }
   return v;
 }
-const namaKelas = (ctx, sesi) => ctx.db('siswa', { periode: sesi.periode_id, kelas: sesi.kelas });
+/** Semester yang sudah lewat menampilkan semua siswanya, juga yang sekarang sudah lulus atau pindah. */
+const namaKelas = (ctx, sesi) => ctx.db(ctx.per && sesi.periode_id !== ctx.per.id ? 'siswa.semua' : 'siswa', { periode: sesi.periode_id, kelas: sesi.kelas });
 const rapiKode = (k) => String(k ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
 async function batasi(ctx, k, maks, detik) {
   if (!(await ctx.db('laju', { k: (await sidik(k)).slice(0, 32), maks, detik, now: iso(ctx.now()) }))) throw new Galat('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.', 'LAJU');
@@ -188,6 +189,12 @@ async function sesiTerbuka(ctx, kode) {
   if (!s || s.status === 'siap' || (s.status === 'tutup' && ctx.now() - Date.parse(s.ditutup) > 14 * 86400000)) throw new Galat('Kode kuis tidak ditemukan. Cek lagi hurufnya atau tanya gurumu.', 'KODE');
   return s;
 }
+/** Kuis dari semester yang sudah selesai tidak bisa dimulai lagi. Siswa yang sudah mulai tetap bisa kembali ke jawabannya. Hasilnya: null (semester berjalan) atau siswa yang boleh kembali. */
+async function pesertaLama(ctx, s) {
+  if (!s.periode_id || (await ctx.db('periode'))?.id === s.periode_id) return null;
+  const batal = new Set((await ctx.db('kejadian.daftar', { sesi: s.id })).filter((e) => e.jenis === 'batal').map((e) => e.coba)); return new Set((await ctx.db('coba.daftar', { sesi: s.id })).filter((c) => !batal.has(c.id) && !c.boleh_ulang).map((c) => c.siswa_id));
+}
+const LEWAT = 'Kuis ini dari semester yang sudah selesai. Beri tahu gurumu.';
 const jagaDari = (sesi, atur) => { const jaga = pengawasan(sesi, atur); return { jaga, awas: jaga.awas }; };
 async function cobaDariToken(ctx, token) {
   const c = /^[a-z0-9]{40}$/.test(token || '') ? await ctx.db('coba.token', { token: await sidik(token) }) : null;
@@ -196,6 +203,8 @@ async function cobaDariToken(ctx, token) {
   if (keadaan(kj).batal) throw new Galat('Gurumu melepas nama ini. Masuk lagi dan pilih namamu sendiri.', 'MASUK');
   return { c: habis(ctx, c) ? await kumpulkan(ctx, sesi, c, c.jawaban, 'waktu') : c, sesi, kj, ...jagaDari(sesi, atur) };
 }
+/** Untuk halaman hasil: siswa di kelas itu, ditambah yang mengerjakan tetapi sekarang pindah kelas (pindah) atau tidak aktif (keluar), supaya nilainya tidak hilang dari layar guru. */
+const siswaHasil = async (ctx, s) => { const lewat = !!ctx.per && s.periode_id !== ctx.per.id; return (await ctx.db('siswa.semua', { periode: s.periode_id, kelas: s.kelas, sesi: s.id })).filter((x) => lewat || x.ikut || (x.aktif && x.kelas === s.kelas)).map((x) => ({ id: x.id, nama: x.nama, kunci: x.kunci, ...(x.kelas !== s.kelas ? { pindah: x.kelas } : {}), ...(x.aktif || lewat ? {} : { keluar: true }) })); };
 const siswaDari = async (ctx, sesi, id) => (await namaKelas(ctx, sesi)).find((x) => x.id === id);
 const simpanJawaban = async (ctx, sesi, c, d) => {
   const versi = Math.floor(Number(d.versi)); if (!(versi > 0 && versi < 1e9)) throw new Galat('Data tidak valid.');
@@ -206,13 +215,14 @@ const SISWA = {
   /** Nama siswa hanya dikirim selama kuis dibuka. */
   async 's.kode'(ctx, d) {
     const s = await sesiTerbuka(ctx, d.kode), i = s.isi, tutup = s.status === 'tutup', atur = tutup ? [] : (await ctx.db('kejadian.daftar', { sesi: s.id })).filter((e) => e.jenis === 'atur');
+    const lama = tutup ? null : await pesertaLama(ctx, s); if (lama && !lama.size) throw new Galat(LEWAT, 'TUTUP');
     return { kode: s.kode, judul: i.judul, jenis: i.jenis, kelas: s.kelas, petunjuk: tanpaWaktu(i.petunjuk), sumber: tanpaWaktu(i.sumber), durasi: i.durasi + tambahanMenit(atur), jumlah: i.ambil || i.soal?.length || 0, pin: s.pakai_pin, tutup,
-      awas: !tutup && i.jenis !== 'ketik' && diawasi(s, atur), siswa: tutup ? [] : (await namaKelas(ctx, s)).map((x) => ({ id: x.id, nama: x.nama })) };
+      awas: !tutup && i.jenis !== 'ketik' && diawasi(s, atur), siswa: tutup ? [] : (await namaKelas(ctx, s)).filter((x) => !lama || lama.has(x.id)).map((x) => ({ id: x.id, nama: x.nama })) };
   },
   async 's.mulai'(ctx, d) {
     const s = await sesiTerbuka(ctx, d.kode); if (s.status !== 'buka') throw new Galat('Kuis ini sudah ditutup.', 'TUTUP');
     const siswa = await siswaDari(ctx, s, String(d.siswa || ''));
-    if (!siswa) throw new Galat('Pilih namamu dulu.', 'NAMA');
+    if (!siswa) throw new Galat('Pilih namamu dulu.', 'NAMA'); const lama = await pesertaLama(ctx, s); if (lama && !lama.has(siswa.id)) throw new Galat(LEWAT, 'TUTUP');   // sebelum PIN, supaya siswa tidak membuat PIN untuk kuis yang tidak bisa dibuka
     if (s.pakai_pin) {
       const p = await ctx.db('pin.ambil', { kunci: siswa.kunci });
       if (!p) throw new Galat('PIN untuk namamu belum dibuat. Beri tahu gurumu.', 'PIN');
@@ -244,6 +254,7 @@ const SISWA = {
         return { token, tes: await tampilan(ctx, s, c, siswa.nama, awas ? k : null) };
       }
       const ms = s.isi.jenis === 'ketik' ? s.isi.ketik.detik * 1000 + 6000 : (s.isi.durasi + tambahanMenit(await ctx.db('kejadian.daftar', { sesi: s.id }))) * 60000;
+      if (lama) throw new Galat(LEWAT, 'TUTUP');
       const id = idBaru('c'), batas = iso(ctx.now() + ms);
       if (await ctx.db('coba.buat', { id, sesi_id: s.id, siswa_id: siswa.id, ke: (c?.ke || 0) + 1, token: h, susunan: buatSusunan(s.isi), batas, now: iso(ctx.now()) })) {
         const baru = await ctx.db('coba.ambil', { id }), x = await kejadianCoba(ctx, baru);
@@ -298,14 +309,17 @@ const SISWA = {
 
 // ---------- guru ----------
 /** Yang boleh dibuka: Admin semua mapel; guru hanya mapel dan kelas yang ditugaskan kepadanya di semester aktif. */
-async function lingkup(ctx) {
+const LIHAT_LAMA = new Set(['g.awal', 'g.semester', 'g.ingat', 'g.hasil', 'g.hasil.siswa', 'g.hasil.analisis', 'g.rekap', 'g.soal.cetak', 'g.sesi.ubah']);
+async function lingkup(ctx, aksi) {
   const g = ctx.guru; if (!g) throw new Galat('Sesi berakhir. Silakan masuk kembali.', 'AUTH');
-  const per = await ctx.db('periode'), semua = per ? await ctx.db('mapel', { periode: per.id }) : [], admin = g.peran === 'Admin';
+  const per = await ctx.db('periode'), semua = per ? await ctx.db('mapel', { periode: per.id }) : [], admin = g.peran === 'Admin'; ctx.per = per; ctx.admin = admin;
   if (admin) return { g, per, admin, mapel: semua };
   if (g.buka === false) throw new Galat('Akses guru sedang ditutup Admin Website.', 'TUTUP');
   if (!(g.guru ?? g.peran === 'Guru')) throw new Galat('Kuis & Tes hanya untuk guru mapel dan Admin Website.', 'IZIN');
   const tugas = per ? await ctx.db('tugas', { periode: per.id, oleh: g.id }) : [];
   const mapel = semua.map((m) => ({ ...m, kelas: m.kelas.filter((k) => tugas.some((t) => t.mapel_id === m.id && t.kelas === k)) })).filter((m) => m.kelas.length);
+  // belum punya tugas di semester ini, tetapi dulu menjalankan kuis: hasil lamanya tetap bisa dilihat
+  if (!mapel.length && per && LIHAT_LAMA.has(aksi)) { const L = { g, per, admin, mapel, tanpa: true }; if ((await saringBoleh(ctx, L, (await ctx.db('sesi.daftar', {})).filter((s) => lampau(L, s)))).length) return L; }
   if (!mapel.length) throw new Galat('Kamu belum punya tugas mengajar mapel di semester ini. Minta Admin Website menambahkannya di Pengaturan Rapor, bagian tugas guru.', 'TANPATUGAS');
   return { g, per, admin, mapel };
 }
@@ -315,15 +329,23 @@ const kelasTes = (t) => t.isi?.kelas || t.kelas || [];
 const terlihat = (L, t) => { const m = L.mapel.find((x) => x.id === t.mapel_id), k = Array.isArray(kelasTes(t)) ? kelasTes(t) : []; return L.admin || (!!m && (!k.length || k.some((x) => m.kelas.includes(x)))); };
 const punyaTes = (L, t) => L.admin || t.oleh === L.g.id;
 const sesiBoleh = (L, s) => L.admin || !!L.mapel.find((m) => m.id === s.mapel_id && m.kelas.includes(s.kelas));
+// Semester yang sudah lewat: kuisnya hanya dilihat, oleh yang menjalankannya atau yang waktu itu mengajar mapel dan kelasnya. Nilainya masih bisa dimasukkan Admin Website, sama dengan aturan Input Nilai.
+const lampau = (L, s) => !!L.per && s.periode_id !== L.per.id;
+const tugasDi = (ctx, L, per) => ((L.tugasLama ||= {})[per] ||= ctx.db('tugas', { periode: per, oleh: L.g.id }));
+const bolehSesi = async (ctx, L, s) => (lampau(L, s) && !L.admin ? s.oleh === L.g.id || (await tugasDi(ctx, L, s.periode_id)).some((t) => t.mapel_id === s.mapel_id && t.kelas === s.kelas) : sesiBoleh(L, s));
+const saringBoleh = async (ctx, L, d) => { const h = []; for (const s of d) if (await bolehSesi(ctx, L, s)) h.push(s); return h; };
+/** ubah: kosong = hanya melihat; 'nilai' = memasukkan nilai (di semester lama hanya Admin); true = mengubah kuisnya (hanya semester yang sedang berjalan). */
+const LAMPAU = 'Semester kuis ini sudah selesai, jadi kuisnya hanya bisa dilihat.', LAMPAU_NILAI = 'Semester kuis ini sudah selesai. Minta Admin Website memasukkan nilainya.';
+const jagaSemester = (L, s, ubah) => { if (ubah && lampau(L, s) && !(ubah === 'nilai' && L.admin)) throw new Galat(ubah === 'nilai' ? LAMPAU_NILAI : LAMPAU, 'LAMPAU'); return s; };
 /** Dulu soal tanpa materi disimpan dengan judul tesnya sebagai topik. Isian itu dikosongkan, supaya judul tidak pernah tampil sebagai materi. */
 const judul80 = (x) => String(x || '').trim().slice(0, 80);
 const materiAsli = (isi, ...judul) => { if (!isi?.soal || isi.materi) return isi; const j = new Set(judul.map(judul80)); return { ...isi, materi: 1, soal: isi.soal.map((s) => (j.has(judul80(s.topik)) ? { ...s, topik: '' } : s)) }; };
-async function milik(ctx, L, op, id) {
+async function milik(ctx, L, op, id, ubah) {
   const x = await ctx.db(op, { id: String(id || '') });
-  if (!x || !(op === 'tes.ambil' ? terlihat(L, x) : sesiBoleh(L, x))) throw new Galat('Data tidak ditemukan. Mungkin sudah dihapus.', 'TIDAKADA'); return x;
+  if (!x || !(op === 'tes.ambil' ? terlihat(L, x) : await bolehSesi(ctx, L, x))) throw new Galat('Data tidak ditemukan. Mungkin sudah dihapus.', 'TIDAKADA'); return op === 'tes.ambil' ? x : jagaSemester(L, x, ubah);
 }
 const tesSendiri = async (ctx, L, id) => { const t = await milik(ctx, L, 'tes.ambil', id); if (!punyaTes(L, t)) throw new Galat('Tes ini milik sekolah atau guru lain. Buat salinannya dulu, lalu ubah salinanmu.', 'IZIN'); return t; };
-async function cobaMilik(ctx, L, id) { const c = await ctx.db('coba.ambil', { id: String(id || '') }); if (!c) throw new Galat('Data tidak ditemukan.', 'TIDAKADA'); return { c, sesi: await milik(ctx, L, 'sesi.ambil', c.sesi_id) }; }
+async function cobaMilik(ctx, L, id, ubah) { const c = await ctx.db('coba.ambil', { id: String(id || '') }); if (!c) throw new Galat('Data tidak ditemukan.', 'TIDAKADA'); return { c, sesi: await milik(ctx, L, 'sesi.ambil', c.sesi_id, ubah) }; }
 const terakhir = (coba) => { const m = {}; for (const c of coba) m[c.siswa_id] = c; return m; };
 /** Nilai percobaan sebelum yang dihitung, dari yang pertama. */
 const nilaiLalu = (coba, n) => (n ? sah(coba).filter((c) => c.siswa_id === n.siswa_id && c.kumpul && c.id !== n.id).map((c) => c.nilai) : []);
@@ -346,18 +368,18 @@ const sah = (coba) => coba.filter((c) => !c.keadaan?.batal);
 const sampaiSelesai = (k, c) => { const d = c.kumpul && c.cara !== 'siswa' && k.pergi ? Math.round((Date.parse(c.kumpul) - Date.parse(k.pergi.waktu)) / 1000) : 0; return d >= JEDA_AWAS ? [{ waktu: k.pergi.waktu, detik: d }] : []; };
 const ringkasAwas = (ctx, c, k = c.keadaan, kumpul = c.kumpul) => ({ peringatan: [...k.peringatan, ...sampaiSelesai(k, c)], terkunci: !kumpul && !!k.kunci, diluar: !kumpul && k.pergi && ctx.now() - Date.parse(k.pergi.waktu) > JEDA_AWAS * 1000 ? k.pergi.waktu : null, dilepas: !kumpul && k.lepas, ditolak: k.ditolak, susulan: kumpul ? k.susulan : null });
 async function hasilSesi(ctx, s) {
-  const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), siswa = await namaKelas(ctx, s), kirim = {}, nasib = {};
+  const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), siswa = await siswaHasil(ctx, s), kirim = {}, nasib = {};
   for (const k of await ctx.db('kirim.daftar', { sesi: s.id })) kirim[k.siswa_id] = k;
   const sel = s.tujuan ? await ctx.db('nilai.sel', { periode: s.periode_id, kelas: s.kelas, mapel: s.mapel_id, ...s.tujuan }) : {};
+  if (s.tujuan) for (const kelas of new Set(siswa.map((x) => x.pindah).filter(Boolean))) for (const [id, v] of Object.entries(await ctx.db('nilai.sel', { periode: s.periode_id, kelas, mapel: s.mapel_id, ...s.tujuan }))) sel[id] ??= v;   // yang pindah: nilainya ikut siswanya
   const pakai = dinilai(coba), daftar = new Set(siswa.map((x) => x.id)), hitung = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0, luar: 0 }, butir = (s.isi.soal || []).map((q) => {   // hanya siswa yang ada di tabel, supaya jumlahnya cocok
     const c = Object.values(pakai).filter((x) => daftar.has(x.siswa_id) && q.id in (x.hasil?.rinci || {}));
     return { id: q.id, teks: q.teks, dijawab: c.length, benar: c.filter((x) => x.hasil.rinci[q.id]).length };
   });
-  for (const x of siswa) { const n = (nasib[x.id] = nasibNilai(s, pakai[x.id], kirim[x.id], sel[x.id])); if (n) { hitung.nilai++; hitung[n]++; if (n === 'beda') hitung.belum++; } else if (pakai[x.id] && (s.isi.jenis !== 'ketik' || s.isi.ketik.dinilai)) hitung.tunggu++; }
-  hitung.luar = Object.values(pakai).filter((c) => !daftar.has(c.siswa_id) && c.nilai !== null).length;   // pindah kelas atau keluar sesudah mengerjakan
+  for (const x of siswa) { const n = (nasib[x.id] = nasibNilai(s, pakai[x.id], kirim[x.id], sel[x.id], !!x.pindah)); if (n) { hitung.nilai++; hitung[n]++; if (n === 'beda') hitung.belum++; } else if (pakai[x.id] && (s.isi.jenis !== 'ketik' || s.isi.ketik.dinilai)) hitung.tunggu++; }
   const { isi, ...sesi } = s;
-  return { sesi: { ...sesi, judul: isi.judul, jenis: isi.jenis, durasi: isi.durasi, jumlah: isi.ambil || isi.soal?.length || 0, dinilai: isi.jenis !== 'ketik' || isi.ketik.dinilai, rubrik: isi.ketik?.rubrik, awas: coba.awas, tambahan: coba.tambahan, takmasuk: coba.takmasuk, status_nilai: hitung }, butir,
-    siswa: siswa.map((x) => { const c = akhir[x.id], n = pakai[x.id], k = kirim[x.id]; return { id: x.id, nama: x.nama, lalu: nilaiLalu(coba, n),
+  return { sesi: { ...sesi, judul: isi.judul, jenis: isi.jenis, durasi: isi.durasi, jumlah: isi.ambil || isi.soal?.length || 0, dinilai: isi.jenis !== 'ketik' || isi.ketik.dinilai, rubrik: isi.ketik?.rubrik, awas: coba.awas, tambahan: coba.tambahan, takmasuk: coba.takmasuk, status_nilai: hitung, ...(ctx.per && s.periode_id !== ctx.per.id ? { lampau: true, bolehNilai: !!ctx.admin } : {}) }, butir,
+    siswa: siswa.map((x) => { const c = akhir[x.id], n = pakai[x.id], k = kirim[x.id]; return { id: x.id, nama: x.nama, pindah: x.pindah, keluar: x.keluar, lalu: nilaiLalu(coba, n),
       coba: c ? { id: c.id, ke: c.ke, mulai: c.mulai, sisaMs: c.kumpul ? 0 : Math.max(0, Date.parse(c.batas) - ctx.now()), kumpul: c.kumpul, cara: c.cara, bolehUlang: c.boleh_ulang,
         terjawab: Object.keys(c.jawaban || {}).length, ...ringkasAwas(ctx, c) } : null,
       hasil: n ? { id: n.id, nilai: n.nilai, benar: n.hasil?.benar, kpm: n.hasil?.kpm, akurasi: n.hasil?.akurasi, skor: n.hasil?.skor, penilaian: n.penilaian, ke: n.ke } : null,
@@ -372,21 +394,40 @@ async function kolomNilai(ctx, periode, kelas, mapel, { oleh, sesi, judul, namaM
   const baru = k.kategori.filter(bisaTambah).map((g) => ({ kat: g.id, nomor: g.nama + ' ' + (g.kolom + 1), tag: g.tag?.[g.kolom - 1] || '' }));
   return { ada: kolom.length > 0, kolom, baru, saran: judul && !x.tolak ? saranKolom(judul, label, k.kategori, kolom) : '', label, tolak: x.tolak };
 }
+/** Nama mapel, juga yang di semester ini tidak punya kelas: dicari di semester kuisnya dulu. */
+async function namaMapel(ctx, L, sesi, ids = sesi.map((s) => s.mapel_id)) {
+  const n = Object.fromEntries(L.mapel.map((m) => [m.id, m.nama])); for (const per of new Set(sesi.filter((s) => !n[s.mapel_id]).map((s) => s.periode_id))) for (const m of await ctx.db('mapel', { periode: per })) n[m.id] ||= m.nama;
+  return Object.fromEntries([...new Set(ids)].map((id) => [id, n[id] || id.charAt(0).toUpperCase() + id.slice(1)]));
+}
 /** Kuis di semester aktif yang nilainya belum masuk ke Input Nilai. Yang sudah dinyatakan "Tidak masuk ke data nilai" tidak ikut. */
 async function ingatNilai(ctx, L, sesi, nama) {
-  if (!L.per) return { daftar: [], st: {} }; const baca = () => ctx.db('nilai.status', { periode: L.per.id, tenggang: TENGGANG, now: iso(ctx.now()) }); let st = await baca(); sesi ||= (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && s.periode_id === L.per.id);
-  const lewat = sesi.filter((s) => st[s.id]?.habis); if (lewat.length) { for (const s of lewat) await rapikanWaktu(ctx, await ctx.db('sesi.ambil', { id: s.id })); st = await baca(); }   // waktunya habis tanpa menekan Kumpulkan: jawabannya dikumpulkan sekarang, bukan menunggu guru membuka kuisnya
-  const d = sesi.filter((s) => { const x = st[s.id]; return x && !x.takmasuk && (x.belum > 0 || x.tunggu > 0 || (!s.tujuan && s.status !== 'tutup')); }); nama ||= d.length ? await ctx.db('nama', { ids: [...new Set(d.map((s) => s.oleh))] }) : {};
-  return { st, daftar: d.map((s) => ({ id: s.id, judul: s.judul, kelas: s.kelas, mapel: L.mapel.find((m) => m.id === s.mapel_id)?.nama || s.mapel_id, status: s.status, tujuan: !!s.tujuan, belum: st[s.id].belum, beda: st[s.id].beda, tunggu: st[s.id].tunggu, nilai: st[s.id].nilai, saya: s.oleh === L.g.id, guru: nama[s.oleh] || null })) };
+  if (!L.per) return { daftar: [], st: {} }; const baca = (per = L.per.id) => ctx.db('nilai.status', { periode: per, tenggang: TENGGANG, now: iso(ctx.now()) }); let st = await baca(); sesi ||= (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && s.periode_id === L.per.id);
+  const rapi = async (d, x, per) => { const lewat = d.filter((s) => x[s.id]?.habis); if (!lewat.length) return x; for (const s of lewat) await rapikanWaktu(ctx, await ctx.db('sesi.ambil', { id: s.id })); return baca(per); }; st = await rapi(sesi, st);   // waktunya habis tanpa menekan Kumpulkan: jawabannya dikumpulkan sekarang, bukan menunggu guru membuka kuisnya
+  const d = sesi.filter((s) => { const x = st[s.id]; return x && !x.takmasuk && (x.belum > 0 || x.tunggu > 0 || x.luar > 0 || (!s.tujuan && s.status !== 'tutup')); });
+  if (L.admin) { const s2 = (await ctx.db('sesi.daftar', {})).filter((s) => lampau(L, s) && s.mulai > 0); for (const per of new Set(s2.map((s) => s.periode_id))) { const x = await rapi(s2.filter((s) => s.periode_id === per), await baca(per), per); Object.assign(st, x); d.push(...s2.filter((s) => s.periode_id === per && x[s.id] && !x[s.id].takmasuk && (x[s.id].belum > 0 || x[s.id].tunggu > 0 || x[s.id].luar > 0))); } }   // semester lama yang tertinggal: hanya Admin yang masih bisa memasukkannya
+  nama ||= d.length ? await ctx.db('nama', { ids: [...new Set(d.map((s) => s.oleh))] }) : {};
+  const nm = await namaMapel(ctx, L, d);
+  return { st, daftar: d.map((s) => ({ id: s.id, judul: s.judul, kelas: s.kelas, mapel: nm[s.mapel_id], status: s.status, tujuan: !!s.tujuan, luar: st[s.id].luar, belum: st[s.id].belum, beda: st[s.id].beda, tunggu: st[s.id].tunggu, nilai: st[s.id].nilai, saya: s.oleh === L.g.id, guru: nama[s.oleh] || null, ...(lampau(L, s) ? { semester: s.periode_id } : {}) })) };
 }
 const GURU = {
   async 'g.awal'(ctx, d, L) {
-    const semua = (await ctx.db('tes.daftar')).filter((t) => terlihat(L, t)), sesi = (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && (!L.per || s.periode_id === L.per.id));
-    const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah, ingat = await ingatNilai(ctx, L, sesi, nama);
+    const semua = (await ctx.db('tes.daftar')).filter((t) => terlihat(L, t)), sesi0 = await ctx.db('sesi.daftar', {}), sesi = sesi0.filter((s) => sesiBoleh(L, s) && !lampau(L, s)), lama = await saringBoleh(ctx, L, sesi0.filter((s) => lampau(L, s)));
+    const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi, ...lama].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah, ingat = await ingatNilai(ctx, L, sesi, nama);
     // buatan sendiri paling atas (terbaru dulu), lalu per mapel dan nomor paket: Paket 2 sebelum Paket 10
     semua.sort((a, b) => saya(b) - saya(a) || (saya(a) ? 0 : (urut[a.mapel_id] ?? 99) - (urut[b.mapel_id] ?? 99) || a.judul.localeCompare(b.judul, 'id', { numeric: true })));
     return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel.map((m) => ({ ...m, awas: awasBawaan(m) })), tes: semua.map(({ oleh, ...t }) => ({ ...t, sumber: tanpaWaktu(t.sumber), milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
-      sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null, takmasuk: !!ingat.st[s.id]?.takmasuk })), ingat: ingat.daftar };
+      sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null, takmasuk: !!ingat.st[s.id]?.takmasuk })), namaMapel: await namaMapel(ctx, L, sesi0.filter((s) => lampau(L, s)), semua.map((t) => t.mapel_id)), ...(L.tanpa ? { tanpaTugas: true } : {}), semesterLama: [...new Set(lama.map((s) => s.periode_id))], ingat: ingat.daftar };
+  },
+  /** Kuis di semester yang sudah lewat, hanya untuk dilihat di Hasil Kuis. */
+  async 'g.semester'(ctx, d, L) {
+    const per = String(d.periode || ''), sesi = await saringBoleh(ctx, L, (await ctx.db('sesi.daftar', {})).filter((s) => lampau(L, s) && s.periode_id === per)); if (!sesi.length) return { sesi: [], mapel: [] };
+    const st = await ctx.db('nilai.status', { periode: per, tenggang: TENGGANG, now: iso(ctx.now()) }), nama = await ctx.db('nama', { ids: [...new Set(sesi.map((s) => s.oleh))] }), mapel = await ctx.db('mapel', { periode: per });
+    return { sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null, takmasuk: !!st[s.id]?.takmasuk, belum: st[s.id]?.takmasuk ? 0 : (st[s.id]?.belum || 0) + (st[s.id]?.luar || 0) })), mapel: [...new Set(sesi.map((s) => s.mapel_id))].map((id) => ({ id, nama: mapel.find((m) => m.id === id)?.nama || id })) };
+  },
+  /** Sebelum Admin mengganti semester: nilai yang belum masuk dan kuis yang masih berjalan. Sesudah diganti, guru tidak bisa memasukkannya lagi. */
+  async 'g.semester.cek'(ctx, d, L) {
+    if (!L.admin) throw new Galat('Hanya untuk Admin Website.', 'IZIN'); const kini = (await ctx.db('sesi.daftar', {})).filter((s) => !lampau(L, s) && s.status !== 'tutup'), nama = kini.length ? await ctx.db('nama', { ids: [...new Set(kini.map((s) => s.oleh))] }) : {}, nm = await namaMapel(ctx, L, kini), ringkas = (st) => kini.filter((s) => s.status === st).map((s) => ({ id: s.id, judul: s.judul, kelas: s.kelas, mapel: nm[s.mapel_id], guru: nama[s.oleh] || null }));
+    return { belum: (await ingatNilai(ctx, L)).daftar.filter((x) => !x.semester && (x.belum || x.tunggu || x.luar)), jalan: ringkas('buka'), siap: ringkas('siap') };
   },
   async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, isi: materiAsli(t.isi, t.judul), milik: L.admin || oleh === L.g.id }; },
   /** Naskah untuk lembar cetak: dari tes (Buat Soal) atau dari kuis yang pernah dijalankan (Hasil Kuis, soal persis seperti waktu itu).
@@ -439,7 +480,9 @@ const GURU = {
     throw new Galat('Belum berhasil membuat kode. Coba lagi.');
   },
   async 'g.sesi.ubah'(ctx, d, L) {
-    const s = await milik(ctx, L, 'sesi.ambil', d.id), u = { id: s.id, now: iso(ctx.now()) };
+    const isian = Object.keys(d).filter((k) => k !== 'id'), hanya = (...k) => isian.every((x) => k.includes(x));   // di semester lama: menutup kuis yang tertinggal boleh, mengatur nilainya hanya Admin
+    const s = await milik(ctx, L, 'sesi.ambil', d.id, d.status === 'tutup' && hanya('status') ? '' : hanya('tujuan', 'takmasuk', 'otomatis') ? 'nilai' : true), oleh = lampau(L, s) ? L.g.id : s.oleh, u = { id: s.id, now: iso(ctx.now()) };
+    if (d.status === 'tutup' && s.status === 'tutup' && hanya('status')) return hasilSesi(ctx, s);   // sudah ditutup: waktu tutupnya tidak berubah
     if (['buka', 'tutup'].includes(d.status)) u.status = d.status;
     if ('pin' in d) u.pakai_pin = !!d.pin;
     if ('tujuan' in d) { u.tujuan = await siapkanKolom(ctx, L, s, kunciTujuan(d.tujuan)); if (!u.tujuan) u.otomatis = false; }
@@ -452,7 +495,7 @@ const GURU = {
     const baru = await ctx.db('sesi.ubah', u);
     if (u.status === 'tutup') for (const c of await ctx.db('coba.daftar', { sesi: s.id })) if (!c.kumpul) await kumpulkan(ctx, baru, c, c.jawaban, habis(ctx, c) ? 'waktu' : 'guru');
     if (u.status === 'tutup' && baru.tujuan) try { await siapkanKolom(ctx, L, baru, baru.tujuan); } catch (e) { if (!(e instanceof Galat)) console.error('judul kolom', e?.message); }   // judul di atas kolom ditulis lagi kalau hilang
-    if (u.status === 'tutup' && baru.otomatis) { const ada = new Set((await ctx.db('kirim.daftar', { sesi: s.id })).map((k) => k.siswa_id)); for (const c of Object.values(dinilai(await rapikanWaktu(ctx, baru)))) if (!ada.has(c.siswa_id)) await kirimOtomatis(ctx, baru, c); }   // yang dulu gagal karena internet putus dicoba lagi
+    if (u.status === 'tutup' && baru.otomatis) { const ada = new Set((await ctx.db('kirim.daftar', { sesi: s.id })).map((k) => k.siswa_id)); for (const c of Object.values(dinilai(await rapikanWaktu(ctx, baru)))) if (!ada.has(c.siswa_id)) await kirimOtomatis(ctx, baru, c, oleh); }   // yang dulu gagal karena internet putus dicoba lagi
     return hasilSesi(ctx, baru);
   },
   async 'g.hasil'(ctx, d, L) { return hasilSesi(ctx, await milik(ctx, L, 'sesi.ambil', d.id)); },
@@ -466,21 +509,21 @@ const GURU = {
   async 'g.hasil.analisis'(ctx, d, L) {
     const s = await milik(ctx, L, 'sesi.ambil', d.id), i = materiAsli(s.isi, s.isi.judul); if (i.jenis === 'ketik') throw new Galat('Tes mengetik tidak punya analisis per soal. Kecepatan dan akurasinya ada di hasil kuis.');
     const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), pakai = dinilai(coba), g = [...new Set(i.soal.flatMap(gambarSoal))];
-    return { judul: i.judul, kelas: s.kelas, mapel_id: s.mapel_id, status: s.status, tanggal: s.dibuka || s.dibuat, kode: s.kode, tampil: i.tampil, tujuan: !!s.tujuan, acak: !!(i.acakSoal || i.ambil), acakOpsi: !!i.acakOpsi, soal: i.soal.map((q) => ({ ...tinjauSoal(q), topik: q.topik || '' })), gambar: g.length ? await ctx.gambar.tautan(g) : {},
-      siswa: (await namaKelas(ctx, s)).map((x) => { const c = pakai[x.id]; if (!c) return { id: x.id, nama: x.nama, mengerjakan: !!akhir[x.id] && !akhir[x.id].kumpul };
+    return { judul: i.judul, kelas: s.kelas, mapel_id: s.mapel_id, status: s.status, ...(lampau(L, s) ? { lampau: true } : {}), tanggal: s.dibuka || s.dibuat, kode: s.kode, tampil: i.tampil, tujuan: !!s.tujuan, acak: !!(i.acakSoal || i.ambil), acakOpsi: !!i.acakOpsi, soal: i.soal.map((q) => ({ ...tinjauSoal(q), topik: q.topik || '' })), gambar: g.length ? await ctx.gambar.tautan(g) : {},
+      siswa: (await siswaHasil(ctx, s)).map((x) => { const c = pakai[x.id]; if (!c) return { id: x.id, nama: x.nama, mengerjakan: !!akhir[x.id] && !akhir[x.id].kumpul };
         const rinci = c.hasil?.rinci || {}, hasil = {}, jawab = {}; for (const q of i.soal) if (q.id in rinci) { const j = c.jawaban?.[q.id]; hasil[q.id] = rinci[q.id] ? 'b' : j === undefined ? 'k' : c.hasil.bagian?.[q.id] ? 'p' : 's'; if (j !== undefined) jawab[q.id] = j; }
-        const b = akhir[x.id]; return { id: x.id, nama: x.nama, lalu: nilaiLalu(coba, c), mengulang: !b.kumpul, bolehUlang: !!b.kumpul && !!b.boleh_ulang, nilai: c.nilai === null || c.nilai === undefined ? null : Number(c.nilai), hasil, jawab, bagian: c.hasil.bagian, urutan: c.susunan.soal }; }) };
+        const b = akhir[x.id]; return { id: x.id, nama: x.nama, ...(x.pindah || x.keluar ? { takada: true } : {}), lalu: nilaiLalu(coba, c), mengulang: !b.kumpul, bolehUlang: !!b.kumpul && !!b.boleh_ulang, nilai: c.nilai === null || c.nilai === undefined ? null : Number(c.nilai), hasil, jawab, bagian: c.hasil.bagian, urutan: c.susunan.soal }; }) };
   },
   /** Tambah waktu untuk semua siswa yang masih mengerjakan dan yang baru masuk sesudahnya. Yang sudah terkumpul tidak dibuka lagi. */
   async 'g.sesi.waktu'(ctx, d, L) {
-    const s = await milik(ctx, L, 'sesi.ambil', d.id), menit = menitTambah(d.menit);
+    const s = await milik(ctx, L, 'sesi.ambil', d.id, true), menit = menitTambah(d.menit);
     if (s.status !== 'buka') throw new Galat('Buka kuisnya dulu, baru tambah waktu.'); if (s.isi.jenis === 'ketik') throw new Galat('Waktu tes mengetik tidak bisa ditambah saat berjalan.');
     const semua = await rapikanWaktu(ctx, s); if (tambahanMenit(await ctx.db('kejadian.daftar', { sesi: s.id })) + menit > 240) throw new Galat('Tambahan waktu untuk satu kuis paling banyak 240 menit.');
     if (await sekali(ctx, s.id, d.ref)) { await kejadian(ctx, s, null, 'atur', { menit }); for (const c of semua) if (!c.kumpul) await ctx.db('coba.waktu', { id: c.id, menit, now: iso(ctx.now()) }); }
     return hasilSesi(ctx, s);
   },
   async 'g.coba.waktu'(ctx, d, L) {
-    const { c, sesi } = await cobaMilik(ctx, L, d.id), menit = menitTambah(d.menit);
+    const { c, sesi } = await cobaMilik(ctx, L, d.id, true), menit = menitTambah(d.menit);
     if (sesi.status !== 'buka') throw new Galat('Buka kuisnya dulu, baru tambah waktu.');
     if (sesi.isi.jenis === 'ketik') throw new Galat('Untuk tes mengetik, pakai "Izinkan ulang".');
     if (c.kumpul && c.cara === 'siswa') throw new Galat('Siswa ini sudah mengumpulkan sendiri. Pakai "Izinkan ulang".');
@@ -490,20 +533,20 @@ const GURU = {
     if (!(await ctx.db('coba.waktu', { id: c.id, menit, now: iso(ctx.now()) }))) throw new Galat('Siswa ini sudah mengumpulkan sendiri. Pakai "Izinkan ulang".');
     return hasilSesi(ctx, sesi);
   },
-  async 'g.coba.ulang'(ctx, d, L) { const { c, sesi } = await cobaMilik(ctx, L, d.id); if (!(await ctx.db('coba.ulang', { id: c.id }))) throw new Galat('Siswa ini masih mengerjakan.'); return hasilSesi(ctx, sesi); },
+  async 'g.coba.ulang'(ctx, d, L) { const { c, sesi } = await cobaMilik(ctx, L, d.id, true); if (!(await ctx.db('coba.ulang', { id: c.id }))) throw new Galat('Siswa ini masih mengerjakan.'); return hasilSesi(ctx, sesi); },
   /** Mengizinkan beberapa siswa mengulang. Hanya siswa yang dipilih guru; tidak ada yang dibuka sendiri. buka = kuis yang sudah ditutup dibuka lagi. */
   async 'g.sesi.ulang'(ctx, d, L) {
-    const s = await milik(ctx, L, 'sesi.ambil', d.id); if (s.isi.jenis === 'ketik') throw new Galat('Untuk tes mengetik, izinkan mengulang lewat nama siswanya.');
+    const s = await milik(ctx, L, 'sesi.ambil', d.id, true); if (s.isi.jenis === 'ketik') throw new Galat('Untuk tes mengetik, izinkan mengulang lewat nama siswanya.');
     const pilih = new Set((Array.isArray(d.siswa) ? d.siswa : []).map(String)); if (!pilih.size) throw new Galat('Pilih dulu siswanya.');
     const akhir = terakhir(sah(await rapikanWaktu(ctx, s))), boleh = []; for (const x of await namaKelas(ctx, s)) { const c = akhir[x.id]; if (pilih.has(x.id) && c?.kumpul && !c.boleh_ulang && (await ctx.db('coba.ulang', { id: c.id }))) boleh.push(x.nama); }
     if (d.buka && s.status === 'tutup' && boleh.length) await ctx.db('sesi.ubah', { id: s.id, now: iso(ctx.now()), status: 'buka' });
     return { boleh, dibuka: !!d.buka && s.status === 'tutup' && !!boleh.length };
   },
   /** Membuka kuis yang terkunci setelah peringatan terakhir. Hitungan mulai lagi dari nol. */
-  async 'g.coba.buka'(ctx, d, L) { const { c, sesi } = await cobaMilik(ctx, L, d.id); await kejadian(ctx, sesi, c, 'buka'); return hasilSesi(ctx, sesi); },
+  async 'g.coba.buka'(ctx, d, L) { const { c, sesi } = await cobaMilik(ctx, L, d.id, true); await kejadian(ctx, sesi, c, 'buka'); return hasilSesi(ctx, sesi); },
   /** Melepas nama dari perangkatnya. cara 'lanjut' = ganti HP, jawaban diteruskan; 'ulang' = salah pilih nama, mulai dari awal. */
   async 'g.coba.lepas'(ctx, d, L) {
-    const { c, sesi } = await cobaMilik(ctx, L, d.id); if (c.kumpul) throw new Galat('Siswa ini sudah mengumpulkan. Pakai "Izinkan ulang".');
+    const { c, sesi } = await cobaMilik(ctx, L, d.id, true); if (c.kumpul) throw new Galat('Siswa ini sudah mengumpulkan. Pakai "Izinkan ulang".');
     if (d.cara === 'ulang') { await ctx.db('coba.kumpul', { id: c.id, cara: 'guru', jawaban: c.jawaban, ...(await hitung(ctx, sesi, c, c.jawaban)), now: iso(ctx.now()) }); await ctx.db('coba.ulang', { id: c.id }); await kejadian(ctx, sesi, c, 'batal'); }
     else await kejadian(ctx, sesi, c, 'lepas');
     return hasilSesi(ctx, sesi);
@@ -518,13 +561,13 @@ const GURU = {
   },
   async 'g.gambar.tautan'(ctx, d) { const n = (Array.isArray(d.nama) ? d.nama : []).filter((x) => RE_GAMBAR.test(x)).slice(0, 400); return n.length ? ctx.gambar.tautan(n) : {}; },
   async 'g.ketik.nilai'(ctx, d, L) {
-    const { c, sesi } = await cobaMilik(ctx, L, d.id); if (sesi.isi.jenis !== 'ketik' || !sesi.isi.ketik.dinilai || !c.kumpul) throw new Galat('Tes ini tidak dinilai dengan rubrik mengetik.');
+    const { c, sesi } = await cobaMilik(ctx, L, d.id, 'nilai'); if (sesi.isi.jenis !== 'ketik' || !sesi.isi.ketik.dinilai || !c.kumpul) throw new Galat('Tes ini tidak dinilai dengan rubrik mengetik.');
     const p = { ...c.penilaian };
     if ('teknik' in d) { const t = Number(d.teknik); if (d.teknik && ![1, 2, 3, 4].includes(t)) throw new Galat('Skor teknik 1 sampai 4.'); if (d.teknik) p.teknik = t; else delete p.teknik; }
     if ('awal' in d) { const a = Number(d.awal); if (d.awal === '' || d.awal === null) delete p.awal; else if (!(a >= 0 && a <= 200)) throw new Galat('Kecepatan pre-test 0 sampai 200.'); else p.awal = Math.round(a); }
     const n = nilaiKetik(c.hasil, sesi.isi.ketik.rubrik, p);
     const baru = await ctx.db('coba.nilai', { id: c.id, penilaian: p, hasil: { ...c.hasil, skor: n.skor }, nilai: n.nilai });
-    await kirimOtomatis(ctx, sesi, baru); return hasilSesi(ctx, sesi);
+    await kirimOtomatis(ctx, sesi, baru, lampau(L, sesi) ? L.g.id : sesi.oleh); return hasilSesi(ctx, sesi);
   },
   async 'g.pin'(ctx, d, L) {
     if (!L.per || !L.mapel.some((m) => m.kelas.includes(d.kelas))) throw new Galat('Kelas ini belum dibuka untuk kuis.', 'IZIN');
@@ -542,14 +585,20 @@ const GURU = {
   },
   async 'g.kolom'(ctx, d, L) {
     const s = d.sesi ? await milik(ctx, L, 'sesi.ambil', d.sesi) : null, t = !s && d.tes ? await milik(ctx, L, 'tes.ambil', d.tes) : null, i = (s || t)?.isi, m = s ? { id: s.mapel_id, nama: L.mapel.find((x) => x.id === s.mapel_id)?.nama } : cekMapel(L, d.mapel, d.kelas), per = s ? s.periode_id : L.per?.id;
-    return per ? kolomNilai(ctx, per, s ? s.kelas : d.kelas, m.id, { oleh: L.g.id, sesi: s?.id, judul: s ? s.isi.judul : t?.judul || d.judul, namaMapel: m.nama }).then((h) => ({ ...h, dinilai: i ? i.jenis !== 'ketik' && !i.ketik || !!i.ketik?.dinilai : true })) : { ada: false, kolom: [], baru: [], saran: '', tolak: null };
+    return per ? kolomNilai(ctx, per, s ? s.kelas : d.kelas, m.id, { oleh: L.g.id, sesi: s?.id, judul: s ? s.isi.judul : t?.judul || d.judul, namaMapel: m.nama }).then((h) => ({ ...h, ...(s && lampau(L, s) && !L.admin ? { tolak: LAMPAU_NILAI, saran: '' } : {}), dinilai: i ? i.jenis !== 'ketik' && !i.ketik || !!i.ketik?.dinilai : true })) : { ada: false, kolom: [], baru: [], saran: '', tolak: null };
   },
   /** Kuis yang nilainya belum masuk ke Input Nilai, untuk Beranda dan angka di menu. Admin melihat semua, dengan nama gurunya. */
   async 'g.ingat'(ctx, d, L) { return (await ingatNilai(ctx, L)).daftar; },
+  /** Siswa yang pindah kelas sesudah mengerjakan: nilainya tidak bisa masuk sendiri. Guru menyatakan sudah mengurusnya, dan pengingatnya berhenti untuk nilai itu saja. */
+  async 'g.nilai.luar'(ctx, d, L) {
+    const s = await milik(ctx, L, 'sesi.ambil', d.id, 'nilai'), pilih = new Set((Array.isArray(d.siswa) ? d.siswa : []).map(String)), pakai = dinilai(await rapikanWaktu(ctx, s));
+    for (const x of (await hasilSesi(ctx, s)).siswa) if (x.nasib === 'luar' && pilih.has(x.id)) await kejadian(ctx, s, pakai[x.id], 'atur', { luar: Number(pakai[x.id].nilai) });
+    return hasilSesi(ctx, s);
+  },
   async 'g.kirim'(ctx, d, L) {
-    const s = await milik(ctx, L, 'sesi.ambil', d.id); if (!s.tujuan) throw new Galat('Pilih dulu kolom nilai tujuannya.');
+    const s = await milik(ctx, L, 'sesi.ambil', d.id, 'nilai'); if (!s.tujuan) throw new Galat('Pilih dulu kolom nilai tujuannya.');
     const nama = {}, pakai = dinilai(await rapikanWaktu(ctx, s)), timpa = Array.isArray(d.timpa) ? d.timpa : [], biar = Array.isArray(d.biar) ? d.biar : [], h = [];
-    for (const x of await namaKelas(ctx, s)) nama[x.id] = x.nama;
+    for (const x of await siswaHasil(ctx, s)) if (!x.pindah) nama[x.id] = x.nama;
     for (const c of Object.values(pakai)) {
       if (!nama[c.siswa_id]) continue;
       if (c.nilai === null) { h.push({ siswa: c.siswa_id, nama: nama[c.siswa_id], hasil: 'belum' }); continue; }
@@ -562,10 +611,12 @@ const GURU = {
     return { kirim: h, ...(await hasilSesi(ctx, s)) };
   },
   async 'g.rekap'(ctx, d, L) {
-    cekMapel(L, d.mapel, d.kelas); if (!L.per) return { sesi: [], siswa: [] };
-    const sesi = (await ctx.db('sesi.daftar', {})).filter((s) => s.mapel_id === d.mapel && s.kelas === d.kelas && s.periode_id === L.per.id && s.dibuka).reverse(), nilai = {};
+    if (!L.per) return { sesi: [], siswa: [] }; const per = d.periode ? String(d.periode) : L.per.id; if (per === L.per.id) cekMapel(L, d.mapel, d.kelas);
+    const sesi = (await saringBoleh(ctx, L, (await ctx.db('sesi.daftar', {})).filter((s) => s.mapel_id === d.mapel && s.kelas === d.kelas && s.periode_id === per && s.dibuka))).reverse(), nilai = {}; if (per !== L.per.id && !sesi.length) return { sesi: [], siswa: [] };
     for (const s of sesi) { nilai[s.id] = {}; for (const [id, c] of Object.entries(dinilai(await rapikanWaktu(ctx, await ctx.db('sesi.ambil', { id: s.id }))))) nilai[s.id][id] = c.nilai ?? (s.jenis === 'ketik' ? c.hasil.kpm + ' kpm' : null); }
-    return { sesi: sesi.map((s) => ({ id: s.id, judul: s.judul, jenis: s.jenis })), siswa: (await ctx.db('siswa', { periode: L.per.id, kelas: d.kelas })).map((x) => ({ id: x.id, nama: x.nama, nilai: sesi.map((s) => nilai[s.id][x.id] ?? null) })) };
+    const siswa = await namaKelas(ctx, { periode_id: per, kelas: d.kelas }), ada = new Set(siswa.map((x) => x.id)); for (const s of sesi) if (Object.keys(nilai[s.id]).some((id) => !ada.has(id))) for (const x of await siswaHasil(ctx, { id: s.id, periode_id: per, kelas: d.kelas })) if (!ada.has(x.id)) { ada.add(x.id); siswa.push(x); }   // yang pindah atau keluar sesudah mengerjakan
+    siswa.sort((a, b) => a.nama.localeCompare(b.nama, 'id') || (a.id < b.id ? -1 : 1));
+    return { sesi: sesi.map((s) => ({ id: s.id, judul: s.judul, jenis: s.jenis })), siswa: siswa.map((x) => ({ id: x.id, nama: x.nama, pindah: x.pindah, keluar: x.keluar, nilai: sesi.map((s) => nilai[s.id][x.id] ?? null) })) };
   },
 };
 
@@ -603,7 +654,7 @@ export async function layani(aksi, data, ctx) {
   try {
     const d = data && typeof data === 'object' ? data : {};
     if (Object.hasOwn(SISWA, aksi)) return { ok: true, data: await SISWA[aksi](ctx, d) };
-    if (Object.hasOwn(GURU, aksi)) return { ok: true, data: await GURU[aksi](ctx, d, await lingkup(ctx)) };
+    if (Object.hasOwn(GURU, aksi)) return { ok: true, data: await GURU[aksi](ctx, d, await lingkup(ctx, aksi)) };
     throw new Galat('Perintah tidak dikenal.');
   } catch (e) {
     if (e instanceof Galat) return { ok: false, error: e.message, code: e.kode };

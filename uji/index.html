@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dDrQy83dsSwdBw3iKBcwD0GeonqgPcL1qC07b9xk5qc=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p9qG2iIscPTLFijfaEuwAV335qQTI6N/B+3vprTUma4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -104,6 +104,13 @@ nav.side .pin.on{color:#d4a017}
 nav.side .pin.on svg{fill:currentColor}
 svg.ik{display:block}
 main{flex:1;padding:18px;min-width:0;max-width:1200px}
+.card.ingatkuis{border:2px solid var(--merah);background:var(--d-on,#fbe9e9)}.ingatkuis h3{margin:0 0 2px}.ikjudul{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+.ikseru{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--merah);color:#fff;font-weight:800;font-size:20px}
+.ikbaris{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border-top:1px solid var(--garis,#e5e0d8);padding-top:10px;margin-top:10px}.ikbaris .grow{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.ningat{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--merah);color:#fff;font-size:12px;font-weight:700;line-height:1;margin-left:auto;flex-shrink:0}
+.ikbaca{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+nav.side .ngrp .grp .ningat{display:none;margin-right:8px;letter-spacing:0}nav.side .ngrp.tutup .grp .ningat{display:inline-flex}
+#menuBtn{position:relative}#menuBtn .ningat{position:absolute;top:-7px;right:-7px;border:2px solid #fff}
 #menuBtn{display:none}
 @media (max-width:860px){
   nav.side{position:fixed;left:0;top:52px;bottom:0;z-index:30;transform:translateX(-105%);transition:transform .2s;box-shadow:2px 0 12px rgba(0,0,0,.15);overflow-y:auto;overscroll-behavior:contain;width:250px;max-width:82vw}
@@ -629,7 +636,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.52.0';
+var APP_VERSION = '1.53.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -1909,7 +1916,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ SB.hapusSesi(); hadirStop(false); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(){ SB.hapusSesi(); hadirStop(false); INGAT.lupa(); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
 
 /* RAPOR_TEMPEL_MULAI — membaca teks yang ditempel dari Excel/Google Sheets (tanpa DOM, diuji di node). */
 var RTEMPEL = (function(){
@@ -3522,6 +3529,7 @@ async function pageBeranda(main){
   setTimeout(raporBootLatar, 300);
 }
 function gambarBeranda(main, B){
+  main.appendChild(h('div', { id:'ingatKuis' })); INGAT.gambar(); INGAT.cek();   // v1.53.0: paling atas, sebelum isi Beranda lainnya
   main.appendChild(h('h2', null, 'Beranda'));
   main.appendChild(h('div', { class:'muted small mb' }, 'Halo, ' + B.nama + ' · ' + B.peranLabel + (B.periode ? ' · ' + B.periode : '')));
   [kartuPengumuman(B), kartuJadwal(B), kartuRingkasAdmin(B), kartuSiswaSekolah(B), kartuLaporanKejadian(B), kartuBawahKkm(B), kartuBelum(B), kartuTugas(B)].forEach(function(k){ if (k) main.appendChild(k); });
@@ -7035,8 +7043,70 @@ async function kuisTanam(main, halaman, arg){
   try { m = await kuisMuat('./kuis/js/tanam.js?v=' + APP_VERSION); }
   catch (e) { if (S.nav === ini) main.appendChild(h('div', { class:'card' }, h('p', null, 'Halaman kuis belum bisa dimuat. Periksa internet lalu coba lagi.'), h('button', { class:'btn', onclick: function(){ go(KUIS_HAL[halaman], arg); } }, 'Coba lagi'))); return; }
   if (S.nav !== ini) return;
-  S.kuis = m.tanam(main, function(aksi, data){ return SB.kuis(aksi, data); }, { awalan: 'kuis_guru_' + S.user.id + '_', halaman: halaman, arg: arg || {}, pindah: function(ke, a){ go(KUIS_HAL[ke], a || {}); } });
+  S.kuis = m.tanam(main, function(aksi, data){ return SB.kuis(aksi, data); }, { awalan: 'kuis_guru_' + S.user.id + '_', halaman: halaman, arg: arg || {}, pindah: function(ke, a){ go(KUIS_HAL[ke], a || {}); }, ingat: function(d){ INGAT.terima(d); }, semester: S.boot.periode });
 }
+/* ---------- v1.53.0: NILAI KUIS YANG BELUM MASUK KE INPUT NILAI ----------
+   Diperiksa tiap kali website dibuka. Tampil sebagai kotak paling atas di Beranda dan angka di menu Hasil Kuis (juga di tombol Menu di HP).
+   Tidak bisa ditutup; hilang sendiri setelah semua kuisnya dibereskan. Aturan hitungnya di server kuis (ingatNilai di inti.mjs). */
+var INGAT = {
+  uid: null, data: [], t: 0, jalan: null, gagal: false, ulang: null, UMUR: 60000,
+  /** Permintaan yang menggantung (internet lemah) dianggap gagal setelah 20 detik, supaya dicoba lagi dan guru diberi tahu. */
+  tanya: function(aksi){ return new Promise(function(ya, tidak){ var t = setTimeout(function(){ tidak(new Error('lama')); }, 20000); SB.kuis(aksi, {}).then(function(r){ clearTimeout(t); ya(r); }, function(e){ clearTimeout(t); tidak(e); }); }); },
+  sebab: function(r){ return r ? 'Tunggu sebentar, lalu coba lagi.' : 'Periksa internetmu, lalu coba lagi.'; },
+  boleh: function(){ return !!S.user && bolehHalaman({ kuis: true }); },
+  isi: function(){ return S.user && INGAT.uid === S.user.id ? INGAT.data : []; },
+  terima: function(d){ if (!S.user) return; INGAT.uid = S.user.id; INGAT.data = d || []; INGAT.t = Date.now(); INGAT.gagal = false; clearTimeout(INGAT.ulang); INGAT.tandai(); INGAT.gambar(); },
+  lupa: function(){ clearTimeout(INGAT.ulang); INGAT.uid = null; INGAT.data = []; INGAT.t = 0; INGAT.jalan = null; INGAT.gagal = false; },
+  cek: function(paksa){
+    if (!INGAT.boleh()) return Promise.resolve();
+    var uid = S.user.id;
+    if (INGAT.uid !== uid) { INGAT.lupa(); INGAT.uid = uid; }
+    if (INGAT.jalan) return INGAT.jalan;
+    if (!paksa && Date.now() - INGAT.t < INGAT.UMUR) return Promise.resolve();
+    var mulaiCek = Date.now(), ini = INGAT.jalan = (async function(){
+      var r = null; try { r = await INGAT.tanya('g.ingat'); } catch (e) {}
+      if (INGAT.jalan !== ini || !S.user || S.user.id !== uid) return;   // sudah keluar atau berganti akun
+      INGAT.jalan = null; if (INGAT.t > mulaiCek) return;   // halaman kuis sudah memberi daftar yang lebih baru
+      if (r && r.ok) return INGAT.terima(r.data);
+      if (r && r.code === 'TANPATUGAS') return INGAT.terima([]);   // belum punya mapel, jadi belum punya kuis
+      INGAT.gagal = INGAT.sebab(r); INGAT.gambar();   // daftar terakhir tetap tampil
+      clearTimeout(INGAT.ulang); INGAT.ulang = setTimeout(function(){ INGAT.cek(true); }, 30000);
+    })();
+    return ini;
+  },
+  ket: function(x){
+    return x.belum > x.beda ? (x.belum - x.beda) + ' nilai siswa belum masuk ke Input Nilai' : x.beda ? x.beda + ' siswa punya dua nilai, pilih yang dipakai'
+      : x.tunggu ? x.tunggu + ' siswa menunggu skor dari ' + (x.saya ? 'kamu' : 'gurunya') : x.luar ? x.luar + ' siswa pindah kelas, nilainya perlu ditulis sendiri' : 'tempat nilainya belum dipilih';
+  },
+  kelas: function(k){ var m = /^(SD|SMP) (\d+)$/.exec(k || ''); return m ? 'Kelas ' + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][Number(m[2]) + (m[1] === 'SMP' ? 6 : 0)] : String(k || ''); },
+  judul: function(n){ return (n === 1 ? 'Nilai 1 kuis' : 'Nilai ' + n + ' kuis') + ' belum beres di Input Nilai'; },
+  gambar: function(){
+    var w = $('ingatKuis'); if (!w) return; clear(w);
+    var d = INGAT.boleh() ? INGAT.isi() : [], MAKS = 3;
+    if (!d.length) {
+      if (INGAT.gagal) w.appendChild(h('div', { class:'card note mb row', role:'status' }, h('span', { class:'grow' }, 'Belum bisa memeriksa apakah semua nilai kuis sudah masuk. ' + INGAT.gagal), h('button', { class:'btn sm', onclick: function(){ INGAT.cek(true); } }, 'Periksa lagi')));
+      return;
+    }
+    w.appendChild(h('section', { class:'card mb ingatkuis', role:'status' },
+      h('div', { class:'ikjudul' }, h('span', { class:'ikseru', 'aria-hidden':'true' }, '!'), h('div', null, h('h3', null, INGAT.judul(d.length)), h('div', { class:'small' }, 'Tekan Selesaikan, lalu ikuti petunjuknya.'))),
+      d.slice(0, MAKS).map(function(x){
+        var t = INGAT.ket(x);
+        return h('div', { class:'ikbaris' }, h('div', { class:'grow' }, h('b', null, x.judul), h('div', { class:'small' }, INGAT.kelas(x.kelas) + ', ' + x.mapel + (x.semester ? ', ' + periodeLabel(x.semester) : '') + (x.saya || !x.guru ? '' : ', guru: ' + x.guru) + '. ' + t.charAt(0).toUpperCase() + t.slice(1) + '.')),
+          h('button', { class:'btn primary', 'aria-label':'Selesaikan ' + x.judul, onclick: function(){ go('kuisHasil', { sesi: x.id }); } }, 'Selesaikan'));
+      }),
+      d.length > MAKS ? h('div', { class:'ikbaris' }, h('div', { class:'grow' }, 'Masih ada ' + (d.length - MAKS) + ' kuis lagi.'), h('button', { class:'btn', onclick: function(){ go('kuisHasil'); } }, 'Lihat semuanya')) : null));
+  },
+  /** Angka di menu Hasil Kuis, di Favorit, di judul kelompoknya (kalau sedang ditutup), dan di tombol Menu (HP). */
+  tandai: function(){
+    var n = INGAT.boleh() ? INGAT.isi().length : 0, a = $('nav-kuisHasil'), kg = a && a.closest && a.closest('.ngrp');
+    [a, $('navf-kuisHasil'), kg && kg.querySelector('button.grp'), $('menuBtn')].forEach(function(el){
+      if (!el) return;
+      Array.prototype.slice.call(el.querySelectorAll('.ningat')).forEach(function(x){ x.parentNode.removeChild(x); });
+      if (n) el.appendChild(h('span', { class:'ningat', title: INGAT.judul(n) }, h('span', { 'aria-hidden':'true' }, n > 99 ? '99+' : String(n)), h('span', { class:'ikbaca' }, (el.id === 'menuBtn' ? ' Menu. ' : '. ') + INGAT.judul(n))));
+    });
+  }
+};
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && S.token && S.user && Date.now() - INGAT.t > 5 * INGAT.UMUR) INGAT.cek(true); });
 function pageKuisMulai(main, arg){ return kuisTanam(main, 'mulai', arg); }
 function pageKuisBuat(main, arg){ return kuisTanam(main, 'buat', arg); }
 function pageKuisHasil(main, arg){ return kuisTanam(main, 'hasil', arg); }
@@ -7643,6 +7713,7 @@ async function mulai(awal){
   renderShell();
   ANTRE.mulai(S.user.username);
   go(store('page') || 'beranda');
+  INGAT.cek();   // v1.53.0: tiap kali website dibuka, di halaman mana pun
   if (isAdmin()) setTimeout(function(){ loadExcelJS().catch(function(){}); }, 3000);   // siapkan modul Excel di latar belakang
   setTimeout(function(){ BACKUP_NILAI.cek(); }, 4000);   // v1.31.0: backup nilai wajib untuk guru yang punya tugas nilai
 }
@@ -7829,7 +7900,7 @@ var NAVF = {
     var st = nav.scrollTop || 0;
     NAVF.isi(nav);
     ['nav-', 'navf-'].forEach(function(k){ var a = $(k + S.page); if (a) a.classList.add('on'); });
-    nav.scrollTop = st;
+    nav.scrollTop = st; INGAT.tandai();
   },
   alih: function(id){
     var f = NAVF.daftar(), i = f.indexOf(id);
@@ -7869,7 +7940,7 @@ function renderShell(){
   NAVM.geser(nav);
   app.appendChild(h('div', { class:'layout' }, nav, NAVM.buat(), h('main', { id:'main' })));
   ukurBilah();
-  ANTRE.render(); NET.mulaiPantau();
+  ANTRE.render(); NET.mulaiPantau(); INGAT.tandai();
 }
 /** v1.39.0: tinggi bilah atas berbeda di tiap layar; menu kiri dan contoh rapor mulai tepat di bawahnya. */
 function ukurBilah(){
@@ -9835,6 +9906,7 @@ async function pagePeriode(main){
         h('td', null, h('b', null, p.tahunAjaran)),
         h('td', null, 'Semester ' + p.semester),
         h('td', null, p.aktif ? h('span', { class:'badge ok' }, '● Aktif') : h('button', { class:'btn sm', onclick: async function(){
+          if (!await kuisSebelumGanti(p)) return;
           if (!await confirmBox('Jadikan ' + p.label + ' sebagai periode aktif?\nBerlaku untuk semua bagian: data siswa, nilai dan rapor SD, serta ujian syair.')) return;
           terimaPeriode(await api('setPeriodeAktif', { id: p.id })); renderShell(); go('periode'); } }, 'Jadikan aktif')),
         h('td', { class:'act' }, semesterSebelum(p.tahunAjaran, p.semester) ? [h('button', { class:'btn sm', onclick: sibuk(function(){ return bawaData(semesterSebelum(p.tahunAjaran, p.semester), p.tahunAjaran, p.semester, p.id); }) }, 'Bawa data'), ' '] : null,
@@ -9847,10 +9919,25 @@ async function pagePeriode(main){
   function terimaPeriode(daftar){ S.boot.periode = daftar; var a = daftar.filter(function(p){ return p.aktif; })[0]; S.boot.periodeAktifId = a ? a.id : ''; lupakanSimpanan(); }
   async function hapus(p){
     var c = await api('deletePeriode', { id: p.id, periksa: true });
+    if (c.bisa && INGAT.boleh()) { var k = null; loading(true, 'Memeriksa kuis…'); try { k = await SB.kuis('g.semester', { periode: p.id }); } catch (e) {} finally { loading(false); } if (k && k.ok && k.data.sesi.length) c = { bisa: false, alasan: 'Semester ini sudah berisi ' + k.data.sesi.length + ' kuis, jadi tidak bisa dihapus.' }; }
     if (!c.bisa) { await modal('Tidak bisa dihapus', h('div', null, c.alasan)); return; }
     if (!await confirmBox('Hapus periode ' + p.label + '?' + (c.siswa ? '\nBelum ada nilai di semester ini. Daftar ' + c.siswa + ' siswa dan tugas gurunya di semester ini ikut terhapus. Data di semester lain, biodata, dan status siswa tidak berubah.' : ''), 'Hapus', true)) return;
     terimaPeriode(await api('deletePeriode', { id: p.id, denganSiswa: true })); draw();
     if (typeof SB !== 'undefined' && SB.foto) SB.foto.hapusPeriode(p.id).catch(function(){});   // v1.35.0: foto rapor PAUD semester itu ikut dibuang
+  }
+  /** v1.53.0: sesudah semester diganti, guru tidak bisa lagi memasukkan nilai kuis semester ini. Jadi yang tertinggal ditunjukkan dulu. true = lanjut mengganti. */
+  async function kuisSebelumGanti(p){
+    if (!INGAT.boleh()) return true;
+    var r = null; loading(true, 'Memeriksa nilai kuis…'); try { r = await INGAT.tanya('g.semester.cek'); } catch (e) {} finally { loading(false); }
+    if (r && r.ok && !r.data.belum.length && !r.data.jalan.length && !(r.data.siap || []).length) return true;
+    var d = r && r.ok ? r.data : null;
+    function daftar(judul, x, ket){ return x.length ? h('div', { class:'mb' }, h('b', null, judul), h('ul', { class:'small' }, x.map(function(y){ return h('li', null, h('b', null, y.judul), ', ' + INGAT.kelas(y.kelas) + ', ' + y.mapel + (y.guru ? ', guru: ' + y.guru : '') + (ket ? '. ' + ket(y) : ''), '.'); }))) : null; }
+    var isi = d ? h('div', null, daftar('Nilainya belum masuk ke Input Nilai', d.belum, INGAT.ket), daftar('Kuis yang masih berjalan', d.jalan), daftar('Kuis yang sudah disiapkan tetapi belum dimulai (perlu disiapkan lagi di semester baru)', d.siap || []),
+        h('div', { class:'note' }, 'Sebaiknya bereskan dulu. Setelah semester diganti, guru tidak bisa memasukkan nilai ini lagi, hanya Admin Website. Nilai dan jawaban siswa tetap tersimpan di Hasil Kuis.'))
+      : h('div', { class:'note' }, 'Belum bisa memeriksa apakah masih ada nilai kuis yang belum masuk ke Input Nilai. ' + INGAT.sebab(r));
+    var j = await modal(d ? 'Masih ada kuis yang belum beres' : 'Nilai kuis belum bisa diperiksa', isi, [{ label: d ? 'Buka Hasil Kuis' : 'Kembali', cls:'primary', value: d ? 'buka' : null }, { label:'Tetap ganti semester', value:'ganti' }]);
+    if (j === 'buka') go('kuisHasil');
+    return j === 'ganti';
   }
   /** Semester tepat sebelum (ta, sem) yang ada di daftar; null bila belum ada. */
   function semesterSebelum(ta, sem){
