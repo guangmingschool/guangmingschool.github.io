@@ -121,3 +121,4 @@ dialog.pratinjau{width:min(1080px,calc(100vw - 16px));height:calc(100dvh - 16px)
 dialog.cetakan{width:min(900px,calc(100vw - 16px))}.kertas{display:grid;gap:14px;background:var(--layang);padding:clamp(8px,2vw,18px);border-radius:10px;justify-items:center}.kertas .lembar{display:block;width:100%;max-width:720px;height:auto;background:#fff;box-shadow:0 1px 6px #0004}
 @media print{.kepala,.bawah,.tb,.pesan,nav{display:none!important}.kuis{background:#fff;color:#000}.gulir,.kartu{border:0}}
 @media(prefers-reduced-motion:no-preference){.batang i,.maju i{transition:width .3s}}
+#ketikan{min-height:7.5em}
