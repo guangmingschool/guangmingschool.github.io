@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.47.0a';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.47.0b';
 
-export const ATURAN = '1904f8841aa9';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '65c9c7ed8c02';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -87,31 +87,39 @@ export function keadaan(kj) {
   const k = { peringatan: [], hitung: 0, kunci: null, pergi: null, lepas: false, batal: false, ditolak: 0, n: -1, susulan: null };
   for (const e of kj) {
     if (e.jenis === 'pergi') { if ((e.isi.n ?? 0) > k.n) k.pergi = e; } else if (e.jenis === 'kembali') { k.pergi = null; k.n = Math.max(k.n, e.isi.n ?? 0); }
-    else if (e.jenis === 'peringatan') { k.peringatan.push({ waktu: e.waktu, detik: e.isi.detik }); k.hitung++; } else if (e.jenis === 'kunci') k.kunci = e.waktu; else if (e.jenis === 'buka') { k.kunci = null; k.hitung = 0; }
+    else if (e.jenis === 'peringatan') { k.peringatan.push({ waktu: e.waktu, detik: e.isi.detik }); if (!e.isi.catat) k.hitung++; } else if (e.jenis === 'kunci') k.kunci = e.waktu; else if (e.jenis === 'buka') { k.kunci = null; k.hitung = 0; }
     else if (e.jenis === 'lepas') k.lepas = true; else if (e.jenis === 'pakai') k.lepas = false; else if (e.jenis === 'batal') k.batal = true; else if (e.jenis === 'ditolak') k.ditolak++; else if (e.jenis === 'atur' && e.isi.susulan) k.susulan = e.waktu;
   }
   return k;
 }
-/** Pengawasan menyala? Bawaan sesi, lalu perubahan terakhir oleh guru. Tes mengetik tidak diawasi. */
-const diawasi = (sesi, kj) => sesi.isi.jenis !== 'ketik' && ([...kj].reverse().find((e) => e.jenis === 'atur' && 'awas' in e.isi)?.isi.awas ?? !!sesi.isi.awas);
+/** Tingkat pengawasan: true = Ketat (terkunci di peringatan terakhir), 'catat' = Catat saja (dicatat untuk guru, tidak pernah terkunci), false = Tanpa pengawasan. */
+const bacaAwas = (x, lain) => (x === true || x === 'ketat' ? true : x === 'catat' ? 'catat' : x === false || x === 'bebas' ? false : lain);
+/** Matematika dikerjakan sambil menghitung di kertas, jadi layar HP wajar mati: awalnya Catat saja. */
+export const awasBawaan = (m) => (/matematika/i.test(m?.nama || '') || /(^|-)mtk$/.test(m?.id || '') ? 'catat' : true);
+/** Pengawasan yang berlaku: bawaan sesi, lalu perubahan terakhir oleh guru (sejak = kapan diubah). Tes mengetik tidak diawasi. */
+const pengawasan = (sesi, kj) => { if (sesi.isi.jenis === 'ketik') return { awas: false, sejak: 0 }; const x = [...kj].reverse().find((e) => e.jenis === 'atur' && 'awas' in e.isi); return { awas: bacaAwas(x ? x.isi.awas : sesi.isi.awas, false), sejak: x ? Date.parse(x.waktu) : 0 }; };
+const diawasi = (sesi, kj) => pengawasan(sesi, kj).awas;
 /** Menit yang ditambahkan guru untuk satu kelas selama kuis ini berjalan. */
 const tambahanMenit = (kj) => kj.filter((e) => e.jenis === 'atur' && !e.coba).reduce((n, e) => n + (Number(e.isi?.menit) || 0), 0);
 const kejadianCoba = async (ctx, c) => { const semua = await ctx.db('kejadian.daftar', { coba: c.id, sesi: c.sesi_id }); return { atur: semua.filter((e) => e.jenis === 'atur'), kj: semua.filter((e) => e.coba === c.id) }; };
 /** Siswa kembali ke halaman: hitung lamanya, catat peringatan, dan kunci pada peringatan terakhir. */
-async function tutupPergi(ctx, sesi, c, kj, n, lama) {
-  let k = keadaan(kj); if (k.batal || c.kumpul) return k;
+async function tutupPergi(ctx, sesi, c, kj, n, lama, jaga) {
+  const k = Object.assign(keadaan(kj), { awas: jaga.awas }); if (k.batal || c.kumpul) return k;
   // lama menurut perangkat hanya bisa memendekkan hitungan server (muat ulang di internet lambat bukan pergi lama); tanpa kabar pergi, dibatasi umur percobaan
   const batas = (ctx.now() - Date.parse(k.pergi ? k.pergi.waktu : c.mulai)) / 1000, detik = Math.round(Number.isFinite(lama) ? Math.min(Math.max(0, lama), batas) : k.pergi ? batas : 0);
   if (!k.pergi && (!(detik >= JEDA_AWAS) || (n && n <= k.n))) return k;
-  await kejadian(ctx, sesi, c, 'kembali', { n: n ?? k.pergi?.isi.n ?? 0, detik }); k.pergi = null;
-  if (detik >= JEDA_AWAS && !k.kunci) {
+  const pergi = k.pergi; await kejadian(ctx, sesi, c, 'kembali', { n: n ?? k.pergi?.isi.n ?? 0, detik }); k.pergi = null;
+  // yang keluar sebelum guru mengganti ke Ketat belum tahu aturannya, jadi hanya dicatat
+  const mulaiPergi = Date.parse(pergi ? pergi.waktu : iso(ctx.now() - detik * 1000));
+  if (detik >= JEDA_AWAS && (jaga.awas !== true || mulaiPergi < jaga.sejak)) { await kejadian(ctx, sesi, c, 'peringatan', { detik, catat: true }); k.peringatan.push({ waktu: iso(ctx.now()), detik }); } else if (detik >= JEDA_AWAS && !k.kunci) {
     await kejadian(ctx, sesi, c, 'peringatan', { detik }); k.peringatan.push({ waktu: iso(ctx.now()), detik }); k.hitung++; k.baru = detik;
     if (k.hitung >= BATAS_AWAS) { await kejadian(ctx, sesi, c, 'kunci'); k.kunci = iso(ctx.now()); }
   }
   return k;
 }
 const jamPergi = (n) => Math.max(0, Math.min(1e14, Math.floor(Number(n)) || 0));
-const awasSiswa = (k) => ({ peringatan: k.hitung, batas: BATAS_AWAS, ...(k.baru ? { baru: k.baru } : {}) });
+const terkunciKah = (k) => !!k && k.awas === true && !!k.kunci;
+const awasSiswa = (k) => (k.awas === 'catat' ? { catat: true } : { peringatan: k.hitung, batas: BATAS_AWAS, ...(k.baru ? { baru: k.baru } : {}) });
 
 /** Yang boleh dilihat siswa. Kunci dan pembahasan hanya ikut setelah guru menutup kuis. Soal tidak ikut selama terkunci. */
 async function tampilan(ctx, sesi, c, siswa, awas) {
@@ -119,7 +127,7 @@ async function tampilan(ctx, sesi, c, siswa, awas) {
   const pasangGambar = async (daftar) => { const g = [...new Set(daftar.flatMap(gambarSoal))]; if (g.length) v.gambar = await ctx.gambar.tautan(g); };
   if (!c.kumpul) {
     v.sisaMs = Math.max(0, Date.parse(c.batas) - ctx.now());
-    if (awas) { v.awas = awasSiswa(awas); if (awas.kunci) { v.terkunci = true; return v; } }
+    if (awas) { v.awas = awasSiswa(awas); if (terkunciKah(awas)) { v.terkunci = true; return v; } }
     if (isi.jenis === 'ketik') { v.jawaban = c.jawaban; v.ketik = { teks: isi.ketik.teks, detik: isi.ketik.detik }; return v; }
     const d = soalSiswa(isi, c.susunan), o = c.susunan.opsi || {}; v.jawaban = Object.fromEntries(d.filter((s) => s.id in (c.jawaban || {})).map((s) => [s.id, keSiswa(s, o[s.id], c.jawaban[s.id])]));
     v.soal = d.map((s) => tampilSoal(s, o[s.id])); await pasangGambar(d); return v;
@@ -149,12 +157,13 @@ async function sesiTerbuka(ctx, kode) {
   if (!s || s.status === 'siap' || (s.status === 'tutup' && ctx.now() - Date.parse(s.ditutup) > 14 * 86400000)) throw new Galat('Kode kuis tidak ditemukan. Cek lagi hurufnya atau tanya gurumu.', 'KODE');
   return s;
 }
+const jagaDari = (sesi, atur) => { const jaga = pengawasan(sesi, atur); return { jaga, awas: jaga.awas }; };
 async function cobaDariToken(ctx, token) {
   const c = /^[a-z0-9]{40}$/.test(token || '') ? await ctx.db('coba.token', { token: await sidik(token) }) : null;
   if (!c) throw new Galat('Kuis ini sudah dibuka di perangkat lain, atau perlu masuk lagi.', 'MASUK');
   const sesi = await ctx.db('sesi.ambil', { id: c.sesi_id }), { atur, kj } = await kejadianCoba(ctx, c);
   if (keadaan(kj).batal) throw new Galat('Gurumu melepas nama ini. Masuk lagi dan pilih namamu sendiri.', 'MASUK');
-  return { c: habis(ctx, c) ? await kumpulkan(ctx, sesi, c, c.jawaban, 'waktu') : c, sesi, kj, awas: diawasi(sesi, atur) };
+  return { c: habis(ctx, c) ? await kumpulkan(ctx, sesi, c, c.jawaban, 'waktu') : c, sesi, kj, ...jagaDari(sesi, atur) };
 }
 const siswaDari = async (ctx, sesi, id) => (await namaKelas(ctx, sesi)).find((x) => x.id === id);
 const simpanJawaban = async (ctx, sesi, c, d) => {
@@ -194,7 +203,7 @@ const SISWA = {
       const semua = await ctx.db('coba.daftar', { sesi: s.id, siswa: siswa.id }); let c = semua[semua.length - 1], k = null, awas = false;
       if (c && habis(ctx, c)) c = await kumpulkan(ctx, s, c, c.jawaban, 'waktu');
       if (c && !(c.kumpul && c.boleh_ulang)) {
-        const x = await kejadianCoba(ctx, c); k = keadaan(x.kj); awas = diawasi(s, x.atur);
+        const x = await kejadianCoba(ctx, c); awas = diawasi(s, x.atur); k = Object.assign(keadaan(x.kj), { awas });
         // satu nama terkunci ke perangkat pertama; pindah perangkat hanya dengan PIN atau setelah guru melepas namanya
         if (!s.pakai_pin && !(k.lepas && !c.kumpul)) {
           if (k.ditolak < 20) await kejadian(ctx, s, c, 'ditolak');
@@ -207,51 +216,51 @@ const SISWA = {
       const id = idBaru('c'), batas = iso(ctx.now() + ms);
       if (await ctx.db('coba.buat', { id, sesi_id: s.id, siswa_id: siswa.id, ke: (c?.ke || 0) + 1, token: h, susunan: buatSusunan(s.isi), batas, now: iso(ctx.now()) })) {
         const baru = await ctx.db('coba.ambil', { id }), x = await kejadianCoba(ctx, baru);
-        return { token, tes: await tampilan(ctx, s, baru, siswa.nama, diawasi(s, x.atur) ? keadaan([]) : null) };
+        return { token, tes: await tampilan(ctx, s, baru, siswa.nama, diawasi(s, x.atur) ? Object.assign(keadaan([]), { awas: diawasi(s, x.atur) }) : null) };
       }
     }
     throw new Galat('Belum berhasil mulai. Coba sekali lagi.');
   },
   async 's.muat'(ctx, d) {
     // n dan lama ikut bila halaman ini baru dibuka lagi setelah ditinggalkan (membuka situs lain di tab yang sama, tab ditutup)
-    const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token), k = awas ? await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama) : null;
+    const { c, sesi, kj, awas, jaga } = await cobaDariToken(ctx, d.token), k = awas ? await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama, jaga) : null;
     return { tes: await tampilan(ctx, sesi, c, (await siswaDari(ctx, sesi, c.siswa_id))?.nama || '', k) };
   },
   /** jenis 'pergi' (halaman ditinggalkan, sekaligus menyimpan jawaban terakhir) atau 'kembali'. n = jam perangkat saat pergi, supaya kabar yang terlambat datang tidak salah urut. */
   async 's.awas'(ctx, d) {
-    const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token); if (d.jawaban && !c.kumpul) await simpanJawaban(ctx, sesi, c, d);
+    const { c, sesi, kj, awas, jaga } = await cobaDariToken(ctx, d.token); if (d.jawaban && !c.kumpul) await simpanJawaban(ctx, sesi, c, d);
     if (c.kumpul) return { selesai: true }; if (!awas) return { peringatan: 0, batas: BATAS_AWAS, mati: true };
-    const n = jamPergi(d.n), k = keadaan(kj);
-    if (d.jenis === 'pergi') { if (!k.pergi && n > k.n && !k.kunci && kj.length < 400) await kejadian(ctx, sesi, c, 'pergi', { n }); return awasSiswa(k); }
-    const b = await tutupPergi(ctx, sesi, c, kj, n, d.lama); return { ...awasSiswa(b), ...(b.kunci ? { terkunci: true } : {}) };
+    const n = jamPergi(d.n), k = Object.assign(keadaan(kj), { awas });
+    if (d.jenis === 'pergi') { if (!k.pergi && n > k.n && !terkunciKah(k) && kj.length < 400) await kejadian(ctx, sesi, c, 'pergi', { n }); return awasSiswa(k); }
+    const b = await tutupPergi(ctx, sesi, c, kj, n, d.lama, jaga); return { ...awasSiswa(b), ...(terkunciKah(b) ? { terkunci: true } : {}) };
   },
   async 's.simpan'(ctx, d) {
-    const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token); if (c.kumpul) return { selesai: true };
-    const r = await simpanJawaban(ctx, sesi, c, d); if (awas && d.hadir && keadaan(kj).pergi) await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama);   // siswa jelas sudah di halaman
+    const { c, sesi, kj, awas, jaga } = await cobaDariToken(ctx, d.token); if (c.kumpul) return { selesai: true };
+    const r = await simpanJawaban(ctx, sesi, c, d); if (awas && d.hadir && keadaan(kj).pergi) await tutupPergi(ctx, sesi, c, kj, jamPergi(d.n) || undefined, d.lama, jaga);   // siswa jelas sudah di halaman
     return { selesai: !!r.kumpul, versi: Number(r.versi), sisaMs: Math.max(0, Date.parse(c.batas) - ctx.now()) };
   },
   /** Sisa waktu saja, ditanya berkala supaya tambahan waktu dari guru langsung terlihat tanpa memuat soal lagi. */
   async 's.jam'(ctx, d) {
     const { c, kj, awas } = await cobaDariToken(ctx, d.token); if (c.kumpul) return { selesai: true };
-    return { sisaMs: Math.max(0, Date.parse(c.batas) - ctx.now()), ...(awas && keadaan(kj).kunci ? { terkunci: true } : {}) };
+    return { sisaMs: Math.max(0, Date.parse(c.batas) - ctx.now()), awas, ...(awas === true && keadaan(kj).kunci ? { terkunci: true } : {}) };
   },
   async 's.kumpul'(ctx, d) {
     const { c, sesi, kj, awas } = await cobaDariToken(ctx, d.token), nama = (await siswaDari(ctx, sesi, c.siswa_id))?.nama || '';
-    const k = awas ? keadaan(kj) : null, baru = Math.floor(Number(d.versi)) >= Number(c.versi) && d.jawaban;
+    const k = awas ? Object.assign(keadaan(kj), { awas }) : null, baru = Math.floor(Number(d.versi)) >= Number(c.versi) && d.jawaban;
     if (c.kumpul) {
       // Internet siswa putus saat waktunya habis: jawaban terakhir yang masih tertahan di perangkatnya diterima satu kali, selama kuis belum ditutup (kunci belum tampil)
-      const susul = (d.habis || d.tertahan) && c.cara === 'waktu' && sesi.status === 'buka' && sesi.isi.jenis !== 'ketik' && !k?.kunci && baru && Number(d.versi) > Number(c.versi) && await ctx.db('laju', { k: 'susulan|' + c.id, maks: 1, detik: 30 * 86400, now: iso(ctx.now()) });
+      const susul = (d.habis || d.tertahan) && c.cara === 'waktu' && sesi.status === 'buka' && sesi.isi.jenis !== 'ketik' && !terkunciKah(k) && baru && Number(d.versi) > Number(c.versi) && await ctx.db('laju', { k: 'susulan|' + c.id, maks: 1, detik: 30 * 86400, now: iso(ctx.now()) });
       if (!susul || !(await ctx.db('coba.waktu', { id: c.id, menit: 0, now: iso(ctx.now()) }))) return { tes: await tampilan(ctx, sesi, c, nama), terima: false };
       await kejadian(ctx, sesi, c, 'atur', { susulan: true }); const r = await kumpulkan(ctx, sesi, { ...c, kumpul: null }, rapikanJawaban(sesi.isi, c.susunan, d.jawaban), 'waktu');
       return { tes: await tampilan(ctx, sesi, r, nama), terima: true };
     }
     // halaman mengira waktunya habis, padahal guru sudah menambahnya selagi internet siswa putus: jawaban disimpan dan kuis dilanjutkan
-    if (d.habis && sesi.isi.jenis !== 'ketik' && !k?.kunci && ctx.now() < Date.parse(c.batas) - 3000) { if (baru && Number(d.versi) > 0) await simpanJawaban(ctx, sesi, c, d); return { tes: await tampilan(ctx, sesi, await ctx.db('coba.ambil', { id: c.id }), nama, k), terima: true }; }
+    if (d.habis && sesi.isi.jenis !== 'ketik' && !terkunciKah(k) && ctx.now() < Date.parse(c.batas) - 3000) { if (baru && Number(d.versi) > 0) await simpanJawaban(ctx, sesi, c, d); return { tes: await tampilan(ctx, sesi, await ctx.db('coba.ambil', { id: c.id }), nama, k), terima: true }; }
     // dikumpulkan halaman karena jamnya habis, bukan karena siswa menekan Selesai: guru masih bisa menambah waktu untuk siswa itu
     const waktuHabis = sesi.isi.jenis !== 'ketik' && ctx.now() >= Date.parse(c.batas) - 3000;
     // selama terkunci jawaban tetap disimpan, tetapi baru dikumpulkan setelah dibuka guru atau waktunya habis
-    if (k?.kunci && ctx.now() < Date.parse(c.batas)) { if (baru && Number(d.versi) > 0) await simpanJawaban(ctx, sesi, c, d); return { tes: await tampilan(ctx, sesi, c, nama, k), terima: true }; }
-    const r = await kumpulkan(ctx, sesi, c, baru ? rapikanJawaban(sesi.isi, c.susunan, d.jawaban) : c.jawaban, k?.kunci || waktuHabis ? 'waktu' : 'siswa', Number(d.ms) || 0);
+    if (terkunciKah(k) && ctx.now() < Date.parse(c.batas)) { if (baru && Number(d.versi) > 0) await simpanJawaban(ctx, sesi, c, d); return { tes: await tampilan(ctx, sesi, c, nama, k), terima: true }; }
+    const r = await kumpulkan(ctx, sesi, c, baru ? rapikanJawaban(sesi.isi, c.susunan, d.jawaban) : c.jawaban, terkunciKah(k) || waktuHabis ? 'waktu' : 'siswa', Number(d.ms) || 0);
     return { tes: await tampilan(ctx, sesi, r, nama), terima: !!baru };
   },
 };
@@ -293,7 +302,7 @@ async function rapikanWaktu(ctx, s) {
   if (ubah) semua = await ctx.db('coba.daftar', { sesi: s.id });
   const kj = await ctx.db('kejadian.daftar', { sesi: s.id }), per = {}; for (const e of kj) if (e.coba) (per[e.coba] ||= []).push(e);
   for (const c of semua) c.keadaan = keadaan(per[c.id] || []);
-  semua.awas = diawasi(s, kj); semua.tambahan = tambahanMenit(kj); return semua;
+  semua.awas = diawasi(s, kj); if (semua.awas !== true) for (const c of semua) c.keadaan.kunci = null; semua.tambahan = tambahanMenit(kj); return semua;
 }
 /** Percobaan yang dibatalkan guru (salah pilih nama) tidak dihitung. */
 const sah = (coba) => coba.filter((c) => !c.keadaan?.batal);
@@ -326,7 +335,7 @@ const GURU = {
     const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah;
     // buatan sendiri paling atas (terbaru dulu), lalu per mapel dan nomor paket: Paket 2 sebelum Paket 10
     semua.sort((a, b) => saya(b) - saya(a) || (saya(a) ? 0 : (urut[a.mapel_id] ?? 99) - (urut[b.mapel_id] ?? 99) || a.judul.localeCompare(b.judul, 'id', { numeric: true })));
-    return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel, tes: semua.map(({ oleh, ...t }) => ({ ...t, sumber: tanpaWaktu(t.sumber), milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
+    return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel.map((m) => ({ ...m, awas: awasBawaan(m) })), tes: semua.map(({ oleh, ...t }) => ({ ...t, sumber: tanpaWaktu(t.sumber), milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
       sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null })) };
   },
   async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, milik: L.admin || oleh === L.g.id }; },
@@ -369,7 +378,7 @@ const GURU = {
     const id = idBaru('k');
     for (let i = 0; i < 6; i++) {
       const kode = pilihAcak(KODE, 6);
-      if (await ctx.db('sesi.buat', { id, tes_id: t.id, kode, periode_id: L.per.id, kelas: d.kelas, mapel_id: t.mapel_id, isi: { ...t.isi, durasi: t.jenis === 'soal' ? Math.round(durasi) : durasi, awas: d.awas !== false && t.jenis !== 'ketik' }, pakai_pin: d.pin === true, tujuan: kunciTujuan(d.tujuan), otomatis: !!d.otomatis && !!kunciTujuan(d.tujuan),
+      if (await ctx.db('sesi.buat', { id, tes_id: t.id, kode, periode_id: L.per.id, kelas: d.kelas, mapel_id: t.mapel_id, isi: { ...t.isi, durasi: t.jenis === 'soal' ? Math.round(durasi) : durasi, awas: t.jenis !== 'ketik' && bacaAwas(d.awas, awasBawaan(L.mapel.find((m) => m.id === t.mapel_id) || { id: t.mapel_id })) }, pakai_pin: d.pin === true, tujuan: kunciTujuan(d.tujuan), otomatis: !!d.otomatis && !!kunciTujuan(d.tujuan),
         pembanding: d.pembanding || null, oleh: L.g.id, now: iso(ctx.now()) })) { if (d.buka) await ctx.db('sesi.ubah', { id, status: 'buka', now: iso(ctx.now()) }); return { id, kode }; }
     }
     throw new Galat('Belum berhasil membuat kode. Coba lagi.');
@@ -380,7 +389,10 @@ const GURU = {
     if ('pin' in d) u.pakai_pin = !!d.pin;
     if ('tujuan' in d) { u.tujuan = kunciTujuan(d.tujuan); if (!u.tujuan) u.otomatis = false; }
     if ('otomatis' in d) u.otomatis = !!d.otomatis && !!(u.tujuan ?? s.tujuan);
-    if ('awas' in d) await kejadian(ctx, s, null, 'atur', { awas: !!d.awas });
+    if ('awas' in d) {   // diganti saat kuis berjalan: yang sedang terkunci langsung terbuka, dan hitungan peringatan mulai dari nol
+      const awas = bacaAwas(d.awas); if (awas === undefined) throw new Galat('Pengawasan tidak dikenal.');
+      const semua = await rapikanWaktu(ctx, s); if (awas !== semua.awas) { await kejadian(ctx, s, null, 'atur', { awas }); for (const c of semua) if (!c.kumpul && (c.keadaan.hitung || c.keadaan.kunci)) await kejadian(ctx, s, c, 'buka'); }
+    }
     const baru = await ctx.db('sesi.ubah', u);
     if (u.status === 'tutup') for (const c of await ctx.db('coba.daftar', { sesi: s.id })) if (!c.kumpul) await kumpulkan(ctx, baru, c, c.jawaban, habis(ctx, c) ? 'waktu' : 'guru');
     return hasilSesi(ctx, baru);
@@ -494,8 +506,8 @@ export async function imporTes(ctx, d) {
 }
 
 /** Mencoba tes sebagai siswa di halaman guru: aturan yang sama, tetapi semuanya hanya di memori browser guru. tautan = {nama gambar: url}. */
-export function buatPratinjau(tes, { kelas = '', tautan = {}, awas = false } = {}) {
-  const isi = { ...normTes(tes).isi, awas }, sesi = { id: 'pratinjau', kode: 'CONTOH', status: 'buka', isi, kelas, pakai_pin: false, periode_id: '', mapel_id: '', tujuan: null, otomatis: false }, coba = [], kj = [], siswa = [{ id: 's1', nama: 'Siswa Contoh', kunci: 's1' }], cari = (id) => coba.find((c) => c.id === id);
+export function buatPratinjau(tes, { kelas = '', tautan = {}, awas = false, nama = 'Siswa Contoh' } = {}) {
+  const isi = { ...normTes(tes).isi, awas }, sesi = { id: 'pratinjau', kode: 'CONTOH', status: 'buka', isi, kelas, pakai_pin: false, periode_id: '', mapel_id: '', tujuan: null, otomatis: false }, coba = [], kj = [], siswa = [{ id: 's1', nama, kunci: 's1' }], cari = (id) => coba.find((c) => c.id === id);
   const op = { laju: () => true, siswa: () => siswa, 'sesi.ambil': () => sesi, 'coba.daftar': () => coba, 'coba.ambil': (p) => cari(p.id), 'coba.token': (p) => coba.find((c) => c.token === p.token), 'coba.tokenbaru': (p) => { cari(p.id).token = p.token; return true; },
     'coba.buat': (p) => { coba.push({ ...p, jawaban: {}, versi: 0, mulai: p.now, kumpul: null, cara: null, hasil: null, nilai: null, penilaian: {}, boleh_ulang: false }); return true; },
     'coba.simpan': (p) => { const c = cari(p.id); if (!c.kumpul && c.versi < p.versi) Object.assign(c, { jawaban: p.jawaban, versi: p.versi }); return { versi: c.versi, kumpul: c.kumpul }; },
