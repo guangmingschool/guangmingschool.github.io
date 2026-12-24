@@ -2,6 +2,8 @@
 export const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export const angka = (n) => (n === null || n === undefined ? '' : String(n).replace('.', ','));
 export const jamTeks = (ms) => { const d = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0'); };
+/** 00:14:41 */
+export const jamPanjang = (ms) => { const d = Math.max(0, Math.ceil(ms / 1000)), n = (x) => String(x).padStart(2, '0'); return n(Math.floor(d / 3600)) + ':' + n(Math.floor(d / 60) % 60) + ':' + n(d % 60); };
 export const tgl = (s) => new Date(s).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 export const kodeTeks = (k) => k.slice(0, 3) + ' ' + k.slice(3);
 export function buatSimpanan(awalan) {
@@ -13,9 +15,9 @@ export function dialog(akar, isi) {
   const d = document.createElement('dialog'); d.innerHTML = '<div>' + isi + '</div>'; akar.append(d);
   d.addEventListener('close', () => d.remove()); d.addEventListener('click', (ev) => { if (ev.target.closest('[data-batal]')) d.close(); }); d.showModal(); return d;
 }
-export function tanya(akar, judul, teks, ya) {
+export function tanya(akar, judul, teks, ya, tidak = 'Batal') {
   return new Promise((ok) => {
-    const d = dialog(akar, `<h2>${e(judul)}</h2><p>${teks}</p><div class="baris"><button class="tb utama" data-ya>${e(ya)}</button><button class="tb" data-batal>Batal</button></div>`); let jawab = false;
+    const d = dialog(akar, `<h2>${e(judul)}</h2><p>${teks}</p><div class="baris"><button class="tb utama" data-ya>${e(ya)}</button><button class="tb" data-batal>${e(tidak)}</button></div>`); let jawab = false;
     d.querySelector('[data-ya]').onclick = () => { jawab = true; d.close(); }; d.addEventListener('close', () => ok(jawab));
   });
 }
