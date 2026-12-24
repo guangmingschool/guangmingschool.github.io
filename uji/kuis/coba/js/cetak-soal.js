@@ -1,10 +1,10 @@
 // Lembar soal A4 untuk dicetak atau diunduh sebagai PDF: soal saja, soal dengan kunci, atau hasil satu siswa.
 // Disusun di atas buatLembar (cetak.mjs), jadi yang ditampilkan di layar sama dengan isi PDF. Hanya tampilan: tidak ada yang disimpan atau dikirim.
-import { angka, namaKelas } from './alat.js?v=pin1';
-import { LABEL_BS, tampilSoal, tinjauSoal } from './soal.js?v=pin1';
-import { tanpaWaktu } from './inti.js?v=pin1';
-import { urai, mulaiDijawab } from './tampil-soal.js?v=pin1';
-import { HAL, buatLembar } from './cetak.js?v=pin1';
+import { angka, namaKelas } from './alat.js?v=pin2';
+import { LABEL_BS, tampilSoal, tinjauSoal } from './soal.js?v=pin2';
+import { tanpaWaktu } from './inti.js?v=pin2';
+import { urai, mulaiDijawab } from './tampil-soal.js?v=pin2';
+import { HAL, buatLembar } from './cetak.js?v=pin2';
 const H = 'ABCDEFGHIJKLMN', KIRI = 48, ATAS = 46, BAWAH = HAL[1] - 52, W = HAL[0] - 2 * KIRI, MASUK = 24, UK = 10.5, SKALA = 0.36;   // 0,36 pt per titik gambar = kira-kira ukuran di naskah aslinya
 const HIJAU = '#14683a', MERAH = '#b3261e', ABU = '#555555', GARIS = '#8a8a8a', bul = (x) => Math.round(x * 100) / 100;
 
@@ -12,7 +12,7 @@ const HIJAU = '#14683a', MERAH = '#b3261e', ABU = '#555555', GARIS = '#8a8a8a', 
 let F = null;
 /** Huruf cetak dimuat sekali, hanya saat dibutuhkan. Dipasang juga di halaman supaya tampilan di layar memakai huruf yang sama. */
 export async function muatHuruf() {
-  if (F) return F; const m = await import('./huruf.js?v=pin1'), di = (r, c) => r.some(([a, z]) => c >= a && c <= z);
+  if (F) return F; const m = await import('./huruf.js?v=pin2'), di = (r, c) => r.some(([a, z]) => c >= a && c <= z);
   try { for (const [n, b] of Object.entries(m.HURUF_PDF)) { const f = new FontFace(n, Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer, n === 'KuisTebal' ? { weight: '700' } : {}); await f.load(); document.fonts.add(f); } } catch (_) { /* browser lama: tampilan memakai Arial, PDF tetap memakai huruf ini */ }
   F = { pasang: (doc) => { for (const [n, b] of Object.entries(m.HURUF_PDF)) { doc.addFileToVFS(n + '.ttf', b); doc.addFont(n + '.ttf', n, 'normal'); } }, pilih: (c, tebal) => { const k = c.codePointAt(0); return di(m.ADA, k) ? (tebal ? 'KuisTebal' : 'KuisBiasa') : di(m.TANDA, k) ? 'KuisTanda' : ''; } }; return F;
 }
@@ -76,7 +76,9 @@ const daftar = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + '
  *  soal: naskah tes (mode soal dan kunci), atau hasil tinjauSoal dari server (mode hasil). */
 export function lembarSoal(jsPDF, d) {
   const tinggi = (a) => a.reduce((s, x) => s + x.t, 0), L = buatLembar(jsPDF, F.pasang), P = penyusun(L), { bungkus, teks, petak, jarak } = P, kunci = d.mode !== 'soal', hasil = d.mode === 'hasil';
-  const soal = hasil ? d.soal : d.soal.map((s) => { const su = s.tipe === 'jodoh' || s.tipe === 'urut' ? acakTetap(s) : undefined; return kunci ? { ...tinjauSoal(s, su), salahSatu: s.salahSatu } : tampilSoal(s, su); });
+  /** Hasil siswa datang dalam urutan naskah: diacak dengan cara yang sama, supaya hurufnya cocok dengan lembar soal dan lembar kunci. */
+  const samakan = (q) => (q.tipe === 'jodoh' ? { ...q, pasangan: acakTetap(q).map((i) => q.pasangan[i]) } : q.tipe === 'urut' ? { ...q, opsi: acakTetap(q).map((i) => q.opsi[i]) } : q);
+  const soal = hasil ? d.soal.map(samakan) : d.soal.map((s) => { const su = s.tipe === 'jodoh' || s.tipe === 'urut' ? acakTetap(s) : undefined; return kunci ? { ...tinjauSoal(s, su), salahSatu: s.salahSatu } : tampilSoal(s, su); });
   const geser = (a, dx) => ({ ...a, lukis: (x, y) => a.lukis(x + dx, y) });
   const foto = (g, muat, tinggi) => { const f = d.gambar[g]; if (!f) throw new Error('Ada gambar soal yang belum terbuka. Periksa internet lalu coba lagi.'); const s = Math.min(muat / f.w, tinggi / f.h, SKALA), w = f.w * s, t = f.h * s; return { t: t + 6, w, lukis: (x, y) => L.gambar(f.url, x, y + 3, w, t) }; };
   const isiPilihan = (o, muat, tinggi, gaya) => [...(o.t ? String(o.t).split('\n').flatMap((x) => bungkus(x, muat, gaya)) : []), ...(o.g ? [foto(o.g, muat, tinggi)] : [])];
