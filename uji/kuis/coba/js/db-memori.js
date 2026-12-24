@@ -6,6 +6,12 @@ export function buatDbMemori(d) {
   const kunciSiswa = (s) => (String(s.nis || '').trim() ? 'nis:' + String(s.nis).trim() : 'id:' + s.id);
   const tanpa = (x, ...k) => { const y = { ...x }; for (const i of k) delete y[i]; return y; };
   const coba = (id) => K.coba.find((c) => c.id === id);
+  const isiKolom = (per, siswa, mapel, kat, kol) => { const a = d.nilaiKomponen.find((x) => x.periode_id === per && x.siswa_id === siswa && x.mapel_id === mapel)?.data[kat]; return Array.isArray(a) ? a[kol] ?? '' : ''; };
+  const tolakNilai = (p) => {
+    const g = d.profil.find((x) => x.id === p.oleh && x.status === 'aktif'); if (!g) return 'Akun guru tidak aktif.'; if (g.peran === 'Admin') return null;
+    if (!d.periode.some((x) => x.id === p.periode && x.aktif) || !d.tugas.some((t) => t.periode_id === p.periode && t.profil_id === g.id && t.peran === 'mapel' && t.kelas === p.kelas && t.mapel_id === p.mapel)) return 'Bukan guru mapel ini di kelas ini.';
+    return (d.kunciRapor || []).some((k) => k.periode_id === p.periode && k.kelas === p.kelas && k.terkunci) ? 'Nilai kelas ini sudah dikunci Admin.' : null;
+  };
   const op = {
     setelan: () => d.setelan,
     periode: () => d.periode.find((p) => p.aktif) && (({ id, tahun_ajaran, semester }) => ({ id, tahun_ajaran, semester }))(d.periode.find((p) => p.aktif)),
@@ -96,13 +102,46 @@ export function buatDbMemori(d) {
       let n = d.nilaiKomponen.find((x) => x.periode_id === p.periode && x.siswa_id === p.siswa && x.mapel_id === p.mapel);
       if (!n) d.nilaiKomponen.push((n = { periode_id: p.periode, siswa_id: p.siswa, mapel_id: p.mapel, data: {} }));
       const lalu = K.kirim.find((x) => x.sesi_id === p.sesi && x.siswa_id === p.siswa), a = Array.isArray(n.data[p.kat]) ? n.data[p.kat] : [], ada = a[p.kol] ?? '';
-      if (ada !== '' && ada !== p.nilai && !p.timpa && !(lalu && lalu.kat === p.kat && lalu.kol === p.kol && lalu.nilai === ada)) return { hasil: 'beda', ada };
+      if (ada !== '' && ada !== p.nilai && !p.timpa && (p.jaga || !(lalu && lalu.kat === p.kat && lalu.kol === p.kol && lalu.nilai === ada))) return { hasil: 'beda', ada };
       if (ada !== p.nilai) { while (a.length <= p.kol) a.push(''); a[p.kol] = p.nilai; n.data[p.kat] = a; n.diubah = p.now; n.diubah_oleh = g.username; }
       const baru = { sesi_id: p.sesi, siswa_id: p.siswa, kat: p.kat, kol: p.kol, nilai: p.nilai, waktu: p.now, oleh: g.username };
       if (lalu) Object.assign(lalu, baru); else K.kirim.push(baru);
       return { hasil: ada === p.nilai ? 'sama' : 'terkirim' };
     },
     'kirim.daftar': (p) => K.kirim.filter((k) => k.sesi_id === p.sesi),
+    'nilai.sel': (p) => Object.fromEntries(d.siswa.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas).map((s) => [s.id, isiKolom(p.periode, s.id, p.mapel, p.kat, p.kol)])),
+    'nilai.isi': (p) => {
+      const isi = new Set(); for (const s of d.siswa) if (s.periode_id === p.periode && s.kelas === p.kelas) for (const n of d.nilaiKomponen) if (n.siswa_id === s.id && n.periode_id === p.periode && n.mapel_id === p.mapel) for (const [k, a] of Object.entries(n.data)) if (Array.isArray(a)) a.forEach((v, i) => { if (String(v ?? '') !== '') isi.add(k + '.' + i); });
+      return { tolak: tolakNilai(p), isi: [...isi].sort(), pakai: K.sesi.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas && s.mapel_id === p.mapel && s.tujuan && s.id !== p.sesi).map((s) => ({ kat: s.tujuan.kat, kol: s.tujuan.kol, judul: s.isi.judul })) };
+    },
+    'nilai.siap': (p) => {
+      const t = tolakNilai(p), judul = (p.judul || '').slice(0, 40); if (t) return { tolak: t };
+      const c = d.komponen.find((x) => x.periode_id === p.periode && x.kelas === p.kelas && x.mapel_id === p.mapel), k = c?.data.kategori?.find((x) => x.id === p.kat); if (!k) return { tolak: 'Kolom nilai tujuan belum ada di website.' };
+      const n = k.kolom, lbl = (k.judul || []).slice(); while (lbl.length < n) lbl.push('');
+      if (p.kol === null || p.kol === undefined) {
+        if (n >= (['pts', 'pas'].includes(p.kat) ? 3 : /^c[1-4]$/.test(p.kat) ? 10 : 15)) return { tolak: 'Semua kolom ' + k.nama + ' sudah terpakai.' };
+        const slot = { lit: 6, lat: 6, tes: 6, pts: 3, prk: 3, tgs: 4, prs: 3, wrl: 4, buk: 2 }[p.kat] || 0;
+        if (slot) k.sisipan = [...Array.from({ length: n }, (_, i) => (Array.isArray(k.sisipan) ? !!k.sisipan[i] : i < slot)), false];
+        k.kolom = n + 1; k.judul = [...lbl, judul]; k.tag = [...k.tag, k.tag[n - 1] || 'PNG']; return { kat: p.kat, kol: n, label: judul, ditulis: true };
+      }
+      if (p.kol < 0 || p.kol >= n) return { tolak: 'Kolom nilai tujuan belum ada di website.' };
+      if (op['nilai.kolom'](p).rubrik.some((r) => r.kat === p.kat && Number(r.kol) === p.kol)) return { tolak: 'Kolom ini diisi otomatis dari rubrik.' };
+      if (lbl[p.kol] || !judul || op['nilai.isi'](p).isi.includes(p.kat + '.' + p.kol)) return { kat: p.kat, kol: p.kol, label: lbl[p.kol], ditulis: false };
+      lbl[p.kol] = judul; k.judul = lbl; return { kat: p.kat, kol: p.kol, label: judul, ditulis: true };
+    },
+    'nilai.lepas': (p) => {
+      const x = op['nilai.isi'](p); if (x.tolak || x.isi.includes(p.kat + '.' + p.kol) || x.pakai.some((t) => t.kat === p.kat && t.kol === p.kol)) return false;
+      const k = d.komponen.find((y) => y.periode_id === p.periode && y.kelas === p.kelas && y.mapel_id === p.mapel)?.data.kategori?.find((y) => y.id === p.kat); if (!k || !p.judul || k.judul?.[p.kol] !== p.judul) return false; k.judul[p.kol] = ''; return true;
+    },
+    'nilai.status': (p) => Object.fromEntries(K.sesi.filter((s) => s.periode_id === p.periode && !(s.isi.jenis === 'ketik' && !s.isi.ketik?.dinilai)).map((s) => {
+      const ada = new Set(op.siswa({ periode: s.periode_id, kelas: s.kelas }).map((x) => x.id)), akhir = {}, h = { nilai: 0, masuk: 0, biar: 0, belum: 0 };
+      for (const c of K.coba.filter((x) => x.sesi_id === s.id && x.kumpul && !K.kejadian.some((e) => e.coba === x.id && e.jenis === 'batal')).sort((a, b) => a.ke - b.ke)) akhir[c.siswa_id] = c;
+      for (const c of Object.values(akhir)) if (c.nilai !== null && ada.has(c.siswa_id)) {
+        const k = K.kirim.find((x) => x.sesi_id === s.id && x.siswa_id === c.siswa_id), b = K.kejadian.findLast((e) => e.coba === c.id && e.jenis === 'atur' && 'biar' in e.isi);
+        const t = s.tujuan; h.nilai++; h[!t || isiKolom(s.periode_id, c.siswa_id, s.mapel_id, t.kat, t.kol) === '' ? 'belum' : k && k.kat === t.kat && k.kol === t.kol && Number(k.nilai) === Number(c.nilai) ? 'masuk' : b && b.isi.ke === t.kat + '.' + t.kol && Number(b.isi.biar) === Number(c.nilai) ? 'biar' : 'belum']++;
+      }
+      return [s.id, { takmasuk: !!K.kejadian.findLast((e) => e.sesi === s.id && !e.coba && e.jenis === 'atur' && 'takmasuk' in e.isi)?.isi.takmasuk, ...h }];
+    })),
     log: (p) => { K.log.push(p); return true; },
   };
   return async (nama, p = {}) => { if (!op[nama]) throw new Error('op tidak dikenal: ' + nama); return salin(op[nama](salin(p))); };
