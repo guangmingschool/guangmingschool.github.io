@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZFCDpAmhVmRgHxhGA09/DWGZs6O4iwMAgkV4s2blPMo=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DdJzJvAY6+i0Fm4KzTxBcbXPQgRMD2on023DEqtFvQ8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSI UJI · data tiruan · Sistem Informasi Guang Ming</title>
@@ -497,6 +497,33 @@ div.f>span{ display:block; font-size:13px; color:var(--redup); margin-bottom:4px
   .ptkelas td[data-l]>*{min-width:0}
   .ptkelas tr.ptkosong td{display:none}.ptkelas tr.ptkosong td:first-child,.ptkelas tr.ptkosong td.ptbelum{display:inline-block;margin-right:10px}.ptkelas tr.ptkosong td.ptbelum:before{display:none}
 }
+/* v1.49.0: grafik Pantauan. Batang HTML (tanpa pustaka); merah selalu bergaris miring dan berangka, jadi terbaca tanpa warna. */
+.pgtrek,.pglegenda{--g-buruk:#b4232a;--g-baik:#5fa87a;--g-kuning:#d99a1c;--g-biru:#5b8bd0;--g-abu:#d9d6cf}
+html[data-tema="gelap"] .pgtrek,html[data-tema="gelap"] .pglegenda{--g-buruk:#cf3d48;--g-baik:#4cae86;--g-kuning:#c98f22;--g-biru:#5b8bd0;--g-abu:#4a505b}
+.pgkesimpulan{font-size:16px;font-weight:600;margin:2px 0 10px}
+.pgpilih{margin:8px 0 6px}
+.pglegenda{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--redup);margin-bottom:6px}.pglegenda span{display:inline-flex;align-items:center;gap:6px}.pglegenda i{width:14px;height:12px;border-radius:3px;flex:none}
+.pglegenda i.garis{width:0;border-left:2px dashed var(--teks);border-radius:0;height:14px;margin:0 5px}
+.pgbutir{border-top:1px solid var(--garis)}
+.pgbaris,.pgmati{display:grid;grid-template-columns:190px minmax(0,1fr) 142px 14px;gap:4px 14px;align-items:center;width:100%;min-height:48px;padding:7px 6px;text-align:left}
+.pgbaris{border:0;background:none;color:inherit;cursor:pointer;border-radius:8px}.pgbaris:hover,.pgbaris[aria-expanded="true"]{background:var(--d-hover,#f7f4ef)}
+.pgbaris:focus-visible,.pganak:focus-visible{outline:2px solid var(--biru);outline-offset:-2px}
+.pglabel,.pgnama{font-weight:600;min-width:0;overflow-wrap:anywhere}.pgbaris small,.pgnama small{display:block;font-weight:400;font-size:12.5px;color:var(--redup)}
+.pgkanan{text-align:right;line-height:1.25}.pgpanah{color:var(--redup);transition:transform .15s}.pgbaris[aria-expanded="true"] .pgpanah{transform:rotate(180deg)}
+.pgtrek{position:relative;display:flex;gap:2px;height:22px;min-width:0}
+.pgtrek i{display:block;min-width:3px;height:100%;border-radius:3px;font:600 12px/22px system-ui,sans-serif;text-align:center;color:#17221b;overflow:hidden;white-space:nowrap}
+.pgtrek .baik,.pglegenda .baik{background:var(--g-baik)}.pgtrek .kuning,.pglegenda .kuning{background:var(--g-kuning)}.pgtrek .biru,.pglegenda .biru{background:var(--g-biru)}.pgtrek .abu,.pglegenda .abu{background:var(--g-abu)}
+.pgtrek .buruk,.pglegenda .buruk{background:repeating-linear-gradient(135deg,rgba(255,255,255,.2) 0 2px,transparent 2px 7px),var(--g-buruk);color:#fff}
+html[data-tema="gelap"] .pgtrek .abu{color:#e4e6ea}
+.pgkkm{background:var(--d-trek,#eeebe5);border-radius:3px}.pgkkm b{position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--teks);margin-left:-1px}
+.pgdaftar:not(:empty){padding:2px 6px 12px 18px;border-left:3px solid var(--garis);margin:2px 0 8px 6px}
+.pganak{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr) 112px 12px;gap:2px 14px;align-items:center;width:100%;min-height:44px;padding:5px 6px;border:0;border-radius:8px;background:none;color:inherit;text-align:left}
+button.pganak{cursor:pointer}button.pganak:hover{background:var(--d-hover,#f7f4ef)}.pganak .pgtrek{height:12px}.pganak .pgtrek i{line-height:12px;font-size:10px}.pgtengah{display:block;min-width:0}.pgteks{display:block;font-size:13px;margin-top:3px}
+.ptrinci{min-height:22px;margin:2px 0 6px}.pgangka{white-space:nowrap;text-align:right}.pgangka small{font-weight:400;font-size:12.5px;color:var(--redup)}.pgsisa{padding:6px}.pgkosong{padding:14px 0 6px;color:var(--redup)}.ptgrafik .ptketuk{cursor:pointer;outline:none}.ptgrafik .ptketuk:focus-visible{stroke:var(--biru);stroke-width:2}.pttitik.on{r:8px}
+@media (max-width:760px){
+  .pgbaris,.pgmati{grid-template-columns:minmax(0,1fr) auto 14px;gap:6px 10px}.pgbaris .pgtrek{grid-column:1/-1;grid-row:2}.pgbaris small{display:inline;margin-left:6px}.pgkanan small{margin-left:4px}
+  .pganak{grid-template-columns:minmax(0,1fr) auto 12px}.pganak>.pgtengah,.pganak>.pgteks{grid-column:1/-1;grid-row:2;margin-top:0}.pgdaftar:not(:empty){padding-left:8px;margin-left:0}
+}
 /* ============ v1.21.0: TAMPILAN GELAP — hanya di layar. Cetakan, PDF, rapor & sertifikat tetap putih. ============ */
 @media screen{
 html[data-tema="gelap"]{color-scheme:dark;
@@ -582,7 +609,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.48.0';
+var APP_VERSION = '1.49.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -3507,7 +3534,7 @@ var PT = {
   },
   svg: function(tag, at){ var el = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(at || {}).forEach(function(k){ el.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) add(el, arguments[i]); return el; },
   /** Garis rata-rata nilai per semester. Baru digambar bila ada nilai di sedikitnya dua semester. */
-  grafik: function(sem, kkm){
+  grafik: function(sem, kkm, ketuk){
     var t = sem.map(function(s, i){ return { i: i, s: s, v: Number(s.rata) }; }).filter(function(x){ return x.s.rata !== ''; });
     if (t.length < 2) return null;
     var W = Math.max(300, sem.length * 92 + 60), H = 190, kiri = 34, kanan = 20, atas = 22, bawah = 40, lo = Math.max(0, Math.floor((Math.min.apply(null, t.map(function(x){ return x.v; }).concat([kkm])) - 5) / 10) * 10), hi = 100;
@@ -3517,40 +3544,164 @@ var PT = {
     [lo, hi].forEach(function(v){ add(g, [PT.svg('line', { x1: kiri, x2: W - kanan, y1: Y(v), y2: Y(v), class: 'ptgaris' }), PT.svg('text', { x: kiri - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v)]); });
     add(g, [PT.svg('line', { x1: kiri, x2: W - kanan, y1: Y(kkm), y2: Y(kkm), class: 'ptkkm' }), PT.svg('text', { x: kiri - 6, y: Y(kkm) + 4, 'text-anchor': 'end' }, kkm)]);
     sem.forEach(function(s, i){ add(g, [PT.svg('text', { x: X(i), y: H - 20, 'text-anchor': 'middle' }, PT.kelas(s.label)), PT.svg('text', { x: X(i), y: H - 5, 'text-anchor': 'middle' }, 'sem ' + s.sem)]); });
-    add(g, PT.svg('polyline', { points: t.map(function(x){ return X(x.i) + ',' + Y(x.v); }).join(' '), class: 'ptjalur' }));
+    t.forEach(function(x, n){ if (n && PT.sambung(t[n - 1].s, x.s)) add(g, PT.svg('polyline', { points: [t[n - 1], x].map(function(q){ return X(q.i) + ',' + Y(q.v); }).join(' '), class: 'ptjalur' })); });
     t.forEach(function(x, n){
-      add(g, PT.svg('circle', { cx: X(x.i), cy: Y(x.v), r: 5, class: 'pttitik' }));
+      var titik = PT.svg('circle', { cx: X(x.i), cy: Y(x.v), r: 5, class: 'pttitik' }), sebut = PT.kelas(x.s.label) + ', ' + x.s.tahun + ' semester ' + x.s.sem + ': rata-rata ' + PT.angka(x.s.rata) + (x.s.sementara ? ' (sementara)' : ''); add(g, titik);
       if (t.length <= 4 || n === 0 || n === t.length - 1) add(g, PT.svg('text', { x: X(x.i), y: Y(x.v) - 11, 'text-anchor': 'middle', class: 'ptnilai' }, PT.angka(x.s.rata) + (x.s.sementara ? '*' : '')));
-      add(g, PT.svg('circle', { cx: X(x.i), cy: Y(x.v), r: 16, fill: 'transparent' }, PT.svg('title', {}, PT.kelas(x.s.label) + ', ' + x.s.tahun + ' semester ' + x.s.sem + ': rata-rata ' + PT.angka(x.s.rata) + (x.s.sementara ? ' (sementara)' : ''))));
+      var daerah = PT.svg('circle', { cx: X(x.i), cy: Y(x.v), r: 20, fill: 'transparent', class: 'ptketuk', tabindex: 0, role: 'button', 'aria-label': sebut + '. Ketuk untuk rinciannya.' }, PT.svg('title', {}, sebut));
+      function pilih(){ g.querySelectorAll('circle.pttitik').forEach(function(q){ q.setAttribute('class', 'pttitik'); }); titik.setAttribute('class', 'pttitik on'); ketuk(x.s); }
+      daerah.addEventListener('click', pilih); daerah.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pilih(); } });
+      add(g, daerah);
     });
     return h('div', { class:'ptgulir' }, g);
   },
-  naikTurun: function(lama, baru){
-    if (lama === '' || baru === '') return h('span', { class:'muted' }, '-');
-    var d = Math.round((Number(baru) - Number(lama)) * 10) / 10;
-    return d > 0 ? h('span', { class:'ptnaik' }, '▲ naik ' + PT.angka(d)) : d < 0 ? h('span', { class:'rmerah' }, '▼ turun ' + PT.angka(-d)) : h('span', { class:'muted' }, 'tetap');
-  }
+  // ---------- v1.49.0: grafik yang bisa diketuk ----------
+  bulat: function(x){ return Math.round(x * 10 + 1e-9) / 10; },
+  rata: function(a){ return a.length ? PT.bulat(a.reduce(function(p, q){ return p + q; }, 0) / a.length) : ''; },
+  /** Nama kelas di tengah kalimat: "kelas V", "TK B". */
+  kl: function(label){ return /^(PG|TK) /.test(label) ? label : 'kelas ' + label; },
+  /** Persen untuk dibaca: 100% dan 0% hanya bila benar-benar semua atau tidak ada. */
+  persen: function(b, n){ var x = Math.round(b / n * 100); return b === n ? 100 : !b ? 0 : Math.min(99, Math.max(1, x)); },
+  /** Beberapa nama yang seri: "A", "A dan B", "A, B, dan 3 lainnya". */
+  sebut: function(a){ return a.length < 3 ? a.join(' dan ') : a[0] + ', ' + a[1] + ', dan ' + (a.length - 2) + ' lainnya'; },
+  /** Keterangan nilai sementara untuk kalimat kesimpulan. L = [{ s }]. */
+  ekorSementara: function(L){ var n = L.filter(function(x){ return x.s; }).length; return !n ? '' : n === L.length ? ' Nilainya masih sementara (*).' : ' Sebagian nilainya masih sementara (*).'; },
+  /** Siapa yang belum diisi. L = [{ a, c }]; satu kelas penuh disebut kelasnya saja. */
+  belumSiapa: function(L, satuKelas){
+    var o = [], per = {}; L.forEach(function(q){ (per[q.c.kelas] = per[q.c.kelas] || { c: q.c, n: [] }).n.push(q.a.nama); });
+    Object.keys(per).forEach(function(k){ var x = per[k]; if (!satuKelas && x.n.length === x.c.anak.length) o.push('semua ' + PT.kl(x.c.label) + ' (' + x.n.length + ')'); else o = o.concat(x.n); });
+    return o.join(', ');
+  },
+  semKl: function(s){ return PT.kl(s.label) + ' semester ' + s.sem; },
+  /** Dua semester dibandingkan HANYA pada nilai yang terisi di keduanya; mapel kosong = semua mapel. { n, lama, baru, d, sama: isiannya persis sama } */
+  setara: function(a, b, mapel){
+    function isi(s){ var o = {}; s.nilai.forEach(function(n){ if (mapel && n.nama !== mapel) return; ['p', 'k'].forEach(function(j){ if (n[j] !== '') o[n.nama + '|' + j] = Number(n[j]); }); }); return o; }
+    var A = isi(a), B = isi(b), k = Object.keys(B).filter(function(x){ return A[x] !== undefined; }), o = { n: k.length, sama: k.length === Object.keys(A).length && k.length === Object.keys(B).length };
+    o.lama = PT.rata(k.map(function(x){ return A[x]; })); o.baru = PT.rata(k.map(function(x){ return B[x]; })); o.d = k.length ? PT.bulat(o.baru - o.lama) : 0; return o;
+  },
+  /** Boleh disambung garis: isiannya sama, atau dua-duanya sudah lengkap. */
+  sambung: function(p, q){ var a = p.asal || p, b = q.asal || q, x = PT.setara(a, b, q.mapel); return x.n > 0 && (x.sama || (!q.mapel && a.terisi >= a.dari && b.terisi >= b.dari)); },
+  dan: function(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1]; },
+  /** Nilai satu anak: { r: rata-rata, rendah: [{mapel, jenis, nilai}], s: sementara }; null bila belum ada nilai. mapel '' = semua mapel.
+      Mapel dikenali dari NAMANYA: satu mapel bisa punya id berbeda di kelas lain (IPA kelas I–III dan IV–VI). */
+  anakNilai: function(c, a, mapel, kkm){
+    var v = [], o = { rendah: [], s: false };
+    c.mapel.forEach(function(m, i){ if (mapel && m.nama !== mapel) return; [[0, 'pengetahuan'], [1, 'keterampilan']].forEach(function(j){ var n = a.n[i][j[0]]; if (n === '') return; v.push(Number(n)); var sm = !!(a.n[i][2] & (j[0] + 1)); if (sm) o.s = true; if (Number(n) < kkm) o.rendah.push({ mapel: m.nama, jenis: j[1], nilai: Number(n), s: sm }); }); });
+    if (!v.length) return null;
+    o.r = PT.rata(v); o.rendah.sort(function(x, y){ return x.nilai - y.nilai; }); return o;
+  },
+  /** Grafik 1: [{ c, dinilai, rendah, anak: [{ a, x }] }] per kelas yang punya mapel itu dan punya siswa. */
+  perKelas: function(G, mapel, kkm){
+    return G.kelas.filter(function(c){ return c.anak.length && (!mapel || c.mapel.some(function(m){ return m.nama === mapel; })); }).map(function(c){
+      var anak = c.anak.map(function(a){ return { a: a, x: PT.anakNilai(c, a, mapel, kkm) }; }), n = anak.filter(function(q){ return q.x; });
+      return { c: c, anak: anak, dinilai: n.length, rendah: n.filter(function(q){ return q.x.rendah.length; }).length, s: n.some(function(q){ return q.x.s; }) };
+    });
+  },
+  kalimatKelas: function(R, mapelNama, kkm){
+    var isi = R.filter(function(r){ return r.dinilai; }), n = 0, t = 0, dari = 0, X = []; isi.forEach(function(r){ n += r.dinilai; t += r.rendah; r.anak.forEach(function(q){ if (q.x) X.push(q.x); }); }); R.forEach(function(r){ dari += r.anak.length; });
+    var apa = mapelNama ? 'di bawah KKM ' + mapelNama : 'punya nilai di bawah KKM ' + kkm, mana = (isi.length === 1 ? ' ' + PT.kl(isi[0].c.label) : '') + (n < dari ? ' yang sudah dinilai' : ''), ekor = PT.ekorSementara(X);
+    if (!t) return (n > 1 ? 'Semua ' : '') + n + ' siswa' + mana + ' ' + (mapelNama ? 'mencapai KKM ' + mapelNama : 'nilainya ' + kkm + ' ke atas') + '.' + ekor;
+    var maks = Math.max.apply(null, isi.map(function(r){ return r.rendah; })), puncak = isi.filter(function(r){ return r.rendah === maks; });
+    return t + ' dari ' + n + ' siswa' + mana + ' ' + apa + '.' + (isi.length > 1 && puncak.length === 1 ? ' Terbanyak di ' + PT.kl(puncak[0].c.label) + ': ' + maks + ' dari ' + puncak[0].dinilai + ' siswa.' : '') + ekor;
+  },
+  /** Grafik 2: [{ nama, r, dinilai, dari, rendah, s, anak: [{ a, c, x }] }] dari yang terendah; mapel tanpa nilai di akhir (r ''). */
+  perMapel: function(G, kelas, kkm){
+    var M = [], per = {};
+    G.kelas.forEach(function(c){ if (!c.anak.length || (kelas && c.kelas !== kelas)) return; c.mapel.forEach(function(m){
+      var x = per[m.nama]; if (!x) M.push(x = per[m.nama] = { nama: m.nama, anak: [], belum: [], dari: 0, rendah: 0, s: false });
+      c.anak.forEach(function(a){ var q = PT.anakNilai(c, a, m.nama, kkm); x.dari++; if (!q) { x.belum.push({ a: a, c: c }); return; } x.anak.push({ a: a, c: c, x: q }); if (q.rendah.length) x.rendah++; if (q.s) x.s = true; });
+    }); });
+    M.forEach(function(m){ m.dinilai = m.anak.length; m.r = PT.rata(m.anak.map(function(q){ return q.x.r; })); });
+    return M.filter(function(m){ return m.r !== ''; }).sort(function(a, b){ return a.r - b.r || a.nama.localeCompare(b.nama); }).concat(M.filter(function(m){ return m.r === ''; }));
+  },
+  kalimatMapel: function(M, kkm){
+    var isi = M.filter(function(m){ return m.r !== ''; }), r = isi.filter(function(m){ return m.r < kkm; }), a = isi[0], z = isi[isi.length - 1], ekor = PT.ekorSementara(isi), T = isi.filter(function(m){ return m.rendah; });
+    function seri(v, k){ return PT.sebut(isi.filter(function(m){ return m[k] === v; }).map(function(m){ return m.nama; })); }
+    if (isi.length === 1) return 'Baru ' + a.nama + ' yang ada nilainya, rata-ratanya ' + PT.angka(a.r) + (r.length ? ' (di bawah KKM ' + kkm + ').' : '.') + ekor;
+    if (r.length) return r.length + ' dari ' + isi.length + ' mapel rata-ratanya di bawah KKM ' + kkm + ': ' + PT.dan(r.slice(0, 3).map(function(m){ return m.nama; }).concat(r.length > 3 ? [(r.length - 3) + ' lainnya'] : [])) + '.' + ekor;
+    var awal = 'Rata-rata semua mapel ' + (isi.length < M.length ? 'yang terisi ' : '') + 'sudah ' + kkm + ' ke atas';
+    if (T.length) {   // rata-rata yang bagus tidak boleh menutupi siswa yang masih di bawah KKM
+      var mk = Math.max.apply(null, T.map(function(m){ return m.rendah; })), P = T.filter(function(m){ return m.rendah === mk; });
+      return awal + ', tetapi masih ada siswa di bawah ' + kkm + '. Terbanyak di ' + seri(mk, 'rendah') + ': ' + (P.length === 1 ? mk + ' dari ' + P[0].dinilai + ' siswa.' : 'masing-masing ' + mk + ' siswa.') + ekor;
+    }
+    return awal + '.' + (a.r < z.r ? ' Terendah ' + seri(a.r, 'r') + ' (' + PT.angka(a.r) + '), tertinggi ' + seri(z.r, 'r') + ' (' + PT.angka(z.r) + ').' : '') + ekor;
+  },
+  /** Grafik 3: hari tidak hadir per siswa yang kehadirannya sudah diisi (n); dari = semua siswa kelas itu. */
+  perHadir: function(G){
+    return G.kelas.filter(function(c){ return c.anak.length; }).map(function(c){
+      var isi = c.anak.filter(function(a){ return a.h.ada; }), o = { c: c, ada: isi.length > 0, isi: isi, n: isi.length, dari: c.anak.length, sakit: 0, izin: 0, alpa: 0 };
+      isi.forEach(function(a){ ['alpa', 'sakit', 'izin'].forEach(function(k){ o[k] += a.h[k]; }); });
+      o.total = PT.bulat(o.alpa + o.sakit + o.izin); o.r = o.n ? PT.bulat(o.total / o.n) : 0; return o;
+    });
+  },
+  kalimatHadir: function(H, batasAlpa){
+    var isi = H.filter(function(x){ return x.ada; }), m = Math.max.apply(null, isi.map(function(x){ return x.r; })), puncak = isi.filter(function(x){ return x.r === m; }), al = 0, hari = 0, n = 0, dari = 0;
+    H.forEach(function(x){ n += x.n; dari += x.dari; hari += x.total; x.isi.forEach(function(a){ if (a.h.alpa >= batasAlpa) al++; }); });
+    var ekor = n < dari ? ' Kehadiran baru diisi untuk ' + n + ' dari ' + dari + ' siswa.' : '';
+    if (!hari) return 'Tidak ada siswa yang absen.' + ekor;
+    var s = !m ? 'Hampir tidak ada siswa yang absen.' : isi.length === 1 ? 'Siswa ' + PT.kl(isi[0].c.label) + ' rata-rata tidak hadir ' + PT.angka(m) + ' hari.'
+      : puncak.length === 1 ? 'Paling sering tidak hadir: ' + PT.kl(puncak[0].c.label) + ', rata-rata ' + PT.angka(m) + ' hari per siswa.' : 'Paling banyak rata-rata ' + PT.angka(m) + ' hari per siswa, di ' + PT.dan(puncak.map(function(x){ return PT.kl(x.c.label); })) + '.';
+    return s + ' ' + (al ? al + ' siswa alpa ' + batasAlpa + ' hari atau lebih.' : 'Tidak ada yang alpa ' + batasAlpa + ' hari atau lebih.') + ekor;
+  },
+  /** Grafik PAUD: per aspek { nama, q: [BSH, MB, BB], n, persen, dari, anak: [{ a, c, q }], belum: [{ a, c }] }. */
+  perAspek: function(G, kelas){
+    var L = G.kelas.filter(function(c){ return c.anak.length && (!kelas || c.kelas === kelas); }), nama = (L[0] || G.kelas[0]).aspek;
+    return nama.map(function(t, i){
+      var o = { nama: t, q: [0, 0, 0], n: 0, dari: 0, anak: [], belum: [] };
+      L.forEach(function(c){ c.anak.forEach(function(a){ var q = a.c[i], n = q[0] + q[1] + q[2]; o.dari++; if (!n) { o.belum.push({ a: a, c: c }); return; } o.anak.push({ a: a, c: c, q: q }); o.n += n; q.forEach(function(v, j){ o.q[j] += v; }); }); });
+      o.persen = o.n ? PT.persen(o.q[0], o.n) : ''; return o;
+    });
+  },
+  kalimatAspek: function(P){
+    var isi = P.filter(function(p){ return p.n; }), n = 0, b = 0, ada = {}, dari = P[0].dari; isi.forEach(function(p){ n += p.n; b += p.q[0]; p.anak.forEach(function(q){ ada[q.c.kelas + '|' + (q.c.anak.indexOf(q.a))] = true; }); });
+    var m = Math.min.apply(null, isi.map(function(p){ return p.persen; })), r = isi.filter(function(p){ return p.persen === m; }), sisa = dari - Object.keys(ada).length, ekor = sisa ? ' ' + sisa + ' dari ' + dari + ' anak belum dinilai.' : '';
+    if (b === n) return 'Semua indikator yang sudah dinilai BSH (Berkembang Sesuai Harapan).' + ekor;
+    return PT.persen(b, n) + '% penilaian sudah BSH (Berkembang Sesuai Harapan).' + (r.length < isi.length ? ' Paling perlu dibantu: ' + PT.sebut(r.map(function(p){ return p.nama; })) + ', baru ' + m + '%.' : '') + ekor;
+  },
+  /** Kesimpulan nilai satu anak. sem = semester yang ada nilainya, kini = semester terakhir yang tercatat. Yang dibandingkan hanya nilai yang terisi di kedua semester. */
+  kalimatAnak: function(sem, kini){
+    var b = sem[sem.length - 1], a = sem[sem.length - 2], awal = kini && kini !== b ? 'Belum ada nilai di ' + PT.semKl(kini) + '. ' : '', ekor = PT.ekorSementara([{ s: b.sementara }].concat(a ? [{ s: a.sementara }] : []));
+    function seri(L, k, v){ return PT.sebut(L.filter(function(x){ return x[k] === v; }).map(function(x){ return x.nama; })); }
+    function sendiri(){
+      var B = b.nilai.map(function(n){ return { nama: n.nama, r: PT.rata([n.p, n.k].filter(function(v){ return v !== ''; }).map(Number)) }; }).sort(function(x, y){ return x.r - y.r; }), x = B[0], y = B[B.length - 1];
+      return 'Rata-ratanya ' + PT.angka(b.rata) + ' di ' + PT.semKl(b) + '.' + (x.r < y.r ? ' Tertinggi ' + seri(B, 'r', y.r) + ' (' + PT.angka(y.r) + '), terendah ' + seri(B, 'r', x.r) + ' (' + PT.angka(x.r) + ').' : '');
+    }
+    if (!a) return awal + sendiri() + ekor;
+    var t = PT.setara(a, b), U = b.nilai.map(function(n){ var x = PT.setara(a, b, n.nama); return { nama: n.nama, n: x.n, d: x.d }; }).filter(function(x){ return x.n; }), ds = U.map(function(x){ return x.d; }), hi = Math.max.apply(null, ds), lo = Math.min.apply(null, ds);
+    if (!t.n) return awal + sendiri() + ' Belum bisa dibandingkan dengan ' + PT.semKl(a) + ' karena nilai yang terisi berbeda.' + ekor;
+    return awal + (t.sama ? 'Rata-ratanya ' : 'Dari ' + t.n + ' nilai yang terisi di kedua semester, rata-ratanya ') + (t.d ? (t.d > 0 ? 'naik ' : 'turun ') + PT.angka(Math.abs(t.d)) + ' poin: ' + PT.angka(t.lama) + ' di ' + PT.semKl(a) + ' menjadi ' + PT.angka(t.baru) + ' di ' + PT.semKl(b) + '.' : 'tetap ' + PT.angka(t.baru) + ' dari ' + PT.semKl(a) + ' ke ' + PT.semKl(b) + '.')
+      + (hi > 0 ? ' Paling naik: ' + seri(U, 'd', hi) + ', ' + PT.angka(hi) + ' poin.' : '') + (lo < 0 ? ' Paling turun: ' + seri(U, 'd', lo) + ', ' + PT.angka(-lo) + ' poin.' : '') + ekor;
+  },
+  /** Satu batang bertumpuk. seg: [[jumlah, kelas warna, tulisan di dalam], ...]; penuh = jumlah untuk lebar penuh; garis = letak KKM (%). */
+  trek: function(seg, penuh, garis){
+    return h('span', { class:'pgtrek' + (garis ? ' pgkkm' : ''), 'aria-hidden':'true' }, seg.filter(function(s){ return s[0] > 0; }).map(function(s){ var w = Math.min(100, s[0] / penuh * 100); return h('i', { class: s[1], style:{ width: w + '%' } }, s[2] !== undefined && w >= 3 + String(s[2]).length * 2 ? s[2] : null); }), garis ? h('b', { style:{ left: garis + '%' } }) : null);
+  },
+  legenda: function(L){ return h('div', { class:'pglegenda small' }, L.map(function(x){ return h('span', null, h('i', { class: x[0] }), x[1]); })); },
+  /** x = hasil PT.setara */
+  naikTurun: function(x){ return !x.n ? h('span', { class:'muted' }, '-') : x.d > 0 ? h('span', { class:'ptnaik' }, '▲ naik ' + PT.angka(x.d)) : x.d < 0 ? h('span', { class:'rmerah' }, '▼ turun ' + PT.angka(-x.d)) : h('span', { class:'muted' }, 'tetap'); }
 };
 async function pagePantauan(main, arg){
   arg = arg || {};
   main.appendChild(h('h2', null, 'Pantauan Kepala Sekolah'));
-  var info = h('div', { class:'muted small mb' }), alat = h('div', { class:'toolbar row mb' }), tabBox = h('div'), box = h('div'), D = null, tab = arg.siswaId ? 'anak' : arg.tab || store('ptTab') || 'perhatian', urut = 0;
+  var info = h('div', { class:'muted small mb' }), alat = h('div', { class:'toolbar row mb' }), tabBox = h('div'), box = h('div'), D = null, tab = arg.siswaId ? 'anak' : arg.tab || store('ptTab') || 'perhatian', urut = 0, asal = null;
   add(main, [info, alat, tabBox, box]);
   async function muat(j){
     D = await api('pantauan', j ? { jenjang: j } : {}, { pesan:'Memuat pantauan…' });
     store('ptJenjang', D.jenjang); info.textContent = D.periode + ' · ' + D.jenjang + ' · hanya untuk dilihat';
     clear(alat); alat.style.display = D.jenjangSaya.length > 1 ? '' : 'none';
-    if (D.jenjangSaya.length > 1) alat.appendChild(field('Jenjang', sel(D.jenjangSaya, D.jenjang, function(v){ store('ptAnak', null); muat(v).catch(function(e){ toast(e.message, true); }); })));
+    if (D.jenjangSaya.length > 1) alat.appendChild(field('Jenjang', sel(D.jenjangSaya, D.jenjang, function(v){ store('ptAnak', null); asal = null; GS.periodeId = GS.mapel = GS.kelas = GS.buka = ''; muat(v).catch(function(e){ toast(e.message, true); }); })));
     gambar();
   }
   function pilih(t){ tab = t; store('ptTab', t); gambar(); }
   function gambar(){
     urut++; clear(tabBox); clear(box);
-    tabBox.appendChild(rTabs([['perhatian', 'Perlu perhatian (' + D.perhatian.length + ')'], ['kelas', 'Ringkasan kelas'], ['anak', 'Perkembangan anak']], tab, pilih));
-    if (!D.ada) box.appendChild(h('div', { class:'note mb' }, 'Belum ada ' + (D.jenjang === 'PAUD' ? 'capaian perkembangan atau kehadiran' : 'nilai, kehadiran, atau catatan kejadian') + ' yang diisi guru di semester ini. Halaman ini terisi sendiri begitu guru mulai mengisi.'));
-    (tab === 'kelas' ? tampilKelas : tab === 'anak' ? tampilAnak : tampilPerhatian)();
+    tabBox.appendChild(rTabs([['perhatian', 'Perlu perhatian (' + D.perhatian.length + ')'], ['grafik', 'Grafik'], ['kelas', 'Ringkasan kelas'], ['anak', 'Perkembangan anak']], tab, function(t){ asal = null; pilih(t); }));
+    if (!D.ada && tab !== 'grafik') box.appendChild(h('div', { class:'note mb' }, 'Belum ada ' + (D.jenjang === 'PAUD' ? 'capaian perkembangan atau kehadiran' : 'nilai, kehadiran, atau catatan kejadian') + ' yang diisi guru di semester ini. Halaman ini terisi sendiri begitu guru mulai mengisi.'));
+    (tab === 'kelas' ? tampilKelas : tab === 'grafik' ? tampilGrafik : tab === 'anak' ? tampilAnak : tampilPerhatian)();
   }
-  function lihatAnak(id){ store('ptAnak', id); pilih('anak'); window.scrollTo(0, 0); }
+  function lihatAnak(id){ asal = { tab: tab, y: window.pageYOffset || 0 }; store('ptAnak', id); pilih('anak'); window.scrollTo(0, 0); }
+  /** v1.49.0: dari daftar atau grafik ke satu anak, lalu kembali ke tempat semula. */
+  function kembali(){ var a = asal; asal = null; pilih(a.tab); setTimeout(function(){ window.scrollTo(0, a.y); }, 0); }
 
   // ---------- 1. siswa yang perlu perhatian ----------
   function tampilPerhatian(){
@@ -3578,7 +3729,7 @@ async function pagePantauan(main, arg){
       if (c.sementara) adaS = true;
       var guru = c.belum.filter(function(b){ return !b.wali; }), wali = c.belum.filter(function(b){ return b.wali; }), judul = [];
       if (guru.length) judul.push(guru.length + ' dari ' + c.mapel + ' mapel'); if (wali.length) judul.push(wali.length + ' isian wali kelas');
-      var persen = c.isi ? Math.round(c.BSH / c.isi * 100) : 0;
+      var persen = c.isi ? PT.persen(c.BSH, c.isi) : 0;
       body.appendChild(h('tr', { class: c.anak.length ? '' : 'ptkosong' }, h('td', null, h('b', null, PT.kelas(c.label))), h('td', { 'data-l':'Wali kelas' }, c.wali || '-'), h('td', { class:'num', 'data-l':'Siswa' }, c.anak.length),
         h('td', { 'data-l': paud ? 'Capaian' : 'Rata-rata nilai' }, paud ? (c.isi ? h('div', null, persen + '% BSH', h('div', { class:'bar' }, h('i', { style:{ width: persen + '%' } }))) : '-')
           : c.rata === '' ? '-' : h('b', { class: Number(c.rata) < D.batas.kkm ? 'rmerah' : '' }, PT.angka(c.rata) + (c.sementara ? '*' : ''))),
@@ -3595,12 +3746,135 @@ async function pagePantauan(main, arg){
       adaS ? catatanSementara() : null));
   }
 
+  // ---------- 4. grafik (v1.49.0) ----------
+  var GS = { periodeId:'', mapel:'', kelas:'', buka:'' }, GD = {};
+  function tampilGrafik(){
+    var kunci = D.jenjang + '|' + GS.periodeId, isi = h('div'), ini = urut; box.appendChild(isi);
+    if (GD[kunci]) { isiGrafik(isi, GD[kunci]); return; }
+    api('pantauanGrafik', { jenjang: D.jenjang, periodeId: GS.periodeId }, { pesan:'Memuat grafik…' }).then(function(G){ GD[kunci] = G; if (ini === urut) isiGrafik(isi, G); })
+      .catch(function(e){ if (ini === urut) isi.appendChild(h('div', { class:'card note' }, e.message)); });
+  }
+  function isiGrafik(el, G){
+    var kkm = D.batas.kkm, terisi = G.kelas.filter(function(c){ return c.anak.length; }), semLabel = G.aktif ? 'semester ini' : 'semester itu';
+    clear(el);
+    if (G.pilihan.length > 1) el.appendChild(h('div', { class:'toolbar' }, field('Semester', sel(G.pilihan.map(function(p){ return { value: p.id, label: p.label }; }), G.periodeId, function(v){ GS.periodeId = v; GS.buka = ''; gambar(); }))));
+    if (!terisi.length) { el.appendChild(h('div', { class:'card empty' }, 'Belum ada siswa ' + D.jenjang + ' di ' + semLabel + '.')); return; }
+    if (!G.aktif) el.appendChild(h('div', { class:'note mb' }, 'Semua grafik di bawah memakai data ' + G.periode + ', bukan semester yang sedang berjalan.'));
+    if (GS.kelas && !terisi.some(function(c){ return c.kelas === GS.kelas; })) GS.kelas = '';
+    function lagi(){ var y = window.pageYOffset; isiGrafik(el, G); window.scrollTo(0, y || 0); }
+    function kosong(t){ return h('div', { class:'pgkosong' }, t); }
+    function kesimpulan(t){ return h('p', { class:'pgkesimpulan' }, t); }
+    /** Baris grafik. o: { kunci, label, ket, trek, kanan, kanan2, baca, isi: fungsi pembuat daftar siswa } */
+    function baris(o){
+      var buka = GS.buka === o.kunci, wadah = h('div', { class:'pgdaftar' }), b = h('button', { type:'button', class:'pgbaris', 'aria-expanded': buka ? 'true' : 'false', 'aria-label': o.baca + '. Ketuk untuk melihat siswanya.', onclick: function(){
+        var tutup = GS.buka === o.kunci; GS.buka = tutup ? '' : o.kunci;
+        el.querySelectorAll('button.pgbaris').forEach(function(x){ x.setAttribute('aria-expanded', 'false'); }); el.querySelectorAll('div.pgdaftar').forEach(clear);
+        if (!tutup) { b.setAttribute('aria-expanded', 'true'); add(wadah, o.isi()); }
+      } }, h('span', { class:'pglabel' }, o.label, o.ket ? h('small', null, o.ket) : null), o.trek, h('span', { class:'pgkanan' }, h('b', null, o.kanan), o.kanan2 ? h('small', null, o.kanan2) : null), h('span', { class:'pgpanah', 'aria-hidden':'true' }, '▾'));
+      if (buka) add(wadah, o.isi());
+      return h('div', { class:'pgbutir' }, b, wadah);
+    }
+    /** Satu anak di daftar; diketuk = perkembangan anak itu. */
+    function anak(a, c, tengah, kanan){
+      var isi = [h('span', { class:'pgnama' }, a.nama, c ? h('small', null, PT.kelas(c.label)) : null), tengah, kanan ? h('b', { class:'pgangka' }, kanan) : null];
+      return a.id ? h('button', { type:'button', class:'pganak', title:'Lihat perkembangan ' + a.nama, onclick: function(){ lihatAnak(a.id); } }, isi, h('span', { class:'pgpanah', 'aria-hidden':'true' }, '›'))
+        : h('div', { class:'pganak' }, isi, h('span', { class:'muted small' }, 'tidak di ' + D.jenjang + ' semester ini'));
+    }
+    function ketuk(t){ return h('div', { class:'small muted mt' }, t); }
+    function belumDinilai(L, satuKelas){ return L.length ? h('div', { class:'small muted pgsisa' }, 'Belum dinilai: ' + PT.belumSiapa(L, satuKelas) + '.') : null; }
+    /** Batang di daftar siswa = rata-ratanya, jadi warnanya tidak memakai hijau (hijau di grafik kelas berarti semua nilainya sudah cukup). */
+    function legendaAnak(){ return PT.legenda([['biru', 'rata-rata siswa itu'], ['buruk', 'rata-rata di bawah ' + kkm], ['garis', 'KKM ' + kkm]]); }
+    function tekNilai(x, satu){ return x.rendah.length ? h('span', { class:'pgteks rmerah' }, 'Di bawah ' + kkm + ': ', x.rendah.slice(0, 3).map(function(n){ return (satu ? '' : n.mapel + ' ') + n.jenis + ' ' + PT.angka(n.nilai) + (n.s ? '*' : ''); }).join(', ') + (x.rendah.length > 3 ? ', dan ' + (x.rendah.length - 3) + ' lainnya' : '')) : null; }
+    function trekAnak(x){ return h('span', { class:'pgtengah' }, PT.trek([[x.r, x.r < kkm ? 'buruk' : 'biru']], 100, kkm), x.teks); }
+    function urutAnak(p, q){ return (q.x.rendah.length ? 1 : 0) - (p.x.rendah.length ? 1 : 0) || p.x.r - q.x.r || p.a.nama.localeCompare(q.a.nama); }
+
+    if (D.jenjang === 'PAUD') {
+      // --- capaian per aspek ---
+      var P = PT.perAspek(G, GS.kelas), kA = h('div', { class:'card' }, h('h3', null, 'Capaian tiap aspek'), h('div', { class:'toolbar pgpilih' }, field('Kelas', sel([{ value:'', label:'Semua kelas' }].concat(terisi.map(function(c){ return { value: c.kelas, label: PT.kelas(c.label) }; })), GS.kelas, function(v){ GS.kelas = v; GS.buka = ''; lagi(); }))));
+      if (!P.some(function(p){ return p.n; })) kA.appendChild(kosong('Belum ada capaian yang diisi ' + (GS.kelas ? 'di ' + GS.kelas + ' ' : '') + semLabel + '. Grafik muncul sendiri begitu wali kelas mulai mengisi.'));
+      else {
+        add(kA, [kesimpulan(PT.kalimatAspek(P)), PT.legenda([['baik', 'BSH = Berkembang Sesuai Harapan'], ['kuning', 'MB = ' + arti('MB')], ['buruk', 'BB = ' + arti('BB')]])]);
+        P.forEach(function(p, i){
+          if (!p.n) { kA.appendChild(h('div', { class:'pgbutir pgmati' }, h('span', { class:'pglabel' }, p.nama), h('span', { class:'muted small' }, 'belum dinilai'))); return; }
+          kA.appendChild(baris({ kunci:'aspek|' + i, label: p.nama, ket: p.belum.length ? 'baru ' + p.anak.length + ' dari ' + p.dari + ' anak' : '', trek: PT.trek([[p.q[0], 'baik', p.q[0]], [p.q[1], 'kuning', p.q[1]], [p.q[2], 'buruk', p.q[2]]], p.n), kanan: p.persen + '% BSH', kanan2: p.q[2] ? p.q[2] + ' BB' : '', baca: p.nama + ': ' + p.q[0] + ' BSH, ' + p.q[1] + ' MB, ' + p.q[2] + ' BB' + (p.belum.length ? ', ' + p.belum.length + ' anak belum dinilai' : ''), isi: function(){
+            var L = p.anak.filter(function(q){ return q.q[1] + q.q[2]; }).sort(function(a, b){ return b.q[1] + b.q[2] - a.q[1] - a.q[2] || b.q[2] - a.q[2] || a.a.nama.localeCompare(b.a.nama); }), beres = p.anak.length - L.length;
+            return [L.map(function(q){ return anak(q.a, GS.kelas ? null : q.c, h('span', { class:'pgtengah' }, PT.trek([[q.q[0], 'baik', q.q[0]], [q.q[1], 'kuning', q.q[1]], [q.q[2], 'buruk', q.q[2]]], q.q[0] + q.q[1] + q.q[2]), h('span', { class:'pgteks' }, (q.q[1] + q.q[2]) + ' dari ' + (q.q[0] + q.q[1] + q.q[2]) + ' indikator belum BSH'))); }),
+              beres ? h('div', { class:'small muted pgsisa' }, beres + (L.length ? ' anak lainnya' : ' anak') + ' sudah BSH semua di aspek ini.') : null, belumDinilai(p.belum, !!GS.kelas)];
+          } }));
+        });
+        kA.appendChild(ketuk('Angka di batang = jumlah penilaian. Ketuk satu aspek untuk melihat anak yang belum BSH.'));
+      }
+      el.appendChild(kA);
+    } else {
+      // --- nilai tiap kelas ---
+      var mapel = [], punya = {}; G.kelas.forEach(function(c){ if (c.anak.length) c.mapel.forEach(function(m){ if (!punya[m.nama]) { punya[m.nama] = true; mapel.push(m.nama); } }); });
+      if (GS.mapel && !punya[GS.mapel]) GS.mapel = '';
+      var satu = GS.mapel, R = PT.perKelas(G, GS.mapel, kkm);
+      var kK = h('div', { class:'card' }, h('h3', null, 'Nilai tiap kelas'), h('div', { class:'toolbar pgpilih' }, field('Mapel', sel([{ value:'', label:'Semua mapel' }].concat(mapel), GS.mapel, function(v){ GS.mapel = v; GS.buka = ''; lagi(); }))));
+      if (!R.some(function(r){ return r.dinilai; })) kK.appendChild(kosong('Belum ada nilai' + (satu ? ' ' + satu : '') + ' di ' + semLabel + '. Grafik muncul sendiri begitu guru mulai mengisi.'));
+      else {
+        add(kK, [kesimpulan(PT.kalimatKelas(R, satu, kkm)), PT.legenda([['buruk', satu ? 'di bawah ' + kkm : 'ada nilai di bawah ' + kkm], ['baik', satu ? kkm + ' ke atas' : 'semua nilainya ' + kkm + ' ke atas'], ['abu', 'belum dinilai']])]);
+        R.forEach(function(r){
+          var n = r.c.anak.length, sisa = n - r.dinilai;
+          if (!r.dinilai) { kK.appendChild(h('div', { class:'pgbutir pgmati' }, h('span', { class:'pglabel' }, PT.kelas(r.c.label)), h('span', { class:'muted small' }, 'belum ada nilai'))); return; }
+          kK.appendChild(baris({ kunci:'kelas|' + r.c.kelas, label: PT.kelas(r.c.label), ket: n + ' siswa', trek: PT.trek([[r.rendah, 'buruk', r.rendah], [r.dinilai - r.rendah, 'baik', r.dinilai - r.rendah], [sisa, 'abu', sisa]], n), kanan: (r.rendah ? r.rendah + ' siswa' : 'tidak ada') + (r.s ? '*' : ''), kanan2: 'di bawah ' + kkm,
+            baca: PT.kelas(r.c.label) + ': ' + r.rendah + ' dari ' + r.dinilai + ' siswa ' + (satu ? 'di bawah ' : 'punya nilai di bawah ') + kkm + (sisa ? ', ' + sisa + ' belum dinilai' : ''), isi: function(){
+              return [legendaAnak(), r.anak.filter(function(q){ return q.x; }).sort(urutAnak).map(function(q){ q.x.teks = tekNilai(q.x, !!satu); return anak(q.a, null, trekAnak(q.x), [h('small', null, 'rata-rata '), PT.angka(q.x.r) + (q.x.s ? '*' : '')]); }),
+                belumDinilai(r.anak.filter(function(q){ return !q.x; }).map(function(q){ return { a: q.a, c: r.c }; }), true)];
+            } }));
+        });
+        kK.appendChild(ketuk('Angka di batang = jumlah siswa. Ketuk satu kelas untuk melihat nilai tiap siswanya.'));
+        if (R.some(function(r){ return r.s; })) kK.appendChild(catatanSementara());
+      }
+      el.appendChild(kK);
+      // --- rata-rata tiap mapel ---
+      var M = PT.perMapel(G, GS.kelas, kkm), ada = M.filter(function(m){ return m.r !== ''; }), belum = M.filter(function(m){ return m.r === ''; });
+      var kM = h('div', { class:'card' }, h('h3', null, 'Rata-rata tiap mapel'), h('div', { class:'toolbar pgpilih' }, field('Kelas', sel([{ value:'', label:'Semua kelas' }].concat(terisi.map(function(c){ return { value: c.kelas, label: PT.kelas(c.label) }; })), GS.kelas, function(v){ GS.kelas = v; GS.buka = ''; lagi(); }))));
+      if (!ada.length) kM.appendChild(kosong('Belum ada nilai' + (GS.kelas ? ' ' + PT.kl(terisi.filter(function(c){ return c.kelas === GS.kelas; })[0].label) : '') + ' di ' + semLabel + '.'));
+      else {
+        add(kM, [kesimpulan(PT.kalimatMapel(M, kkm)), PT.legenda([['biru', 'rata-rata mapel'], ['buruk', 'rata-rata di bawah ' + kkm], ['garis', 'KKM ' + kkm]])]);
+        ada.forEach(function(m){
+          kM.appendChild(baris({ kunci:'mapel|' + m.nama, label: m.nama, ket: m.dinilai < m.dari ? 'baru ' + m.dinilai + ' dari ' + m.dari + ' siswa' : '', trek: PT.trek([[m.r, m.r < kkm ? 'buruk' : 'biru']], 100, kkm), kanan: PT.angka(m.r) + (m.s ? '*' : ''), kanan2: m.rendah ? m.rendah + ' siswa di bawah ' + kkm : '',
+            baca: m.nama + ': rata-rata ' + PT.angka(m.r) + ', ' + m.rendah + ' siswa di bawah ' + kkm, isi: function(){
+              var L = m.anak.slice().sort(urutAnak); if (!GS.kelas) L = L.filter(function(q){ return q.x.rendah.length; });
+              return [L.length ? legendaAnak() : null, L.map(function(q){ q.x.teks = tekNilai(q.x, true); return anak(q.a, GS.kelas ? null : q.c, trekAnak(q.x), [h('small', null, 'rata-rata '), PT.angka(q.x.r) + (q.x.s ? '*' : '')]); }),
+                GS.kelas ? null : h('div', { class:'small muted pgsisa' }, (L.length ? 'Yang tampil hanya siswa dengan nilai di bawah ' + kkm + '.' : 'Tidak ada siswa di bawah ' + kkm + ' di mapel ini.') + ' Pilih satu kelas untuk melihat semua siswanya.'), belumDinilai(m.belum, !!GS.kelas)];
+            } }));
+        });
+        if (belum.length) kM.appendChild(h('div', { class:'small muted mt' }, 'Belum ada nilai: ' + PT.dan(belum.map(function(m){ return m.nama; })) + '.'));
+        kM.appendChild(ketuk('Urut dari yang terendah. Rata-rata = pengetahuan dan keterampilan digabung. Ketuk satu mapel untuk melihat siswanya.'));
+        if (ada.some(function(m){ return m.s; })) kM.appendChild(catatanSementara());
+      }
+      el.appendChild(kM);
+    }
+    // --- kehadiran tiap kelas ---
+    var H = PT.perHadir(G), hAda = H.filter(function(x){ return x.ada; }), maks = Math.max.apply(null, hAda.map(function(x){ return x.r; }).concat([1])), kH = h('div', { class:'card' }, h('h3', null, 'Ketidakhadiran tiap kelas'));
+    if (!hAda.length) kH.appendChild(kosong('Kehadiran ' + semLabel + ' belum diisi wali kelas.'));
+    else {
+      add(kH, [kesimpulan(PT.kalimatHadir(H, D.batas.alpa)), PT.legenda([['buruk', 'alpa'], ['biru', 'sakit'], ['kuning', 'izin']])]);
+      H.forEach(function(x){
+        if (!x.ada) { kH.appendChild(h('div', { class:'pgbutir pgmati' }, h('span', { class:'pglabel' }, PT.kelas(x.c.label)), h('span', { class:'muted small' }, 'belum diisi'))); return; }
+        function per(k){ return PT.angka(PT.bulat(x[k] / x.n)); }
+        kH.appendChild(baris({ kunci:'hadir|' + x.c.kelas, label: PT.kelas(x.c.label), ket: x.n < x.dari ? 'baru ' + x.n + ' dari ' + x.dari + ' siswa diisi' : x.n + ' siswa', trek: PT.trek([[x.alpa / x.n, 'buruk', per('alpa')], [x.sakit / x.n, 'biru', per('sakit')], [x.izin / x.n, 'kuning', per('izin')]], maks), kanan: PT.angka(x.r) + ' hari', kanan2: x.alpa ? 'alpa ' + per('alpa') : '',
+          baca: PT.kelas(x.c.label) + ': rata-rata ' + PT.angka(x.r) + ' hari per siswa, alpa ' + per('alpa') + ', sakit ' + per('sakit') + ', izin ' + per('izin'), isi: function(){
+            var L = x.isi.filter(function(a){ return a.h.total; }).sort(function(a, b){ return b.h.total - a.h.total || b.h.alpa - a.h.alpa || a.nama.localeCompare(b.nama); }), sisa = x.n - L.length;
+            return [L.map(function(a){ return anak(a, null, h('span', { class:'pgteks' + (a.h.alpa >= D.batas.alpa || a.h.total >= D.batas.absen ? ' rmerah' : '') }, ['alpa', 'sakit', 'izin'].filter(function(k){ return a.h[k]; }).map(function(k){ return k + ' ' + PT.angka(a.h[k]); }).join(', ')), PT.angka(a.h.total) + ' hari'); }),
+              sisa ? h('div', { class:'small muted pgsisa' }, sisa + (L.length ? ' siswa lainnya' : ' siswa') + ' tidak pernah absen.') : null, x.n < x.dari ? h('div', { class:'small muted pgsisa' }, 'Kehadirannya belum diisi: ' + x.c.anak.filter(function(a){ return !a.h.ada; }).map(function(a){ return a.nama; }).join(', ') + '.') : null];
+          } }));
+      });
+      kH.appendChild(ketuk('Panjang batang = rata-rata hari tidak hadir per siswa yang sudah diisi. Ketuk satu kelas untuk melihat siswanya.'));
+    }
+    el.appendChild(kH);
+  }
+  function arti(k){ return ((D.skala || []).filter(function(x){ return x[0] === k; })[0] || [])[1] || k; }
+
   // ---------- 3. perkembangan per anak ----------
   function tampilAnak(){
     var isi = D.kelas.filter(function(c){ return c.anak.length; }), mau = store('ptAnak'), c = isi.filter(function(x){ return x.anak.some(function(a){ return a.id === mau; }); })[0] || isi[0];
     if (!c) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada siswa ' + D.jenjang + ' di semester ini.')); return; }
     var i = Math.max(0, c.anak.map(function(a){ return a.id; }).indexOf(mau)), hasil = h('div');
     function ke(id){ store('ptAnak', id); gambar(); }
+    if (asal) box.appendChild(h('button', { class:'btn sm mb', onclick: kembali }, '◀ Kembali ke ' + (asal.tab === 'grafik' ? 'Grafik' : 'Perlu perhatian')));
     box.appendChild(h('div', { class:'toolbar ptpilih' },
       field('Kelas', sel(isi.map(function(x){ return { value: x.kelas, label: PT.kelas(x.label) }; }), c.kelas, function(v){ ke(isi.filter(function(x){ return x.kelas === v; })[0].anak[0].id); })),
       field('Anak', pilihSiswa(c.anak.map(function(a){ return { value: a.id, label: a.nama }; }), c.anak[i].id, ke)),
@@ -3611,9 +3885,30 @@ async function pagePantauan(main, arg){
     api('pantauanSiswa', { siswaId: c.anak[i].id }, { pesan:'Memuat perkembangan anak…' }).then(function(A){ if (ini === urut) isiAnak(hasil, A); })
       .catch(function(e){ if (ini === urut) hasil.appendChild(h('div', { class:'card note' }, e.message)); });
   }
+  /** Garis nilai antar semester; bisa per mapel, titiknya bisa diketuk. */
+  function grafikAnak(sem, kkm){
+    var mp = [], kotak = h('div'), rinci = h('div', { class:'small ptrinci', 'aria-live':'polite' });
+    sem.slice().reverse().forEach(function(s){ s.nilai.forEach(function(n){ if (mp.indexOf(n.nama) < 0) mp.push(n.nama); }); });
+    function ketuk(q){
+      var r = q.asal.nilai.filter(function(n){ return !q.mapel || n.nama === q.mapel; }), k = [];
+      r.forEach(function(n){ [['p', 'pengetahuan'], ['k', 'keterampilan']].forEach(function(j){ if (n[j[0]] !== '' && (q.mapel || Number(n[j[0]]) < kkm)) k.push((q.mapel ? '' : n.nama + ' ') + j[1] + ' ' + PT.angka(n[j[0]]) + (n['s' + j[0]] ? '*' : '')); }); });
+      add(clear(rinci), [h('b', null, judulSem(q.asal) + ': ' + PT.angka(q.rata)), ' · ', q.mapel ? k.join(', ') : k.length ? k.length + ' nilai di bawah ' + kkm + ': ' + k.join(', ') : 'tidak ada nilai di bawah ' + kkm]);
+    }
+    function gambarAnak(id){
+      var L = sem.map(function(s){ var o = Object.assign({}, s, { asal: s, mapel: id }); if (id) { var n = s.nilai.filter(function(q){ return q.nama === id; })[0]; o.rata = n ? String(PT.rata([n.p, n.k].filter(function(v){ return v !== ''; }).map(Number))) : ''; o.sementara = !!(n && (n.sp || n.sk)); } return o; }), gr = PT.grafik(L, kkm, ketuk);
+      clear(rinci); add(clear(kotak), gr || h('div', { class:'pgkosong' }, 'Mapel ini baru ada nilainya di satu semester.'));
+      if (gr) {
+        var tt = L.filter(function(s){ return s.rata !== ''; }), putus = tt.some(function(s, i){ return i && !PT.sambung(tt[i - 1], s); });
+        rinci.appendChild(h('span', { class:'muted' }, 'Ketuk titik untuk melihat rinciannya. Garis putus-putus = KKM ' + kkm + '.' + (putus ? ' Titik yang tidak tersambung belum bisa dibandingkan, karena nilai yang terisi berbeda.' : '')));
+      }
+    }
+    var pil = h('div', { class:'toolbar pgpilih' }, field('Mapel', sel([{ value:'', label:'Semua mapel (rata-rata)' }].concat(mp), '', gambarAnak)));
+    gambarAnak(''); return h('div', null, pil, kotak, rinci);
+  }
   function judulSem(s){ return PT.kelas(s.label) + ' · semester ' + s.sem; }
   function isiAnak(el, A){
     var S2 = A.semester, akhir = S2[S2.length - 1], x = D.perhatian.filter(function(p){ return p.id === A.id; })[0], angka = S2.filter(function(s){ return s.jenjang !== 'PAUD'; }), paud = S2.filter(function(s){ return s.paud; }), bintang = false;
+    var nmBaru = {}; S2.slice().reverse().forEach(function(s){ (s.nilai || []).forEach(function(n){ if (nmBaru[n.id]) n.nama = nmBaru[n.id]; else nmBaru[n.id] = n.nama; }); });   // mapel yang berganti nama tetap satu baris, memakai nama terbaru
     el.appendChild(h('div', { class:'card' }, h('h3', null, A.nama), h('div', { class:'small muted' }, PT.kelas(A.label) + ' · ' + (S2.length > 1 ? S2.length + ' semester tercatat' : 'baru satu semester tercatat')),
       x ? PT.alasan(x, D.batas).map(function(a){ return h('div', { class:'small ptalasan' }, h('span', { class:'badge ' + a[1] }, a[0]), a[2] ? ' ' + a[2] : ''); }) : null,
       A.lewat.length ? h('div', { class:'small muted mt' }, 'Semester di ' + A.lewat.join(', ') + ' tidak ditampilkan karena di luar jenjang Anda.') : null));
@@ -3623,26 +3918,25 @@ async function pagePantauan(main, arg){
       var kN = h('div', { class:'card' }, h('h3', null, 'Nilai')), terisi = angka.filter(function(s){ return s.nilai.length; });
       if (!terisi.length) kN.appendChild(h('div', { class:'muted' }, 'Belum ada nilai yang diisi.'));
       else {
-        var gr = PT.grafik(terisi, A.kkm), banding = terisi.length > 1 ? terisi.slice(-2) : null, mp = [], th1 = h('tr', null, h('th', { rowspan: 2 }, 'Mata pelajaran')), th2 = h('tr'), tb = h('tbody');
-        kN.appendChild(h('div', { class:'small muted mb' }, gr ? 'Rata-rata semua mapel tiap semester. Garis putus-putus = KKM ' + A.kkm + '.' : 'Grafik naik turun muncul setelah ada nilai di dua semester.'));
-        add(kN, gr);
-        terisi.slice().reverse().forEach(function(s){ s.nilai.forEach(function(n){ if (!mp.some(function(m){ return m.id === n.id; })) mp.push({ id: n.id, nama: n.nama }); }); });
+        var banding = terisi.length > 1 ? terisi.slice(-2) : null, mp = [], th1 = h('tr', null, h('th', { rowspan: 2 }, 'Mata pelajaran')), th2 = h('tr'), tb = h('tbody');
+        kN.appendChild(h('p', { class:'pgkesimpulan' }, PT.kalimatAnak(terisi, akhir)));
+        if (banding) kN.appendChild(grafikAnak(terisi, A.kkm)); else kN.appendChild(h('div', { class:'small muted mb' }, 'Grafik naik turun muncul setelah ada nilai di dua semester.'));
+        terisi.slice().reverse().forEach(function(s){ s.nilai.forEach(function(n){ if (!mp.some(function(m){ return m.nama === n.nama; })) mp.push({ nama: n.nama }); }); });   // v1.49.0: menurut nama, supaya IPA kelas III dan IV sebaris
         terisi.forEach(function(s){ th1.appendChild(h('th', { colspan: 2, class:'num', title: s.tahun }, judulSem(s))); th2.appendChild(h('th', { class:'num' }, 'P')); th2.appendChild(h('th', { class:'num' }, 'K')); });
         if (banding) th1.appendChild(h('th', { rowspan: 2 }, 'Perubahan'));
         mp.forEach(function(m){
           var tr = h('tr', null, h('td', null, m.nama));
-          function rata(s){ var n = s.nilai.filter(function(q){ return q.id === m.id; })[0], a = n ? [n.p, n.k].filter(function(v){ return v !== ''; }).map(Number) : []; return a.length ? a.reduce(function(p, q){ return p + q; }, 0) / a.length : ''; }
-          terisi.forEach(function(s){ var n = s.nilai.filter(function(q){ return q.id === m.id; })[0] || { p:'', k:'' }; ['p', 'k'].forEach(function(j){ if (n['s' + j]) bintang = true;
+          terisi.forEach(function(s){ var n = s.nilai.filter(function(q){ return q.nama === m.nama; })[0] || { p:'', k:'' }; ['p', 'k'].forEach(function(j){ if (n['s' + j]) bintang = true;
             tr.appendChild(h('td', { class:'num' + (n[j] === '' ? ' rkosong' : Number(n[j]) < A.kkm ? ' rmerahbg' : '') }, n[j] === '' ? '-' : PT.angka(n[j]) + (n['s' + j] ? '*' : ''))); }); });
-          if (banding) tr.appendChild(h('td', { class:'small' }, PT.naikTurun(rata(banding[0]), rata(banding[1]))));
+          if (banding) tr.appendChild(h('td', { class:'small' }, PT.naikTurun(PT.setara(banding[0], banding[1], m.nama))));
           tb.appendChild(tr);
         });
         var trR = h('tr', null, h('td', null, h('b', null, 'Rata-rata')));
         terisi.forEach(function(s){ trR.appendChild(h('td', { class:'num', colspan: 2 }, h('b', null, PT.angka(s.rata) + (s.sementara ? '*' : '')))); });
-        if (banding) trR.appendChild(h('td', { class:'small' }, PT.naikTurun(banding[0].rata, banding[1].rata)));
+        if (banding) { var st = PT.setara(banding[0], banding[1]); trR.appendChild(h('td', { class:'small' }, PT.naikTurun(st), st.n && !st.sama ? h('div', { class:'muted' }, 'dari ' + st.n + ' nilai yang sama') : null)); }
         tb.appendChild(trR);
         kN.appendChild(h('div', { class:'tblwrap mt' }, h('table', { class:'t' }, h('thead', null, th1, th2), tb)));
-        kN.appendChild(h('div', { class:'small muted mt' }, 'P = pengetahuan, K = keterampilan. Merah = di bawah ' + A.kkm + '.' + (banding ? ' Perubahan membandingkan dua semester terakhir.' : '')));
+        kN.appendChild(h('div', { class:'small muted mt' }, 'P = pengetahuan, K = keterampilan. Merah = di bawah ' + A.kkm + '.' + (banding ? ' Perubahan = dari ' + PT.semKl(banding[0]) + ' ke ' + PT.semKl(banding[1]) + ', hanya dari nilai yang terisi di keduanya.' : '')));
         var kur = terisi.filter(function(s){ return s.terisi < s.dari; });
         if (kur.length) kN.appendChild(h('div', { class:'small muted' }, 'Belum lengkap, jadi rata-ratanya masih bisa berubah: ' + kur.map(function(s){ return judulSem(s) + ' (' + s.terisi + ' dari ' + s.dari + ' nilai)'; }).join(', ') + '.'));
         if (bintang) kN.appendChild(catatanSementara());
@@ -3658,11 +3952,14 @@ async function pagePantauan(main, arg){
         pi[pi.length - 1].paud.aspek.forEach(function(a, i){
           tp.appendChild(h('tr', null, h('td', null, a.nama), pi.map(function(s){
             var q = s.paud.aspek[i], n = q ? q.BSH + q.MB + q.BB : 0;
-            return h('td', null, n ? h('div', null, ['BSH', 'MB', 'BB'].filter(function(k){ return q[k]; }).map(function(k){ return q[k] + ' ' + k; }).join(', '), h('div', { class:'bar' }, h('i', { style:{ width: Math.round(q.BSH / n * 100) + '%' } }))) : '-', q && q.kosong && n ? h('div', { class:'small muted' }, q.kosong + ' belum dinilai') : null);
+            return h('td', null, n ? h('div', null, ['BSH', 'MB', 'BB'].filter(function(k){ return q[k]; }).map(function(k){ return q[k] + ' ' + k; }).join(', '), PT.trek([[q.BSH, 'baik'], [q.MB, 'kuning'], [q.BB, 'buruk']], n)) : '-', q && q.kosong && n ? h('div', { class:'small muted' }, q.kosong + ' belum dinilai') : null);
           })));
         });
+        var pk = pi[pi.length - 1], pt = pk.paud.aspek.map(function(a){ return { nama: a.nama, b: a.MB + a.BB, n: a.BSH + a.MB + a.BB }; }).filter(function(a){ return a.b; }).sort(function(a, b){ return b.b / b.n - a.b / a.n; }), pr = pt.filter(function(a){ return a.b / a.n === pt[0].b / pt[0].n; });
+        kP.appendChild(h('p', { class:'pgkesimpulan' }, (pk !== akhir ? 'Belum ada capaian di ' + PT.semKl(akhir) + '. ' : '') + pk.paud.BSH + ' dari ' + pk.paud.isi + ' indikator yang dinilai di ' + PT.semKl(pk) + ' sudah BSH.' + (pt.length ? ' Paling perlu dibantu: ' + (pr.length === 1 ? pt[0].nama + ' (' + pt[0].b + ' dari ' + pt[0].n + ' belum BSH).' : PT.sebut(pr.map(function(a){ return a.nama; })) + '.') : '')));
+        kP.appendChild(PT.legenda([['baik', 'BSH'], ['kuning', 'MB'], ['buruk', 'BB']]));
         kP.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Aspek'), pi.map(function(s){ return h('th', { title: s.tahun }, judulSem(s)); }))), tp)));
-        kP.appendChild(h('div', { class:'small muted mt' }, 'Angka = jumlah indikator. Batang hijau = bagian yang sudah BSH. ' + (D.skala || []).map(function(k){ return k[0] + ' = ' + k[1]; }).join(', ') + '.'));
+        kP.appendChild(h('div', { class:'small muted mt' }, 'Angka = jumlah indikator. ' + (D.skala || []).map(function(k){ return k[0] + ' = ' + k[1]; }).join(', ') + '.'));
       }
       el.appendChild(kP);
     }
