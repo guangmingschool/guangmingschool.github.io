@@ -1,6 +1,6 @@
 // Menaruh halaman guru langsung di dalam website: tanpa jendela sendiri, satu gulungan halaman, warnanya mengikuti tema website.
 // Shadow root memisahkan CSS kuis dari CSS website, jadi keduanya tidak saling mengubah.
-import { pasangGuru } from './guru.js?v=analisis1';
+import { pasangGuru } from './guru.js?v=analisis2';
 const VERSI = new URL(import.meta.url).search;
 export function tanam(wadah, panggil, opsi = {}) {
   const inang = document.createElement('div'), akar = inang.attachShadow({ mode: 'open' }), gaya = document.createElement('link'), kotak = document.createElement('div'), html = document.documentElement;

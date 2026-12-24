@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas } from './alat.js?v=analisis1';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=analisis1';
-import { LABEL_BS } from './soal.js?v=analisis1';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=analisis1';
+import { e, angka, dialog, namaKelas } from './alat.js?v=analisis2';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=analisis2';
+import { LABEL_BS } from './soal.js?v=analisis2';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=analisis2';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;
@@ -78,7 +78,7 @@ export function lembarAnalisis(jsPDF, { judul, kelas, mapel, tanggal, h }) {
   tulis('Analisis jawaban: ' + judul, 15, { tebal: true }); tulis([mapel, kelas, tanggal, h.orang.length + ' siswa'].filter(Boolean).join(', '), 10, { warna: '#555555' });
   const cek = h.soal.filter((s) => s.cek); if (cek.length) { bab('Coba cek kuncinya dulu'); for (const s of cek) tulis(`Soal ${s.no}: ${s.cek}`, 10); }
   bab('Perlu diulang di kelas'); const ulang = h.materi ? h.materi.filter((m) => m.ulang) : null, sulit = h.soal.filter((s) => lemah(s.benar, s.dapat)).sort((a, b) => a.benar / a.dapat - b.benar / b.dapat);
-  if (ulang) { for (const m of ulang) { const n = c(m.nama); tulis(`${n || 'Soal ' + m.soal.map((s) => s.no).join(', ')}: ${m.benar} dari ${m.dapat} jawaban benar`, 10, { tebal: true }); for (const s of m.soal.filter((s) => s.belum).slice(0, 4)) tulis(s.teks, 9.5, { masuk: 12 }); y += 2; } if (!ulang.length) tulis('Tidak ada materi yang lebih dari separuh jawabannya belum benar.', 10); }
+  if (ulang) { for (const m of ulang) { const n = c(m.nama); tulis(`${n || 'Soal ' + m.soal.map((s) => s.no).join(', ')}: ${m.benar} dari ${m.dapat} jawaban benar`, 10, { tebal: true }); for (const s of m.soal.filter((s) => s.belum).slice(0, 4)) tulis(s.teks, 9.5, { masuk: 12 }); y += 2; } const x = sulit.filter((s) => !ulang.some((m) => m.soal.includes(s))); if (x.length) { tulis('Soal lain yang perlu dibahas', 10, { tebal: true }); for (const s of x) tulis(s.teks, 9.5, { masuk: 12 }); } if (!ulang.length && !x.length) tulis('Tidak ada materi yang lebih dari separuh jawabannya belum benar.', 10); }
   else { for (const s of sulit) tulis(s.teks, 10); if (!sulit.length) tulis('Tidak ada soal yang lebih dari separuh siswanya belum benar.', 10); }
   bab(`Siswa yang perlu dibantu (nilai di bawah ${BATAS_NILAI})`); for (const s of h.bantu) { tulis(`${s.nama}, nilai ${angka(s.nilai)}`, 10, { tebal: true }); tulis(kalimatSiswa(s, 6), 9.5, { masuk: 12 }); y += 2; } if (!h.bantu.length) tulis(`Semua siswa mendapat ${BATAS_NILAI} atau lebih.`, 10);
   if (h.belumMasuk.length) { bab('Belum mengerjakan'); tulis(h.belumMasuk.map((s) => s.nama).join(', ') + '.', 10); }
@@ -93,12 +93,12 @@ export function pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini, mape
     const saya = bersih(); isi().innerHTML = '<p class="redup">Memuat…</p>'; window.scrollTo?.(0, 0);
     const a = await minta('g.hasil.analisis', { id }); if (saya !== kini()) return; if (!a) return kembali(id); Object.assign(GB, a.gambar || {});
     const h = hitungAnalisis(a), urut = { siswa: 'rendah', soal: 'nomor' }, n = h.orang.length, soalNo = (no) => h.soal[no - 1];
-    const barisSoal = (s) => `<button type="button" class="abaris" data-soal="${s.no}"><span class="grow">${e(s.teks)}${s.cek ? ' <span class="cap wrn">Coba cek kuncinya</span>' : ''}</span><span class="panah2" aria-hidden="true">›</span></button>`;
+    const barisSoal = (s) => `<button type="button" class="abaris" data-soal="${s.no}"><span class="grow">${e(s.teks)}${s.cek ? ' <span class="cap wrn">Coba cek kuncinya</span>' : ''}<span class="kecil redup duabaris">${e(polos(s.q.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join(' ') || s.q.teks))}</span></span><span class="panah2" aria-hidden="true">›</span></button>`;
     const kartuMateri = (m) => `<div class="amateri"><div class="baris antara"><h3>${e(m.nama)}</h3>${m.ulang ? '<span class="cap err">Perlu diulang</span>' : ''}</div><p class="kecil redup">${m.benar} dari ${m.dapat} jawaban benar</p>${batang(m.benar, m.dapat)}${m.soal.map(barisSoal).join('')}</div>`;
     const lipat = (judul, html) => (html ? `<details class="alipat"><summary>${judul}</summary><div class="tumpukan">${html}</div></details>` : '');
     const bagUlang = () => {
       const cek = h.soal.filter((s) => s.cek), atas = cek.length ? `<div class="pesan">${cek.map((s) => `<p><b>Soal ${s.no}, coba cek kuncinya.</b> ${e(s.cek)} Bisa jadi kuncinya sudah benar dan soalnya memang menjebak. <button type="button" class="taut" data-soal="${s.no}">Lihat soalnya</button></p>`).join('')}</div>` : '';
-      if (h.materi) { const u = h.materi.filter((m) => m.ulang), c = h.materi.filter((m) => !m.ulang); return atas + (u.length ? `<p>${u.length} materi dengan lebih dari separuh jawaban belum benar. Ketuk soalnya untuk melihat jawaban siswa.</p>${u.map(kartuMateri).join('')}${lipat(`Materi lain (${c.length})`, c.map(kartuMateri).join(''))}` : `<p class="pesan baik">Tidak ada materi yang lebih dari separuh jawabannya belum benar.</p>${c.map(kartuMateri).join('')}`); }
+      if (h.materi) { const u = h.materi.filter((m) => m.ulang), c = h.materi.filter((m) => !m.ulang), x = c.flatMap((m) => m.soal).filter((s) => lemah(s.benar, s.dapat)).sort((p, q) => p.benar / p.dapat - q.benar / q.dapat), tambahan = x.length ? `<div class="amateri"><div class="baris antara"><h3>${u.length ? 'Soal lain yang perlu dibahas' : 'Soal yang perlu dibahas'}</h3></div><p class="kecil redup">Materinya secara umum sudah cukup, tetapi soal ini belum benar di lebih dari separuh siswa.</p>${x.map(barisSoal).join('')}</div>` : ''; return atas + (u.length ? `<p>${u.length} materi dengan lebih dari separuh jawaban belum benar. Ketuk soalnya untuk melihat jawaban siswa.</p>${u.map(kartuMateri).join('')}${tambahan}${lipat(`Materi lain (${c.length})`, c.map(kartuMateri).join(''))}` : `<p class="pesan baik">Tidak ada materi yang lebih dari separuh jawabannya belum benar.</p>${tambahan}${c.map(kartuMateri).join('')}`); }
       const d = h.soal.filter((s) => s.belum).sort((x, y) => x.benar / x.dapat - y.benar / y.dapat || x.no - y.no), u = d.filter((s) => lemah(s.benar, s.dapat)), c = d.filter((s) => !u.includes(s)), daftar = (l) => (l.length ? `<div class="amateri">${l.map(barisSoal).join('')}</div>` : '');
       return `${atas}${a.soal.length > 1 ? '<p class="kecil redup">Soal di kuis ini belum dibagi per materi, jadi urutannya per soal. Untuk kuis berikutnya, isi materinya di Buat Soal lewat tombol <b>Materi tiap soal</b>.</p>' : ''}${u.length ? `<p>${u.length} soal belum benar di lebih dari separuh siswa. Ketuk soalnya untuk melihat jawaban siswa.</p>${daftar(u)}${lipat(`Soal lain yang masih ada salahnya (${c.length})`, daftar(c))}` : `<p class="pesan baik">${d.length ? 'Tidak ada soal yang lebih dari separuh siswanya belum benar.' : 'Semua siswa benar di semua soal.'}</p>${daftar(c)}`}`;
     };
