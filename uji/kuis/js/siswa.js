@@ -1,6 +1,6 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.47.0b';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.47.0b';
-import { pinLemah } from './soal.js?v=1.47.0b';
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.47.0c';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.47.0c';
+import { pinLemah } from './soal.js?v=1.47.0c';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. opsi.latihan = { pin, cara } di halaman latihan. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : opsi.simpanan || buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -37,8 +37,8 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   function layarSiap(k, siswa) {
     const ketik = k.jenis === 'ketik'; window.scrollTo?.(0, 0);
     akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(siswa.nama)}</h1><p>${e(k.judul)} · ${ringkas(k)}</p></div></div>
-      <form class="isi sempit"><div class="kartu">${opsi.latihan ? `<p class="pesan">PIN latihan: <b>${e(opsi.latihan.pin)}</b>. Di kuis sebenarnya, pakai PIN-mu sendiri.</p>` : ''}${k.pin ? `<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">${opsi.latihan ? '' : '<span class="kecil redup">Baru pertama kali? Pakai PIN yang diberikan gurumu.</span>'}</label>` : ''}
-      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>${ketik ? 'Waktu berjalan setelah hitungan mundur 3, 2, 1.' : 'Waktu mulai berjalan begitu kamu menekan Mulai.'}</li><li>${opsi.latihan ? 'Jawaban latihan tidak disimpan dan tidak dinilai gurumu. Kalau halaman ditutup, latihan mulai dari awal.' : 'Jawabanmu tersimpan sendiri.'}</li>${ketik ? '' : '<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun, misalnya dari nomor 15 kembali ke nomor 5.</li>'}${k.awas === 'catat' ? '<li>Layar boleh mati selama kamu menghitung di kertas. Kuismu tidak akan terkunci.</li><li>Gurumu bisa melihat kapan kamu keluar dari halaman ini, jadi jangan membuka aplikasi lain.</li>' : k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
+      <form class="isi sempit"><div class="kartu">${opsi.latihan ? `<p class="pesan">PIN latihan: <b>${e(opsi.latihan.pin)}</b>. Di kuis sebenarnya, PIN hanya diisi kalau gurumu memintanya.</p>` : ''}${k.pin ? `<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">${opsi.latihan ? '' : '<span class="kecil redup">Baru pertama kali? Pakai PIN yang diberikan gurumu.</span>'}</label>` : ''}
+      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>${ketik ? 'Waktu berjalan setelah hitungan mundur 3, 2, 1.' : 'Waktu mulai berjalan begitu kamu menekan Mulai.'}</li><li>${opsi.latihan ? 'Jawaban latihan tidak disimpan dan tidak dinilai gurumu. Kalau halaman ditutup, latihan mulai dari awal.' : 'Jawabanmu tersimpan sendiri.'}</li>${ketik ? '' : `<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun${k.jumlah >= 15 ? ', misalnya dari nomor 15 kembali ke nomor 5' : ''}.</li>`}${k.awas === 'catat' ? '<li>Layar boleh mati selama kamu menghitung di kertas. Kuismu tidak akan terkunci.</li><li>Gurumu bisa melihat kapan kamu keluar dari halaman ini, jadi jangan membuka aplikasi lain.</li>' : k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
       ${ketik && diHP() ? `<p class="pesan" data-hp>Tes ini mengukur mengetik 10 jari, jadi kerjakan di laptop. Buka <b>${e(location.host + location.pathname.replace(/\/$/, ''))}</b> di laptop, lalu ketik kode <b>${kodeTeks(k.kode)}</b>.</p>` : ''}
       <p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama lebar besar">Mulai sebagai ${e(siswa.nama)}</button><button type="button" class="tb halus" data-salah>Itu bukan aku</button>${k.sumber ? `<p class="kecil redup">Sumber soal: ${e(k.sumber)}</p>` : ''}</div></form></div>`;
     $('[data-salah]').onclick = () => layarNama(k);
@@ -63,7 +63,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     const r = await minta('s.mulai', { kode: k.kode, siswa: siswa.id, pin, ...(pinBaru ? { pinBaru } : {}) }); if (mati) return;
     if (!r.ok) { if (r.code === 'DIPAKAI') layarNama(k, r.error); else if (r.code === 'PINBARU' && !pinBaru) layarPinBaru(k, siswa, pin); else if (r.code === 'PERLUPIN' && !k.pin) { layarSiap({ ...k, pin: true }, siswa); pesan(r.error); } else if (r.code === 'PIN' && pinBaru) { layarSiap(k, siswa); pesan(r.error); } else if (r.code === 'JARINGAN' && pinBaru) {   // PIN barunya mungkin sudah tersimpan: jangan sampai diganti lagi sebelum jelas
       pesan('Internet terputus. Begitu tersambung, tekan Simpan lagi dengan PIN yang sama.'); for (const x of akar.querySelectorAll('#pinbaru,#pinulang')) x.readOnly = true; } else pesan(r.error); return; }
-    S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); buka(r.data.token, r.data.tes, true);
+    S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); S.tulis('aturan', { k: r.data.token, awas: k.awas }); buka(r.data.token, r.data.tes, true);
   }
 
   // ---------- menjaga layar ----------
@@ -102,7 +102,14 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     st = { token, tes, jawab: pakai ? lokal.jawab : tes.jawaban || {}, versi: pakai ? lokal.versi : tes.versi, terkirim: tes.versi, ragu: (lokal?.token === token && lokal.ragu) || {}, akhir: kini() + tes.sisaMs, no, gagal: 0, gambar: tes.gambar || {} };
     if (tes.terkunci) return layarKunci(); jagaLayar(); if (!opsi.pratinjau && !history.state?.kuis) history.pushState?.({ kuis: 1 }, '', location.href);
     if (tes.jenis === 'ketik') layarKetik(baru); else layarSoal();
+    const tahu = S.baca('aturan'), kiniAwas = modeAwas(tes); S.tulis('aturan', { k: token, awas: kiniAwas }); if (tahu?.k === token && tahu.awas !== undefined) kabarAwas(kiniAwas, tahu.awas);
     if (tes.awas?.baru) peringatan(tes.awas); if (pakai) jadwalkan(0);
+  }
+  const modeAwas = (tes) => (!tes.awas ? false : tes.awas.catat ? 'catat' : true);
+  /** Aturan yang dibaca siswa di awal bisa sudah diganti guru: sebelum menekan Mulai, selama mengerjakan, atau selagi halaman dimuat ulang. */
+  function kabarAwas(baru, lama) {
+    if (baru === lama) return; if (baru === 'catat') return kabarWaktu('Pengawasan diganti gurumu. Kuismu tidak akan terkunci, tetapi gurumu bisa melihat kapan kamu keluar dari halaman ini.'); if (!baru) return kabarWaktu('Gurumu mematikan pengawasan. Kuismu tidak akan terkunci.');
+    dialog(akar, '<h2>Pengawasan sekarang ketat</h2><p>Mulai sekarang jangan membuka aplikasi atau halaman lain. Pada peringatan ketiga, kuismu terkunci sampai gurumu membukanya.</p><button class="tb utama lebar" data-batal>Lanjut mengerjakan</button>');
   }
   const tulisLokal = () => S.tulis('jawab', { token: st.token, versi: st.versi, jawab: st.jawab, ragu: st.ragu, no: st.no });
   function catat() { st.versi++; tulisLokal(); status('Menyimpan'); jadwalkan(500); }
@@ -134,8 +141,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   }
   /** Guru mengganti pengawasan saat kuis berjalan: aturan barunya langsung berlaku dan diberitahukan. */
   function aturAwas(baru) {
-    const a = st.tes.awas, lama = !a ? false : a.catat ? 'catat' : true; if (baru === undefined || baru === lama) return; st.tes.awas = baru === 'catat' ? { catat: true } : baru ? { peringatan: 0 } : null;
-    if (baru === true) dialog(akar, '<h2>Pengawasan sekarang ketat</h2><p>Mulai sekarang jangan membuka aplikasi atau halaman lain. Pada peringatan ketiga, kuismu terkunci sampai gurumu membukanya.</p><button class="tb utama lebar" data-batal>Lanjut mengerjakan</button>'); else if (lama === true) kabarWaktu('Gurumu mengubah pengawasan. Kuismu tidak akan terkunci.');
+    const lama = modeAwas(st.tes); if (baru === undefined || baru === lama) return; st.tes.awas = baru === 'catat' ? { catat: true } : baru ? { peringatan: 0 } : null; S.tulis('aturan', { k: st.token, awas: baru }); kabarAwas(baru, lama);
   }
   function detak(sisa) { const j = $('.jam'), s = sisa(); if (j) { j.textContent = st.panjang ? jamPanjang(s) : jamTeks(s); j.classList.toggle('mepet', s < 60000 && !st.ketik); } if (s <= 0) waktuHabis(); }
   /** Sebelum dikumpulkan karena waktu habis, tanyakan sekali lagi: guru mungkin baru saja menambah waktu. */
