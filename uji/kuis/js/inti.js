@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.46.0d';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.47.0a';
 
-export const ATURAN = '8eb91c7f7125';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '1904f8841aa9';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -178,6 +178,7 @@ const SISWA = {
       if (!p) throw new Galat('PIN untuk namamu belum dibuat. Beri tahu gurumu.', 'PIN');
       if (p.kunci_sampai && Date.parse(p.kunci_sampai) > ctx.now()) throw new Galat('PIN salah 5 kali. Coba lagi beberapa menit lagi, atau minta gurumu mereset PIN-mu.', 'PIN');
       const isian = String(d.pin || '').trim(), baru = String(d.pinBaru || '').trim();
+      if (!isian) throw new Galat('Kuis ini memakai PIN. Isi PIN-mu dulu.', 'PERLUPIN');   // halaman dibuka sebelum PIN dinyalakan: bukan percobaan yang salah
       // pengiriman ulang sesudah internet putus: PIN barunya sudah tersimpan, jawabannya yang tidak sampai
       const benar = (await sandiPin(isian, p.garam)) === p.sandi || (p.awal === false && !!baru && (await sandiPin(baru, p.garam)) === p.sandi);
       if (!benar || p.gagal) await ctx.db('pin.hasil', { kunci: siswa.kunci, benar, now: iso(ctx.now()) });
@@ -335,7 +336,7 @@ const GURU = {
     const s = d.sesi ? await milik(ctx, L, 'sesi.ambil', d.sesi) : null, t = s || (await milik(ctx, L, 'tes.ambil', d.tes)), i = s ? s.isi : t.isi, id = s ? s.tes_id : t.id;
     if (!i.soal?.length) throw new Galat('Tes ini tidak punya soal untuk dicetak.');
     const jalan = (await ctx.db('sesi.daftar', {})).filter((x) => x.tes_id === id && x.status !== 'tutup' && (!L.per || x.periode_id === L.per.id)).map((x) => ({ kelas: x.kelas, status: x.status })), g = [...new Set(i.soal.flatMap(gambarSoal))];
-    return { judul: s ? i.judul : t.judul, mapel_id: t.mapel_id, kelas: s ? [s.kelas] : i.kelas || [], durasi: i.durasi, petunjuk: i.petunjuk || '', sumber: i.sumber || '', soal: i.soal, jalan, gambar: g.length ? await ctx.gambar.tautan(g) : {} };
+    return { judul: s ? i.judul : t.judul, mapel_id: t.mapel_id, kelas: s ? [s.kelas] : i.kelas || [], durasi: i.durasi, ambil: i.ambil || 0, petunjuk: i.petunjuk || '', sumber: i.sumber || '', soal: i.soal, jalan, gambar: g.length ? await ctx.gambar.tautan(g) : {} };
   },
   async 'g.tes.simpan'(ctx, d, L) {
     cekMapel(L, d.mapel_id); const t = normTes(d);
@@ -444,12 +445,13 @@ const GURU = {
     for (const p of await ctx.db('pin.daftar', { kunci: siswa.map((s) => s.kunci) })) ada[p.kunci] = p;
     const baru = {};
     if (d.buat) {
-      const siapa = siswa.filter((s) => (d.buat === 'kosong' ? !ada[s.kunci] : Array.isArray(d.buat) && d.buat.includes(s.id))), rows = [], pakai = new Set();
+      const siapa = siswa.filter((s) => (d.buat === 'kosong' ? !ada[s.kunci] : d.buat === 'awal' ? ada[s.kunci]?.awal === true : Array.isArray(d.buat) && d.buat.includes(s.id))), rows = [], pakai = new Set();
       for (const s of siapa) { let pin; do pin = pilihAcak('0123456789', 4); while (pakai.has(pin) || pinLemah(pin)); pakai.add(pin); const garam = idBaru(''); rows.push({ kunci: s.kunci, garam, sandi: await sandiPin(pin, garam) }); baru[s.id] = pin; }
-      if (rows.length) await ctx.db('pin.simpan', { rows, now: iso(ctx.now()) });
-      for (const r of rows) ada[r.kunci] = { awal: true };
+      // 'awal': hanya PIN yang saat disimpan masih belum diganti siswa
+      const kini = iso(ctx.now()), jadi = rows.length ? await ctx.db('pin.simpan', { rows, now: kini, ...(d.buat === 'awal' ? { hanya_awal: true } : {}) }) : [];
+      for (const s of siapa) if (jadi.includes(s.kunci)) ada[s.kunci] = { awal: true, diubah: kini }; else { delete baru[s.id]; ada[s.kunci] = { awal: false }; }
     }
-    return siswa.map((s) => ({ id: s.id, nama: s.nama, punya: !!ada[s.kunci], awal: !!ada[s.kunci] && ada[s.kunci].awal !== false, ditahan: !!ada[s.kunci]?.kunci_sampai && Date.parse(ada[s.kunci].kunci_sampai) > ctx.now(), ...(baru[s.id] ? { pin: baru[s.id] } : {}) }));
+    return siswa.map((s) => ({ id: s.id, nama: s.nama, punya: !!ada[s.kunci], awal: !!ada[s.kunci] && ada[s.kunci].awal !== false, diubah: ada[s.kunci] ? Date.parse(ada[s.kunci].diubah) || 0 : 0, ditahan: !!ada[s.kunci]?.kunci_sampai && Date.parse(ada[s.kunci].kunci_sampai) > ctx.now(), ...(baru[s.id] ? { pin: baru[s.id] } : {}) }));
   },
   async 'g.kolom'(ctx, d, L) { cekMapel(L, d.mapel, d.kelas); return L.per ? kolomNilai(ctx, L.per.id, d.kelas, d.mapel) : { ada: false, kolom: [] }; },
   async 'g.kirim'(ctx, d, L) {

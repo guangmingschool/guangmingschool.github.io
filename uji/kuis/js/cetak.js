@@ -1,6 +1,6 @@
 // Cetakan kuis di kertas A4. Tiap halaman disusun sebagai daftar gambar (teks, garis, kotak, foto), lalu dipakai dua kali:
 // ditampilkan di layar sebagai SVG dan ditulis ke PDF, jadi yang dilihat sama dengan yang dicetak. Tidak ada yang disimpan.
-import { e, dialog } from './alat.js?v=1.46.0d';
+import { e, dialog } from './alat.js?v=1.47.0a';
 export const HAL = [595.92, 842.88];   // A4 dalam pt, sama dengan cetakan rapor
 const bl = (v) => Math.round(v * 100) / 100;
 /** jsPDF: memakai yang sudah dimuat website, selain itu salinan di folder kuis sendiri. */
@@ -16,12 +16,14 @@ export function buatLembar(jsPDF, pasangHuruf) {
   L.teks = (t, x, y, uk, o = {}) => { t = String(t); let w = L.lebar(t, uk, o.tebal); if (o.muat && w > o.muat) { uk = Math.max(5, (uk * o.muat) / w); while (t.length > 1 && (w = L.lebar(t, uk, o.tebal)) > o.muat + 0.01) t = t.replace(/(\.\.\.)?$/, '').slice(0, -1).trimEnd() + (uk > 5 ? '' : '...'); } L.catat({ j: 't', t, x: o.rata === 'tengah' ? x - w / 2 : o.rata === 'kanan' ? x - w : x, y, uk, w, tebal: !!o.tebal, warna: o.warna || '#000000' }); };
   L.garis = (x1, y1, x2, y2, o = {}) => L.catat({ j: 'g', x1, y1, x2, y2, tebal: o.tebal || 0.7, warna: o.warna || '#000000', putus: !!o.putus });
   L.kotak = (x, y, w, t, o = {}) => L.catat({ j: 'k', x, y, w, t, isi: o.isi || '', warna: o.warna || '', tebal: o.tebal || 0.7 });
+  L.lingkaran = (x, y, r, o = {}) => L.catat({ j: 'l', x: x - r, y: y - r, w: 2 * r, t: 2 * r, warna: o.warna || '#000000', tebal: o.tebal || 0.7 });
   L.gambar = (url, x, y, w, t) => L.catat({ j: 'i', url, x, y, w, t });
   return L;
 }
 export const halSvg = (isi, label) => `<svg viewBox="0 0 ${HAL.join(' ')}" class="lembar" role="img" aria-label="${e(label)}">${isi.map((x) => (x.j === 't' ? `<text x="${bl(x.x)}" y="${bl(x.y)}" font-size="${bl(x.uk)}" font-family='${x.huruf ? x.huruf + ',' : ''}Arial,"Liberation Sans",Helvetica,sans-serif' fill="${x.warna}" ${x.tebal ? 'font-weight="700"' : ''} textLength="${bl(x.w)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">${e(x.t)}</text>`
   : x.j === 'g' ? `<line x1="${bl(x.x1)}" y1="${bl(x.y1)}" x2="${bl(x.x2)}" y2="${bl(x.y2)}" stroke="${x.warna}" stroke-width="${bl(x.tebal)}" ${x.putus ? 'stroke-dasharray="4 3"' : ''}/>`
   : x.j === 'k' ? `<rect x="${bl(x.x)}" y="${bl(x.y)}" width="${bl(x.w)}" height="${bl(x.t)}" fill="${x.isi || 'none'}" ${x.warna ? `stroke="${x.warna}" stroke-width="${bl(x.tebal)}"` : ''}/>`
+  : x.j === 'l' ? `<circle cx="${bl(x.x + x.w / 2)}" cy="${bl(x.y + x.w / 2)}" r="${bl(x.w / 2)}" fill="none" stroke="${x.warna}" stroke-width="${bl(x.tebal)}"/>`
   : `<image href="${e(x.url)}" x="${bl(x.x)}" y="${bl(x.y)}" width="${bl(x.w)}" height="${bl(x.t)}" preserveAspectRatio="none"/>`)).join('')}</svg>`;
 /** pasangHuruf(doc) diisi bila ada teks yang memakai huruf sendiri (x.huruf). */
 export function tulisPdf(jsPDF, hal, pasangHuruf) {
@@ -32,6 +34,7 @@ export function tulisPdf(jsPDF, hal, pasangHuruf) {
       if (x.j === 't') { if (x.huruf) doc.setFont(x.huruf, 'normal'); else doc.setFont('helvetica', x.tebal ? 'bold' : 'normal'); doc.setFontSize(x.uk); doc.setTextColor(x.warna); doc.text(x.t, x.x, x.y); }
       else if (x.j === 'g') { doc.setLineDashPattern(x.putus ? [4, 3] : [], 0); doc.setLineWidth(x.tebal); doc.setDrawColor(x.warna); doc.line(x.x1, x.y1, x.x2, x.y2); }
       else if (x.j === 'k') { doc.setLineDashPattern([], 0); if (x.isi) doc.setFillColor(x.isi); if (x.warna) { doc.setDrawColor(x.warna); doc.setLineWidth(x.tebal); } doc.rect(x.x, x.y, x.w, x.t, x.isi && x.warna ? 'FD' : x.isi ? 'F' : 'S'); }
+      else if (x.j === 'l') { doc.setLineDashPattern([], 0); doc.setDrawColor(x.warna); doc.setLineWidth(x.tebal); doc.circle(x.x + x.w / 2, x.y + x.w / 2, x.w / 2, 'S'); }
       else doc.addImage(x.url, /^data:image\/png/i.test(x.url) ? 'PNG' : 'JPEG', x.x, x.y, x.w, x.t);
     }
   });

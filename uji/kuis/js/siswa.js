@@ -1,6 +1,6 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.46.0d';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.46.0d';
-import { pinLemah } from './soal.js?v=1.46.0d';
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.47.0a';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.47.0a';
+import { pinLemah } from './soal.js?v=1.47.0a';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -50,8 +50,8 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   /** Masuk pertama kali dengan PIN dari guru: siswa membuat PIN yang diingatnya. Waktu kuis belum berjalan. */
   function layarPinBaru(k, siswa, pin) {
     window.scrollTo?.(0, 0); const isian = (id, l) => `<label class="f" for="${id}">${l}<input id="${id}" inputmode="numeric" maxlength="4" autocomplete="off"></label>`;
-    akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(siswa.nama)}</h1><p>${e(k.judul)}</p></div></div><form class="isi sempit" novalidate><div class="kartu"><h2>Buat PIN-mu sendiri</h2><p>Pilih 4 angka yang mudah kamu ingat. Mulai sekarang, kamu masuk kuis dengan PIN ini.</p>${isian('pinbaru', 'PIN baru, 4 angka')}${isian('pinulang', 'Tulis sekali lagi')}<p class="kecil redup">Jangan beri tahu temanmu. Kalau lupa, gurumu bisa meresetnya.</p><p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama lebar besar">Simpan dan mulai kuis</button></div></form></div>`;
-    $('#pinbaru').focus?.(); $('form').onsubmit = async (ev) => {
+    akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(siswa.nama)}</h1><p>${e(k.judul)}</p></div></div><form class="isi sempit" novalidate><div class="kartu"><h2>Buat PIN-mu sendiri</h2><p>Pilih 4 angka yang mudah kamu ingat. Mulai sekarang, kamu masuk kuis dengan PIN ini.</p>${isian('pinbaru', 'PIN baru, 4 angka')}${isian('pinulang', 'Tulis sekali lagi')}<p class="kecil redup">Jangan beri tahu temanmu. Kalau lupa, gurumu bisa meresetnya.</p><p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama lebar besar">Simpan dan mulai kuis</button><button type="button" class="tb halus" data-salah>Itu bukan aku</button></div></form></div>`;
+    $('[data-salah]').onclick = () => layarNama(k); $('#pinbaru').focus?.(); $('form').onsubmit = async (ev) => {
       ev.preventDefault(); const a = $('#pinbaru').value.trim(), b = $('#pinulang').value.trim();
       if (!/^\d{4}$/.test(a)) return pesan('PIN harus 4 angka.'); if (pinLemah(a)) return pesan('PIN itu mudah ditebak. Pilih 4 angka lain.'); if (a !== b) return pesan('Kedua isian belum sama. Tulis lagi PIN-nya.');
       if (k.awas) layarPenuh(); const t = $('form button'); t.disabled = true; pesan(''); await mulai(k, siswa, pin, a); t.disabled = false;
@@ -61,7 +61,8 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     // perangkat yang sama, nama yang sama, dan kuisnya dibuka lagi oleh guru: langsung dilanjutkan
     const tadi = S.baca('tadi'); if (!k.pin && tadi?.kode === k.kode && tadi.siswa === siswa.id) { const r = await minta('s.muat', { token: tadi.token }); if (mati) return; if (r.ok && !r.data.tes.selesai) { S.tulis('sesi', tadi); return buka(tadi.token, r.data.tes); } }
     const r = await minta('s.mulai', { kode: k.kode, siswa: siswa.id, pin, ...(pinBaru ? { pinBaru } : {}) }); if (mati) return;
-    if (!r.ok) { if (r.code === 'DIPAKAI') layarNama(k, r.error); else if (r.code === 'PINBARU' && !pinBaru) layarPinBaru(k, siswa, pin); else if (r.code === 'PIN' && pinBaru) { layarSiap(k, siswa); pesan(r.error); } else pesan(r.error); return; }
+    if (!r.ok) { if (r.code === 'DIPAKAI') layarNama(k, r.error); else if (r.code === 'PINBARU' && !pinBaru) layarPinBaru(k, siswa, pin); else if (r.code === 'PERLUPIN' && !k.pin) { layarSiap({ ...k, pin: true }, siswa); pesan(r.error); } else if (r.code === 'PIN' && pinBaru) { layarSiap(k, siswa); pesan(r.error); } else if (r.code === 'JARINGAN' && pinBaru) {   // PIN barunya mungkin sudah tersimpan: jangan sampai diganti lagi sebelum jelas
+      pesan('Internet terputus. Begitu tersambung, tekan Simpan lagi dengan PIN yang sama.'); for (const x of akar.querySelectorAll('#pinbaru,#pinulang')) x.readOnly = true; } else pesan(r.error); return; }
     S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); buka(r.data.token, r.data.tes, true);
   }
 
