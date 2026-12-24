@@ -1,7 +1,7 @@
-import { KONFIG } from './konfig.js?v=1.57.0b';
-import { buatSambungan } from './sambungan.js?v=1.57.0b';
-import { pasangGuru } from './guru.js?v=1.57.0b';
-import { e } from './alat.js?v=1.57.0b';
+import { KONFIG } from './konfig.js?v=1.58.1';
+import { buatSambungan } from './sambungan.js?v=1.58.1';
+import { pasangGuru } from './guru.js?v=1.58.1';
+import { e } from './alat.js?v=1.58.1';
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG); let h = null;
 async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') await sambung.keluar(); layarMasuk(typeof teks === 'string' ? teks : ''); }
 const dalam = () => { h = pasangGuru(akar, sambung.guru, { awalan: KONFIG.awalan + 'guru_', alamatSiswa: new URL('../', location.href).href.split('#')[0], keluar }); };
