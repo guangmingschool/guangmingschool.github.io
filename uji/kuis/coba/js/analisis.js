@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=sem2';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=sem2';
-import { LABEL_BS, samakan } from './soal.js?v=sem2';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=sem2';
+import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=sem3';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=sem3';
+import { LABEL_BS, samakan } from './soal.js?v=sem3';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=sem3';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;

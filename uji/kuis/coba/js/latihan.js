@@ -1,8 +1,8 @@
 // Halaman latihan siswa (/kuis/latihan/): keenam cara menjawab dengan satu siswa karangan (permintaan Panji 24 Des 2026).
 // Semuanya berjalan di browser ini: tidak ada panggilan ke server, dan tidak ada yang ditulis ke penyimpanan perangkat. Jangan memuat soal, kunci, atau nama siswa asli di sini.
 // Alamat dan PIN-nya tetap. Jangan pernah diubah, karena sudah dibagikan ke siswa.
-import { buatPratinjau } from './inti.js?v=sem2';
-import { pasangSiswa } from './siswa.js?v=sem2';
+import { buatPratinjau } from './inti.js?v=sem3';
+import { pasangSiswa } from './siswa.js?v=sem3';
 export const PIN_LATIHAN = '0000', NAMA_LATIHAN = 'Siswa Demo';
 const gambar = { 'glatihansegitiga.webp': 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="1280" height="720"><rect width="640" height="360" fill="#fff"/><path d="M320 40L530 310H110Z" fill="#f4c95d" stroke="#333" stroke-width="5"/></svg>') };
 const soal = (id, tipe, teks, opsi, kunci, bahas, lain = {}) => ({ id, tipe, teks, ...(opsi ? { opsi } : {}), kunci, poin: 1, bahas, ...lain });

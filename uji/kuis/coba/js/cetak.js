@@ -1,6 +1,6 @@
 // Cetakan kuis di kertas A4. Tiap halaman disusun sebagai daftar gambar (teks, garis, kotak, foto), lalu dipakai dua kali:
 // ditampilkan di layar sebagai SVG dan ditulis ke PDF, jadi yang dilihat sama dengan yang dicetak. Tidak ada yang disimpan.
-import { e, dialog } from './alat.js?v=sem2';
+import { e, dialog } from './alat.js?v=sem3';
 export const HAL = [595.92, 842.88];   // A4 dalam pt, sama dengan cetakan rapor
 const bl = (v) => Math.round(v * 100) / 100;
 /** jsPDF: memakai yang sudah dimuat website, selain itu salinan di folder kuis sendiri. */

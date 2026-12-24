@@ -1,12 +1,12 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=sem2';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=sem2';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=sem2';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=sem2';
-import { pasangSiswa } from './siswa.js?v=sem2';
-import { pasangSusun } from './susun.js?v=sem2';
-import { pasangAnalisis } from './analisis.js?v=sem2';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=sem2';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=sem2';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=sem3';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=sem3';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=sem3';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=sem3';
+import { pasangSiswa } from './siswa.js?v=sem3';
+import { pasangSusun } from './susun.js?v=sem3';
+import { pasangAnalisis } from './analisis.js?v=sem3';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=sem3';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=sem3';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -323,7 +323,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   /** Semester yang sudah lewat hanya untuk dilihat. Pilihannya tampil kalau memang ada kuisnya. */
   const pilihSemester = (bagian) => {
     const L = D.semesterLama || []; if (!L.includes(layarHasil.per)) layarHasil.per = ''; if (!L.length || bagian === 'pin') return ''; const urut = (opsi.semester || []).map((x) => x.id);
-    return `<label class="f" for="psemester" style="max-width:360px">Semester<select id="psemester">${pilihan([['', D.periode ? `${D.periode.tahun_ajaran} - Semester ${D.periode.semester} (sekarang)` : 'Sekarang'], ...[...L].sort((a, b) => urut.indexOf(a) - urut.indexOf(b)).map((id) => [id, namaSemester(id)])], layarHasil.per)}</select></label>${layarHasil.per ? '<p class="pesan">Semester ini sudah selesai. Kuis dan nilainya hanya bisa dilihat, dan tidak berubah walaupun soalnya dipakai lagi.</p>' : ''}`;
+    return `<label class="f" for="psemester" style="max-width:360px">Semester<select id="psemester">${pilihan([['', D.periode ? `${D.periode.tahun_ajaran} - Semester ${D.periode.semester} (sekarang)` : 'Sekarang'], ...[...L].sort((a, b) => urut.indexOf(a) - urut.indexOf(b)).map((id) => [id, namaSemester(id)])], layarHasil.per)}</select></label>${layarHasil.per ? `<p class="pesan">Semester ini sudah selesai. ${D.saya.peran === 'Admin' ? 'Kuisnya hanya bisa dilihat, tetapi nilai yang belum masuk masih bisa kamu masukkan.' : 'Kuis dan nilainya hanya bisa dilihat.'} Hasilnya tidak berubah walaupun soalnya dipakai lagi.</p>` : ''}`;
   };
   async function layarHasil(bagian = 'kuis') {
     bersih(); window.scrollTo?.(0, 0); isi().innerHTML = `<h1>Hasil kuis</h1>${bagian === 'kuis' ? '<p>Daftar kuis yang sudah kamu siapkan atau jalankan, lengkap dengan nilai dan jawaban siswanya. Daftar soalnya ada di <button class="taut" data-kebuat>Buat Soal</button>.</p>' : ''}${pilihSemester(bagian)}<div class="cip" role="group" aria-label="Bagian">${[['kuis', 'Semua kuis'], ['rekap', 'Rekap per kelas'], ['pin', 'PIN siswa']].map(([k, t]) => `<button data-bagian="${k}" aria-pressed="${k === bagian}">${t}</button>`).join('')}</div>${bagian === 'kuis' ? kotakIngat() : ''}<div id="bagian" class="tumpukan"></div>`; const saya = lihat, per = layarHasil.per;
