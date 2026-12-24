@@ -1,6 +1,6 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=analisis2';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=analisis2';
-import { pinLemah } from './soal.js?v=analisis2';
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=analisis3';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=analisis3';
+import { pinLemah } from './soal.js?v=analisis3';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. opsi.latihan = { pin, cara } di halaman latihan. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : opsi.simpanan || buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
