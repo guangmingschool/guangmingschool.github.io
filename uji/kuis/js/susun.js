@@ -1,13 +1,13 @@
 // Halaman Buat Soal: daftar tes, penyusun soal, bantuan AI, tempelan Word, dan bank soal.
-import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=1.46.0b';
-import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=1.46.0b';
-import { idBaru, kocok } from './inti.js?v=1.46.0b';
-import { tinjau, polos } from './tampil-soal.js?v=1.46.0b';
+import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=1.46.0c';
+import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=1.46.0c';
+import { idBaru, kocok } from './inti.js?v=1.46.0c';
+import { tinjau, polos } from './tampil-soal.js?v=1.46.0c';
 export const JENIS = { pg: 'Pilihan ganda', pgk: 'Jawaban lebih dari satu', bsp: 'Benar atau salah', jodoh: 'Menjodohkan', urut: 'Mengurutkan', isian: 'Isian singkat' };
 const KET = { pg: 'Pilih bulatan di depan jawaban yang benar.', pgk: 'Centang semua jawaban yang benar.', bsp: 'Tentukan jawaban untuk tiap pernyataan.', jodoh: 'Tulis pasangan yang benar di baris yang sama. Urutannya diacak sendiri saat dikerjakan siswa.', urut: 'Tulis dalam urutan yang benar. Urutannya diacak sendiri saat dikerjakan siswa.', isian: 'Pisahkan ejaan lain yang juga benar dengan garis miring yang diapit spasi. Huruf besar dan kecil dianggap sama.' };
 const SEBUT = { pg: 'Pilihan', pgk: 'Pilihan', bsp: 'Pernyataan', jodoh: 'Baris', urut: 'Urutan ke-' };
 
-export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, siapkanGambar, data, ulang }) {
+export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, cetakTes, siapkanGambar, data, ulang }) {
   let T = null, masalah = {}, terbuka = new Set();
   const soalKosong = (tipe) => ({ id: idBaru('q'), tipe, teks: '', poin: 1, bahas: '', topik: '', ...(tipe === 'isian' ? { kunci: [] } : tipe === 'bsp' ? { opsi: ['', '', ''], kunci: [null, null, null], label: 'bs' } : tipe === 'jodoh' ? { opsi: ['', '', ''], pasangan: ['', '', ''], kunci: [] } : tipe === 'urut' ? { opsi: ['', '', ''], kunci: [] } : { opsi: ['', '', '', ''], kunci: [] }) });
   const tesKosong = (ketik) => ({ judul: '', mapel_id: data().mapel.find((m) => m.id === S.baca('mapel'))?.id || data().mapel[0].id, jenis: ketik ? 'ketik' : 'soal', isi: ketik ? { petunjuk: 'Pakai sepuluh jari dan jangan melihat papan ketik.', tampil: 'nilai', ketik: { teks: '', detik: 120, dinilai: true, rubrik: { kpm: [15, 12, 9], akurasi: [90, 85, 80], naik: [5, 3, 1] } } } : { petunjuk: '', durasi: 30, acakSoal: true, acakOpsi: true, ambil: 0, tampil: 'bahas', skor: 'sebagian', soal: [] } });
@@ -20,10 +20,10 @@ export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pil
       <div class="baris"><button class="tb halus" data-baru="bank">Ambil dari bank soal</button><button class="tb halus" data-baru="ketik">Buat tes mengetik</button></div>
       ${draf ? `<div class="pesan baris antara"><span>Ada draf yang belum disimpan: <b>${e(draf.judul || 'tanpa judul')}</b></span><span class="baris"><button class="tb utama" data-draf>Lanjutkan</button><button class="tb halus" data-buang>Buang draf</button></span></div>` : ''}
       <h2>Soal yang sudah ada</h2>${D.tes.length ? `${cipTes()}<div class="daftar" id="dtes"></div>` : '<p class="redup">Belum ada soal.</p>'}`;
-    saring.q = ''; const gambar = () => { const q = $('#dtes'); if (q) q.innerHTML = tesTersaring().map((t) => `<div>${barisTes(t, true)}<button class="tb" data-lihat="${t.id}">Lihat soal</button>${t.milik ? `<button class="tb" data-ubah="${t.id}">Ubah</button><button class="tb halus" data-salin="${t.id}">Gandakan</button><button class="tb halus" data-hapus="${t.id}">Hapus</button>` : `<button class="tb" data-salin="${t.id}">Buat salinan untuk diubah</button>`}</div>`).join('') || '<p class="redup">Tidak ada tes yang cocok.</p>'; }; gambar();
+    saring.q = ''; const gambar = () => { const q = $('#dtes'); if (q) q.innerHTML = tesTersaring().map((t) => `<div>${barisTes(t, true)}<button class="tb" data-lihat="${t.id}">Lihat soal</button>${t.jenis === 'soal' && t.jumlah ? `<button class="tb" data-cetaktes="${t.id}">PDF</button>` : ''}${t.milik ? `<button class="tb" data-ubah="${t.id}">Ubah</button><button class="tb halus" data-salin="${t.id}">Gandakan</button><button class="tb halus" data-hapus="${t.id}">Hapus</button>` : `<button class="tb" data-salin="${t.id}">Buat salinan untuk diubah</button>`}</div>`).join('') || '<p class="redup">Tidak ada tes yang cocok.</p>'; }; gambar();
     isi().onclick = async (ev) => {
       const b = ev.target.closest('button'); if (!b) return; const x = b.dataset; if (tekanCip(b)) return gambar();
-      if (x.baru) return baru(x.baru); if ('draf' in x) return editor(draf); if ('buang' in x) { S.tulis('draf', null); return buka(); } if (x.lihat) return lihatSiswa(x.lihat, b); if (x.ubah) return bukaTes(x.ubah); if (x.salin) return bukaTes(x.salin, true);
+      if (x.baru) return baru(x.baru); if ('draf' in x) return editor(draf); if ('buang' in x) { S.tulis('draf', null); return buka(); } if (x.lihat) return lihatSiswa(x.lihat, b); if (x.cetaktes) return cetakTes(D.tes.find((t) => t.id === x.cetaktes)); if (x.ubah) return bukaTes(x.ubah); if (x.salin) return bukaTes(x.salin, true);
       if (x.hapus && (await tanya(akar, 'Hapus tes ini?', 'Hasil kuis yang sudah berjalan tetap ada, dan soalnya tetap ada di bank soal.', 'Hapus')) && (await minta('g.tes.hapus', { id: x.hapus }))) ulang();
     };
   }

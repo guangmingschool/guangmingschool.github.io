@@ -1,21 +1,23 @@
 // Menampilkan satu soal: dipakai halaman siswa, pratinjau, daftar soal guru, dan pembahasan, supaya yang dilihat guru sama dengan yang dilihat siswa.
-import { e, angka } from './alat.js?v=1.46.0b';
-import { LABEL_BS } from './soal.js?v=1.46.0b';
+import { e, angka } from './alat.js?v=1.46.0c';
+import { LABEL_BS } from './soal.js?v=1.46.0c';
 const H = 'ABCDEFGHIJKLMN';
 
 // ---------- teks: pecahan {3/4}, pangkat m^{2}, tabel "a | b" ----------
 const baris = (t) => e(t).replace(/\{\s*([^{}/|]{1,24}?)\s*\/\s*([^{}/|]{1,24}?)\s*\}/g, '<span class="pecahan"><span>$1</span><span class="per">/</span><span>$2</span></span>').replace(/\^\{([^{}]{1,12})\}/g, '<sup>$1</sup>');
 const sel = (t) => t.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map((x) => x.trim());
-/** Teks soal menjadi HTML aman. Dua baris atau lebih yang memakai garis tegak menjadi tabel. */
-export function kaya(teks) {
+/** Naskah soal menjadi bagian: { p: [baris, ...] } atau { tabel: [[sel, ...], ...] }. Dua baris atau lebih yang memakai garis tegak menjadi tabel. Dipakai layar dan lembar cetak. */
+export function urai(teks) {
   const b = String(teks ?? '').split('\n'), out = []; let p = [];
-  const tutup = () => { if (p.length) out.push('<p>' + p.join('<br>') + '</p>'); p = []; };
+  const tutup = () => { if (p.length) out.push({ p }); p = []; };
   for (let i = 0; i < b.length; i++) {
     let n = i; while (n < b.length && / \| |^\s*\|.*\|\s*$/.test(b[n]) && (n === i || sel(b[n]).length === sel(b[i]).length)) n++;
-    if (n - i >= 2) { tutup(); out.push('<div class="gulirsoal"><table class="tsoal">' + b.slice(i, n).filter((x) => !/^[\s|:-]+$/.test(x)).map((x, k) => '<tr>' + sel(x).map((s) => (k ? `<td>${baris(s)}</td>` : `<th>${baris(s)}</th>`)).join('') + '</tr>').join('') + '</table></div>'); i = n - 1; } else if (!b[i].trim()) tutup(); else p.push(baris(b[i]));
+    if (n - i >= 2) { tutup(); out.push({ tabel: b.slice(i, n).filter((x) => !/^[\s|:-]+$/.test(x)).map(sel) }); i = n - 1; } else if (!b[i].trim()) tutup(); else p.push(b[i]);
   }
-  tutup(); return out.join('');
+  tutup(); return out;
 }
+/** Teks soal menjadi HTML aman. */
+export const kaya = (teks) => urai(teks).map((x) => (x.p ? '<p>' + x.p.map(baris).join('<br>') + '</p>' : '<div class="gulirsoal"><table class="tsoal">' + x.tabel.map((r, k) => '<tr>' + r.map((s) => (k ? `<td>${baris(s)}</td>` : `<th>${baris(s)}</th>`)).join('') + '</tr>').join('') + '</table></div>')).join('');
 /** Satu baris, untuk pilihan jawaban. */
 export const kayaPendek = (t) => baris(t).replace(/\n/g, '<br>');
 export const polos = (t) => String(t ?? '').replace(/\{\s*([^{}/|]+)\/([^{}/|]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\s+/g, ' ').trim();

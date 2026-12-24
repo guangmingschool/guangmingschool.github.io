@@ -1,10 +1,11 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.46.0b';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.46.0b';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.46.0b';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.46.0b';
-import { pasangSiswa } from './siswa.js?v=1.46.0b';
-import { pasangSusun } from './susun.js?v=1.46.0b';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.46.0b';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.46.0c';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.46.0c';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.46.0c';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.46.0c';
+import { pasangSiswa } from './siswa.js?v=1.46.0c';
+import { pasangSusun } from './susun.js?v=1.46.0c';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.46.0c';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.46.0c';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -93,9 +94,9 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     const saya = bersih(); isi().innerHTML = '<p class="redup">Memuat…</p>'; window.scrollTo?.(0, 0);
     const h = await minta('g.hasil', { id }); if (saya !== lihat || mati) return; if (!h) return ke(hal);
     let H = h; const kol = await minta('g.kolom', { mapel: h.sesi.mapel_id, kelas: h.sesi.kelas }, true); if (saya !== lihat || mati) return;
-    isi().innerHTML = '<section class="papan"></section><section id="perlu" class="kartu perlu" hidden></section><div class="gulir"><table class="tumpuk" id="siswa"></table></div><section id="butir" class="kartu"></section><section id="nilai" class="kartu"></section><button class="tb halus" data-balik style="justify-self:start">Semua kuis</button>';
+    isi().innerHTML = `<section class="papan"></section><section id="perlu" class="kartu perlu" hidden></section><div class="gulir"><table class="tumpuk" id="siswa"></table></div><section id="butir" class="kartu"></section><section id="nilai" class="kartu"></section>${h.sesi.jenis === 'ketik' ? '' : `<section id="cetaksoal" class="kartu"><h2>PDF soal untuk belajar di rumah</h2>${isianCetak(h.siswa)}</section>`}<button class="tb halus" data-balik style="justify-self:start">Semua kuis</button>`;
     /** halus = penyegaran otomatis: hanya bagian yang berubah. Sesudah tindakan guru semuanya digambar ulang, supaya pilihan yang ditolak server kembali seperti semula. */
-    const tampil = (baru, halus) => { if (baru) H = baru; if (!halus) $$('.papan,#perlu,#nilai,#butir,#siswa td').forEach((x) => { x.isiLama = null; }); jagaIsian = !!halus; papan(H); perlu(H); tabel(H); butir(H); tujuan(H, kol); jagaIsian = false; };
+    const tampil = (baru, halus) => { if (baru) H = baru; if (!halus) $$('.papan,#perlu,#nilai,#butir,#siswa td').forEach((x) => { x.isiLama = null; }); jagaIsian = !!halus; papan(H); perlu(H); tabel(H); butir(H); tujuan(H, kol); siswaCetak(H); jagaIsian = false; };
     const sidik = (x) => JSON.stringify(x, (k, v) => (k === 'sisaMs' ? undefined : v)), sibuk = () => akar.querySelector('dialog');
     tampil(); segar = setInterval(async () => { if (saya !== lihat || mati) return clearInterval(segar); if (H.sesi.status !== 'buka' || document.hidden || sibuk()) return; const b = await minta('g.hasil', { id }, true); if (!b || saya !== lihat || sibuk()) return; if (sidik(b) !== sidik(H)) tampil(b, true); else if (b.siswa.some((x) => x.coba?.sisaMs)) tampil(b, true); }, 5000); // tanpa perubahan, tombol tidak digambar ulang
     const aksiSiswa = async (a, d, t) => { const r = await minta(a, d); if (r && saya === lihat) { tampil(r); kabar(t); } return !!r; };
@@ -107,7 +108,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       if ('qr' in x) layarQr(H.sesi); if ('salinlink' in x) salin(opsi.alamatSiswa + '#' + H.sesi.kode, b);
       if (x.kunci) aksiSiswa('g.coba.buka', { id: x.kunci }, x.nama + ' bisa melanjutkan.');
       if (x.bantu) bantu(H.siswa.find((s) => s.coba?.id === x.bantu), H.sesi, aksiSiswa);
-      if (x.jawaban) lihatJawaban(x.jawaban, x.nama);
+      if (x.jawaban) lihatJawaban(H.siswa.find((s) => s.hasil?.id === x.jawaban), H.sesi); if (x.isicetak) pilihIsi(b); if ('tampilkan' in x) tampilkanCetak(b, { sesi: H.sesi, siswa: H.siswa });
       if ('kirim' in x) { b.disabled = true; kirim(await minta('g.kirim', { id })); }
       if ('salinnilai' in x) salin(['Nama\tNilai' + (H.sesi.jenis === 'ketik' ? '\tKecepatan\tAkurasi' : ''), ...H.siswa.map((s) => [s.nama, angka(s.hasil?.nilai), ...(H.sesi.jenis === 'ketik' ? [s.hasil?.kpm ?? '', s.hasil?.akurasi ?? ''] : [])].join('\t'))].join('\n'), b);
     };
@@ -203,9 +204,34 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     const p = $('#butir'), d = b.filter((x) => x.dijawab).sort((x, y) => x.benar / x.dijawab - y.benar / y.dijawab); p.hidden = !d.length; if (!d.length) return;
     p.innerHTML = `<h2>Soal yang paling sulit</h2>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${n}% benar</b></div><div class="batang"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
   }
-  async function lihatJawaban(id, nama) {
+  // ---------- PDF soal ----------
+  const ISI = [['soal', 'Soal saja', 'Untuk dikerjakan lagi. Tanpa kunci.'], ['kunci', 'Soal dan kunci', 'Dengan kunci dan pembahasan.'], ['hasil', 'Hasil satu siswa', 'Jawaban siswa, benar atau salah, kunci, dan nilai.']];
+  /** Pilihan isi PDF. siswa = daftar siswa di Hasil Kuis; tanpa siswa hanya soal dan kunci. */
+  const isianCetak = (siswa) => `<div class="pilihcara" role="group" aria-label="Isi PDF">${ISI.filter((x) => siswa || x[0] !== 'hasil').map(([k, n, t], i) => `<button type="button" data-isicetak="${k}" aria-pressed="${!i}"><b>${n}</b><span class="kecil redup">${t}</span></button>`).join('')}</div>${siswa ? '<label class="f" id="wsiswacetak" for="siswacetak" style="max-width:420px" hidden>Siswa<select id="siswacetak"></select></label>' : ''}<div class="baris"><button type="button" class="tb utama" data-tampilkan>Tampilkan</button><span class="kecil redup">Dilihat dulu, lalu bisa dicetak atau diunduh sebagai PDF.</span></div>`;
+  function pilihIsi(b) { const k = b.closest('.kartu,dialog'); k.querySelectorAll('[data-isicetak]').forEach((x) => x.setAttribute('aria-pressed', x === b)); const w = k.querySelector('#wsiswacetak'); if (w) w.hidden = b.dataset.isicetak !== 'hasil'; }
+  /** Daftar siswa yang sudah mengumpulkan ikut bertambah selama kuis berjalan; pilihan guru tidak berubah. */
+  function siswaCetak({ siswa }) { const p = $('#siswacetak'); if (!p) return; const a = siswa.filter((x) => x.hasil), sidik = a.map((x) => x.hasil.id + x.nama).join('|'); if (p.sidik === sidik) return; const v = p.value; p.innerHTML = a.length ? pilihan(a.map((x) => [x.id, x.nama]), v) : '<option value="">Belum ada yang mengumpulkan</option>'; p.sidik = sidik; }
+  const kelasJalan = (a) => [...new Set(a.map((y) => y.kelas))].sort((x, y) => x.localeCompare(y, 'id', { numeric: true })).map(namaKelas).join(' dan ');
+  /** sumber: { tes: id } dari Buat Soal, atau { sesi, siswa } dari Hasil Kuis. */
+  async function tampilkanCetak(b, sumber) {
+    const kotak = b.closest('.kartu,dialog'), mode = sumber.mode || kotak.querySelector('[data-isicetak][aria-pressed=true]').dataset.isicetak, x = mode === 'hasil' ? sumber.orang || sumber.siswa.find((y) => y.id === kotak.querySelector('#siswacetak').value && y.hasil) : null;
+    kotak.querySelectorAll(':scope .dekat').forEach((y) => y.remove()); const gagal = (t) => { const p = document.createElement('p'); p.className = 'pesan salah dekat'; p.setAttribute('role', 'alert'); p.textContent = t; b.closest('.baris').after(p); p.scrollIntoView?.({ block: 'nearest' }); };
+    if (mode === 'hasil' && !x) return gagal('Belum ada siswa yang mengumpulkan kuis ini.');
+    const teks = b.textContent, saya = lihat; b.disabled = true; b.textContent = 'Menyiapkan…';
+    try {
+      const tanyaServer = async (aksi, d) => { let r; try { r = await panggil(aksi, d); } catch (_) { r = { ok: false, error: 'Internet terputus. Coba lagi.' }; } if (!r.ok) { if (r.code === 'AUTH') opsi.keluar?.(r.error); throw new Error(r.error); } return r.data; };
+      const d = await tanyaServer('g.soal.cetak', sumber.sesi ? { sesi: sumber.sesi.id } : { tes: sumber.tes }), h = x && (await tanyaServer('g.hasil.siswa', { id: x.hasil.id })); if (mati || saya !== lihat) return;
+      if (mode !== 'soal' && d.jalan.length) { const k = (st) => kelasJalan(d.jalan.filter((y) => y.status === st)), buka = k('buka'), siap = k('siap'); if (!(await tanya(akar, 'Kuncinya masih dipakai', `${buka ? `Kuis dengan soal ini <b>sedang berjalan di ${e(buka)}</b>. ` : ''}${siap ? `Kuis dengan soal ini <b>sudah disiapkan untuk ${e(siap)}</b> dan belum selesai. ` : ''}Kalau lembar ini sampai ke siswa sekarang, mereka tahu kuncinya.`, 'Tetap tampilkan'))) return; }
+      const [J, F, gambar] = await Promise.all([muatPdf(), muatHuruf(), siapkanFoto({ ...d.gambar, ...(h?.gambar || {}) })]); if (mati || saya !== lihat) return;
+      const hal = lembarSoal(J, { mode, ...d, mapel: mapelNama(d.mapel_id), kelas: d.kelas, soal: h ? h.soal : d.soal, gambar, siswa: x && { nama: x.nama, nilai: x.hasil.nilai, benar: x.hasil.benar, waktu: x.coba?.kumpul ? tgl(x.coba.kumpul) : '' } }), nama = { soal: 'Soal', kunci: 'Soal dan kunci', hasil: 'Hasil ' + (x?.nama || '') }[mode] + ' - ' + d.judul;
+      layarCetak(akar, J, { judul: nama, hal, nama, pasangHuruf: F.pasang, ket: mode === 'soal' ? (d.jalan.length ? `Tidak ada kuncinya. Kuis dengan soal ini belum selesai di ${e(kelasJalan(d.jalan))}, jadi bagikan setelah itu.` : 'Tidak ada kuncinya, jadi bisa dibagikan ke siswa.') : mode === 'kunci' ? 'Ada kuncinya. Bagikan setelah semua kelas selesai mengerjakan.' : 'Ada jawaban siswa ini dan kuncinya. Berikan hanya ke siswa yang bersangkutan.' });
+    } catch (y) { gagal(y.message); } finally { b.disabled = false; b.textContent = teks; }
+  }
+  /** Jendela yang sama untuk satu tes di Buat Soal. */
+  function cetakTes(t) { const d = dialog(akar, `<h2>PDF soal: ${e(t.judul)}</h2>${isianCetak()}<button type="button" class="tb halus" data-batal style="justify-self:start">Tutup</button>`); d.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b?.dataset.isicetak) pilihIsi(b); if (b && 'tampilkan' in b.dataset) tampilkanCetak(b, { tes: t.id }); }); }
+  async function lihatJawaban(orang, sesi) { const { nama } = orang, { id } = orang.hasil;
     const r = await minta('g.hasil.siswa', { id }); if (!r) return; Object.assign(GB, r.gambar || {});
-    dialog(akar, `<h2>Jawaban ${e(nama)}</h2>${r.soal ? r.soal.map((s, i) => `<div class="bahas"><div class="baris antara"><h3>Soal ${i + 1}</h3>${capHasil(s)}</div>${tinjau(s, GB)}</div>`).join('') : `<p>${r.hasil.salah} huruf salah dari ${r.hasil.huruf} huruf, selama ${r.hasil.detik} detik.</p><h3>Ketikan siswa</h3><p>${e(r.ketikan) || 'kosong'}</p><h3>Teks asli</h3><p class="redup">${e(r.teks)}</p>`}<div class="baris"><button class="tb" data-batal>Tutup</button></div>`).classList.add('lebar');
+    const d = dialog(akar, `<h2>Jawaban ${e(nama)}</h2>${r.soal ? r.soal.map((s, i) => `<div class="bahas"><div class="baris antara"><h3>Soal ${i + 1}</h3>${capHasil(s)}</div>${tinjau(s, GB)}</div>`).join('') : `<p>${r.hasil.salah} huruf salah dari ${r.hasil.huruf} huruf, selama ${r.hasil.detik} detik.</p><h3>Ketikan siswa</h3><p>${e(r.ketikan) || 'kosong'}</p><h3>Teks asli</h3><p class="redup">${e(r.teks)}</p>`}<div class="baris"><button class="tb" data-batal>Tutup</button>${r.soal ? '<button class="tb" data-pdfhasil>Tampilkan sebagai PDF</button>' : ''}</div>`); d.classList.add('lebar'); d.querySelector('[data-pdfhasil]')?.addEventListener('click', (ev) => tampilkanCetak(ev.target, { sesi, mode: 'hasil', orang }));
   }
   const gambarTes = (t) => [...new Set((t.isi.soal || []).flatMap((s) => [...(s.gambar || []), ...(s.opsiGambar || []), ...(s.pasanganGambar || [])]).filter(Boolean))];
   async function siapkanGambar(t) { const n = gambarTes(t).filter((x) => !GB[x]); if (n.length) Object.assign(GB, (await minta('g.gambar.tautan', { nama: n }, true)) || {}); return GB; }
@@ -249,7 +275,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     $('#bagian').onclick = (ev) => { const b = ev.target.closest('[data-salinrekap]'); if (b) salin([['Nama', ...r.sesi.map((s) => s.judul)], ...r.siswa.map((s) => [s.nama, ...s.nilai.map((n) => angka(n))])].map((x) => x.join('\t')).join('\n'), b); };
   }
 
-  const susun = pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, siapkanGambar, data: () => D, ulang: () => ke('buat') });
+  const susun = pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, cetakTes, siapkanGambar, data: () => D, ulang: () => ke('buat') });
   akar.dataset.akar = ''; akar.innerHTML = `${opsi.pindah ? '' : `<div class="kepala"><div><b>Kuis & Tes</b><nav class="tab" aria-label="Menu">${HAL.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('')}${opsi.keluar ? '<button data-keluar>Keluar</button>' : ''}</nav></div></div>`}<div class="wkabar"><div id="kabar" role="status" class="pesan" hidden></div></div><main class="isi"></main>`;
   const nav = $('nav.tab'); if (nav) nav.onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if ('keluar' in b.dataset) opsi.keluar(); else ke(b.dataset.tab); };
   const lepasZoom = pasangZoom(akar, () => GB, async () => { for (const k of Object.keys(GB)) if (!GB[k]) delete GB[k]; });

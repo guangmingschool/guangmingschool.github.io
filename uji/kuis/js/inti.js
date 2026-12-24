@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=1.46.0b';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=1.46.0c';
 
-export const ATURAN = '8a932e102002';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '17ff43783fe9';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -322,6 +322,14 @@ const GURU = {
       sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null })) };
   },
   async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, milik: L.admin || oleh === L.g.id }; },
+  /** Naskah untuk lembar cetak: dari tes (Buat Soal) atau dari kuis yang pernah dijalankan (Hasil Kuis, soal persis seperti waktu itu).
+   *  jalan = kelas yang memakai tes ini dan kuisnya sedang berjalan atau sudah disiapkan, supaya guru diingatkan sebelum mencetak kuncinya. */
+  async 'g.soal.cetak'(ctx, d, L) {
+    const s = d.sesi ? await milik(ctx, L, 'sesi.ambil', d.sesi) : null, t = s || (await milik(ctx, L, 'tes.ambil', d.tes)), i = s ? s.isi : t.isi, id = s ? s.tes_id : t.id;
+    if (!i.soal?.length) throw new Galat('Tes ini tidak punya soal untuk dicetak.');
+    const jalan = (await ctx.db('sesi.daftar', {})).filter((x) => x.tes_id === id && x.status !== 'tutup' && (!L.per || x.periode_id === L.per.id)).map((x) => ({ kelas: x.kelas, status: x.status })), g = [...new Set(i.soal.flatMap(gambarSoal))];
+    return { judul: s ? i.judul : t.judul, mapel_id: t.mapel_id, kelas: s ? [s.kelas] : i.kelas || [], durasi: i.durasi, petunjuk: i.petunjuk || '', sumber: i.sumber || '', soal: i.soal, jalan, gambar: g.length ? await ctx.gambar.tautan(g) : {} };
+  },
   async 'g.tes.simpan'(ctx, d, L) {
     cekMapel(L, d.mapel_id); const t = normTes(d);
     for (const s of t.isi.soal || []) if (!s.topik) s.topik = t.judul.slice(0, 80);
