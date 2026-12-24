@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-38sbmpc/k9NDBHAqLayQKkIL+HYK9hY/WCisJmRRXdA=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t9oZ9pqPO4wr5sqvqPAY2yWHcW9F+TJTW1yfULukq98=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -576,6 +576,47 @@ table.t.jdwt5 td.kini{box-shadow:inset 3px 0 0 var(--biru)}
 @media (max-width:1240px){.pv-dua.kdk{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.kdkbaris{grid-template-columns:minmax(0,1fr) auto}.kdkbaris input[type=text]{grid-column:1/-1;grid-row:2}}
 @media (max-width:860px){.pv-kotak.mendatar.besar .pv-lembar{width:1000px}}
+/* SUSUN_CSS_MULAI: halaman Susun Jadwal */
+.sjkepala{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.sjjudul{border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:6px 8px;border-radius:8px;text-align:left}.sjjudul:hover{background:var(--d-hover,#faf8f5)}
+.sjnav{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.sjnav button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--garis);background:var(--kartu);color:inherit;font:inherit;font-weight:600;font-size:14px;padding:9px 12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.sjnav button.on{border-color:var(--merah);color:var(--d-merahteks,var(--merah));box-shadow:inset 0 -3px 0 var(--merah)}
+.sjno{width:22px;height:22px;border-radius:50%;background:var(--d-badge,#eef0f3);display:inline-flex;align-items:center;justify-content:center;font-size:13px}.sjnav button.on .sjno{background:var(--merah);color:#fff}
+.btn.sjkl{gap:6px}.btn.sjkl.on{border-color:var(--merah);color:var(--d-merahteks,var(--merah));font-weight:700;box-shadow:inset 0 0 0 1px var(--merah)}.sjcek{color:var(--hijau);font-weight:700}
+.sjthjam{white-space:nowrap}.sjthjam>span{margin:0 4px}input.sjjam{width:62px;padding:6px 4px;text-align:center;font-variant-numeric:tabular-nums}
+table.t.sjtjam th:first-child{width:168px}table.t.sjtjam th:last-child{width:84px}.jdwsel.sjpel{background:var(--d-hijau2,#eaf7ee);border-style:solid;border-color:#b9dfc5;font-weight:600}
+.sjstrip{display:flex;gap:8px;flex-wrap:wrap}.sjisi1{border:1px solid var(--garis);border-left:4px solid var(--hijau);border-radius:8px;padding:6px 10px;background:var(--kartu);font-size:13px;line-height:1.35}.sjisi1>*{display:block}.sjisi1.kurang{border-left-color:#e8a91c}.sjisi1 small{color:var(--redup)}.sjisi1.kurang small{color:var(--d-kuningteks,#8a5a00);font-weight:600}
+table.t.sjbagi{width:auto;min-width:100%}table.t.sjbagi th:first-child{position:sticky;left:0;z-index:2;min-width:128px;background:var(--d-th,#faf7f2)}table.t.sjbagi thead th{vertical-align:bottom;white-space:normal}
+table.t.sjbagi td{border-left:1px solid var(--d-garis2,#efebe5);padding:4px 20px 4px 4px;vertical-align:middle;min-width:108px;position:relative}table.t.sjbagi td.num{min-width:60px;vertical-align:middle}table.t.sjbagi tbody th{border-bottom:1px solid var(--d-garis2,#efebe5)}
+table.t.sjbagi tr:hover td{background:none}table.t.sjbagi tr:hover th{color:var(--d-merahteks,var(--merah))}.sjtanpa td,table.t.sjbagi .sjtanpa th:first-child{background:var(--d-kuning2,#fff4e0)}
+.sjkolom{border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.sjkolom:hover span{text-decoration:underline}.sjkolom>*{display:block}table.t.sjbagi thead .sjkolom{font-size:13px}.sjkolom small{font-weight:normal;color:var(--redup)}
+.sjchip{display:inline-flex;align-items:baseline;justify-content:center;gap:5px;margin:2px;padding:4px 7px;min-width:36px;min-height:30px;border:1px solid var(--c);border-radius:8px;background:var(--kartu);color:inherit;font:inherit;font-size:14px;line-height:1.2;cursor:pointer;white-space:nowrap}.sjchip small{font-size:11px;color:var(--redup)}.sjchip small.sjz{color:#1e3a8a;font-weight:600}.sjchip.kosong{border-style:dashed}
+.sjplus{border:1px dashed transparent;background:none;color:var(--redup);border-radius:8px;position:absolute;right:1px;top:50%;transform:translateY(-50%);width:22px;height:26px;padding:0;cursor:pointer;font-size:16px;opacity:0}.sjbisa:hover .sjplus,.sjplus:focus-visible{opacity:1;border-color:var(--d-input,#d6d1c8)}.sjhp .sjchip{padding:7px 10px}
+td.sjdi,.sjblok.sjdi{outline:3px solid var(--merah);outline-offset:-3px}.sjasal{opacity:.35}.sjhantu{position:fixed!important;z-index:300;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.3);margin:0;background:var(--kartu)!important}
+.sjhp{display:none}.sjbaris{border-top:1px solid var(--garis);padding:8px 0;margin-top:8px}.sjguru{display:flex;gap:8px;cursor:pointer}.sjpilkelas label{padding:6px 0;border-top:1px solid var(--garis)}.sjjamkelas{padding:6px 0;border-top:1px solid var(--garis)}.sjjamkelas>b{flex:0 0 88px}.sjhari{padding:4px 0}.sjhari>b{flex:0 0 58px}.sjhari select{width:auto}
+.sjcara{align-items:flex-start;padding:8px 0}.sjcara input{margin-top:3px}
+.sjatas .bar{height:8px;margin:4px 0 0}.sjkelas{display:flex;gap:6px;flex-wrap:wrap}
+.sjtunggu{border:1px dashed var(--d-input,#d6d1c8);border-radius:10px;padding:10px}.sjkartu{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.sjkartu .sjblok{width:auto;min-width:150px;max-width:230px}.sjkartu:empty{display:none}
+.sjblok{position:relative;display:block;width:100%;min-height:44px;border:1px solid var(--garis);border-left:4px solid var(--c);border-radius:8px;background:var(--kartu);background:color-mix(in srgb,var(--c) 11%,var(--kartu));color:inherit;font:inherit;font-size:13px;line-height:1.25;text-align:left;padding:5px 7px;cursor:pointer;overflow-wrap:anywhere}.sjblok>b{display:block}
+.sjblok.kosong{border:1px dashed var(--d-input,#d6d1c8);background:none;text-align:center}.sjblok.on{outline:3px solid var(--merah);outline-offset:-1px}
+.sjblok.sjb{border:2px solid #16a34a;background:#e3f4e8;color:#14532d}.sjblok.sjb .muted{color:#14532d;font-weight:600}.sjblok.sjt{border:2px solid #2563eb}.sjblok.sjg{border:1px dashed var(--redup)}.sjblok.sjx{opacity:.4}
+.sjlabel{position:absolute;right:4px;bottom:4px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:#2563eb;color:#fff}.sjkunci{position:absolute;right:4px;top:3px;font-size:12px}
+table.t.jdwt5.sjgrid td{padding:4px;text-align:left}table.t.jdwt5.sjgrid td.umum{text-align:center;padding:4px 6px;font-size:12px}.sjgrid .sjumum th,.sjgrid .sjumum td{padding-top:3px;padding-bottom:3px}.sjgrid .jdwsub{font-size:12px}.sjgrid tr:hover td{background:none}.sjgrid tr:hover td.umum{background:var(--d-th,#faf7f2)}
+.sjgrid .sjsambung,.sjpilhari{display:none}
+.sjaksi{display:none}.sjaksi.on{display:flex;position:sticky;bottom:0;z-index:12;gap:8px;align-items:center;flex-wrap:wrap;background:var(--kartu);border:1px solid var(--garis);border-top:3px solid var(--merah);border-radius:10px 10px 0 0;padding:10px 14px;margin-top:14px;box-shadow:0 -4px 14px rgba(0,0,0,.1)}
+table.t.sjbeban{min-width:520px}.sjbeban tbody tr{cursor:pointer}.sjbeban tr.on td,.sjbeban tr.on th{background:var(--d-on,#fbe9e9)}.sjbeban .bar{height:4px;margin:3px 0 0}.sjbeban tbody th{position:static;border-bottom:1px solid var(--d-garis2,#efebe5)}
+.sjbutir{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--garis);padding:10px 0}.sjbutir .badge{min-width:26px;text-align:center}.sjlanjut{justify-content:flex-end}
+.sjw0{--c:#dc2626}.sjw1{--c:#ea580c}.sjw2{--c:#ca8a04}.sjw3{--c:#65a30d}.sjw4{--c:#059669}.sjw5{--c:#0891b2}.sjw6{--c:#2563eb}.sjw7{--c:#7c3aed}.sjw8{--c:#c026d3}.sjw9{--c:#64748b}
+@media (max-width:1000px){.sjlap{display:none!important}.sjhp{display:block}}
+@media (max-width:760px){
+  .sjnav button{padding:9px 10px}.sjnav button:not(.on) span:nth-child(2){display:none}.sjstatus{order:9;width:100%;margin-top:-6px}.sjurung span,.sjpanjang{display:none}.sjurung{min-width:44px}.sjjudul{flex:1;min-width:0}.sjkepala>.grow{display:none}.sjtambah{padding:8px 10px;font-size:14px}.sjkl{padding:9px 12px}
+  .sjkelas,.sjkartu{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.sjkelas .btn{flex:none;white-space:nowrap}.sjkartu .sjblok{flex:0 0 170px}
+  .sjpilhari{display:flex;margin-bottom:8px}.sjpilhari button{flex:1;min-width:0;min-height:44px;padding:4px}.sjpilhari .badge{margin-left:4px;padding:0 6px}
+  table.t.jdwt5.sjgrid{min-width:0}table.t.jdwt5.sjgrid th:first-child{width:92px}.sjgrid thead{display:none}.sjgrid td{display:none}
+  .sjgrid.h0 .sjh0,.sjgrid.h1 .sjh1,.sjgrid.h2 .sjh2,.sjgrid.h3 .sjh3,.sjgrid.h4 .sjh4{display:table-cell}.sjblok{font-size:15px;min-height:52px}
+  .sjaksi.on{margin:14px -12px 0;border-radius:0}.sjaksi .btn{padding:8px 10px}.sjaksi>.grow{flex:1 1 100%}
+}
+/* SUSUN_CSS_SELESAI */
 /* v1.43.0: Pantauan Kepala Sekolah */
 .ptbaris{border-top:1px solid var(--garis);padding:10px 0;margin-top:10px}
 .ptalasan{margin-top:4px}.ptaturan{margin:4px 0 12px;padding-left:20px}.mt0{margin-top:4px}
@@ -712,7 +753,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.56.1';
+var APP_VERSION = '1.57.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -6189,17 +6230,20 @@ var JDW = {
     var ada = L.filter(function(x){ return JDW.tumpuk(x, m, s); }).map(function(x){
       return { x: x, k: x.o ? 'ganti' : x.j ? 'jaga' : /ASISTEN/i.test(x.t) ? 'asisten' : /^(CLUB|KLUB)\b/i.test(x.t) ? 'klub' : x.f || /FULL ?DAY/i.test(x.t) ? 'fullday' : /DUJING|SYAIR/i.test(x.t) ? 'dujing' : x.kelas && x.kelas.length ? 'mengajar' : 'tugas' }; });
     var U = ['mengajar', 'jaga', 'tugas', 'dujing', 'klub', 'fullday', 'asisten', 'ganti']; ada.sort(function(a, b){ return U.indexOf(a.k) - U.indexOf(b.k); });
-    var tak = g.z === 'zoom' ? 'zoom' : g.sampai && JDW.menit(g.sampai) < JDW.menit(s) ? 'pulang' : '';
+    var tak = g.z === 'zoom' ? 'zoom' : g.absen || (g.mulai && JDW.menit(g.mulai) > JDW.menit(m)) || (g.sampai && JDW.menit(g.sampai) < JDW.menit(s)) ? 'pulang' : '';
     if (ada.length && !(tak && ada[0].k === 'ganti')) return ada[0];   // sudah pulang atau lewat Zoom: jaga lantainya tidak membuatnya bisa menggantikan
     return { k: tak || (g.z === 'luar' ? 'luar' : 'kosong') };
   },
   /** Jam kosong satu guru dalam satu hari; jam pelajaran yang berurutan disambung, kecuali ada tugas di sela-selanya (piket makan siang, rapat). */
-  jamKosong: function(L, jam, sampai){
+  /** Guru pada hari ke-h: hari dan jam mengajarnya (dari Susun Jadwal) menjadi absen, mulai, dan sampai. */
+  guruHari: function(g, h){ if (!g.hari) return g; var x = g.hari[h], o = Object.assign({}, g, { absen: x === 0 ? 1 : 0, mulai: Array.isArray(x) ? x[0] : '', sampai: Array.isArray(x) ? x[1] : '' }); delete o.hari; return o; },
+  takAda: function(g, m){ return g.absen ? 'tidak mengajar hari ini' : g.mulai && JDW.menit(g.mulai) > JDW.menit(m) ? 'baru bisa mulai jam ' + g.mulai : 'sudah pulang, di sekolah sampai jam ' + g.sampai; },
+  jamKosong: function(L, jam, sampai, mulai){
     var o = [], lanjut = false;
-    jam.forEach(function(j){ if (L.some(function(x){ return JDW.tumpuk(x, j.m, j.s); }) || (sampai && JDW.menit(sampai) < JDW.menit(j.s))) { lanjut = false; return; } var u = o[o.length - 1]; if (lanjut && !L.some(function(x){ return JDW.menit(j.m) > JDW.menit(u.s) && JDW.tumpuk(x, u.s, j.m); })) u.s = j.s; else o.push({ m: j.m, s: j.s }); lanjut = true; });
+    jam.forEach(function(j){ if (L.some(function(x){ return JDW.tumpuk(x, j.m, j.s); }) || (sampai && JDW.menit(sampai) < JDW.menit(j.s)) || (mulai && JDW.menit(mulai) > JDW.menit(j.m))) { lanjut = false; return; } var u = o[o.length - 1]; if (lanjut && !L.some(function(x){ return JDW.menit(j.m) > JDW.menit(u.s) && JDW.tumpuk(x, u.s, j.m); })) u.s = j.s; else o.push({ m: j.m, s: j.s }); lanjut = true; });
     return o;
   },
-  kosongTeks: function(L, jam, sampai){ var o = JDW.jamKosong(L, jam, sampai); return o.length ? 'Jam kosong: ' + o.map(JDW.rentang).join(', ') : jam.length ? 'Tidak ada jam kosong' : ''; },
+  kosongTeks: function(L, jam, sampai, mulai){ var o = JDW.jamKosong(L, jam, sampai, mulai); return o.length ? 'Jam kosong: ' + o.map(JDW.rentang).join(', ') : jam.length ? 'Tidak ada jam kosong' : ''; },
   /** Daftar guru yang kosong pada satu jam pelajaran. guru = [{ nama, z, sampai, L }], jam = [{ m, s }], awal = jam yang dipilih lebih dulu. */
   guruKosong: function(guru, jam, awal, o){
     o = o || {}; var dipilih = false, w = h('div'), isi = h('div', { class:'jdwkosongisi' }), pilih = awal || jam[0].m;
@@ -6216,7 +6260,7 @@ var JDW = {
       if (K.luar) isi.appendChild(h('div', { class:'mt' }, h('div', { class:'small muted' }, 'Guru luar, belum tentu ada di sekolah'), h('div', null, nama(K.luar))));
       var lain = []; ['asisten', 'klub', 'fullday', 'dujing', 'tugas'].forEach(function(k){ (K[k] || []).forEach(function(q){ lain.push(q); }); });
       if (lain.length || K.pulang) isi.appendChild(h('details', { class:'rdet mt' }, h('summary', null, 'Tidak mengajar, tetapi ada tugas (' + (lain.length + (K.pulang || []).length) + ')'), h('ul', { class:'small' },
-        lain.map(function(q){ return h('li', null, h('b', null, q.g.nama), ': ' + q.x.t + (q.x.kelas && q.x.kelas.length ? ' (' + JDW.kelasTeks(q.x.kelas) + ')' : '')); }), (K.pulang || []).map(function(q){ return h('li', null, h('b', null, q.g.nama), ': sudah pulang, di sekolah sampai jam ' + q.g.sampai); }))));
+        lain.map(function(q){ return h('li', null, h('b', null, q.g.nama), ': ' + q.x.t + (q.x.kelas && q.x.kelas.length ? ' (' + JDW.kelasTeks(q.x.kelas) + ')' : '')); }), (K.pulang || []).map(function(q){ return h('li', null, h('b', null, q.g.nama), ': ' + JDW.takAda(q.g, j.m)); }))));
       isi.appendChild(h('div', { class:'small muted mt' }, ((K.mengajar || []).length + (K.jaga || []).length) + ' guru sedang mengajar atau menjaga kelas.' + (guru.some(function(g){ return g.z === 'zoom'; }) ? ' Guru Zoom tidak ditampilkan karena tidak berada di sekolah.' : '')));
     }
     var pj = sel(jam.map(function(j){ return { value: j.m, label: JDW.rentang(j) }; }), pilih, function(v){ dipilih = true; pilih = v; gambar(); });
@@ -6285,7 +6329,7 @@ async function pageJadwal(main, arg){
   function pilihanAkun(L, g){ return [{ value:'', label:'Belum punya akun' }].concat(D.akun.map(function(a){ var p = L.filter(function(x){ return x.user === a.id && x.k !== g.k; })[0]; return { value:a.id, label:a.nama + ' (' + a.username + ')' + (p ? ', sudah dipakai ' + p.nama : '') }; })); }
   async function bolehAkun(L, g, v){ var p = v && L.filter(function(x){ return x.user === v && x.k !== g.k; })[0]; return !p || confirmBox('Akun ini sudah dipakai ' + p.nama + '. Kalau dipakai juga untuk ' + g.nama + ', jadwal keduanya tampil di Beranda akun itu. Lanjutkan?', 'Lanjutkan'); }
   function guruUbah(k, isi){ return D.guru.map(function(x){ return x.k === k ? Object.assign({}, x, isi) : x; }); }
-  function kaki(k){ var g = D.guru.filter(function(x){ return x.k === k; })[0] || {}; return g.z ? null : D.perGuru[k].map(function(L, i){ return JDW.kosongTeks(L, D.jamPelajaran[i], g.sampai); }); }
+  function kaki(k){ var g = D.guru.filter(function(x){ return x.k === k; })[0] || {}; return g.z ? null : D.perGuru[k].map(function(L, i){ var b = JDW.guruHari(g, i); return b.absen ? 'Tidak mengajar' : JDW.kosongTeks(L, D.jamPelajaran[i], b.sampai, b.mulai); }); }
   function masalah(){ return D.bisaUbah ? wajibAkun().length + D.tanpaJaga.length + D.bentrok.length + D.tanpaGuru.reduce(function(a, x){ return a + x.daftar.length; }, 0) : 0; }
   function gambar(){
     clear(box);
@@ -6316,7 +6360,7 @@ async function pageJadwal(main, arg){
       function masuk(kelas){ return !kelas.length || kelas.some(function(k){ return LJ.indexOf(/^(SD|SMP)/.test(k) ? k.split(' ')[0] : 'PAUD') < 0; }); }
       if (hr === kini && D.liburPenuh) isi.appendChild(h('div', { class:'note mb' }, 'Hari ini libur. Daftar ini berlaku untuk hari ' + JDW.HARI[hr] + ' biasa.'));
       if (LJ.length) isi.appendChild(h('div', { class:'note mb' }, 'Hari ini ' + LJ.join(' dan ') + ' libur, jadi pelajarannya tidak dihitung.'));
-      isi.appendChild(jam.length ? JDW.guruKosong(D.guru.map(function(g){ return Object.assign({}, g, { L: D.perGuru[g.k][hr].filter(function(x){ return masuk(x.kelas); }) }); }), jam, hr === kini ? JDW.jamDekat(jam) : '', { belumGuru: D.belumGuru[hr].filter(function(x){ return masuk([x.kelas]); }), ikut: hr === kini }) : h('div', { class:'muted' }, 'Tidak ada jam pelajaran hari ini.')); }
+      isi.appendChild(jam.length ? JDW.guruKosong(D.guru.map(function(g){ return Object.assign({}, JDW.guruHari(g, hr), { L: D.perGuru[g.k][hr].filter(function(x){ return masuk(x.kelas); }) }); }), jam, hr === kini ? JDW.jamDekat(jam) : '', { belumGuru: D.belumGuru[hr].filter(function(x){ return masuk([x.kelas]); }), ikut: hr === kini }) : h('div', { class:'muted' }, 'Tidak ada jam pelajaran hari ini.')); }
     tampil(); box.appendChild(h('div', { class:'card' }, h('h3', null, 'Guru yang kosong'), h('p', { class:'small muted' }, 'Untuk mencari guru pengganti. Dihitung dari jadwal pelajaran, jadi izin atau rapat mendadak tidak terlihat di sini.'), field('Hari', sel(JDW.HARI.map(function(n, i){ return { value:i, label: n + (i === kini ? ' (hari ini)' : '') }; }), hr, function(v){ hr = Number(v); JDW.hariPilih(kini, hr); tampil(); })), isi));
   }
   function pilihKelas(){
@@ -6431,10 +6475,10 @@ async function pageJadwal(main, arg){
       try { D = await api('jadwalSimpan', { periodeId: D.periodeId, versi: D.versi, guru: guruUbah(g.k, { user: v }) }, { pesan:'Menyimpan…' }); toast('Akun ' + g.nama + ' tersimpan.'); } catch (e) { toast(e.message, true); } gambar(); });
     async function setelan(isi, pesan){ try { D = await api('jadwalSimpan', { periodeId: D.periodeId, versi: D.versi, guru: guruUbah(g.k, isi) }, { pesan:'Menyimpan…' }); toast(pesan); } catch (e) { toast(e.message, true); } gambar(); }
     var jn = sel([{ value:'', label:'Guru sekolah' }, { value:'luar', label:'Guru luar, datang ke sekolah' }, { value:'zoom', label:'Mengajar lewat Zoom' }], g.z || '', function(v){ setelan({ z: v }, 'Jenis guru tersimpan.'); });
-    var sp = h('input', { type:'text', maxlength:5, inputmode:'decimal', placeholder:'Seharian', onchange: function(){ var v = JDW.rapi(sp.value), n = JDW.ketikJam(v); if (v && n < 0) { toast('Tulis jam seperti 12.00.', true); return; } setelan({ sampai: v ? JDW.jam(n) : '' }, 'Jam pulang tersimpan.'); } }); sp.value = g.sampai || '';
+    var sp = h('input', { type:'text', maxlength:5, inputmode:'decimal', placeholder:'Seharian', onchange: function(){ var v = JDW.rapi(sp.value), n = JDW.ketikJam(v); if (v && n < 0) { toast('Tulis jam seperti 12.00.', true); return; } setelan({ sampai: v ? JDW.jam(n) : '', hari: null }, 'Jam pulang tersimpan.'); } }); sp.value = g.sampai || '';
     var T = D.tugas.map(function(x, i){ return { x: x, i: i }; }).filter(function(y){ return y.x.g === g.k; }).sort(function(a, b){ return a.x.h - b.x.h || JDW.menit(a.x.m) - JDW.menit(b.x.m); });
     box.appendChild(h('div', { class:'card mt' }, h('h3', null, 'Pengaturan ' + g.nama), h('div', { class:'row' }, h('div', { class:'grow' }, field('Nama di jadwal', nm)), h('button', { class:'btn', onclick: sibuk(gantiNama) }, 'Simpan nama')), field('Akun website guru ini', akun), h('p', { class:'small muted' }, 'Dengan akun yang benar, jadwalnya tampil di Beranda guru itu.'),
-      h('div', { class:'row' }, h('div', { class:'grow' }, field('Jenis guru', jn)), field('Di sekolah sampai jam (kosongkan bila seharian)', sp)),
+      h('div', { class:'row' }, h('div', { class:'grow' }, field('Jenis guru', jn)), field('Di sekolah sampai jam (kosongkan bila seharian)', sp)), g.hari ? h('p', { class:'small muted' }, 'Hari mengajar dari Susun Jadwal: ' + JDW.HARI.map(function(n, i){ var x = g.hari[i]; return n + ' ' + (x === 0 ? 'tidak mengajar' : Array.isArray(x) ? (x[0] ? 'mulai ' + x[0] : '') + (x[0] && x[1] ? ' ' : '') + (x[1] ? 'sampai ' + x[1] : '') : 'sepanjang hari'); }).join(', ') + '. Kalau jam di atas diisi, jam itu yang dipakai untuk semua hari.') : null,
       h('b', null, 'Tugas di luar jadwal kelas'), T.length ? h('div', null, T.map(function(y){ return h('div', { class:'row jdwtugas' }, h('span', { class:'grow' }, JDW.HARI[y.x.h] + ' ' + JDW.rentang(y.x) + ': ' + y.x.t), h('button', { class:'btn sm', onclick: function(){ ubahTugas(y.i); } }, 'Ubah'), h('button', { class:'btn sm danger', onclick: async function(){ if (await confirmBox('Hapus tugas "' + y.x.t + '" hari ' + JDW.HARI[y.x.h] + '?', 'Hapus')) simpanTugas(D.tugas.filter(function(_, n){ return n !== y.i; }), 'Tugas dihapus.'); } }, 'Hapus')); })) : h('p', { class:'small muted' }, 'Belum ada.'),
       h('div', { class:'mt' }, h('button', { class:'btn danger', onclick: sibuk(hapusGuru) }, 'Hapus ' + g.nama + ' dari jadwal'))));
     async function gantiNama(){ var n = JDW.rapi(nm.value); if (!n) { toast('Nama tidak boleh kosong.', true); return; } D = await api('jadwalSimpan', { periodeId: D.periodeId, versi: D.versi, guru: guruUbah(g.k, { nama: n }) }, { pesan:'Menyimpan…' }); toast('Nama tersimpan.'); gambar(); }
@@ -6482,7 +6526,7 @@ async function pageJadwal(main, arg){
     if (!U.urut.length) { modal('Jadwal tidak ditemukan', h('div', null, h('p', null, 'Di file ini tidak ada tabel jadwal kelas yang bisa dibaca.'), h('p', { class:'small' }, 'Yang dicari: tabel dengan baris judul Senin sampai Jumat, jam di kolom sebelah kiri Senin, dan nama kelas (misalnya "SD 4") di atas tabelnya.'), U.lewat.length ? h('ul', { class:'small' }, U.lewat.map(function(x){ return h('li', null, x.judul + ': ' + x.sebab + '.'); })) : null)); return; }
     await tinjau(U);
   }
-  function kirim(U){ return { periodeId: D.periodeId, versi: D.versi, kelas: U.urut.map(function(k){ return { kelas:k, data: U.kelas[k], versi: D.kelas[k] ? D.kelas[k].versi : '' }; }), guru: U.guru.map(function(g){ return { k:g.k, nama:g.nama, user:g.user, z: g.z || '', sampai: g.sampai || '' }; }), tugas: U.tugas }; }
+  function kirim(U){ return { periodeId: D.periodeId, versi: D.versi, kelas: U.urut.map(function(k){ return { kelas:k, data: U.kelas[k], versi: D.kelas[k] ? D.kelas[k].versi : '' }; }), guru: U.guru.map(function(g){ return { k:g.k, nama:g.nama, user:g.user, z: g.z || '', sampai: g.sampai || '', hari: g.hari || null }; }), tugas: U.tugas }; }
   /** Beda jadwal baru dan yang tersimpan, per kotak. */
   function bedaKelas(kl, N){ var a = D.kelas[kl], b = P_(U0.kelas[kl]), c = P_(a), L = []; function P_(d){ var o = {}; d.jam.forEach(function(j, r){ d.isi[r].forEach(function(x, i){ if (x) o[i + '|' + j.m + '|' + (j.f || '')] = x.t + (JDW.guruTeks(x, N) ? ' (' + JDW.guruTeks({ g: (x.g || []).slice().sort(), j: (x.j || []).slice().sort() }, N) + ')' : ''); }); }); return o; }
     Object.keys(b).concat(Object.keys(c).filter(function(k){ return !b[k]; })).forEach(function(k){ if (b[k] === c[k]) return; var p = k.split('|'); L.push({ i: Number(p[0]), m: p[1], t: JDW.HARI[p[0]] + ' ' + p[1] + ': ' + (c[k] || 'kosong') + ' menjadi ' + (b[k] || 'kosong') }); });
@@ -6520,6 +6564,949 @@ async function pageJadwal(main, arg){
 }
 window.addEventListener('beforeunload', function(e){ if ($('belumsimpan')) { e.preventDefault(); e.returnValue = ''; } });
 /* JADWAL_SELESAI */
+/* SUSUN_MULAI: menyusun jadwal tahun ajaran baru */
+/* ---------- mesin rancangan jadwal: tanpa tampilan, supaya bisa diuji sendiri ----------
+   Rancangan (R): jam   = [{ id, nama, kelas: [], baris: [{ m, s, f, isi: [5 hari: 1 = jam pelajaran, 0 = tidak ada, { t, g: { kelas: [guru] } } = kegiatan bersama] }] }]
+                  guru  = [{ k, nama, user, luar: 0 guru sekolah | 1 guru luar | 2 lewat Zoom, hari: [5 hari: 1 = sepanjang hari, 0 = tidak bisa, ['07.30', '12.00'] = hanya antara jam itu] }]
+                  tugas = [{ id, t, kelas: [], g: [], n: jam seminggu, pola: [2, 1], z: 1 = lewat Zoom jadi perlu penjaga, f: 1 = jam full day }]
+                  isi   = [{ i: id tugas, h: hari, m: jam mulai, l: lama (jam pelajaran), k: 1 = dikunci, p: guru penjaga }]
+                  lain  = [{ h, m, s, t, g, o }] tugas guru di luar pelajaran; o = bisa diganti orang lain, jadi tidak menghalangi. */
+var SJ = {
+  salin: function(x){ return JSON.parse(JSON.stringify(x)); },
+  JEDA: 20,      // dua jam pelajaran masih "berurutan" bila di antaranya hanya istirahat pendek (menit)
+  TUMPUK: 10,    // sama dengan server: bertumpuk sampai 10 menit bukan bentrok
+  polaBaku: function(n){ return n === 1 ? [1] : n === 2 ? [2] : n === 3 ? [2, 1] : n === 4 ? [2, 2] : n === 5 ? [2, 2, 1] : n === 6 ? [2, 2, 2] : (function(){ var L = []; while (n > 0) { L.push(Math.min(2, n)); n -= 2; } return L; })(); },
+  /** Semua cara membagi n jam jadi pertemuan (paling lama 4 jam sekali, paling banyak 5 kali), dari yang paling sedikit pertemuannya. */
+  polaPilihan: function(n){
+    var out = []; (function isi(sisa, maks, L){ if (!sisa) { out.push(L); return; } if (L.length >= 5) return; for (var x = Math.min(maks, sisa); x >= 1; x--) isi(sisa - x, x, L.concat(x)); })(n, 4, []);
+    return out.length ? out.sort(function(a, b){ return a.length - b.length || a[0] - b[0]; }) : [SJ.polaBaku(n)];
+  },
+  polaTeks: function(p){ return p.length === 1 ? (p[0] === 1 ? '1 jam' : p[0] + ' jam sekaligus') : p.every(function(x){ return x === p[0]; }) ? p.length + ' hari, masing-masing ' + p[0] + ' jam' : p.length + ' hari: ' + p.join(' + ') + ' jam'; },
+  tumpuk: function(a1, b1, a2, b2){ return Math.min(b1, b2) - Math.max(a1, a2) > SJ.TUMPUK; },
+
+  /** Bentuk siap hitung dari rancangan. */
+  siapkan: function(R){
+    var M = { R: R, kelas: {}, guru: {}, tugas: {} };
+    R.jam.forEach(function(J){ J.kelas.forEach(function(kl){
+      M.kelas[kl] = { nama: kl, jam: J, baris: J.baris.map(function(b, r){ return { r: r, m: b.m, a: JDW.menit(b.m), b: b.s ? JDW.menit(b.s) : -1, f: b.f ? 1 : 0, isi: b.isi }; }) };
+    }); });
+    R.guru.forEach(function(g){
+      var G = M.guru[g.k] = { k: g.k, nama: g.nama, luar: g.luar || 0, tetap: [[], [], [], [], []], buka: [] };
+      for (var h = 0; h < 5; h++) { var x = g.hari && g.hari[h]; G.buka.push(x === 0 ? null : Array.isArray(x) ? [x[0] ? JDW.menit(x[0]) : 0, x[1] ? JDW.menit(x[1]) : 1440] : [0, 1440]); }
+    });
+    R.jam.forEach(function(J){ J.baris.forEach(function(b){ if (!b.s) return; b.isi.forEach(function(x, h){ if (!x || !x.g) return; Object.keys(x.g).forEach(function(kl){ if (J.kelas.indexOf(kl) < 0) return; x.g[kl].forEach(function(k){ if (M.guru[k]) M.guru[k].tetap[h].push({ a: JDW.menit(b.m), b: JDW.menit(b.s), t: x.t, kelas: kl }); }); }); }); }); });
+    R.lain.forEach(function(x){ if (!x.o && x.s && M.guru[x.g]) M.guru[x.g].tetap[x.h].push({ a: JDW.menit(x.m), b: JDW.menit(x.s), t: x.t }); });
+    R.tugas.forEach(function(t){ M.tugas[t.id] = { t: t, g: t.g.filter(function(k){ return M.guru[k]; }), letak: {} }; });
+    return M;
+  },
+  /** Kenapa guru k tidak bisa pada hari h antara a dan b karena batas harinya atau tugas tetapnya. '' = bisa. */
+  halangGuru: function(M, k, h, a, b){
+    var G = M.guru[k], w = G.buka[h];
+    if (!w) return G.nama + ' tidak mengajar hari ' + JDW.HARI[h];
+    if (a < w[0] - SJ.TUMPUK) return G.nama + ' baru bisa mulai jam ' + JDW.jam(w[0]) + ' hari ' + JDW.HARI[h];
+    if (b > w[1] + SJ.TUMPUK) return G.nama + ' hanya bisa sampai jam ' + JDW.jam(w[1]) + ' hari ' + JDW.HARI[h];
+    for (var i = 0; i < G.tetap[h].length; i++) { var x = G.tetap[h][i]; if (SJ.tumpuk(a, b, x.a, x.b)) return G.nama + ' ada ' + x.t + (x.kelas ? ' di ' + x.kelas : '') + ' jam ' + JDW.jam(x.a); }
+    return '';
+  },
+  /** Baris jam yang dipakai bila tugas ditaruh di hari h mulai jam m selama l jam, atau teks sebabnya bila tidak bisa (belum melihat pelajaran lain). */
+  baris: function(M, T, h, m, l){
+    var out = { w: [], r: {} }, t = T.t;
+    if (!t.kelas.length) return 'Kelasnya belum dipilih';
+    for (var c = 0; c < t.kelas.length; c++) {
+      var K = M.kelas[t.kelas[c]]; if (!K) return 'Jam pelajaran ' + t.kelas[c] + ' belum diatur';
+      var L = K.baris.filter(function(b){ return b.f === (t.f ? 1 : 0) && b.b > 0; }), q = 0, rr = []; while (q < L.length && L[q].m !== m) q++;
+      if (q >= L.length) return 'Jam ' + m + ' tidak ada di ' + t.kelas[c];
+      if (L[q].isi[h] !== 1) return L[q].isi[h] && L[q].isi[h].t ? 'Jam ini untuk ' + L[q].isi[h].t : 'Tidak ada pelajaran di jam ini';
+      for (var n = 0; n < l; n++) {
+        if (n) { var lalu = L[q].b; q++; while (q < L.length && L[q].isi[h] !== 1) q++; if (q >= L.length || L[q].a - lalu > SJ.JEDA) return 'Tidak ada ' + l + ' jam berurutan di ' + t.kelas[c] + ' mulai jam ' + m; }   // snack dan istirahat pendek boleh di antaranya
+        var b = L[q]; rr.push(b.r); if (c === 0) out.w.push([b.a, b.b]); else if (out.w[n][0] !== b.a || out.w[n][1] !== b.b) return 'Jam ' + t.kelas[0] + ' dan ' + t.kelas[c] + ' berbeda, jadi tidak bisa digabung di sini';
+      }
+      out.r[t.kelas[c]] = rr;
+    }
+    return out;
+  },
+  /** Semua tempat yang mungkin untuk satu tugas dengan lama l (sudah memperhitungkan batas guru dan kegiatan tetap). */
+  letak: function(M, id, l){
+    var T = M.tugas[id]; if (T.letak[l]) return T.letak[l];
+    var out = [], K = M.kelas[T.t.kelas[0]];
+    if (K) for (var h = 0; h < 5; h++) K.baris.forEach(function(b){
+      if (b.b < 0 || b.f !== (T.t.f ? 1 : 0) || b.isi[h] !== 1) return; var x = SJ.baris(M, T, h, b.m, l); if (typeof x === 'string') return;
+      if (T.g.some(function(k){ return x.w.some(function(w){ return SJ.halangGuru(M, k, h, w[0], w[1]); }); })) return;
+      out.push({ h: h, m: b.m, w: x.w, r: x.r, no: out.length });
+    });
+    return (T.letak[l] = out);
+  }
+};
+/** Papan: isi jadwal yang selalu bebas bentrok. Dipakai tampilan (memeriksa satu langkah) dan penyusun otomatis (mencoba ribuan langkah). */
+SJ.papan = function(M){
+  var P = { M: M, blok: [], sel: {}, sibuk: {} };
+  Object.keys(M.kelas).forEach(function(kl){ P.sel[kl] = [0, 1, 2, 3, 4].map(function(){ return []; }); });
+  Object.keys(M.guru).forEach(function(k){ P.sibuk[k] = [[], [], [], [], []]; });
+  P.baru = function(i, l, o){ var b = Object.assign({ id: P.blok.length, i: i, l: l, T: M.tugas[i], x: null, p: '' }, o || {}); P.blok.push(b); return b; };
+  /** Blok lain yang harus pergi bila b ditaruh di x. */
+  P.tabrak = function(b, x){
+    var out = [], T = b.T;
+    function masuk(q){ if (q && q !== b && out.indexOf(q) < 0) out.push(q); }
+    T.t.kelas.forEach(function(kl){ x.r[kl].forEach(function(r){ masuk(P.sel[kl][x.h][r]); }); });
+    T.g.forEach(function(k){ P.sibuk[k][x.h].forEach(function(s){ if (s.b !== b && !s.jaga && x.w.some(function(w){ return SJ.tumpuk(w[0], w[1], s.w[0], s.w[1]); })) masuk(s.b); }); });
+    return out;
+  };
+  /** Zoom yang dijaga guru dari b pada jam x: penjaganya perlu diganti. */
+  P.jagaKena = function(b, x){ var out = []; b.T.g.forEach(function(k){ P.sibuk[k][x.h].forEach(function(s){ if (s.jaga && s.b !== b && out.indexOf(s.b) < 0 && x.w.some(function(w){ return SJ.tumpuk(w[0], w[1], s.w[0], s.w[1]); })) out.push(s.b); }); }); return out; };
+  /** Guru sekolah yang kosong untuk menjaga blok zoom di x, dari yang paling sedikit bebannya. */
+  P.penjaga = function(b, x, kecuali){
+    return Object.keys(M.guru).filter(function(k){ var G = M.guru[k];
+      return !G.luar && b.T.g.indexOf(k) < 0 && (!kecuali || kecuali.indexOf(k) < 0) && !x.w.some(function(w){ return SJ.halangGuru(M, k, x.h, w[0], w[1]); }) && !P.sibuk[k][x.h].some(function(s){ return s.b !== b && x.w.some(function(w){ return SJ.tumpuk(w[0], w[1], s.w[0], s.w[1]); }); });
+    }).sort(function(a, c){ return P.hadir(c, x.h) - P.hadir(a, x.h) || P.beban(a, x.h) - P.beban(c, x.h) || (a < c ? -1 : 1); });   // didahulukan yang hari itu memang ada di sekolah
+  };
+  P.hadir = function(k, h){ return P.sibuk[k][h].length || M.guru[k].tetap[h].length ? 1 : 0; };
+  P.beban = function(k, h){ return P.sibuk[k][h].length; };
+  P.taruh = function(b, x){ b.x = x; b.T.t.kelas.forEach(function(kl){ x.r[kl].forEach(function(r){ P.sel[kl][x.h][r] = b; }); }); b.T.g.forEach(function(k){ x.w.forEach(function(w){ P.sibuk[k][x.h].push({ b: b, w: w }); }); }); };
+  P.jagakan = function(b, k){ P.lepasJaga(b); if (!k) return; b.p = k; b.x.w.forEach(function(w){ P.sibuk[k][b.x.h].push({ b: b, w: w, jaga: 1 }); }); };
+  P.lepasJaga = function(b){ if (!b.p) return; P.sibuk[b.p][b.x.h] = P.sibuk[b.p][b.x.h].filter(function(s){ return s.b !== b; }); b.p = ''; };
+  P.angkat = function(b){ var x = b.x; if (!x) return; P.lepasJaga(b); b.T.t.kelas.forEach(function(kl){ x.r[kl].forEach(function(r){ if (P.sel[kl][x.h][r] === b) P.sel[kl][x.h][r] = null; }); }); b.T.g.forEach(function(k){ P.sibuk[k][x.h] = P.sibuk[k][x.h].filter(function(s){ return s.b !== b; }); }); b.x = null; };
+  /** Tempat untuk satu isi rancangan ({ h, m }), atau teks sebabnya. */
+  P.cek = function(i, h, m, l){
+    var T = M.tugas[i], x = SJ.baris(M, T, h, m, l); if (typeof x === 'string') return x;
+    for (var g = 0; g < T.g.length; g++) for (var w = 0; w < x.w.length; w++) { var s = SJ.halangGuru(M, T.g[g], h, x.w[w][0], x.w[w][1]); if (s) return s; }
+    x.h = h; x.m = m; return x;
+  };
+  return P;
+};
+/** Memuat isi rancangan ke papan. Yang tidak mungkin lagi (guru bentrok, jamnya hilang) dikeluarkan dan disebut sebabnya. Yang dikunci didahulukan. */
+SJ.muat = function(R, M){
+  M = M || SJ.siapkan(R); var P = SJ.papan(M), keluar = [], pakai = {};
+  R.isi.map(function(y, n){ return { y: y, n: n }; }).sort(function(a, b){ return (b.y.k || 0) - (a.y.k || 0) || a.n - b.n; }).forEach(function(q){
+    var y = q.y, T = M.tugas[y.i], sebab = ''; if (!T) return;
+    if ((pakai[y.i] || 0) + y.l > T.t.n) sebab = 'Jamnya di Pembagian Guru tinggal ' + T.t.n;
+    var x = sebab ? null : P.cek(y.i, y.h, y.m, y.l); if (typeof x === 'string') { sebab = x; x = null; }
+    var b = x && P.baru(y.i, y.l, { k: y.k || 0, n: q.n });
+    if (x) { var tb = P.tabrak(b, x); if (tb.length) sebab = SJ.sebabTabrak(M, b, x, tb[0]); }
+    if (sebab) { if (b) P.blok.pop(); keluar.push({ i: y.i, h: y.h, m: y.m, l: y.l, t: T.t, sebab: sebab }); return; }
+    pakai[y.i] = (pakai[y.i] || 0) + y.l; P.taruh(b, x); b.mau = y.p || '';
+  });
+  P.blok.forEach(function(b){ if (b.T.t.z && b.mau && M.guru[b.mau] && P.penjaga(b, b.x).indexOf(b.mau) >= 0) P.jagakan(b, b.mau); });
+  P.blok.forEach(function(b){ if (b.T.t.z && !b.p) P.jagakan(b, P.penjaga(b, b.x)[0]); });
+  P.keluar = keluar; P.pakai = pakai; return P;
+};
+SJ.sebabTabrak = function(M, b, x, q){
+  var k = b.T.g.filter(function(g){ return q.T.g.indexOf(g) >= 0; })[0], kl = b.T.t.kelas.filter(function(c){ return x.r[c].some(function(r){ return q.x && q.x.h === x.h && q.x.r[c] && q.x.r[c].indexOf(r) >= 0; }); })[0];
+  return k && !kl ? M.guru[k].nama + ' sedang mengajar ' + q.T.t.t + ' di ' + JDW.kelasTeks(q.T.t.kelas) : (kl || q.T.t.kelas[0]) + ' sudah ada ' + q.T.t.t;
+};
+/** Papan kembali menjadi isi rancangan. */
+SJ.isiDari = function(P){ return P.blok.filter(function(b){ return b.x; }).map(function(b){ var o = { i: b.i, h: b.x.h, m: b.x.m, l: b.l }; if (b.k) o.k = 1; if (b.p) o.p = b.p; return o; }).sort(function(a, b){ return a.i < b.i ? -1 : a.i > b.i ? 1 : a.h - b.h || JDW.menit(a.m) - JDW.menit(b.m); }); };
+/** Penyusun otomatis. Mulai dari yang paling sulit ditempatkan; bila tidak ada tempat, pelajaran yang menghalangi dipindahkan dan dicarikan tempat lain,
+    terus sampai semua masuk. o = { bolehPindah(isi): false bila harus tetap, acak: angka awal }. langkah(ms) bekerja sebentar lalu kembali, supaya layar tidak macet. */
+SJ.susun = function(R, o){
+  o = o || {}; var M = SJ.siapkan(R), benih = o.acak || 1, tetap = [], Z;
+  function acak(){ benih = (benih * 1103515245 + 12345) % 2147483648; return benih / 2147483648; }
+  R.isi.forEach(function(y){ if (y.k || (o.tetap && o.tetap(y))) tetap.push(y); });
+  var P = SJ.muat(Object.assign({}, R, { isi: tetap }), M); P.blok.forEach(function(b){ b.diam = 1; });
+  R.tugas.forEach(function(t){
+    if (o.lewati && o.lewati(t)) return; var sisa = t.n - (P.pakai[t.id] || 0), pola = (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).slice();
+    P.blok.forEach(function(b){ if (b.i !== t.id) return; var n = pola.indexOf(b.l); if (n >= 0) pola.splice(n, 1); });
+    pola.forEach(function(l){ l = Math.min(l, sisa); if (l > 0) { P.baru(t.id, l); sisa -= l; } }); while (sisa > 0) { P.baru(t.id, 1); sisa--; }
+  });
+  // awal: mulai dari jadwal yang sudah ada, dan hanya menggeser yang perlu
+  if (o.awal) R.isi.forEach(function(y){ if (tetap.indexOf(y) >= 0) return; var b = P.blok.filter(function(q){ return q.i === y.i && !q.x && q.l === y.l && !q.diam; })[0], x = b && P.cek(y.i, y.h, y.m, y.l); if (!b || typeof x === 'string' || P.tabrak(b, x).length) return; P.taruh(b, x); b.mau = y.p || ''; });
+  if (o.awal) P.blok.forEach(function(b){ if (!b.x || !b.T.t.z || b.p) return; var L = P.penjaga(b, b.x); P.jagakan(b, L.indexOf(b.mau) >= 0 ? b.mau : L[0]); });
+  var gerak = P.blok.filter(function(b){ return !b.diam; }), langkahKe = 0, tabu = {}, terbaik = null, sejak = 0, total = gerak.reduce(function(a, b){ return a + b.l * b.T.t.kelas.length; }, 0), pisah = 0;
+  function siap(b){ b.L = SJ.letak(M, b.i, b.l); if (b.x) b.x = b.L.filter(function(y){ return y.h === b.x.h && y.m === b.x.m; })[0] || b.x; b.berat = 1; b.sulit = b.l * b.T.t.kelas.length * 4 + b.T.g.length + 60 / (1 + b.L.length); }
+  gerak.forEach(siap);
+  // letak yang selamanya tertutup oleh isi yang dikunci tidak perlu dicoba
+  function buang(b){ b.L = b.L.filter(function(x){ return !P.tabrak(b, x).some(function(q){ return q.diam; }); }); }
+  gerak.forEach(buang);
+  var antre = gerak.filter(function(b){ return !b.x; });
+  function sisaJam(){ return antre.reduce(function(a, b){ return a + b.l * b.T.t.kelas.length; }, 0); }
+  function sehari(b, x){ return P.blok.some(function(q){ return q !== b && q.i === b.i && q.x && q.x.h === x.h; }); }
+  /** Rasa tidak enak sebuah letak (bukan larangan): pelajaran sama di hari berurutan, hari guru yang sudah penuh. */
+  function rasa(b, x){
+    var n = 0; P.blok.forEach(function(q){ if (q !== b && q.i === b.i && q.x && Math.abs(q.x.h - x.h) === 1) n += 1; });
+    b.T.g.forEach(function(k){ var j = P.sibuk[k][x.h].length; n += j > 5 ? 2 : j * 0.15; }); return n;
+  }
+  function pasangSatu(){
+    langkahKe++;
+    var n = 0, i, b; for (i = 1; i < antre.length; i++) if (antre[i].sulit + antre[i].berat > antre[n].sulit + antre[n].berat) n = i;
+    if (acak() < 0.15) n = Math.floor(acak() * antre.length);
+    b = antre.splice(n, 1)[0];
+    if (!b.L.length) { b.mustahil = 1; buntu.push(b); return; }
+    var pilih = null, nilai = Infinity, banyak = b.T.t.pola && b.T.t.pola.length > 5;
+    b.L.forEach(function(x){
+      var t = tabu[b.id + '|' + x.no] || 0, usir = P.tabrak(b, x), kembar = !banyak && sehari(b, x), v = 0;
+      usir.forEach(function(q){ v += q.berat * (1 + q.l * q.T.t.kelas.length) + q.sulit * 0.05; });
+      if (kembar) { if (!b.longgar) { P.blok.forEach(function(q){ if (q !== b && q.i === b.i && q.x && q.x.h === x.h && usir.indexOf(q) < 0) { if (q.diam) v += 1e6; else usir.push(q); } }); v += 3 * b.berat; } else v += 4; }
+      if (v >= 1e6) return;
+      if (b.T.t.z && !usir.length && !P.penjaga(b, x).length) v += 6 * b.berat;
+      P.jagaKena(b, x).forEach(function(q){ if (!P.penjaga(q, q.x, b.T.g).length) v += 3 * q.berat; });
+      if (t > langkahKe && v > 0) v += 40;
+      v = v * 10 + rasa(b, x) + acak() * (0.5 + v);
+      if (v < nilai) { nilai = v; pilih = { x: x, usir: usir }; }
+    });
+    if (!pilih) { buntu.push(b); return; }
+    pilih.usir.forEach(function(q){ tabu[q.id + '|' + q.x.no] = langkahKe + 8 + Math.floor(acak() * 12); q.berat += 0.3; P.angkat(q); antre.push(q); });
+    var kena = P.jagaKena(b, pilih.x); kena.forEach(function(q){ P.lepasJaga(q); });
+    P.taruh(b, pilih.x); jaga(b); kena.forEach(jaga);
+  }
+  /** Carikan penjaga untuk jam Zoom. Kalau tidak ada yang kosong, pindahkan pelajaran satu guru sekolah yang paling mudah dipindah. */
+  function jaga(b){
+    if (!b.T.t.z || !b.x || b.p) return; var L = P.penjaga(b, b.x); if (L.length) { P.jagakan(b, L[0]); return; }
+    if (b.diam) return;
+    b.berat += 0.5; if (b.berat > 12) return;   // sudah berkali-kali: biarkan tanpa penjaga, nanti disebut
+    tabu[b.id + '|' + b.x.no] = langkahKe + 30; P.angkat(b); antre.push(b);
+  }
+  var buntu = [], mulaiPisah = 0;
+  /** Sudah lama tidak maju: pertemuan 2 jam yang belum masuk boleh dipisah atau ditaruh di hari yang sama. */
+  function longgarkan(){
+    pisah++; antre.slice().forEach(function(b){ b.longgar = 1; b.berat += 2; if (b.l > 1 && pisah > 1) { antre.splice(antre.indexOf(b), 1); for (var n = 0; n < b.l; n++) { var c = P.baru(b.i, 1); siap(c); buang(c); c.longgar = 1; c.pecah = 1; antre.push(c); } P.blok.splice(P.blok.indexOf(b), 1); } });
+  }
+  function simpan(){ var s = sisaJam() + buntu.reduce(function(a, b){ return a + b.l * b.T.t.kelas.length; }, 0), tp = P.blok.filter(function(b){ return b.x && b.T.t.z && !b.p; }).length, nl = s * 10 + tp; if (!terbaik || nl < terbaik.nilai) { terbaik = { nilai: nl, sisa: s, isi: SJ.isiDari(P), pecah: P.blok.some(function(b){ return b.pecah && b.x; }) }; sejak = langkahKe; } }
+  // ---------- merapikan sesudah semua masuk ----------
+  /** Makin kecil makin enak dipakai: pelajaran yang sama tidak di hari berurutan, beban guru rata tiap hari, tidak mengajar terus lebih dari 4 jam, guru luar datang di hari yang sedikit. */
+  function biaya(){
+    var n = 0, per = {}; P.blok.forEach(function(b){ if (b.x) (per[b.i] = per[b.i] || []).push([b.x.h, b.x.w[0][0], b.x.w[b.x.w.length - 1][1]]); });
+    Object.keys(per).forEach(function(i){ var L = per[i].sort(function(a, c){ return a[0] - c[0] || a[1] - c[1]; }); for (var a = 1; a < L.length; a++) n += L[a][0] === L[a - 1][0] ? (L[a][1] - L[a - 1][2] <= SJ.JEDA ? 0.5 : 9) : L[a][0] - L[a - 1][0] === 1 && L.length < 4 ? 2 : 0; });
+    Object.keys(P.sibuk).forEach(function(k){ var luar = M.guru[k].luar; P.sibuk[k].forEach(function(L){ if (!L.length) return; if (luar === 1) { n += 2; return; }
+      n += L.length * L.length * 0.12; var w = L.map(function(s){ return s.w; }).sort(function(a, b){ return a[0] - b[0]; }), r = 1; for (var i = 1; i < w.length; i++) { if (w[i][0] === w[i - 1][0]) continue; r = w[i][0] - w[i - 1][1] <= SJ.JEDA ? r + 1 : 1; if (r > 4) n += 1; } }); });
+    return n;
+  }
+  var kini = 0, coba = 0;
+  function cobaRapi(){
+    coba++; var b = gerak2[Math.floor(acak() * gerak2.length)]; if (!b.x || !b.L.length) return; var x = b.L[Math.floor(acak() * b.L.length)]; if (x.no === b.x.no) return;
+    var usir = P.tabrak(b, x); if (usir.length > 3 || usir.some(function(q){ return q.diam; })) return;
+    var kena = [b].concat(usir), lama = kena.map(function(q){ return { q: q, x: q.x, p: q.p }; }), zoom = P.jagaKena(b, x).map(function(q){ return { q: q, p: q.p }; });
+    kena.forEach(P.angkat); zoom.forEach(function(z){ P.lepasJaga(z.q); }); P.taruh(b, x); var bisa = true;
+    usir.forEach(function(q){ if (!bisa) return; var pas = null, nl = Infinity; q.L.forEach(function(y){ if (P.tabrak(q, y).length || P.jagaKena(q, y).length) return; var v = rasa(q, y) + acak(); if (v < nl) { nl = v; pas = y; } }); if (pas) P.taruh(q, pas); else bisa = false; });
+    if (bisa) kena.concat(zoom.map(function(z){ return z.q; })).forEach(function(q){ if (!q.T.t.z || !q.x || q.p) return; var g = P.penjaga(q, q.x)[0]; if (g) P.jagakan(q, g); else bisa = false; });
+    var v = bisa ? biaya() : Infinity; if (v <= kini) { kini = v; return; }
+    kena.forEach(P.angkat); zoom.forEach(function(z){ P.lepasJaga(z.q); }); lama.forEach(function(z){ P.taruh(z.q, z.x); }); lama.concat(zoom).forEach(function(z){ if (z.p) P.jagakan(z.q, z.p); });
+  }
+  var gerak2 = [], fase = 0, waktuRapi = 0;
+  simpan();
+  return Z = {
+    total: total, get langkahKe(){ return langkahKe; }, get sisa(){ return terbaik.sisa; }, selesai: false,
+    /** Kembali true bila sudah selesai (semua masuk, atau tidak ada kemajuan lagi). */
+    langkah: function(ms){
+      var t0 = Date.now(); if (Z.selesai) return true;
+      if (fase) {
+        if (fase === 1) { if (antre.length || buntu.length || o.awal) { Z.selesai = true; return true; } gerak2 = P.blok.filter(function(b){ return !b.diam && b.x; }); kini = biaya(); Z.rapi = [kini, kini]; fase = 2; if (!gerak2.length) { Z.selesai = true; return true; } }
+        var bts = SJ.RAPI * (terbaik.pecah ? 5 : 1); while (Date.now() - t0 < ms && coba < bts) cobaRapi();
+        waktuRapi += ms; Z.rapi[1] = kini; if (coba >= bts || waktuRapi > 6000) { terbaik.isi = SJ.isiDari(P); Z.selesai = true; } return Z.selesai;
+      }
+      while (Date.now() - t0 < ms) {
+        if (!antre.length) { simpan(); if (!terbaik.nilai || langkahKe - sejak > 400 || !P.blok.some(function(b){ return b.x && b.T.t.z && !b.p && !b.diam; })) { fase = 1; break; } sejak = Math.min(sejak, langkahKe - 200); P.blok.forEach(function(b){ if (b.x && b.T.t.z && !b.p && !b.diam && b.berat <= 12) { P.angkat(b); antre.push(b); } }); if (!antre.length) { fase = 1; break; } }
+        pasangSatu(); if (langkahKe % 5 === 0 || !antre.length) simpan();
+        if (langkahKe - Math.max(sejak, mulaiPisah) > SJ.SABAR) { if (pisah >= 3) { fase = 1; break; } longgarkan(); mulaiPisah = langkahKe; }
+      }
+      return Z.selesai;
+    },
+    berhenti: function(){ if (fase === 2) terbaik.isi = SJ.isiDari(P); Z.selesai = true; },
+    hasil: function(){ return terbaik; }
+  };
+};
+SJ.SABAR = 4000; SJ.RAPI = 6000;
+
+/** Jam pelajaran yang tersedia dan yang dibutuhkan tiap kelas. */
+SJ.kebutuhan = function(R){
+  var out = {}; R.jam.forEach(function(J){ J.kelas.forEach(function(kl){ var o = out[kl] = { ada: 0, adaF: 0, perlu: 0, perluF: 0 }; J.baris.forEach(function(b){ if (b.s) b.isi.forEach(function(x){ if (x === 1) o[b.f ? 'adaF' : 'ada']++; }); }); }); });
+  R.tugas.forEach(function(t){ t.kelas.forEach(function(kl){ if (out[kl]) out[kl][t.f ? 'perluF' : 'perlu'] += t.n; }); }); return out;
+};
+/** Paling banyak berapa jam guru ini bisa mengajar dalam seminggu, melihat jam kelas yang diajarnya, batas harinya, dan tugas tetapnya. */
+SJ.muatGuru = function(M, k){
+  var n = 0, kelas = {}; Object.keys(M.tugas).forEach(function(i){ var T = M.tugas[i]; if (T.g.indexOf(k) >= 0) T.t.kelas.forEach(function(kl){ kelas[kl + '|' + (T.t.f ? 1 : 0)] = 1; }); });
+  for (var h = 0; h < 5; h++) { var L = []; Object.keys(kelas).forEach(function(q){ var p = q.split('|'), K = M.kelas[p[0]]; if (K) K.baris.forEach(function(b){ if (b.f === Number(p[1]) && b.b > 0 && b.isi[h] === 1 && !SJ.halangGuru(M, k, h, b.a, b.b)) L.push([b.a, b.b]); }); });
+    L.sort(function(a, b){ return a[1] - b[1]; }); var akhir = -99; L.forEach(function(w){ if (w[0] >= akhir - SJ.TUMPUK) { n++; akhir = w[1]; } }); }
+  return n;
+};
+SJ.jamGuru = function(R, k){ return R.tugas.reduce(function(a, t){ return a + (t.g.indexOf(k) >= 0 ? t.n : 0); }, 0); };
+/** Yang pasti tidak mungkin, sebelum disusun. */
+SJ.mustahil = function(R, M){
+  M = M || SJ.siapkan(R); var out = [], K = SJ.kebutuhan(R);
+  Object.keys(K).forEach(function(kl){ var o = K[kl]; if (o.perlu > o.ada) out.push({ kelas: kl, lebih: o.perlu - o.ada, teks: kl + ' diberi ' + o.perlu + ' jam pelajaran seminggu, padahal tempatnya hanya ' + o.ada + '. Kurangi ' + (o.perlu - o.ada) + ' jam di Pembagian Guru, atau tambah jam pelajarannya.' });
+    if (o.perluF > o.adaF) out.push({ kelas: kl, lebih: o.perluF - o.adaF, teks: kl + ' diberi ' + o.perluF + ' jam full day, padahal tempatnya hanya ' + o.adaF + '.' }); });
+  R.guru.forEach(function(g){ var n = SJ.jamGuru(R, g.k); if (!n) return; var m = SJ.muatGuru(M, g.k); if (n > m) out.push({ guru: g.k, lebih: n - m, teks: g.nama + ' diberi ' + n + ' jam seminggu, padahal paling banyak hanya bisa ' + m + ' jam. Pindahkan ' + (n - m) + ' jam ke guru lain, atau longgarkan hari dan jam mengajarnya.' }); });
+  R.tugas.forEach(function(t){ var T = M.tugas[t.id]; if (!t.kelas.length || !M.kelas[t.kelas[0]]) return; var l = Math.max.apply(null, (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)));
+    if (!SJ.letak(M, t.id, 1).length) out.push({ tugas: t.id, teks: t.t + ' ' + JDW.kelasTeks(t.kelas) + ' tidak punya tempat sama sekali. ' + SJ.sebabSisa(M, null, t.id, 1) });
+    else if (l > 1 && !SJ.letak(M, t.id, l).length) out.push({ tugas: t.id, ringan: 1, teks: t.t + ' ' + JDW.kelasTeks(t.kelas) + ' ingin ' + l + ' jam berurutan, tetapi tidak ada tempat seperti itu.' }); });
+  return out;
+};
+/** Kenapa satu pelajaran tidak bisa ditempatkan: sebab yang paling sering di semua jam kelasnya, dalam kalimat biasa. */
+SJ.sebabSisa = function(M, P, id, l){
+  var T = M.tugas[id], K = M.kelas[T.t.kelas[0]], hit = {}, urut = []; if (!K) return 'Jam pelajaran kelasnya belum diatur.';
+  function catat(s){ if (!hit[s]) { hit[s] = 0; urut.push(s); } hit[s]++; }
+  for (var h = 0; h < 5; h++) K.baris.forEach(function(b){ if (b.b < 0 || b.f !== (T.t.f ? 1 : 0) || b.isi[h] !== 1) return;
+    var x = SJ.baris(M, T, h, b.m, l); if (typeof x === 'string') { var bd = / tidak ada di (.+)\.?$/.exec(x); catat(bd && T.t.kelas.length > 1 ? 'jam pelajaran ' + JDW.kelasTeks(T.t.kelas) + ' tidak sama, jadi tidak bisa digabung' : x.replace(/ mulai jam .*$/, '')); return; }
+    for (var g = 0; g < T.g.length; g++) for (var w = 0; w < x.w.length; w++) { var s = SJ.halangGuru(M, T.g[g], h, x.w[w][0], x.w[w][1]); if (s) { catat(/ tidak mengajar hari /.test(s) ? s.replace(/ hari (Senin|Selasa|Rabu|Kamis|Jumat)$/, ' di hari itu') : s.replace(/ jam \d\d\.\d\d$/, '').replace(/ hari (Senin|Selasa|Rabu|Kamis|Jumat)$/, '')); return; } }
+    if (!P) return; x.h = h; var t = P.tabrak({ T: T }, x); if (!t.length) return; var gr = t.filter(function(q){ return T.g.some(function(k){ return q.T.g.indexOf(k) >= 0; }); })[0];
+    catat(gr ? M.guru[T.g.filter(function(k){ return gr.T.g.indexOf(k) >= 0; })[0]].nama + ' sudah mengajar kelas lain' : 'jam kelasnya sudah terisi pelajaran lain'); });
+  urut.sort(function(a, b){ return hit[b] - hit[a]; }); return urut.length ? 'Sebabnya: ' + urut.slice(0, 3).map(function(s){ return s + ' (' + hit[s] + ' jam)'; }).join('; ') + '.' : '';
+};
+/** Mencari rantai geseran terpendek: perlu = [{ i, l }] yang belum punya tempat. Dicoba dulu tanpa menggeser apa pun, lalu 1, 2, 3 ... geseran. Kembali null bila tidak ketemu dalam waktunya. */
+SJ.rantai = function(R, perlu, ms){
+  var P = SJ.muat(R), M = P.M, t0 = Date.now(), habis = false, bk = {}, asal = {}, n = 0; if (P.keluar.length) return null;
+  P.blok.forEach(function(b){ asal[b.id] = b.x.h + '|' + b.x.m; }); var tanpa = P.blok.filter(function(b){ return b.T.t.z && !b.p; }).length;
+  var antre = perlu.map(function(y){ return P.baru(y.i, y.l); });
+  function L(b){ return bk[b.id] || (bk[b.id] = SJ.letak(M, b.i, b.l)); }
+  function sehari(b, x, usir){ return !(b.T.t.pola && b.T.t.pola.length > 5) && P.blok.some(function(q){ return q !== b && q.i === b.i && q.x && q.x.h === x.h && usir.indexOf(q) < 0; }); }
+  function zoomBeres(){ var Z = P.blok.filter(function(b){ return b.x && b.T.t.z; }), mau = {}; Z.forEach(function(b){ mau[b.id] = b.p; P.lepasJaga(b); }); Z.forEach(function(b){ var L = P.penjaga(b, b.x); P.jagakan(b, L.indexOf(mau[b.id]) >= 0 ? mau[b.id] : L[0]); }); return Z.filter(function(b){ return !b.p; }).length <= tanpa; }
+  function cari(antre, sisa, sudah){
+    if (!antre.length) return zoomBeres(); if (antre.length > sisa || habis) return false; if (++n % 50 === 0 && Date.now() - t0 > ms) { habis = true; return false; }
+    // yang pilihannya paling sedikit didahulukan
+    var pas = null; antre.forEach(function(b){ var c = []; L(b).forEach(function(x){ if (x.h + '|' + x.m === asal[b.id]) return; var u = P.tabrak(b, x); if (antre.length - 1 + u.length > sisa - 1 || u.some(function(q){ return q.k || sudah[q.id]; }) || sehari(b, x, u)) return; c.push({ x: x, u: u }); }); if (!pas || c.length < pas.c.length) pas = { b: b, c: c }; });
+    var b = pas.b, lain = antre.filter(function(q){ return q !== b; }); pas.c.sort(function(a, c){ return a.u.length - c.u.length; }); sudah[b.id] = 1;
+    for (var k = 0; k < pas.c.length; k++) {
+      var c = pas.c[k], lama = c.u.map(function(q){ return q.x; }); c.u.forEach(P.angkat); P.taruh(b, c.x);
+      if (cari(lain.concat(c.u), sisa - 1, sudah)) return true;
+      P.angkat(b); c.u.forEach(function(q, z){ P.taruh(q, lama[z]); }); if (habis) break;
+    }
+    sudah[b.id] = 0; return false;
+  }
+  for (var d = perlu.length; d <= perlu.length + 9 && !habis; d++) if (cari(antre, d, {})) return { sisa: 0, isi: SJ.isiDari(P), geser: d, pecah: false };
+  return null;
+};
+/** Taruh yang belum masuk dengan sesedikit mungkin menggeser yang lain. perlu = [{ i, l }]; kosong berarti semua yang belum masuk.
+    Rantai pendek dicari dulu; kalau tidak ada, dicoba menyusun beberapa kali dan dipakai yang perubahannya paling sedikit. Kembali { sisa, isi, geser }. */
+SJ.selipkan = function(R, batasMs, perlu){
+  var t0 = Date.now(), baik = null, dulu = {}, ms = batasMs || 1500; R.isi.forEach(function(y){ dulu[[y.i, y.h, y.m, y.l].join('|')] = 1; });
+  var Q = R, lain = 0;
+  if (perlu) { // pelajaran lain yang memang belum ditempatkan tidak ikut diurus
+    Q = SJ.salin(R); var ada = {}; R.isi.concat(perlu).forEach(function(y){ ada[y.i] = (ada[y.i] || 0) + y.l; }); Q.tugas.forEach(function(t){ var p = perlu.filter(function(y){ return y.i === t.id; }); t.n = ada[t.id] || 0; if (p.length) t.pola = Q.isi.concat(perlu).filter(function(y){ return y.i === t.id; }).map(function(y){ return y.l; }); }); Q.tugas = Q.tugas.filter(function(t){ return t.n; });
+  } else {
+    perlu = []; R.tugas.forEach(function(t){ var pola = (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).slice(), sisa = t.n; R.isi.forEach(function(y){ if (y.i !== t.id) return; sisa -= y.l; var n = pola.indexOf(y.l); if (n >= 0) pola.splice(n, 1); }); pola.forEach(function(l){ l = Math.min(l, sisa); if (l > 0) { perlu.push({ i: t.id, l: l }); sisa -= l; } }); while (sisa > 0) { perlu.push({ i: t.id, l: 1 }); sisa--; } });
+  }
+  if (perlu.length <= 6) { var H0 = SJ.rantai(Q, perlu, ms); if (H0) return H0; t0 = Date.now(); }
+  for (var n = 1; n <= 40 && Date.now() - t0 < ms; n++) {
+    var Z = SJ.susun(Q, { awal: true, acak: n * 7919 }), mulai = Date.now(); while (!Z.langkah(20) && Date.now() - mulai < 500); if (!Z.selesai) Z.berhenti();
+    var H = Z.hasil(), geser = H.isi.filter(function(y){ return !dulu[[y.i, y.h, y.m, y.l].join('|')]; }).length, v = H.sisa * 1000 + geser; if (!baik || v < baik.v) baik = { v: v, sisa: H.sisa, isi: H.isi, geser: geser, pecah: H.pecah };
+  }
+  return baik;
+};
+/** Rancangan awal dari jadwal yang sudah dipakai: jam, kegiatan bersama, pembagian guru, dan letaknya dibaca kembali. D = { kelas, guru, tugas, urut }. */
+SJ.dariJadwal = function(D){
+  var R = { v: 1, jam: [], guru: [], tugas: [], isi: [], lain: [], ket: {} }, kelompok = {}, urut = S.boot.kelasList.filter(function(k){ return D.kelas[k] && D.kelas[k].jam.length; }), peta = {}, luar = {};
+  R.guru = D.guru.map(function(g){ var l = luar[g.k] = g.z === 'zoom' ? 2 : g.z === 'luar' ? 1 : 0, b = JDW.menit(g.sampai) > 0 ? ['', g.sampai] : 1; return { k: g.k, nama: g.nama, user: g.user || '', luar: l, hari: [0, 1, 2, 3, 4].map(function(h){ return SJ.salin(g.hari ? g.hari[h] : b); }) }; });
+  function pelajaran(x){ return !!x && !x.u; }
+  function bersih(t){ return JDW.rapi(String(t).replace(/\s*\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}\s*$/, '')) || JDW.rapi(t); }
+  urut.forEach(function(kl){
+    var d = D.kelas[kl], baris = d.jam.map(function(j, r){ var b = { m: j.m, s: j.s || '', isi: d.isi[r].map(function(x){ return !x ? 0 : pelajaran(x) && j.s ? 1 : { t: x.t }; }) }; if (j.f) b.f = 1; return b; }), kunci = JSON.stringify(baris), J = kelompok[kunci];
+    if (d.ket) R.ket[kl] = d.ket;
+    if (!J) { J = kelompok[kunci] = { id: 'j' + (R.jam.length + 1), nama: '', kelas: [], baris: baris }; R.jam.push(J); }
+    J.kelas.push(kl);
+    d.isi.forEach(function(b, r){ b.forEach(function(x, h){ if (!x) return;
+      if (!pelajaran(x) || !d.jam[r].s) { if ((x.g || []).length) { var c = J.baris[r].isi[h]; c.g = c.g || {}; c.g[kl] = x.g.slice(); } return; }
+      var g = (x.g || []).slice().sort(), w = [h, d.jam[r].m, d.jam[r].s, d.jam[r].f ? 1 : 0].join('|'), kk = [JDW.kunci(x.t).join('+'), g.join(), w].join('#') + (g.length ? '' : '#' + kl), p = peta[kk];
+      if (!p) p = peta[kk] = { t: bersih(x.t), g: x.g || [], h: h, m: d.jam[r].m, s: d.jam[r].s, f: d.jam[r].f ? 1 : 0, j: (x.j || [])[0] || '', kelas: [] };
+      p.kelas.push(kl); }); });
+  });
+  R.jam.forEach(function(J){ J.nama = SJ.namaJam(J.kelas); });
+  var T = {};
+  Object.keys(peta).map(function(k){ return peta[k]; }).forEach(function(p){
+    var k = [JDW.kunci(p.t).join('+'), p.g.slice().sort().join(), p.kelas.join(), p.f].join('#'), t = T[k];
+    if (!t) { t = T[k] = { id: 't' + (R.tugas.length + 1), t: p.t, kelas: p.kelas, g: p.g.slice(), n: 0, pola: [] }; if (p.f) t.f = 1; if (p.g.length && p.g.every(function(g){ return luar[g] === 2; })) t.z = 1; t.w = []; R.tugas.push(t); }
+    if (p.j) t.z = 1; t.n++; t.w.push(p);
+  });
+  R.tugas.forEach(function(t){
+    t.w.sort(function(a, b){ return a.h - b.h || JDW.menit(a.m) - JDW.menit(b.m); }); var L = [];
+    t.w.forEach(function(p){ var a = L[L.length - 1]; if (a && a.h === p.h && JDW.menit(p.m) - a.s <= SJ.JEDA && a.l < 4) { a.l++; a.s = JDW.menit(p.s); } else L.push({ h: p.h, m: p.m, l: 1, s: JDW.menit(p.s), p: p.j }); });
+    L.forEach(function(x){ var y = { i: t.id, h: x.h, m: x.m, l: x.l }; if (x.p) y.p = x.p; R.isi.push(y); }); t.pola = L.map(function(x){ return x.l; }).sort(function(a, b){ return b - a; }); delete t.w;
+  });
+  (D.tugas || []).forEach(function(x){
+    var y = { h: x.h, m: x.m, s: x.s || '', t: x.t, g: x.g }; if (x.u) y.u = 1; if (x.o || /\bASISTEN\b/i.test(x.t)) y.o = 1;
+    R.lain.push(y);
+  });
+  return R;
+};
+SJ.namaJam = function(k){
+  var per = {}; k.forEach(function(x){ var m = /^(\S+) (\S+)$/.exec(x); (per[m[1]] = per[m[1]] || []).push(m[2]); });
+  if (Object.keys(per).join() === 'PG,TK' && k.length === 4) return 'PAUD';
+  return Object.keys(per).map(function(j){ var L = per[j]; return j + ' ' + (L.length > 2 && Number(L[L.length - 1]) - Number(L[0]) === L.length - 1 ? L[0] + ' sampai ' + L[L.length - 1] : L.join(' dan ')); }).join(', ');
+};
+/** Rancangan menjadi jadwal kelas dan jadwal guru yang dipakai halaman Jadwal Pelajaran. */
+SJ.keJadwal = function(R, P){
+  P = P || SJ.muat(R); var out = { kelas: {}, guru: R.guru.map(function(g){ var o = { k: g.k, nama: g.nama, user: g.user || '' }; if (g.luar) o.z = g.luar === 2 ? 'zoom' : 'luar'; var H = g.hari || []; if (H.length === 5 && H.every(function(x){ return Array.isArray(x) && !x[0] && x[1] && x[1] === H[0][1]; })) o.sampai = H[0][1]; else if (H.some(function(x){ return x !== 1; })) o.hari = SJ.salin(H); return o; }), tugas: R.lain.map(function(x){ return Object.assign({}, x); }) };
+  R.jam.forEach(function(J){ J.kelas.forEach(function(kl){
+    out.kelas[kl] = { jam: J.baris.map(function(b){ var o = { m: b.m, s: b.s || '' }; if (b.f) o.f = 1; return o; }), ket: R.ket && R.ket[kl] || '', isi: J.baris.map(function(b, r){ return b.isi.map(function(x, h){
+      if (!x) return null; if (x === 1) { var q = P.sel[kl][h][r]; if (!q) return null; var o = { t: q.T.t.t }; if (q.T.g.length) o.g = q.T.g.slice(); if (q.p) o.j = [q.p]; return o; }
+      var c = { t: x.t, u: 1 }, g = (x.g && x.g[kl] || []).filter(function(k){ return P.M.guru[k]; }); if (g.length) c.g = g; return c; }); }) };
+  }); });
+  return out;
+};
+
+/** Tugas yang tidak disusun otomatis (kegiatan bersama dan tugas di luar kelas) yang saling bertabrakan, atau di luar hari dan jam gurunya. */
+SJ.tabrakTugas = function(R, M){
+  var out = { bentrok: [], luar: [] }, luar = {}; M = M || SJ.siapkan(R);
+  Object.keys(M.guru).forEach(function(k){ var G = M.guru[k]; for (var h = 0; h < 5; h++) {
+    var L = [], ada = {}; G.tetap[h].forEach(function(x){ var q = x.a + '|' + x.b + '|' + x.t; if (!ada[q]) { ada[q] = 1; L.push(x); } });
+    L.forEach(function(a, i){ var w = JDW.HARI[h] + ' ' + JDW.jam(a.a), B = G.buka[h];
+      if (!B || a.a < B[0] - SJ.TUMPUK || a.b > B[1] + SJ.TUMPUK) { var kk = G.nama + ': ' + a.t; (luar[kk] = luar[kk] || []).push(w); }
+      L.slice(i + 1).forEach(function(b){ if (SJ.tumpuk(a.a, a.b, b.a, b.b) && JDW.kunci(a.t).join('+') !== JDW.kunci(b.t).join('+')) out.bentrok.push(G.nama + ', ' + w + ': ' + a.t + ' dan ' + b.t); }); }); } });
+  out.luar = Object.keys(luar).map(function(q){ return q + ' (' + luar[q].join(', ') + ')'; });
+  return out;
+};
+/* ---------- halaman Susun Jadwal (hanya Admin Website) ---------- */
+var SUSUN = { kotor: false };
+// HP jarang menutup halaman dengan rapi: begitu halaman disembunyikan, perubahan terakhir langsung dikirim.
+document.addEventListener('visibilitychange', function(){ if (document.hidden && SUSUN.kotor && SUSUN.kirim) SUSUN.kirim(); });
+window.addEventListener('pagehide', function(){ if (SUSUN.kotor && SUSUN.kirim) SUSUN.kirim(); });
+window.addEventListener('beforeunload', function(e){ if (SUSUN.kotor) { e.preventDefault(); e.returnValue = ''; } });
+SJ.jenjang = function(kl){ return /^(PG|TK)/.test(kl) ? 'PAUD' : kl.split(' ')[0]; };
+/** Nama pendek kelas di dalam jenjangnya: "SD 1" + "SD 2" = "1+2"; PAUD tetap "TK A". */
+SJ.kelasPendek = function(L){ var j = L.join(); if (L.length > 1 && SJ.jenjang(L[0]) === 'PAUD') { if (j === 'PG A,PG B,TK A,TK B') return 'PAUD'; if (j === 'PG A,PG B') return 'PG'; if (j === 'TK A,TK B') return 'TK'; } return L.map(function(k){ return SJ.jenjang(k) === 'PAUD' ? k : k.split(' ')[1]; }).join('+'); };
+SJ.kunciMapel = function(t){ return JDW.kunci(t.t).join('+') + (t.f ? '|f' : ''); };
+SJ.warna = function(t){ var k = JDW.kunci(t)[0] || '', n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 997; return 'sjw' + n % 10; };
+
+async function pageSusun(main, arg){
+  arg = arg || {};
+  main.appendChild(h('h2', null, 'Susun Jadwal'));
+  if (SUSUN.kotor && SUSUN.tuntas) {   // baru saja pindah halaman: simpan dulu yang terakhir, baru dibuka lagi
+    try { await SUSUN.tuntas(); } catch (e) { main.appendChild(h('div', { class:'card' }, h('p', null, e.message), h('button', { class:'btn primary', onclick: function(){ go('susun', arg); } }, 'Coba lagi'))); return; }
+  }
+  var box = h('div', { class:'sj' }), D = await api('rancanganDaftar', {}, { pesan:'Memuat…' }); main.appendChild(box);
+  var buka = arg.id || store('sjId'); if (buka && D.daftar.some(function(x){ return x.id === buka && !x.arsip; })) return bukaRancangan(buka);
+  daftar();
+
+  function waktu(iso){ return fmtWaktu(iso); }
+  function daftar(){
+    store('sjId', null); clear(box); var L = D.daftar.filter(function(x){ return !x.arsip; }), A = D.daftar.filter(function(x){ return x.arsip; });
+    box.appendChild(h('p', null, 'Di sini jadwal tahun ajaran baru disusun sebagai rancangan. Guru belum melihatnya, dan jadwal yang sedang dipakai tidak berubah sampai Anda menekan ', h('b', null, 'Pakai jadwal ini'), '.'));
+    box.appendChild(h('div', { class:'row mb' }, h('button', { class:'btn primary', onclick: baru }, '+ Buat rancangan baru')));
+    if (!L.length) box.appendChild(h('div', { class:'card' }, h('h3', null, 'Urutannya'), h('ol', { class:'langkah' }, LANGKAH.map(function(x){ return h('li', null, h('b', null, x[1]), h('br'), x[2]); }))));
+    L.forEach(function(x){ box.appendChild(h('div', { class:'card mb' }, h('div', { class:'row' }, h('div', { class:'grow' }, h('b', null, x.judul), h('div', { class:'small muted' }, 'Tahun ajaran ' + x.ta + ' · terakhir disimpan ' + waktu(x.versi)), x.dipakai ? h('span', { class:'badge ok' }, 'Sudah dipakai di ' + namaSemester(x.dipakai)) : null),
+      h('button', { class:'btn primary', onclick: function(){ bukaRancangan(x.id); } }, 'Buka'), h('button', { class:'btn', onclick: function(){ baru({ dari: 'r:' + x.id }); } }, 'Salin'),
+      h('button', { class:'btn danger', onclick: async function(){ if (await confirmBox('Hapus rancangan "' + x.judul + '"?\nJadwal yang sedang dipakai guru tidak berubah.', 'Hapus', true)) { try { D = await api('rancanganHapus', { id: x.id }, { pesan:'Menghapus…' }); toast('Rancangan dihapus.'); daftar(); } catch (e) { toast(e.message, true); } } } }, 'Hapus')))); });
+    if (A.length) box.appendChild(h('details', { class:'card rdet' }, h('summary', null, h('b', null, 'Jadwal lama yang bisa dikembalikan'), ' (' + A.length + ')'), h('p', { class:'small muted' }, 'Setiap kali rancangan dipakai, jadwal yang diganti disimpan di sini.'),
+      A.map(function(x){ return h('div', { class:'row jdwtugas' }, h('div', { class:'grow' }, x.judul, h('div', { class:'small muted' }, 'Disimpan ' + waktu(x.versi))), D.semester.some(function(q){ return q.id === x.periodeId; }) ? h('button', { class:'btn sm', onclick: function(){ kembalikan(x); } }, 'Kembalikan') : h('span', { class:'small muted' }, 'Semesternya sudah dihapus'), h('button', { class:'btn sm danger', 'aria-label':'Hapus ' + x.judul, onclick: async function(){ if (await confirmBox('Hapus simpanan ini?\n' + x.judul + '\nSesudah dihapus tidak bisa dikembalikan.', 'Hapus', true)) { try { D = await api('rancanganHapus', { id: x.id, arsip: true }, { pesan:'Menghapus…' }); toast('Simpanan dihapus.'); daftar(); } catch (e) { toast(e.message, true); } } } }, 'Hapus')); })));
+  }
+  function namaSemester(id){ var s = D.semester.filter(function(x){ return x.id === id; })[0]; return s ? s.label : 'semester yang sudah dihapus'; }
+  async function kembalikan(x){
+    if (!(await confirmBox('Kembalikan jadwal ' + namaSemester(x.periodeId) + ' ke isi yang ini?\n' + x.judul + '\n\nJadwal yang sekarang ikut disimpan dulu, jadi bisa dikembalikan lagi.', 'Kembalikan', true))) return;
+    try { await api('rancanganKembali', { id: x.id }, { pesan:'Mengembalikan jadwal…' }); D = await api('rancanganDaftar', {}, { silent:true }); toast('Jadwal sudah dikembalikan. Semua guru melihat jadwal ini lagi.'); daftar(); } catch (e) { toast(e.message, true); }
+  }
+  async function baru(o){
+    o = o || {}; var akt = D.semester.filter(function(s){ return s.aktif; })[0], th = akt ? Number(akt.ta.slice(0, 4)) : new Date().getFullYear(), TA = [th + 1, th, th + 2].map(function(y){ return y + '/' + (y + 1); });
+    var S0 = D.semester.filter(function(s){ return s.kelas; }).sort(function(a, b){ return (b.aktif ? 1 : 0) - (a.aktif ? 1 : 0) || (a.label < b.label ? 1 : -1); });
+    var pilihan = S0.map(function(s){ return { value: 's:' + s.id, label: 'Jadwal ' + s.label + (s.aktif ? ' (sedang dipakai)' : '') }; }).concat(D.daftar.filter(function(x){ return !x.arsip; }).map(function(x){ return { value: 'r:' + x.id, label: 'Rancangan ' + x.judul }; }), [{ value: '', label: 'Kosong, isi dari awal' }]);
+    var nm = h('input', { type:'text', maxlength:80 }), dari = sel(pilihan, o.dari || pilihan[0].value), ta = sel(TA, TA[0], function(v){ if (/^Jadwal 20\d\d\/20\d\d$/.test(nm.value)) nm.value = 'Jadwal ' + v; }); nm.value = 'Jadwal ' + TA[0];
+    await modal('Rancangan baru', h('div', null, field('Untuk tahun ajaran', ta), field('Mulai dari', dari), h('p', { class:'small muted' }, 'Kalau mulai dari jadwal yang sudah ada, jam pelajaran, pembagian guru, dan isinya ikut. Anda tinggal mengubah yang berbeda.'), field('Nama rancangan', nm)), [{ label:'Batal', value:null }, { label:'Buat', cls:'primary', action: async function(){
+      if (!JDW.rapi(nm.value)) { toast('Isi nama rancangannya.', true); return false; }
+      var data, v = dari.value;
+      if (v.indexOf('s:') === 0) {
+        data = SJ.dariJadwal(await api('jadwalLihat', { periodeId: v.slice(2) }, { pesan:'Membaca jadwal…' }));
+      }
+      else if (v.indexOf('r:') === 0) data = (await api('rancanganBuka', { id: v.slice(2) }, { pesan:'Membaca rancangan…' })).data;
+      else data = SJ.kosong(D.kelas);
+      var r = await api('rancanganSimpan', { judul: nm.value, ta: ta.value, data: data }, { pesan:'Membuat rancangan…' });
+      D = await api('rancanganDaftar', {}, { silent:true }); await bukaRancangan(r.id); } }]);
+  }
+
+  // ======================== satu rancangan ========================
+  async function bukaRancangan(id){
+    var X = await api('rancanganBuka', { id: id }, { pesan:'Membuka rancangan…' }), R = X.data, P, M, versi = X.versi, judul = X.judul, ta = X.ta;
+    store('sjId', id); clear(box);
+    var langkah = arg.langkah || store('sjLangkah') || '1', jamKe = 0, ikut = true, jenjang = store('sjJenjang') || '', kelas = store('sjKelas') || '', guru = '', pilih = null, geser = true, lalu = [], nanti = [], cadang = '';
+    var kepala = h('div', { class:'sjkepala' }), nav = h('div', { class:'sjnav', role:'tablist' }), isi = h('div', { class:'sjisi' }), aksi = h('div', { class:'sjaksi' });
+    [kepala, nav, isi, aksi].forEach(function(e){ box.appendChild(e); });
+    hitung(); var awalKeluar = P.keluar; if (awalKeluar.length) { R.isi = SJ.isiDari(P); hitung(); }
+
+    // ---------- keadaan, urungkan, simpan sendiri ----------
+    function hitung(){ M = SJ.siapkan(R); P = SJ.muat(R, M); P.blok.forEach(function(b){ var y = R.isi[b.n]; if (b.p) y.p = b.p; else delete y.p; }); cadang = JSON.stringify(R); }
+    /** Semua perubahan lewat sini: disimpan untuk Urungkan, diperiksa ulang, lalu disimpan ke server. Pelajaran yang menjadi bentrok dikeluarkan, tidak pernah dibiarkan bentrok. */
+    function ubah(f, pesan){
+      var lama = cadang; if (f(R) === false) { R = JSON.parse(lama); hitung(); return false; }
+      selarasZoom(JSON.parse(lama)); hitung(); if (cadang === lama && !P.keluar.length) { gambar(); return true; }
+      var K = P.keluar; if (K.length) { R.isi = SJ.isiDari(P); hitung(); }
+      lalu.push(lama); if (lalu.length > 80) lalu.shift(); nanti = []; pilih = null; tandaiKotor(); gambar();
+      if (K.length) kabarKeluar(K); else if (pesan) toast(pesan);
+      return true;
+    }
+    /** Perlu penjaga atau tidak mengikuti gurunya: diajar guru Zoom = perlu; pindah ke guru sekolah = tidak lagi. */
+    function selarasZoom(L){
+      function lewatZoom(t, G){ return t.g.length > 0 && t.g.every(function(k){ return G.some(function(g){ return g.k === k && g.luar === 2; }); }); }
+      R.tugas.forEach(function(t){ var a = L.tugas.filter(function(q){ return q.id === t.id; })[0];
+        if (lewatZoom(t, R.guru)) t.z = 1; else if (a && lewatZoom(a, L.guru)) { delete t.z; R.isi.forEach(function(y){ if (y.i === t.id) delete y.p; }); } });
+    }
+    function kabarKeluar(K, awal){
+      var n = K.reduce(function(a, x){ return a + x.l; }, 0);
+      modal(n + ' jam pelajaran perlu ditempatkan lagi', h('div', null, h('p', null, awal ? 'Di jadwal yang disalin, gurunya tercatat di dua tempat pada jam yang sama, jadi pelajaran ini dikeluarkan dulu. Tekan ' : 'Karena perubahan tadi, pelajaran ini tidak bisa tetap di jamnya. Tekan ', h('b', null, 'Susun otomatis'), ' di Jadwal Kelas, atau tempatkan sendiri.'),
+        h('ul', { class:'small' }, K.slice(0, 12).map(function(x){ return h('li', null, h('b', null, x.t.t + ' ' + JDW.kelasTeks(x.t.kelas)), ', ' + JDW.HARI[x.h] + ' ' + x.m + ': ' + x.sebab + '.'); })), K.length > 12 ? h('p', { class:'small muted' }, 'dan ' + (K.length - 12) + ' lainnya.') : null), [awal ? null : { label:'Urungkan', action: function(){ urung(); return null; } }, { label:'Mengerti', cls:'primary', value:1 }].filter(Boolean));
+    }
+    function urung(){ if (!lalu.length) return; nanti.push(cadang); R = JSON.parse(lalu.pop()); pilih = null; hitung(); tandaiKotor(); gambar(); }
+    function ulang(){ if (!nanti.length) return; lalu.push(cadang); R = JSON.parse(nanti.pop()); pilih = null; hitung(); tandaiKotor(); gambar(); }
+    var jam = null, jalan = false, status = h('span', { class:'small muted sjstatus', role:'status' }), berhenti = false;
+    function tulisStatus(t, merah){ status.textContent = t; status.className = 'small sjstatus ' + (merah ? 'rmerah' : 'muted'); }
+    tulisStatus('Tersimpan');
+    function tandaiKotor(){ SUSUN.kotor = true; tulisStatus('Menyimpan…'); clearTimeout(jam); jam = setTimeout(simpan, 1200); }
+    async function simpan(){
+      clearTimeout(jam); if (berhenti) return false; if (jalan) { jam = setTimeout(simpan, 500); return false; } if (!SUSUN.kotor) return true;
+      jalan = true; var kirim = cadang, j0 = judul, t0 = ta;
+      try {
+        var r = await api('rancanganSimpan', { id: id, judul: j0, ta: t0, versi: versi, data: JSON.parse(kirim) }, { silent:true }); versi = r.versi;
+        if (kirim === cadang && j0 === judul && t0 === ta) { SUSUN.kotor = false; tulisStatus('Tersimpan'); } else jam = setTimeout(simpan, 300);
+        return true;
+      } catch (e) {
+        if (/perangkat lain|sudah dihapus/.test(e.message)) { berhenti = true; SUSUN.kotor = false; tulisStatus('Tidak tersimpan', true); modal(/sudah dihapus/.test(e.message) ? 'Rancangan sudah dihapus' : 'Rancangan berubah di tempat lain', h('p', null, e.message), /sudah dihapus/.test(e.message) ? [{ label:'Ke semua rancangan', cls:'primary', action: function(){ store('sjId', null); go('susun'); } }] : [{ label:'Buka yang terbaru', cls:'primary', action: async function(){ await bukaRancangan(id); } }]); }
+        else { tulisStatus('Belum tersimpan, dicoba lagi', true); jam = setTimeout(simpan, 6000); if (!/jaringan|internet|terhubung|sambungan|fetch/i.test(e.message)) toast(e.message, true); }
+        return false;
+      } finally { jalan = false; }
+    }
+    /** Tunggu sampai semua tersimpan (sebelum pindah atau memakai rancangan). */
+    async function pastikan(){ for (var i = 0; i < 40 && SUSUN.kotor && !berhenti; i++) { if (!(await simpan())) await new Promise(function(r){ setTimeout(r, 150); }); } if (SUSUN.kotor) throw new Error('Perubahan terakhir belum tersimpan. Periksa internet, lalu coba lagi.'); }
+
+    SUSUN.kirim = simpan; SUSUN.tuntas = pastikan;
+
+    // ---------- hitungan ringkas ----------
+    function guruNama(k){ var g = R.guru.filter(function(x){ return x.k === k; })[0]; return g ? g.nama : '?'; }
+    function guruTeks(L){ return L.map(guruNama).join(' dan '); }
+    function tugasOleh(i){ return R.tugas.filter(function(t){ return t.id === i; })[0]; }
+    function sisa(t){ return t.n - (P.pakai[t.id] || 0); }
+    function sisaKelas(kl){ return R.tugas.reduce(function(a, t){ return a + (t.kelas.indexOf(kl) >= 0 ? sisa(t) : 0); }, 0); }
+    function jumlahSisa(){ return R.tugas.reduce(function(a, t){ return a + sisa(t); }, 0); }
+    function semuaJam(){ return R.tugas.reduce(function(a, t){ return a + t.n; }, 0); }
+    function kelasAda(){ var L = []; R.jam.forEach(function(J){ L = L.concat(J.kelas); }); return D.kelas.filter(function(k){ return L.indexOf(k) >= 0; }); }
+    function idBaru(awal, L){ var n = 0; L.forEach(function(x){ var m = /(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); }); return awal + (n + 1); }
+    function tanpaJaga(){ return P.blok.filter(function(b){ return b.x && b.T.t.z && !b.p; }); }
+
+    // ---------- kerangka ----------
+    var hp = window.matchMedia('(max-width:760px)'); function ganti(){ if (isi.isConnected) gambar(); else hp.removeEventListener('change', ganti); } if (hp.addEventListener) hp.addEventListener('change', ganti);
+    function ke(n){ langkah = String(n); store('sjLangkah', langkah); pilih = null; gambar(); window.scrollTo(0, 0); }
+    function gambar(){
+      var gulir = {}; isi.querySelectorAll('[data-gulir]').forEach(function(e){ gulir[e.getAttribute('data-gulir')] = [e.scrollLeft, e.scrollTop]; });
+      clear(kepala); add(kepala, [h('button', { class:'btn sm', 'aria-label':'Kembali ke semua rancangan', onclick: sibuk(async function(){ await pastikan(); D = await api('rancanganDaftar', {}, { silent:true }); daftar(); }) }, '←', h('span', { class:'sjpanjang' }, ' Semua rancangan')),
+        h('button', { class:'sjjudul', title:'Ubah nama atau tahun ajaran', onclick: ubahNama }, h('b', null, judul), judul.indexOf(ta) < 0 ? h('span', { class:'small muted' }, ' ' + ta) : null), h('span', { class:'grow' }), status,
+        h('button', { class:'btn sm sjurung', disabled: !lalu.length, onclick: urung, 'aria-label':'Urungkan perubahan terakhir' }, '↶', h('span', null, ' Urungkan')), h('button', { class:'btn sm sjurung', disabled: !nanti.length, onclick: ulang, 'aria-label':'Ulangi yang diurungkan' }, '↷', h('span', null, ' Ulangi'))]);
+      var tanda = [null, '', masalahBagi() || '', jumlahSisa() || '', '', '']; clear(nav);
+      LANGKAH.forEach(function(x){ var on = x[0] === langkah; nav.appendChild(h('button', { role:'tab', class: on ? 'on' : '', 'aria-selected': on ? 'true' : 'false', onclick: function(){ ke(x[0]); } }, h('span', { class:'sjno' }, x[0]), h('span', null, x[1]), tanda[x[0]] ? h('span', { class:'badge warn' }, tanda[x[0]]) : null)); }); tabTampak(nav);
+      clear(isi); clear(aksi); aksi.className = 'sjaksi'; ({ '1': langkahJam, '2': langkahBagi, '3': langkahKelas, '4': langkahGuru, '5': langkahPakai })[langkah]();
+      isi.querySelectorAll('[data-gulir]').forEach(function(e){ var g = gulir[e.getAttribute('data-gulir')]; if (g) { e.scrollLeft = g[0]; e.scrollTop = g[1]; } });
+    }
+    function ubahNama(){ var a = h('input', { type:'text', maxlength:80 }), b = h('input', { type:'text', maxlength:9, placeholder:'2027/2028' }); a.value = judul; b.value = ta;
+      modal('Nama rancangan', h('div', null, field('Nama', a), field('Tahun ajaran', b)), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){ var t = b.value.trim(); if (!JDW.rapi(a.value)) throw new Error('Isi namanya.'); if (!/^20\d\d\/20\d\d$/.test(t) || Number(t.slice(5)) !== Number(t.slice(0, 4)) + 1) throw new Error('Tahun ajaran ditulis seperti 2027/2028.'); judul = JDW.rapi(a.value); ta = t; tandaiKotor(); gambar(); } }]); }
+    function lanjut(n, teks){ return h('div', { class:'row mt sjlanjut' }, h('button', { class:'btn primary', onclick: function(){ ke(n); } }, teks + ' →')); }
+    function kotakJam(v, label, onchange){ var i = h('input', { type:'text', class:'sjjam', maxlength:5, inputmode:'decimal', placeholder:'--.--', 'aria-label':label }); i.value = v || ''; i.addEventListener('change', function(){ onchange(i.value, i); }); return i; }
+    function bacaJam(v, kosong){ v = JDW.rapi(v); if (!v && kosong) return ''; if (/^\d{1,2}$/.test(v)) v += '.00'; else if (/^\d{3,4}$/.test(v)) v = v.slice(0, -2) + '.' + v.slice(-2); var n = JDW.menit(v); if (n < 0) throw new Error('Jam "' + v + '" belum benar. Tulis seperti 07.30.'); return JDW.jam(n); }
+
+    // ======================== 1. jam pelajaran ========================
+    function langkahJam(){
+      if (jamKe >= R.jam.length) jamKe = 0; var J = R.jam[jamKe], tanpa = D.kelas.filter(function(k){ return kelasAda().indexOf(k) < 0; });
+      isi.appendChild(h('p', { class:'small muted' }, 'Kelas yang jamnya sama cukup diatur sekali. Kotak hijau adalah jam pelajaran; yang lain kegiatan bersama seperti snack dan istirahat.'));
+      isi.appendChild(h('div', { class:'row mb' }, R.jam.map(function(x, i){ return h('button', { class:'btn sjkl' + (i === jamKe ? ' on' : ''), onclick: function(){ jamKe = i; gambar(); } }, x.nama || 'Tanpa nama'); }), h('button', { class:'btn', onclick: jamBaru }, '+ Daftar jam baru')));
+      if (tanpa.length) isi.appendChild(h('div', { class:'note mb small' }, 'Belum ikut di rancangan ini: ' + tanpa.join(', ') + '. Kalau kelasnya ada tahun ini, tambahkan lewat tombol Kelas.'));
+      if (!J) return;
+      var total = JDW.HARI.map(function(_, h1){ return J.baris.filter(function(b){ return b.isi[h1] === 1 && !b.f; }).length; }), tb = h('tbody');
+      isi.appendChild(h('div', { class:'row mb' }, h('b', { class:'grow' }, 'Jam ' + J.nama), h('button', { class:'btn sm', onclick: function(){ aturKelasJam(J); } }, 'Kelas: ' + (J.kelas.length ? JDW.kelasTeks(J.kelas) : 'belum dipilih')), h('label', { class:'row small' }, h('input', { type:'checkbox', checked: geser, onchange: function(e){ geser = e.target.checked; } }), 'Jam sesudahnya ikut bergeser'), serupa(J).length ? h('label', { class:'row small' }, h('input', { type:'checkbox', checked: ikut, onchange: function(e){ ikut = e.target.checked; } }), serupa(J).map(function(x){ return x.nama; }).join(' dan ') + ' ikut berubah (jamnya sama)') : null));
+      J.baris.forEach(function(b, r){
+        var tr = h('tr', null, h('th', { scope:'row', class:'sjthjam' }, kotakJam(b.m, 'Jam mulai baris ' + (r + 1), function(v, el){ gantiJam(J, r, 'm', v, el); }), h('span', null, '–'), kotakJam(b.s, 'Jam selesai baris ' + (r + 1), function(v, el){ gantiJam(J, r, 's', v, el); }), b.f ? h('div', null, h('span', { class:'badge ok' }, 'Full day')) : null));
+        for (var i = 0; i < 5; i++) { var x = b.isi[i], cs = 1; while (i + cs < 5 && x && x !== 1 && b.isi[i + cs] && b.isi[i + cs].t === x.t) cs++;
+          tr.appendChild(h('td', { colspan: cs > 1 ? cs : null }, h('button', { type:'button', class:'jdwsel ' + (x === 1 ? 'sjpel' : ''), 'aria-label':'Ubah ' + JDW.HARI[i] + ' jam ' + b.m, onclick: (function(r, i, cs){ return function(){ ubahKotakJam(J, r, i, cs); }; })(r, i, cs) }, x === 1 ? 'Pelajaran' : x ? h('span', { class:'muted' }, x.t) : h('span', { class:'muted' }, '–')))); i += cs - 1; }
+        tr.appendChild(h('td', { class:'act' }, h('button', { class:'btn sm danger', 'aria-label':'Hapus jam ' + b.m, onclick: async function(){ if (await confirmBox('Hapus jam ' + JDW.rentang(b) + ' dari ' + [J].concat(ikut ? serupa(J) : []).map(function(q){ return q.nama; }).join(' dan ') + '?', 'Hapus')) { if (bersama(J, function(q){ q.baris.splice(r, 1); })) toast('Jam dihapus.'); }; } }, 'Hapus'))); tb.appendChild(tr);
+      });
+      isi.appendChild(h('div', { class:'tblwrap', 'data-gulir':'jam' }, h('table', { class:'t jdwt5 sjtjam' }, h('thead', null, h('tr', null, h('th', null, 'Jam'), JDW.HARI.map(function(x){ return h('th', null, x); }), h('th', null, ''))), tb)));
+      isi.appendChild(h('div', { class:'row mt' }, h('button', { class:'btn', onclick: function(){ tambahBaris(J); } }, '+ Tambah jam'), h('button', { class:'btn', onclick: function(){ gantiNamaJam(J); } }, 'Ganti nama'), R.jam.length > 1 ? h('button', { class:'btn danger', onclick: function(){ hapusJam(J); } }, 'Hapus daftar ini') : null));
+      isi.appendChild(h('p', null, 'Jam pelajaran seminggu: ', h('b', null, total.reduce(function(a, b){ return a + b; }, 0)), ' (' + JDW.HARI.map(function(x, i){ return x + ' ' + total[i]; }).join(', ') + ').'));
+      isi.appendChild(lanjut(2, 'Lanjut ke Pembagian Guru'));
+    }
+    /** Ganti jam mulai atau selesai. Jadwal yang sudah tersusun ikut pindah ke jam barunya. */
+    function gantiJam(J, r, sisi, v, el){
+      try {
+        var baru = bacaJam(v, sisi === 's'), b = J.baris[r], lama = b[sisi], beda = lama && baru ? JDW.menit(baru) - JDW.menit(lama) : 0, B = SJ.salin(J.baris); if (baru === lama) { el.value = lama; return; }
+        if (sisi === 's' && !baru && b.isi.indexOf(1) >= 0) throw new Error('Jam selesai harus diisi karena baris ini dipakai untuk pelajaran.');
+        B[r][sisi] = baru;
+        if (geser && beda) { if (sisi === 'm' && B[r].s) B[r].s = JDW.jam(JDW.menit(B[r].s) + beda); for (var i = r + 1; i < B.length; i++) { if (JDW.menit(B[i].m) < JDW.menit(b.m)) continue; B[i].m = JDW.jam(JDW.menit(B[i].m) + beda); if (B[i].s) B[i].s = JDW.jam(JDW.menit(B[i].s) + beda); } }
+        else if (!geser && sisi === 's' && B[r + 1] && B[r + 1].m === lama && baru) B[r + 1].m = baru;   // jam berikutnya tetap menyambung
+        cekUrut(B); var n = pasangJam(J, B); if (n !== false && geser && beda && r + 1 < B.length) toast('Jam sesudahnya ikut bergeser ' + Math.abs(beda) + ' menit.');
+      } catch (e) { toast(e.message, true); el.value = J.baris[r][sisi]; }
+    }
+    function cekUrut(B){ B.forEach(function(x, i){ if (JDW.menit(x.m) < 0 || JDW.menit(x.m) > 1439) throw new Error('Jam ' + x.m + ' lewat tengah malam.'); if (x.s && JDW.menit(x.s) <= JDW.menit(x.m)) throw new Error('Jam ' + x.m + ' sampai ' + x.s + ' terbalik.');
+      B.slice(i + 1).forEach(function(y){ if (!y.f === !x.f && x.s && y.s && Math.min(JDW.menit(x.s), JDW.menit(y.s)) > Math.max(JDW.menit(x.m), JDW.menit(y.m))) throw new Error('Jam ' + JDW.rentang(x) + ' bertumpuk dengan ' + JDW.rentang(y) + '.'); }); }); }
+    /** Pasang daftar jam baru dan pindahkan isi jadwal dari jam lama ke jam baru di baris yang sama. */
+    /** Daftar jam lain yang jamnya sama persis, misalnya SMP 1 dan SMP 2: biasanya berubah bersama. */
+    function serupa(J){ function s(x){ return x.baris.map(function(b){ return [b.m, b.s, b.f || 0].join('-'); }).join(); } var a = s(J); return R.jam.filter(function(x){ return x.id !== J.id && s(x) === a; }); }
+    function bersama(J, f){ var L = [J].concat(ikut ? serupa(J) : []).map(function(x){ return x.id; }); return ubah(function(){ R.jam.forEach(function(x){ if (L.indexOf(x.id) >= 0) f(x); }); }); }
+    function pasangJam(J, B){
+      var peta = {}; J.baris.forEach(function(b, i){ if (B[i]) peta[(b.f ? 'f' : '') + b.m] = B[i].m; });
+      var K = {}, sudah = false; [J].concat(ikut ? serupa(J) : []).forEach(function(q){ q.kelas.forEach(function(k){ K[k] = true; }); });
+      return bersama(J, function(q){ q.baris = q.id === J.id ? B : q.baris.map(function(b, i){ return Object.assign({}, b, { m: B[i].m, s: B[i].s }); });
+        if (sudah) return; sudah = true;   // isi dipindah sekali saja: kelas gabungan ada di dua daftar jam dan tidak boleh bergeser dua kali
+        R.isi.forEach(function(y){ var t = tugasOleh(y.i); if (t && t.kelas.some(function(k){ return K[k]; })) y.m = peta[(t.f ? 'f' : '') + y.m] || y.m; }); });
+    }
+    function ubahKotakJam(J, r, i, cs){
+      var x = J.baris[r].isi[i], jenis = x === 1 ? '1' : x ? 't' : '0', teks = h('input', { type:'text', maxlength:160, placeholder:'Contoh: SNACK TIME' }), hari = JDW.HARI.map(function(_, n){ return h('input', { type:'checkbox', checked: n >= i && n < i + cs }); }), f = h('input', { type:'checkbox', checked: !!J.baris[r].f }), wadah = h('div'), G = {};
+      teks.value = x && x !== 1 ? x.t : '';
+      var pil = [['1', 'Jam pelajaran'], ['t', 'Kegiatan bersama'], ['0', 'Tidak ada apa-apa']].map(function(p){ var q = h('input', { type:'radio', name:'sjjenis', value:p[0], checked: p[0] === jenis, onchange: function(){ jenis = p[0]; lihat(); } }); return h('label', { class:'row' }, q, p[1]); });
+      function lihat(){ clear(wadah); if (jenis !== 't') return; wadah.appendChild(field('Nama kegiatan', teks)); if (!J.kelas.length || !R.guru.length) return;
+        wadah.appendChild(h('details', { class:'rdet' }, h('summary', null, 'Guru yang mendampingi (boleh kosong)'), h('p', { class:'small muted' }, 'Guru yang dipilih tidak akan diberi pelajaran lain di jam ini.'), J.kelas.map(function(kl){ G[kl] = G[kl] || pilihGuru(x && x.g && x.g[kl] || []); return h('div', { class:'f' }, h('span', null, kl), G[kl].el); }))); }
+      lihat();
+      modal(J.nama + ', ' + JDW.rentang(J.baris[r]), h('div', null, h('div', { class:'mb' }, pil), wadah, h('div', { class:'f' }, h('span', null, 'Berlaku untuk hari'), h('div', { class:'row small' }, JDW.HARI.map(function(n, k){ return h('label', { class:'row' }, hari[k], n); }))), h('label', { class:'row small' }, f, 'Baris ini jam full day (sesudah jam pulang biasa)')), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){
+        var t = JDW.rapi(teks.value); if (jenis === 't' && !t) throw new Error('Isi nama kegiatannya.'); if (jenis === '1' && !J.baris[r].s) throw new Error('Isi dulu jam selesainya, supaya bisa dipakai untuk pelajaran.'); if (jenis === 't') J.kelas.forEach(function(kl){ if (G[kl] && G[kl].hasil().length > 6) throw new Error('Paling banyak 6 guru pendamping untuk ' + kl + '.'); }); if (!hari.some(function(q){ return q.checked; })) throw new Error('Pilih harinya.');
+        ubah(function(){ var b = R.jam[jamKe].baris[r]; if (f.checked) b.f = 1; else delete b.f; hari.forEach(function(q, n){ if (!q.checked) return; if (jenis !== 't') { b.isi[n] = Number(jenis); return; } var o = { t: t }, g = {}; J.kelas.forEach(function(kl){ var L = G[kl] ? G[kl].hasil() : (x && x.g && x.g[kl] || []); if (L.length) g[kl] = L; }); if (Object.keys(g).length) o.g = g; b.isi[n] = o; }); }); } }], true);
+    }
+    function pilihGuru(terpilih){ var L = R.guru.slice().sort(function(a, b){ var x = terpilih.indexOf(a.k) >= 0, y = terpilih.indexOf(b.k) >= 0; return x !== y ? (x ? -1 : 1) : JDW.namaInti(a.nama).localeCompare(JDW.namaInti(b.nama)); }), c = L.map(function(g){ return h('input', { type:'checkbox', checked: terpilih.indexOf(g.k) >= 0 }); });
+      return { el: h('div', { class:'jdwguru' }, L.map(function(g, i){ return h('label', { class:'row small' }, c[i], g.nama); })), hasil: function(){ return L.filter(function(_, i){ return c[i].checked; }).map(function(g){ return g.k; }); } }; }
+    function tambahBaris(J){ var a = J.baris[J.baris.length - 1], m = h('input', { type:'text', maxlength:5 }), s = h('input', { type:'text', maxlength:5 }); m.value = a ? a.s || a.m : '07.30';
+      modal('Tambah jam ' + J.nama, h('div', null, h('div', { class:'row' }, field('Mulai', m), field('Selesai', s)), h('p', { class:'small muted' }, 'Baris baru berisi jam pelajaran untuk Senin sampai Jumat. Ketuk kotaknya untuk mengubah.')), [{ label:'Batal', value:null }, { label:'Tambah', cls:'primary', action: function(){
+        var b = { m: bacaJam(m.value), s: bacaJam(s.value), isi: [1, 1, 1, 1, 1] }, B = SJ.salin(J.baris).concat(b).sort(function(x, y){ return JDW.menit(x.m) - JDW.menit(y.m) || (x.f || 0) - (y.f || 0); }); cekUrut(B); if (bersama(J, function(q){ q.baris = SJ.salin(q.baris).concat(SJ.salin(b)).sort(function(x, y){ return JDW.menit(x.m) - JDW.menit(y.m) || (x.f || 0) - (y.f || 0); }); })) toast('Jam ditambah.'); } }]); }
+    function gantiNamaJam(J){ var a = h('input', { type:'text', maxlength:60 }); a.value = J.nama; modal('Nama daftar jam', field('Nama', a), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){ if (!JDW.rapi(a.value)) throw new Error('Isi namanya.'); ubah(function(){ R.jam[jamKe].nama = JDW.rapi(a.value); }); } }]); }
+    async function hapusJam(J){ if (await confirmBox('Hapus daftar jam ' + J.nama + '?' + (J.kelas.length ? '\nKelas ' + JDW.kelasTeks(J.kelas) + ' menjadi belum punya jam, dan isi jadwalnya dikeluarkan.' : ''), 'Hapus', true)) { var i = jamKe; jamKe = 0; ubah(function(){ R.jam.splice(i, 1); }); } }
+    function aturKelasJam(J){
+      var c = D.kelas.map(function(k){ return h('input', { type:'checkbox', checked: J.kelas.indexOf(k) >= 0 }); }), di = {}; R.jam.forEach(function(x){ if (x !== J) x.kelas.forEach(function(k){ di[k] = x.nama; }); });
+      modal('Kelas yang memakai jam ini', h('div', null, h('p', { class:'small muted' }, 'Kelas yang dipilih di sini pindah dari daftar jam lamanya.'), h('div', { class:'jdwguru' }, D.kelas.map(function(k, i){ return h('label', { class:'row small' }, c[i], k, di[k] ? h('span', { class:'muted' }, '(' + di[k] + ')') : null); }))), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+        var L = D.kelas.filter(function(_, i){ return c[i].checked; }), lepas = J.kelas.filter(function(k){ return L.indexOf(k) < 0; }), n = R.tugas.reduce(function(a, t){ return a + (t.kelas.some(function(k){ return lepas.indexOf(k) >= 0; }) ? t.n : 0); }, 0), buang = false;
+        if (n) { var mau = await modal('Kelas ' + JDW.kelasTeks(lepas) + ' tidak memakai jam ini lagi', h('p', null, 'Pembagian gurunya (' + n + ' jam seminggu) mau diapakan?'), [{ label:'Batal', value:0 }, { label:'Simpan dulu, jamnya diatur nanti', value:1 }, { label:'Keluarkan kelasnya dari rancangan', cls:'primary', value:2 }]); if (!mau) return false; buang = mau === 2; }
+        ubah(function(){ if (buang) R.tugas = R.tugas.filter(function(t){ t.kelas = t.kelas.filter(function(k){ return lepas.indexOf(k) < 0; }); return t.kelas.length; }); if (buang) R.isi = R.isi.filter(function(y){ return R.tugas.some(function(t){ return t.id === y.i; }); }); var otomatis = J.nama === SJ.namaJam(J.kelas) || !J.nama; R.jam.forEach(function(x, i){ var baku = x.nama === SJ.namaJam(x.kelas); x.kelas = i === jamKe ? L : x.kelas.filter(function(k){ return L.indexOf(k) < 0; }); if (i !== jamKe && baku && x.kelas.length) x.nama = SJ.namaJam(x.kelas); }); if (otomatis && L.length) R.jam[jamKe].nama = SJ.namaJam(L); if (buang && !L.length && R.jam.length > 1) { R.jam.splice(jamKe, 1); jamKe = 0; } }); } }]);
+    }
+    function jamBaru(){ var dari = sel(R.jam.map(function(x, i){ return { value:i, label:'Salin dari ' + x.nama }; }).concat({ value:'', label:'Kosong' }), R.jam.length ? jamKe : ''), nm = h('input', { type:'text', maxlength:60, placeholder:'Contoh: SMP 3' });
+      modal('Daftar jam baru', h('div', null, field('Nama', nm), field('Isi awal', dari), h('p', { class:'small muted' }, 'Sesudah dibuat, pilih kelas yang memakainya.')), [{ label:'Batal', value:null }, { label:'Buat', cls:'primary', action: function(){ if (!JDW.rapi(nm.value)) throw new Error('Isi namanya.'); var B = dari.value === '' ? SJ.kosong(['SD 1']).jam[0].baris : SJ.salin(R.jam[Number(dari.value)].baris); B.forEach(function(b){ b.isi.forEach(function(x){ if (x && x.g) delete x.g; }); }); jamKe = R.jam.length; ubah(function(){ R.jam.push({ id: idBaru('j', R.jam), nama: JDW.rapi(nm.value), kelas: [], baris: B }); }); } }]); }
+
+    // ======================== 2. pembagian guru ========================
+    function masalahBagi(){ var K = SJ.kebutuhan(R), n = 0; Object.keys(K).forEach(function(k){ if (K[k].perlu !== K[k].ada || K[k].perluF > K[k].adaF) n++; }); return n; }
+    function jenjangAda(){ var L = kelasAda().map(SJ.jenjang); return ['PAUD', 'SD', 'SMP'].filter(function(j){ return L.indexOf(j) >= 0; }); }
+    function kolomMapel(jj){
+      var K = [], peta = {}; R.tugas.forEach(function(t){ if (!t.kelas.length || SJ.jenjang(t.kelas[0]) !== jj) return; var k = SJ.kunciMapel(t), x = peta[k]; if (!x) { x = peta[k] = { k: k, f: t.f || 0, T: [], nama: {} }; K.push(x); } x.T.push(t); x.nama[t.t] = (x.nama[t.t] || 0) + 1; });
+      K.forEach(function(x){ x.t = Object.keys(x.nama).sort(function(a, b){ return x.nama[b] - x.nama[a] || a.length - b.length; })[0]; x.T.sort(function(a, b){ return D.kelas.indexOf(a.kelas[0]) - D.kelas.indexOf(b.kelas[0]); }); var n = x.T.map(function(t){ return t.n; }); x.min = Math.min.apply(null, n); x.max = Math.max.apply(null, n); });
+      return K.sort(function(a, b){ return a.f - b.f; });
+    }
+    function chipTugas(t, tampilJam){ return h('button', { type:'button', class:'sjchip ' + SJ.warna(t.t) + (t.g.length ? '' : ' kosong'), 'data-tugas': t.id, title: t.t + ' ' + JDW.kelasTeks(t.kelas) + ', ' + t.n + ' jam' + (t.g.length ? ', ' + guruTeks(t.g) : ''), onclick: function(){ if (!seret.baru) ubahTugas(t); } }, h('b', null, SJ.kelasPendek(t.kelas)), h('small', null, tampilJam === true ? t.n + ' jam' : tampilJam ? t.n : null), t.z ? h('small', { class:'sjz' }, 'Zoom') : null); }
+    function langkahBagi(){
+      var JJ = jenjangAda(); if (!JJ.length) { isi.appendChild(h('div', { class:'card empty' }, 'Isi Jam Pelajaran dulu.')); return; } if (JJ.indexOf(jenjang) < 0) jenjang = JJ[0];
+      var K = kolomMapel(jenjang), B = SJ.kebutuhan(R), kelasJ = kelasAda().filter(function(k){ return SJ.jenjang(k) === jenjang; });
+      isi.appendChild(h('p', { class:'small muted sjlap' }, 'Tiap kotak kecil adalah satu kelas; jumlah jam seminggunya ada di bawah nama mapel, atau di sebelah angka kelas kalau berbeda-beda. Seret ke guru lain, atau klik untuk mengubah guru dan jamnya. Tanda + memberi kelas baru ke guru itu.'), h('p', { class:'small muted sjhp' }, 'Tiap kotak kecil adalah satu kelas. Ketuk untuk mengubah guru dan jumlah jamnya.'));
+      isi.appendChild(h('div', { class:'row mb' }, JJ.map(function(j){ return h('button', { class:'btn sjkl' + (j === jenjang ? ' on' : ''), onclick: function(){ jenjang = j; store('sjJenjang', j); gambar(); } }, j); }), h('span', { class:'grow' }), h('button', { class:'btn sjtambah', onclick: function(){ mapelBaru(); } }, '+ Mapel'), h('button', { class:'btn sjtambah', onclick: function(){ ubahGuru(null); } }, '+ Guru')));
+      isi.appendChild(h('div', { class:'sjstrip mb' }, kelasJ.map(function(k){ var o = B[k], d = o.perlu - o.ada, fd = o.perluF - o.adaF; return h('div', { class:'sjisi1 ' + (d || fd > 0 ? 'kurang' : 'pas') }, h('b', null, k), h('span', null, o.perlu + ' dari ' + o.ada + ' jam'), h('small', null, fd > 0 ? 'full day lebih ' + fd : d > 0 ? 'lebih ' + d + ' jam' : d < 0 ? 'masih ' + -d + ' jam kosong' : 'pas')); })));
+      // laptop: tabel seperti file sekolah, baris guru dan kolom mapel
+      var diSini = {}; K.forEach(function(x){ x.T.forEach(function(t){ t.g.forEach(function(k){ diSini[k] = 1; }); }); });
+      var G = R.guru.slice().sort(function(a, b){ return (diSini[b.k] || 0) - (diSini[a.k] || 0) || JDW.namaInti(a.nama).localeCompare(JDW.namaInti(b.nama)); }), tanpa = K.some(function(x){ return x.T.some(function(t){ return !t.g.length; }); });
+      function sel1(x, k){ var T = x.T.filter(function(t){ return k ? t.g.indexOf(k) >= 0 : !t.g.length; }), td = h('td', { 'data-guru': k || '', 'data-mapel': x.k }, T.map(function(t){ return chipTugas(t, x.min !== x.max ? 1 : 0); })); if (k) { td.className = 'sjbisa'; td.appendChild(h('button', { type:'button', class:'sjplus', 'aria-label':'Beri ' + guruNama(k) + ' kelas untuk ' + x.t, onclick: function(){ beriKelas(k, x); } }, '+')); } return td; }
+      isi.appendChild(h('div', { class:'tblwrap sjlap', 'data-gulir':'bagi' + jenjang }, h('table', { class:'t sjbagi' }, h('thead', null, h('tr', null, h('th', null, 'Guru'), h('th', { class:'num' }, 'Jam seminggu'), K.map(function(x){ return h('th', null, h('button', { type:'button', class:'sjkolom', onclick: function(){ ubahMapel(x); } }, h('span', null, x.t), h('small', null, (x.min === x.max ? x.min : x.min + '–' + x.max) + ' jam' + (x.f ? ', full day' : '')))); }))),
+        h('tbody', null, tanpa ? h('tr', { class:'sjtanpa' }, h('th', { scope:'row' }, 'Belum ada guru'), h('td', null, ''), K.map(function(x){ return sel1(x, ''); })) : null,
+          G.map(function(g){ var n = SJ.jamGuru(R, g.k), m = n ? SJ.muatGuru(M, g.k) : 0; return h('tr', null, h('th', { scope:'row' }, h('button', { type:'button', class:'sjkolom', onclick: function(){ ubahGuru(g); } }, h('span', null, g.nama), g.luar ? h('small', null, g.luar === 2 ? 'Lewat Zoom' : 'Guru luar') : null, batasTeks(g) ? h('small', null, batasTeks(g)) : null)), h('td', { class:'num' + (n > m ? ' rmerah' : '') }, h('b', null, n), n > m ? h('small', null, h('br'), 'maks. ' + m) : null), K.map(function(x){ return sel1(x, g.k); })); })))));
+      // HP: satu kartu per mapel
+      isi.appendChild(h('div', { class:'sjhp' }, K.map(function(x){ var per = {}, urut = []; x.T.forEach(function(t){ var k = t.g.join(); if (!per[k]) { per[k] = []; urut.push(k); } per[k].push(t); }); urut.sort(function(a, b){ return (a ? 1 : 0) - (b ? 1 : 0); });
+        return h('div', { class:'card sjmapel' }, h('div', { class:'row' }, h('b', { class:'grow' }, x.t + (x.f ? ' (full day)' : '')), h('button', { class:'btn sm', onclick: function(){ ubahMapel(x); } }, 'Atur jam')), urut.map(function(k){ return h('div', { class:'sjbaris' }, h('span', { class: k ? '' : 'rmerah' }, k ? guruTeks(k.split(',')) : 'Belum ada guru'), h('div', null, per[k].map(function(t){ return chipTugas(t, true); }))); }), h('button', { class:'btn sm mt', onclick: function(){ beriKelas('', x); } }, '+ Kelas')); }),
+        h('div', { class:'card' }, h('h3', null, 'Beban guru'), G.map(function(g){ var n = SJ.jamGuru(R, g.k), m = n ? SJ.muatGuru(M, g.k) : 0; return h('button', { type:'button', class:'jdwbaris sjguru', onclick: function(){ ubahGuru(g); } }, h('span', { class:'grow' }, g.nama + (g.luar === 2 ? ' (Zoom)' : g.luar ? ' (guru luar)' : '')), h('b', { class: n > m ? 'rmerah' : '' }, n + ' jam' + (n > m ? ', maks. ' + m : ''))); }))));
+      var X = SJ.mustahil(R, M); if (X.length) isi.appendChild(h('div', { class:'card mt rkejlap' }, h('h3', null, 'Perlu dibetulkan supaya semua jam bisa masuk'), h('ul', { class:'small' }, X.map(function(x){ return h('li', null, x.teks); }))));
+      isi.appendChild(lanjut(3, 'Lanjut ke Jadwal Kelas'));
+    }
+    function batasTeks(g){ var L = g.hari || [], tidak = JDW.HARI.filter(function(_, i){ return L[i] === 0; }), j = L.filter(function(x){ return Array.isArray(x); }); if (!tidak.length && !j.length) return '';
+      var sama = j.length && j.every(function(x){ return x.join() === j[0].join(); }), t = sama ? (j[0][0] && j[0][1] ? j[0][0] + '–' + j[0][1] : j[0][1] ? 'sampai ' + j[0][1] : 'mulai ' + j[0][0]) : j.length ? 'jam tertentu' : '';
+      if (tidak.length) t = (5 - tidak.length <= 2 ? 'hanya ' + JDW.HARI.filter(function(_, i){ return L[i] !== 0; }).join(' dan ') : 'tidak ' + tidak.join(', ')) + (t ? ', ' + t : ''); return t; }
+    /** Pilihan cara membagi jam seminggu: "2 hari: 2 + 1 jam". */
+    function pilihPola(n, pola, ganti){ var L = SJ.polaPilihan(n), k = (pola && pola.length && pola.reduce(function(a, b){ return a + b; }, 0) === n ? pola : SJ.polaBaku(n)).join('+'); if (!L.some(function(p){ return p.join('+') === k; })) L.unshift(k.split('+').map(Number)); return sel(L.map(function(p){ return { value: p.join('+'), label: SJ.polaTeks(p) }; }), k, ganti); }
+    function langkahAngka(v, min, maks, ganti){ var i = h('input', { type:'number', min:min, max:maks, value:v, inputmode:'numeric', 'aria-label':'Jam seminggu' }); function set(n){ n = Math.max(min, Math.min(maks, Math.round(Number(n)) || min)); i.value = n; ganti(n); } i.addEventListener('change', function(){ set(i.value); });
+      return h('div', { class:'stepper' }, h('button', { type:'button', 'aria-label':'Kurangi', onclick: function(){ set(Number(i.value) - 1); } }, '−'), i, h('button', { type:'button', 'aria-label':'Tambah', onclick: function(){ set(Number(i.value) + 1); } }, '+')); }
+    function ubahTugas(t){
+      var n = t.n, pola = t.pola, wp = h('div'), z = h('input', { type:'checkbox', checked: !!t.z }), G = pilihGuru(t.g), nm = h('input', { type:'text', maxlength:120 }), jj = SJ.jenjang(t.kelas[0]), KL = kelasAda().filter(function(k){ return SJ.jenjang(k) === jj; }), ck = KL.map(function(k){ return h('input', { type:'checkbox', checked: t.kelas.indexOf(k) >= 0 }); }), pp; nm.value = t.t;
+      function gp(){ pp = pilihPola(n, pola, function(v){ pola = v.split('+').map(Number); }); clear(wp).appendChild(field('Dibagi menjadi', pp)); } gp();
+      modal(t.t + ' ' + JDW.kelasTeks(t.kelas), h('div', null, h('div', { class:'f' }, h('span', null, 'Guru'), G.el), h('div', { class:'row' }, h('div', { class:'f' }, h('span', null, 'Jam seminggu'), langkahAngka(n, 1, 20, function(v){ n = v; pola = null; gp(); })), h('div', { class:'grow' }, wp)),
+        h('label', { class:'row small mb' }, z, 'Diajar lewat Zoom, jadi perlu guru penjaga di kelas (guru Zoom selalu dicarikan penjaga)'), h('details', { class:'rdet' }, h('summary', null, 'Nama pelajaran dan kelas gabungan'), field('Nama pelajaran', nm), h('div', { class:'f' }, h('span', null, 'Kelas yang belajar bersama pada jam yang sama'), h('div', { class:'row small' }, KL.map(function(k, i){ return h('label', { class:'row' }, ck[i], k); }))))),
+        [{ label:'Hapus pelajaran ini', cls:'danger', action: async function(){ if (!(await confirmBox('Hapus ' + t.t + ' dari ' + JDW.kelasTeks(t.kelas) + '?', 'Hapus', true))) return false; ubah(function(){ R.tugas = R.tugas.filter(function(x){ return x.id !== t.id; }); R.isi = R.isi.filter(function(y){ return y.i !== t.id; }); }, 'Dihapus. Bisa diurungkan.'); } }, { label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
+          var kl = KL.filter(function(_, i){ return ck[i].checked; }), g = G.hasil(), nama = JDW.rapi(nm.value); if (!nama) throw new Error('Isi nama pelajarannya.'); if (!kl.length) throw new Error('Pilih kelasnya.'); if (g.length > 6) throw new Error('Paling banyak 6 guru untuk satu pelajaran.');
+          var gab = kl.filter(function(k){ return t.kelas.indexOf(k) < 0; }), sama = R.tugas.filter(function(x){ return x.id !== t.id && x.kelas.some(function(k){ return gab.indexOf(k) >= 0; }) && SJ.kunciMapel(x) === SJ.kunciMapel(t); });
+          var lepas = t.kelas.filter(function(k){ return kl.indexOf(k) < 0; }), pisah = 0, baruPola = pola || SJ.polaBaku(n), beda = n !== t.n || baruPola.join() !== (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).join(), keluarN = 0;
+          if (lepas.length) { pisah = await modal(t.t + ' ' + JDW.kelasTeks(lepas) + ' tidak digabung lagi', h('p', null, 'Pelajaran ' + t.t + ' di ' + JDW.kelasTeks(lepas) + ' (' + n + ' jam seminggu) mau diapakan?'), [{ label:'Batal', value:0 }, { label:'Hapus dari ' + JDW.kelasTeks(lepas), value:1 }, { label:'Jadikan pelajaran sendiri', cls:'primary', value:2 }]); if (!pisah) return false; }
+          if (sama.length && !(await confirmBox('Digabung menjadi satu pelajaran?\n' + sama.map(function(s){ return s.t + ' ' + JDW.kelasTeks(s.kelas.filter(function(k){ return gab.indexOf(k) >= 0; })) + (s.g.length ? ' yang sekarang diajar ' + guruTeks(s.g) : '') + ' diganti pelajaran gabungan ini.'; }).join('\n'), 'Gabungkan'))) return false;
+          ubah(function(){ var x = tugasOleh(t.id); if (pisah === 2) lepas.forEach(function(k){ var o = { id: idBaru('t', R.tugas), t: nama, kelas: [k], g: g.slice(), n: n, pola: baruPola.slice() }; if (t.f) o.f = 1; if (z.checked) o.z = 1; R.tugas.push(o); });
+            x.t = nama; x.g = g; x.n = n; x.pola = baruPola; x.kelas = kl; if (z.checked) x.z = 1; else delete x.z; R.isi.forEach(function(y){ if (y.i === t.id && !z.checked) delete y.p; });
+            sama.forEach(function(s){ var y = tugasOleh(s.id); y.kelas = y.kelas.filter(function(k){ return gab.indexOf(k) < 0; }); if (!y.kelas.length) { R.tugas = R.tugas.filter(function(q){ return q.id !== y.id; }); R.isi = R.isi.filter(function(q){ return q.i !== y.id; }); } }); if (beda) keluarN = potong(x); }); kabarPotong(keluarN, nama + ' ' + JDW.kelasTeks(kl)); } }]);
+    }
+    /** Jam seminggu atau pembagiannya berubah: pertemuan yang tidak cocok lagi dikeluarkan, supaya ditaruh ulang menurut pembagian yang baru. Kembali jumlah jam yang dikeluarkan. */
+    function potong(t){ var L = (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).slice(), n = 0; R.isi = R.isi.filter(function(y){ if (y.i !== t.id) return true; var q = L.indexOf(y.l); if (q < 0) { n += y.l; return false; } L.splice(q, 1); return true; }); return n; }
+    function kabarPotong(n, nama){ if (n) toast('Pembagiannya berubah, jadi ' + n + ' jam ' + nama + ' perlu ditempatkan lagi di Jadwal Kelas.'); }
+    /** Pindahkan satu kelas dari satu guru ke guru lain (seret). */
+    function pindahGuru(i, k){ var t = tugasOleh(i); if (!t || (t.g.length === 1 && t.g[0] === k) || (!t.g.length && !k)) return; ubah(function(){ tugasOleh(i).g = k ? [k] : []; }, t.t + ' ' + JDW.kelasTeks(t.kelas) + (k ? ' sekarang diajar ' + guruNama(k) + '.' : ' belum ada gurunya.')); }
+    /** Beri beberapa kelas sekaligus untuk satu mapel. */
+    function beriKelas(k, x){
+      var KL = kelasAda().filter(function(q){ return SJ.jenjang(q) === jenjang; }), T = {}; x.T.forEach(function(t){ t.kelas.forEach(function(q){ T[q] = T[q] || t; }); });
+      var g = sel([{ value:'', label:'Belum ada guru' }].concat(R.guru.map(function(q){ return { value:q.k, label:q.nama }; })), k), c = KL.map(function(q){ return h('input', { type:'checkbox', checked: !!(k && T[q] && T[q].g.indexOf(k) >= 0), disabled: !!(k && T[q] && T[q].g.indexOf(k) >= 0) }); });
+      modal(x.t + (k ? ' untuk ' + guruNama(k) : ''), h('div', null, k ? null : field('Guru', g), h('div', { class:'f' }, h('span', null, 'Kelas'), h('div', { class:'sjpilkelas' }, KL.map(function(q, i){ var t = T[q]; return h('label', { class:'row' }, c[i], q, h('span', { class:'small muted' }, !t ? 'belum ada ' + x.t : t.g.length ? 'sekarang ' + guruTeks(t.g) + (t.kelas.length > 1 ? ', gabungan ' + SJ.kelasPendek(t.kelas) : '') : 'belum ada guru')); })))),
+        [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){ var p = KL.filter(function(_, i){ return c[i].checked && !c[i].disabled; }), kk = k || g.value; if (!p.length) throw new Error('Pilih kelasnya.');
+          ubah(function(){ p.forEach(function(q){ var t = T[q]; if (t) { tugasOleh(t.id).g = kk ? [kk] : []; return; } var o = { id: idBaru('t', R.tugas), t: x.t, kelas: [q], g: kk ? [kk] : [], n: x.max || 1, pola: SJ.polaBaku(x.max || 1) }; if (x.f) o.f = 1; R.tugas.push(o); }); }); } }]);
+    }
+    function ubahMapel(x){
+      var nm = h('input', { type:'text', maxlength:120 }), N = {}, Q = {}; nm.value = x.t;
+      function baris(t){ N[t.id] = t.n; Q[t.id] = t.pola; var w = h('div', { class:'grow' }); function gp(){ clear(w).appendChild(pilihPola(N[t.id], Q[t.id], function(v){ Q[t.id] = v.split('+').map(Number); })); } gp(); return h('div', { class:'row sjjamkelas' }, h('b', null, JDW.kelasTeks(t.kelas)), langkahAngka(t.n, 1, 20, function(v){ N[t.id] = v; Q[t.id] = null; gp(); }), w); }
+      modal(x.t + ' ' + jenjang, h('div', null, field('Nama pelajaran', nm), h('div', { class:'f' }, h('span', null, 'Jam seminggu dan pembagiannya'), x.T.map(baris))), [{ label:'Hapus dari ' + jenjang, cls:'danger', action: async function(){ if (!(await confirmBox('Hapus ' + x.t + ' dari semua kelas ' + jenjang + '?', 'Hapus', true))) return false; var ids = x.T.map(function(t){ return t.id; }); ubah(function(){ R.tugas = R.tugas.filter(function(t){ return ids.indexOf(t.id) < 0; }); R.isi = R.isi.filter(function(y){ return ids.indexOf(y.i) < 0; }); }, 'Dihapus. Bisa diurungkan.'); } }, { label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){
+        var nama = JDW.rapi(nm.value); if (!nama) throw new Error('Isi nama pelajarannya.'); var keluarN = 0; ubah(function(){ x.T.forEach(function(t0){ var t = tugasOleh(t0.id), p0 = (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).join() + '/' + t.n; if (nama !== x.t) t.t = nama; t.n = N[t.id]; t.pola = Q[t.id] || SJ.polaBaku(t.n); if (p0 !== t.pola.join() + '/' + t.n) keluarN += potong(t); }); }); kabarPotong(keluarN, nama); } }], true);
+    }
+    function mapelBaru(){
+      var nm = h('input', { type:'text', maxlength:120, placeholder:'Contoh: MATEMATIKA' }), n = 2, KL = kelasAda().filter(function(q){ return SJ.jenjang(q) === jenjang; }), c = KL.map(function(){ return h('input', { type:'checkbox' }); }), f = h('input', { type:'checkbox' }), g = sel([{ value:'', label:'Belum ada guru' }].concat(R.guru.map(function(q){ return { value:q.k, label:q.nama }; })), '');
+      modal('Mapel baru di ' + jenjang, h('div', null, field('Nama pelajaran', nm), h('div', { class:'f' }, h('span', null, 'Jam seminggu'), langkahAngka(n, 1, 20, function(v){ n = v; })), field('Guru', g), h('div', { class:'f' }, h('span', null, 'Kelas'), h('div', { class:'row' }, KL.map(function(q, i){ return h('label', { class:'row' }, c[i], q); }))), h('label', { class:'row small' }, f, 'Di jam full day')), [{ label:'Batal', value:null }, { label:'Tambah', cls:'primary', action: function(){ var t = JDW.rapi(nm.value), p = KL.filter(function(_, i){ return c[i].checked; }); if (!t) throw new Error('Isi nama pelajarannya.'); if (!p.length) throw new Error('Pilih kelasnya.');
+        ubah(function(){ p.forEach(function(q){ var o = { id: idBaru('t', R.tugas), t: t, kelas: [q], g: g.value ? [g.value] : [], n: n, pola: SJ.polaBaku(n) }; if (f.checked) o.f = 1; R.tugas.push(o); }); }); } }]);
+    }
+    function ubahGuru(g){
+      var baru = !g; g = g || { k:'', nama:'', user:'', luar:0, hari:[1, 1, 1, 1, 1] }; var nm = h('input', { type:'text', maxlength:60, placeholder:'Contoh: Ms Ani' }), luar = sel([{ value:0, label:'Guru sekolah' }, { value:1, label:'Guru luar, datang ke sekolah' }, { value:2, label:'Guru luar, mengajar lewat Zoom' }], g.luar), akun = sel([{ value:'', label:'Belum punya akun' }].concat(X.akun.map(function(a){ return { value:a.id, label:a.nama + ' (' + a.username + ')' }; })), g.user); nm.value = g.nama;
+      if (g.user && !X.akun.some(function(a){ return a.id === g.user; })) { akun.appendChild(h('option', { value: g.user, selected: true }, 'Akun lama (tidak aktif)')); }
+      var H = JDW.HARI.map(function(_, i){ var x = g.hari[i], j = x === 0 ? '0' : Array.isArray(x) ? 'j' : '1', a = kotakJam(Array.isArray(x) ? x[0] : '', 'Mulai jam', function(){}), b = kotakJam(Array.isArray(x) ? x[1] : '', 'Sampai jam', function(){}), w = h('span', { class:'row small', style:{ display: j === 'j' ? '' : 'none' } }, a, 'sampai', b), s = sel([{ value:'1', label:'Sepanjang hari' }, { value:'j', label:'Hanya jam tertentu' }, { value:'0', label:'Tidak mengajar' }], j, function(v){ w.style.display = v === 'j' ? '' : 'none'; }); return { s: s, a: a, b: b, el: h('div', { class:'row sjhari' }, h('b', null, JDW.HARI[i]), s, w) }; });
+      var L = R.guru.filter(function(x){ return x.k !== g.k; }), ganti = sel([{ value:'', label:'Biarkan belum ada gurunya' }].concat(L.map(function(x){ return { value:x.k, label:'Serahkan ke ' + x.nama }; })), '');
+      modal(baru ? 'Guru baru' : g.nama, h('div', null, field('Nama di jadwal', nm), field('Mengajar sebagai', luar), h('div', { class:'f' }, h('span', null, 'Bisa mengajar'), H.map(function(x){ return x.el; }), h('p', { class:'small muted' }, 'Kosongkan salah satu jam bila tidak dibatasi. Misalnya isi "sampai 12.00" untuk guru yang hanya bisa sampai siang. Pelajaran yang lewat paling lama 10 menit masih dianggap bisa.')), field('Akun website', akun)),
+        [baru ? null : { label:'Tidak mengajar lagi', cls:'danger', action: async function(){ var n = SJ.jamGuru(R, g.k), ya = await modal(g.nama + ' tidak mengajar lagi', h('div', null, h('p', null, n ? n + ' jam pelajarannya mau diapakan?' : 'Guru ini belum punya pelajaran.'), n ? ganti : null, h('p', { class:'small muted' }, 'Akun websitenya tidak berubah.')), [{ label:'Batal', value:false }, { label:'Keluarkan dari rancangan', cls:'primary', value:true }]); if (!ya) return false;
+          ubah(function(){ var k = ganti.value; R.tugas.forEach(function(t){ if (t.g.indexOf(g.k) < 0) return; t.g = t.g.filter(function(q){ return q !== g.k; }); if (k && t.g.indexOf(k) < 0) t.g.push(k); }); R.guru = R.guru.filter(function(q){ return q.k !== g.k; }); R.lain = R.lain.filter(function(q){ return q.g !== g.k; }); R.isi.forEach(function(y){ if (y.p === g.k) delete y.p; });
+            R.jam.forEach(function(J){ J.baris.forEach(function(b){ b.isi.forEach(function(x){ if (x && x.g) Object.keys(x.g).forEach(function(kl){ x.g[kl] = x.g[kl].filter(function(q){ return q !== g.k; }); if (!x.g[kl].length) delete x.g[kl]; }); }); }); }); }, g.nama + ' dikeluarkan.'); } }, { label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){
+          var n = JDW.rapi(nm.value), hari = H.map(function(x, i){ if (x.s.value !== 'j') return Number(x.s.value); var a = bacaJam(x.a.value, true), b = bacaJam(x.b.value, true); if (a && b && JDW.menit(b) <= JDW.menit(a)) throw new Error('Jam ' + JDW.HARI[i] + ' terbalik.'); return a || b ? [a, b] : 1; }); if (!n) throw new Error('Isi nama gurunya.');
+          var kembar = R.guru.some(function(q){ return q.k !== g.k && JDW.namaInti(q.nama) === JDW.namaInti(n); }); if (kembar) throw new Error('Sudah ada guru bernama ' + n + '. Tambahkan nama belakangnya.');
+          ubah(function(){ var x = R.guru.filter(function(q){ return q.k === g.k; })[0]; if (!x) { var d = JDW.namaInti(n).slice(0, 26) || 'guru', k = d, i = 1; while (R.guru.some(function(q){ return q.k === k; })) k = d + (++i); x = { k: k }; R.guru.push(x); } x.nama = n; x.user = akun.value; x.luar = Number(luar.value); x.hari = hari; }, 'Tersimpan.'); } }].filter(Boolean));
+    }
+
+    // ======================== seret (tetikus) ========================
+    var seret = {};
+    /** Seret kotak dengan tetikus. Di layar sentuh dipakai ketuk, supaya menggulir halaman tidak menggeser jadwal. */
+    function pasangSeret(){   // satu kali saja: wadahnya tetap, isinya yang diganti-ganti
+      isi.addEventListener('pointerdown', function(e){
+        var macam = langkah === '2' ? 'bagi' : langkah === '3' ? 'kelas' : ''; if (!macam) return;
+        if (e.pointerType === 'touch' || e.button) return; var a = e.target.closest(macam === 'bagi' ? '[data-tugas]' : '[data-blok],[data-kartu]'); if (!a) return;
+        var x0 = e.clientX, y0 = e.clientY, hantu = null, sasaran = null; e.preventDefault();
+        function gerak(v){
+          if (!hantu) { if (Math.abs(v.clientX - x0) + Math.abs(v.clientY - y0) < 7) return; hantu = a.cloneNode(true); hantu.className += ' sjhantu'; hantu.style.width = a.offsetWidth + 'px'; document.body.appendChild(hantu); a.classList.add('sjasal'); if (macam === 'kelas') mulaiSeret(a); }
+          hantu.style.left = v.clientX + 8 + 'px'; hantu.style.top = v.clientY + 8 + 'px'; var q = tujuan(v); if (q !== sasaran) { if (sasaran) sasaran.classList.remove('sjdi'); sasaran = q; if (q) q.classList.add('sjdi'); }
+          if (v.clientY > window.innerHeight - 60) window.scrollBy(0, 14); else if (v.clientY < 110) window.scrollBy(0, -14);
+        }
+        function tujuan(v){ var el = document.elementFromPoint(v.clientX, v.clientY); return el && el.closest(macam === 'bagi' ? 'td[data-guru]' : '[data-sel],[data-tunggu]'); }
+        function lepas(v){
+          document.removeEventListener('pointermove', gerak); document.removeEventListener('pointerup', lepas); document.removeEventListener('pointercancel', batal); document.removeEventListener('keydown', esc); if (!hantu) return;
+          hantu.remove(); a.classList.remove('sjasal'); if (sasaran) sasaran.classList.remove('sjdi'); seret.baru = true; setTimeout(function(){ seret.baru = false; }, 60); if (!v) { if (macam === 'kelas') { pilih = null; gambar(); } return; }
+          if (macam === 'bagi') { if (!sasaran) return; if (sasaran.getAttribute('data-mapel') !== a.closest('td').getAttribute('data-mapel')) { toast('Seret ke guru lain di kolom mapel yang sama.', true); return; } pindahGuru(a.getAttribute('data-tugas'), sasaran.getAttribute('data-guru')); }
+          else if (sasaran && sasaran.hasAttribute('data-tunggu')) { if (pilih && pilih.b) keluarkan(); else { pilih = null; gambar(); } }
+          else if (sasaran) { var s = sasaran.getAttribute('data-sel').split('|'); taruh(Number(s[0]), Number(s[1]), true); } else { pilih = null; gambar(); }
+        }
+        function batal(){ lepas(null); } function esc(k){ if (k.key === 'Escape') lepas(null); }
+        document.addEventListener('pointermove', gerak); document.addEventListener('pointerup', lepas); document.addEventListener('pointercancel', batal); document.addEventListener('keydown', esc);
+      });
+    }
+
+    pasangSeret();
+
+    // ======================== 3. jadwal kelas ========================
+    var elSel = {};
+    function langkahKelas(){
+      var KL = kelasAda(); if (!KL.length) { isi.appendChild(h('div', { class:'card empty' }, 'Isi Jam Pelajaran dulu.')); return; } if (KL.indexOf(kelas) < 0) kelas = KL[0];
+      var S0 = jumlahSisa(), T0 = semuaJam(), pct = T0 ? Math.round((T0 - S0) / T0 * 100) : 0;
+      isi.appendChild(h('div', { class:'row mb sjatas' }, h('div', { class:'grow' }, h('div', { class:'small' }, h('b', null, T0 - S0), ' dari ' + T0 + ' jam sudah ditempatkan' + (S0 ? '' : '. Lengkap.')), h('div', { class:'bar' }, h('i', { style:{ width: pct + '%' } }))), h('button', { class:'btn primary', onclick: dialogSusun }, 'Susun otomatis')));
+      isi.appendChild(h('div', { class:'sjkelas mb', role:'group', 'aria-label':'Pilih kelas', 'data-gulir':'kelas' }, KL.map(function(k){ var n = sisaKelas(k); return h('button', { type:'button', class:'btn sjkl' + (k === kelas ? ' on' : ''), 'aria-pressed': k === kelas ? 'true' : 'false', onclick: function(){ kelas = k; store('sjKelas', k); pilih = null; gambar(); } }, k, n ? h('span', { class:'badge warn' }, n) : h('span', { class:'sjcek' }, '✓')); })));
+      // yang belum ditempatkan
+      var W = R.tugas.filter(function(t){ return t.kelas.indexOf(kelas) >= 0 && sisa(t) > 0; }), w = h('div', { class:'sjtunggu mb', 'data-tunggu':1 }, h('div', { class:'small muted' }, W.length ? 'Belum ditempatkan. Ketuk satu, lalu ketuk kotak hijau.' : 'Semua pelajaran ' + kelas + ' sudah ditempatkan. Ketuk satu pelajaran untuk memindahkan atau menguncinya.'), h('div', { class:'sjkartu' }, W.map(function(t){ var l = lamaBerikut(t); return h('button', { type:'button', class:'sjblok ' + SJ.warna(t.t) + (pilih && !pilih.b && pilih.i === t.id ? ' on' : ''), 'data-kartu': t.id, onclick: function(){ if (seret.baru) return; pilihKartu(t.id); } }, h('b', null, t.t), h('span', { class:'jdwsub' }, (t.g.length ? guruTeks(t.g) : 'Belum ada guru') + (t.kelas.length > 1 ? ' · gabungan ' + SJ.kelasPendek(t.kelas) : '')), h('span', { class:'small' }, 'sisa ' + sisa(t) + ' jam' + (l > 1 ? ', ditaruh ' + l + ' jam sekaligus' : ''))); })));
+      isi.appendChild(w); elSel = {};
+      var K = M.kelas[kelas], aktif = Number(store('jdwHari')); if (!(aktif >= 0 && aktif < 5)) aktif = 0; var tb = h('tbody'), habis = {};
+      K.baris.forEach(function(b, r){
+        var tr = h('tr', { class: b.isi.some(function(x){ return x === 1; }) ? '' : 'sjumum' }, h('th', { class:'jdwtjam', scope:'row' }, b.b > 0 ? b.m + '–' + JDW.jam(b.b) : b.m, b.f ? h('div', null, h('span', { class:'badge ok' }, 'Full day')) : null));
+        for (var i = 0; i < 5; i++) { var x = b.isi[i];
+          if (habis[r + '|' + i]) continue;
+          if (x !== 1) { var cs = 1, rs = 1; while (i + cs < 5 && b.isi[i + cs] !== 1 && (b.isi[i + cs] || {}).t === (x || {}).t) cs++; if (cs === 1 && x) while (K.baris[r + rs] && (K.baris[r + rs].isi[i] || {}).t === x.t && !(i > 0 && (K.baris[r + rs].isi[i - 1] || {}).t === x.t) && !(i < 4 && (K.baris[r + rs].isi[i + 1] || {}).t === x.t)) { habis[(r + rs) + '|' + i] = 1; rs++; }
+            for (var q = 0; q < cs; q++) tr.appendChild(h('td', { class:'umum sjh' + (i + q) + (q ? ' sjsambung' : ''), colspan: q || hp.matches ? null : cs, rowspan: rs > 1 ? rs : null }, x && !q ? [h('div', { class:'jdwt' }, x.t), x.g && x.g[kelas] ? h('div', { class:'jdwsub' }, guruTeks(x.g[kelas])) : null] : q && x ? h('div', { class:'jdwt' }, x.t) : '')); i += cs - 1; continue; }
+          tr.appendChild(kotak(K, b, r, i)); }
+        tb.appendChild(tr);
+      });
+      isi.appendChild(h('div', { class:'rseg sjpilhari' }, JDW.HARI.map(function(n, i){ var bisa = pilih ? pilih.L.filter(function(q){ return q.h === i && q.kelas !== 'x'; }).length : 0; return h('button', { type:'button', class: i === aktif ? 'on' : '', 'aria-pressed': i === aktif ? 'true' : 'false', onclick: function(){ store('jdwHari', i); gambar(); } }, n.slice(0, 3), pilih ? h('span', { class:'badge ' + (bisa ? 'ok' : '') }, bisa) : null); })));
+      isi.appendChild(h('div', { class:'tblwrap', 'data-gulir':'grid' }, h('table', { class:'t jdwt5 sjgrid h' + aktif }, h('thead', null, h('tr', null, h('th', null, 'Jam'), JDW.HARI.map(function(n, i){ return h('th', { class:'sjh' + i }, n); }))), tb)));
+      batangAksi(); isi.appendChild(lanjut(4, 'Lanjut ke Jadwal Guru'));
+    }
+    /** Berapa jam sekali taruh untuk sisa jam tugas ini, mengikuti pembagiannya. */
+    function lamaBerikut(t){ var p = (t.pola && t.pola.length ? t.pola : SJ.polaBaku(t.n)).slice(); R.isi.forEach(function(y){ if (y.i !== t.id) return; var n = p.indexOf(y.l); if (n >= 0) p.splice(n, 1); }); return Math.min(p[0] || 1, sisa(t)); }
+    function kotak(K, b, r, i){
+      var q = P.sel[kelas][i][r], st = pilih && pilih.peta[i + '|' + r], td = h('td', { class:'sjh' + i, 'data-sel': i + '|' + r }), sama = q && q.x.r[kelas].indexOf(r) > 0;
+      var isiK = q ? [h('b', null, q.T.t.t), h('span', { class:'jdwsub' }, (q.T.g.length ? guruTeks(q.T.g) : 'Belum ada guru') + (q.T.t.kelas.length > 1 ? ' · ' + SJ.kelasPendek(q.T.t.kelas) : '')), q.T.t.z ? h('span', { class:'small' + (q.p ? ' muted' : ' rmerah') }, q.p ? 'Dijaga ' + guruNama(q.p) : 'Zoom, belum ada penjaga') : null, q.k ? h('span', { class:'sjkunci', 'aria-label':'Dikunci' }, '🔒') : null] : null;
+      var tanda = st && !(pilih.b && q === pilih.b) ? st : null;
+      td.appendChild(h('button', { type:'button', class:'sjblok ' + (q ? SJ.warna(q.T.t.t) : 'kosong') + (pilih && pilih.b && q === pilih.b ? ' on' : '') + (tanda ? ' sj' + tanda.kelas : ''), 'data-blok': q ? q.id : null, title: tanda && tanda.sebab ? tanda.sebab : null, 'aria-label': JDW.HARI[i] + ' ' + b.m + (q ? ', ' + q.T.t.t : ', kosong') + (tanda ? tanda.kelas === 'b' ? ', bisa di sini' : tanda.kelas === 't' ? ', bisa ditukar' : tanda.kelas === 'g' ? ', mengganti isi' : ', tidak bisa' : ''), onclick: function(){ if (seret.baru) return; ketuk(i, r, q); } }, isiK || h('span', { class:'muted small' }, tanda ? tanda.kelas === 'b' ? 'Taruh di sini' : tanda.kelas === 'x' ? 'Tidak bisa' : '' : 'kosong'), isiK && tanda && tanda.kelas === 't' ? h('span', { class:'sjlabel' }, 'Tukar') : null));
+      return td;
+    }
+    function ketuk(i, r, q){ if (pilih) { if (pilih.b && q === pilih.b) { pilih = null; gambar(); return; } taruh(i, r); return; } if (q) pilihBlok(q); else toast('Kotak ini masih kosong. Ketuk dulu satu pelajaran di atas, lalu ketuk kotak ini.'); }
+    function mulaiSeret(a){ var id = a.getAttribute('data-kartu'); if (id) pilih = siapPilih(null, id, lamaBerikut(tugasOleh(id))); else { var b = P.blok[Number(a.getAttribute('data-blok'))]; pilih = b && b.k ? null : siapPilih(b, b.i, b.l); } warnai(); }
+    /** Saat menyeret, tabelnya tidak digambar ulang; hanya warnanya yang berubah. */
+    function warnai(){ isi.querySelectorAll('[data-sel]').forEach(function(td){ var st = pilih && pilih.peta[td.getAttribute('data-sel')], el = td.firstChild; el.className = el.className.replace(/ sj[btgx]\b/g, '') + (st ? ' sj' + st.kelas : ''); }); }
+    function pilihKartu(id){ pilih = pilih && !pilih.b && pilih.i === id ? null : siapPilih(null, id, lamaBerikut(tugasOleh(id))); gambar(); keHariBisa(); }
+    function pilihBlok(b){ pilih = siapPilih(b, b.i, b.l); gambar(); }
+    /** Di HP hanya satu hari yang tampil: kalau hari ini tidak ada tempat, langsung tunjukkan hari pertama yang bisa. */
+    function keHariBisa(){ if (!pilih || window.innerWidth > 760) return; var kini = Number(store('jdwHari')) || 0, B = pilih.L.filter(function(q){ return q.kelas !== 'x'; }); if (!B.length || B.some(function(q){ return q.h === kini; })) return; store('jdwHari', B[0].h); gambar(); }
+    /** Tempat yang bisa (b), bisa dengan bertukar (t), bisa dengan mengeluarkan isinya (g), dan tidak bisa (x) beserta sebabnya, untuk pelajaran yang dipilih. */
+    function siapPilih(b, id, l){
+      var K = M.kelas[kelas], o = { b: b, i: id, l: l, L: [], peta: {} }, T = M.tugas[id];
+      for (var i = 0; i < 5; i++) K.baris.forEach(function(q){ if (q.isi[i] !== 1 || q.b < 0) return; var st = nilai(b, T, id, i, q.m, l); st.h = i; st.r = q.r; st.m = q.m; o.L.push(st); });
+      o.L.forEach(function(st){ o.peta[st.h + '|' + st.r] = o.peta[st.h + '|' + st.r] && o.peta[st.h + '|' + st.r].kelas !== 'x' ? o.peta[st.h + '|' + st.r] : st; if (st.x) st.x.r[kelas].slice(1).forEach(function(r){ var k = st.h + '|' + r; if (!o.peta[k] || (o.peta[k].kelas === 'x' && st.kelas !== 'x')) o.peta[k] = st; }); });
+      return o;
+    }
+    function nilai(b, T, id, i, m, l){
+      var x = P.cek(id, i, m, l); if (typeof x === 'string') return { kelas:'x', sebab: x }; var t = b || { T: T }, usir = P.tabrak(t, x);
+      if (b && b.x.h === i && b.x.m === m) return { kelas:'x', sebab:'Sudah di sini' }; if (b && usir.length === 1 && usir[0].i === id && usir[0].l === l) return { kelas:'x', sebab:'Pelajarannya sama' };
+      var kunci = usir.filter(function(q){ return q.k; })[0], guruLain = usir.filter(function(q){ return T.g.some(function(k){ return q.T.g.indexOf(k) >= 0; }) && q.T.t.kelas.every(function(k){ return T.t.kelas.indexOf(k) < 0; }); })[0];
+      if (kunci) return { kelas:'x', sebab: kunci.T.t.t + ' ' + JDW.kelasTeks(kunci.T.t.kelas) + ' di jam ini dikunci' }; if (guruLain) return { kelas:'x', sebab: SJ.sebabTabrak(M, t, x, guruLain), x: x, usir: usir };
+      if (!usir.length) return { kelas:'b', x: x };
+      if (b) { var k = tukar(b, x, usir); if (k) return { kelas:'t', x: x, usir: usir, tukar: k }; }
+      return { kelas:'g', x: x, usir: usir };
+    }
+    /** Bisakah semua yang tergusur pindah ke tempat lama b? Urutannya dipertahankan. */
+    function tukar(b, x, usir){
+      var lama = b.x, jejak = usir.map(function(q){ return { q: q, x: q.x, p: q.p }; }), pb = b.p, hasil = [], bisa = true; P.angkat(b); usir.forEach(P.angkat); P.taruh(b, x);
+      var mulai = lama.r[b.T.t.kelas[0]].map(function(r){ return M.kelas[b.T.t.kelas[0]].baris[r].m; }), ke = 0;
+      usir.slice().sort(function(a, c){ var X = jejak.filter(function(j){ return j.q === a; })[0].x, Y = jejak.filter(function(j){ return j.q === c; })[0].x; return X.w[0][0] - Y.w[0][0]; }).forEach(function(q){ if (!bisa) return; var y = ke < mulai.length ? P.cek(q.i, lama.h, mulai[ke], q.l) : ''; if (typeof y === 'string' || P.tabrak(q, y).length) { bisa = false; return; } P.taruh(q, y); hasil.push({ q: q, h: lama.h, m: mulai[ke] }); ke += q.l; });
+      P.angkat(b); usir.forEach(P.angkat); P.taruh(b, lama); if (pb) P.jagakan(b, pb); jejak.forEach(function(j){ P.taruh(j.q, j.x); if (j.p) P.jagakan(j.q, j.p); }); return bisa ? hasil : null;
+    }
+    function isiOleh(b){ return R.isi.filter(function(y){ return y.i === b.i && y.h === b.x.h && y.m === b.x.m; })[0]; }
+    async function taruh(i, r, dariSeret){
+      if (!pilih) return; var st = pilih.peta[i + '|' + r], p = pilih; if (!st) return;
+      if (st.kelas === 'x' && st.usir) {   // gurunya sedang di kelas lain: sebutkan, lalu tawarkan menggeser
+        var ya = await modal('Guru bentrok', h('div', null, h('p', null, h('b', null, st.sebab), ' pada ' + JDW.HARI[i] + ' ' + st.x.m + ', jadi tidak bisa ditaruh di sini.'), h('p', { class:'small muted' }, 'Website bisa menggeser pelajaran yang lain supaya jam ini bisa dipakai. Hasilnya ditunjukkan dulu.')), [{ label:'Batal', value:0 }, { label:'Geser otomatis', cls:'primary', value:1 }]);
+        if (ya) geserOtomatis(p, i, st); else if (dariSeret) { pilih = null; gambar(); } return;
+      }
+      if (st.kelas === 'x') { toast(st.sebab + '.', true); if (dariSeret) { pilih = null; gambar(); } return; }
+      if (st.kelas === 'g') {
+        var nm = st.usir.map(function(q){ return q.T.t.t + (q.T.t.kelas.length > 1 || q.T.t.kelas[0] !== kelas ? ' ' + JDW.kelasTeks(q.T.t.kelas) : ''); }).join(' dan '), mau = await modal('Tempat ini sudah dipakai ' + nm, h('p', null, 'Website bisa menggeser pelajaran lain supaya semuanya tetap muat dan tidak ada guru yang bentrok. Hasilnya ditunjukkan dulu.'), [{ label:'Batal', value:0 }, { label:'Keluarkan ' + (st.usir.length > 1 ? 'keduanya' : nm).slice(0, 40), value:2 }, { label:'Geser otomatis', cls:'primary', value:1 }]);
+        if (!mau) { if (dariSeret) { pilih = null; gambar(); } return; }
+        if (mau === 1) { geserOtomatis(p, i, st); return; }
+      }
+      var keluar = st.kelas === 'g' ? st.usir.map(isiOleh) : [], pindah = (st.tukar || []).map(function(k){ return { y: isiOleh(k.q), h: k.h, m: k.m }; }), diri = p.b ? isiOleh(p.b) : null;
+      ubah(function(){ R.isi = R.isi.filter(function(y){ return keluar.indexOf(y) < 0; }); pindah.forEach(function(k){ k.y.h = k.h; k.y.m = k.m; delete k.y.p; }); if (diri) { diri.h = i; diri.m = st.x.m; delete diri.p; } else R.isi.push({ i: p.i, h: i, m: st.x.m, l: p.l }); }, st.kelas === 't' ? 'Ditukar.' : null);
+    }
+    /** Taruh pelajaran di tempat yang sudah terisi, lalu carikan tempat lain untuk yang tergusur dengan pergeseran sesedikit mungkin. */
+    function geserOtomatis(p, i, st){
+      var Q = SJ.salin(R), diri = p.b ? R.isi.indexOf(isiOleh(p.b)) : -1, buang = st.usir.map(function(q){ return R.isi.indexOf(isiOleh(q)); }), baru = { i: p.i, h: i, m: st.x.m, l: p.l, k: 1 };
+      Q.isi = Q.isi.filter(function(_, n){ return n !== diri && buang.indexOf(n) < 0; }).concat(baru); loading(true, 'Mencari susunan…');
+      setTimeout(function(){
+        try { var H = SJ.selipkan(Q, 1500, st.usir.map(function(q){ return { i: q.i, l: q.l }; })); } finally { loading(false); }
+        if (!H || H.sisa > 0) { modal('Belum ketemu', h('p', null, 'Tidak ada cara menggeser yang membuat semuanya muat di sini. Coba kotak lain, atau keluarkan dulu pelajaran yang ada di sini.')); pilih = null; gambar(); return; }
+        var isiBaru = SJ.salin(H.isi); isiBaru.forEach(function(y){ if (y.i === baru.i && y.h === baru.h && y.m === baru.m) delete y.k; }); usulkan(isiBaru, 'Pelajaran lain yang ikut bergeser', baru);
+      }, 30);
+    }
+    /** Tunjukkan perubahan letak sebelum dipakai. */
+    function usulkan(isiBaru, judulB, kecuali){
+      var dulu = {}, pergi = {}; R.isi.forEach(function(y){ dulu[[y.i, y.h, y.m, y.l].join('|')] = y; }); isiBaru.forEach(function(y){ var k = [y.i, y.h, y.m, y.l].join('|'); if (dulu[k]) delete dulu[k]; else if (!(kecuali && y.i === kecuali.i && y.h === kecuali.h && y.m === kecuali.m)) (pergi[y.i] = pergi[y.i] || []).push(y); });
+      if (kecuali) { var kk = Object.keys(dulu).filter(function(k){ return dulu[k].i === kecuali.i; })[0]; if (kk) delete dulu[kk]; }
+      function w(y){ return JDW.HARI[y.h] + ' ' + y.m; }
+      var L = Object.keys(pergi).map(function(id){ var t = tugasOleh(id), asal = Object.keys(dulu).filter(function(k){ return dulu[k].i === id; }).map(function(k){ return w(dulu[k]); }); return h('li', null, h('b', null, t.t + ' ' + JDW.kelasTeks(t.kelas)), (asal.length ? ': dari ' + asal.join(' dan ') : ': ditaruh di') + (asal.length ? ' ke ' : ' ') + pergi[id].map(w).join(' dan ')); });
+      var Rj = SJ.salin(R); Rj.isi = SJ.salin(isiBaru); var ganti = serahkanJaga(Rj, SJ.muat(Rj, M)).ganti;
+      if (!L.length && !ganti.length) { pasangIsi(isiBaru); return; }
+      modal(judulB + ' (' + L.length + ')', h('div', null, kecuali && L.length > 10 ? h('p', { class:'small muted' }, 'Yang ikut bergeser cukup banyak. Mungkin lebih mudah memilih jam lain.') : null, L.length ? h('ul', { class:'small' }, L) : null, ganti.length ? h('p', { class:'small' }, h('b', null, 'Tugas jaga yang diganti gurunya: '), ganti.join('; ') + '.') : null), [{ label:'Batal', action: function(){ pilih = null; gambar(); return null; } }, { label:'Pakai', cls:'primary', action: function(){ pasangIsi(isiBaru, 'Selesai, tidak ada yang bentrok. Bisa diurungkan.'); return 1; } }]);
+    }
+    function keluarkan(){ var y = isiOleh(pilih.b); ubah(function(){ R.isi = R.isi.filter(function(z){ return z !== y; }); }, 'Dikeluarkan. Bisa diurungkan.'); }
+    function batangAksi(){
+      clear(aksi); if (!pilih) return; aksi.className = 'sjaksi on'; var b = pilih.b, t = tugasOleh(pilih.i), n = pilih.L.filter(function(x){ return x.kelas === 'b' || x.kelas === 't'; }).length;
+      add(aksi, [h('div', { class:'grow' }, h('b', null, t.t), ' ' + (t.g.length ? guruTeks(t.g) : 'belum ada guru') + ', ' + pilih.l + ' jam', h('div', { class:'small muted' }, b && b.k ? 'Dikunci: tidak ikut berubah saat disusun otomatis.' : n ? 'Ketuk kotak hijau untuk ' + (b ? 'memindahkan, atau kotak biru untuk bertukar.' : 'menaruhnya.') + (pilih.L.some(function(x){ return x.kelas === 'g'; }) ? ' Kotak bergaris putus juga bisa: pelajaran lain digeser otomatis.' : '') : pilih.L.some(function(x){ return x.kelas === 'g'; }) ? 'Ketuk kotak bergaris putus: pelajaran lain digeser otomatis.' : 'Tidak ada tempat yang bisa. ' + (b ? '' : SJ.sebabSisa(M, P, t.id, pilih.l)))),
+        b ? h('button', { class:'btn', onclick: function(){ var y = isiOleh(b); ubah(function(){ if (y.k) delete y.k; else y.k = 1; }, y.k ? 'Kunci dibuka.' : 'Dikunci.'); } }, b.k ? 'Buka kunci' : 'Kunci') : null, b && !b.k ? h('button', { class:'btn', onclick: keluarkan }, 'Keluarkan') : null,
+        pilih.l > 1 && !(b && b.k) ? h('button', { class:'btn', onclick: function(){ pisah(b, t); } }, 'Pisah jadi 1 jam') : null, b && t.z ? h('button', { class:'btn', onclick: function(){ gantiJaga(b); } }, 'Ganti penjaga') : null, h('button', { class:'btn', onclick: function(){ ubahTugas(t); } }, 'Ubah guru'), h('button', { class:'btn', onclick: function(){ pilih = null; gambar(); } }, 'Tutup')]);
+      if (b && b.k) { pilih.peta = {}; isi.querySelectorAll('.sjgrid .sjblok').forEach(function(e){ e.className = e.className.replace(/ sj[btgx]\b/g, ''); }); }
+    }
+    function pisah(b, t){ if (!b) { pilih = siapPilih(null, t.id, 1); gambar(); return; } var y = isiOleh(b), mm = b.x.r[t.kelas[0]].map(function(r){ return M.kelas[t.kelas[0]].baris[r].m; }); ubah(function(){ R.isi.splice(R.isi.indexOf(y), 1); mm.forEach(function(m){ R.isi.push({ i: y.i, h: y.h, m: m, l: 1 }); }); }, 'Dipisah. Sekarang bisa dipindah satu per satu.'); }
+    function gantiJaga(b){ var L = P.penjaga(b, b.x), s = sel(L.concat(b.p && L.indexOf(b.p) < 0 ? [b.p] : []).map(function(k){ return { value:k, label:guruNama(k) }; }), b.p || L[0]); if (!L.length) { toast('Tidak ada guru sekolah yang kosong di jam ini.', true); return; } modal('Guru penjaga', h('div', null, field(b.T.t.t + ', ' + JDW.HARI[b.x.h] + ' ' + b.x.m, s), h('p', { class:'small muted' }, 'Yang tampil hanya guru yang kosong di jam ini.')), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){ var y = isiOleh(b); ubah(function(){ y.p = s.value; }, 'Penjaga diganti.'); } }]); }
+
+    // ---------- susun otomatis ----------
+    function dialogSusun(){
+      if (!R.tugas.length) { toast('Isi Pembagian Guru dulu.', true); return; }
+      var X = SJ.mustahil(R, M), kunci = R.isi.filter(function(y){ return y.k; }).reduce(function(a, y){ return a + y.l; }, 0), S0 = jumlahSisa(), ada = R.isi.length, cara = ada && S0 && S0 < semuaJam() * 0.3 ? 'sisa' : 'semua';
+      var P1 = [['semua', 'Semua kelas dari awal', kunci ? kunci + ' jam yang dikunci tetap di tempatnya.' : 'Pelajaran yang ingin tetap di tempatnya bisa dikunci dulu.'], ['kelas', 'Hanya ' + kelas, 'Kelas lain tidak berubah.']]; if (S0 && ada) P1.push(['sisa', 'Hanya yang belum ditempatkan (' + S0 + ' jam)', 'Yang sudah ada dibiarkan, dan hanya digeser kalau memang perlu.']);
+      modal('Susun otomatis', h('div', null, X.length ? h('div', { class:'note mb' }, h('b', null, 'Ada yang pasti tidak bisa penuh:'), h('ul', { class:'small' }, X.slice(0, 6).map(function(x){ return h('li', null, x.teks); }))) : null,
+        P1.map(function(p){ return h('label', { class:'row sjcara' }, h('input', { type:'radio', name:'sjcara', checked: p[0] === cara, onchange: function(){ cara = p[0]; } }), h('span', null, h('b', null, p[1]), h('br'), h('span', { class:'small muted' }, p[2]))); }), h('p', { class:'small muted' }, 'Hasilnya bisa diurungkan. Kalau kurang cocok, tekan lagi untuk susunan lain.')),
+        [{ label:'Batal', value:null }, { label:'Susun', cls:'primary', action: function(){ setTimeout(function(){ jalankan(cara); }, 0); } }]);
+    }
+    async function jalankan(cara){
+      var o = { acak: Math.floor(Math.random() * 1e9) + 1 }, kl = kelas;
+      if (cara === 'sisa') o.tetap = function(){ return true; };
+      if (cara === 'kelas') { o.tetap = function(y){ return tugasOleh(y.i).kelas.indexOf(kl) < 0; }; o.lewati = function(t){ return t.kelas.indexOf(kl) < 0; }; }
+      var Z = SJ.susun(R, o), stop = false, bar = h('i', { style:{ width:'0%' } }), teks = h('p', { role:'status' }, 'Menempatkan pelajaran…'), bg = h('div', { class:'modal-bg' }, h('div', { class:'modal' }, h('h3', null, 'Menyusun jadwal'), teks, h('div', { class:'bar' }, bar), h('div', { class:'foot' }, h('button', { class:'btn', onclick: function(){ stop = true; } }, 'Berhenti dan pakai hasil ini')))); document.body.appendChild(bg);
+      try {
+        while (!stop && !Z.langkah(40)) { bar.style.width = Math.round((Z.total - Z.sisa) / (Z.total || 1) * 100) + '%'; teks.textContent = Z.rapi ? 'Semua sudah masuk. Merapikan supaya beban guru merata…' : Z.sisa ? 'Masih mencari tempat untuk ' + Z.sisa + ' jam…' : 'Memeriksa…'; await new Promise(function(r){ setTimeout(r, 0); }); }
+        if (stop) Z.berhenti();
+      } finally { bg.remove(); }
+      var Hs = Z.hasil();
+      if (cara === 'sisa' && Hs.sisa > 0 && !stop) {   // tidak cukup dengan mengisi yang kosong: geser seperlunya
+        loading(true, 'Menggeser seperlunya…'); await new Promise(function(r){ setTimeout(r, 30); }); try { var G2 = SJ.selipkan(R, 3000); } finally { loading(false); }
+        if (G2 && G2.sisa < Hs.sisa) { if (!G2.sisa) { usulkan(SJ.salin(G2.isi), 'Pelajaran yang ditaruh atau bergeser'); return; } Hs = G2; }
+      }
+      laporSusun(Hs, pasangIsi(SJ.salin(Hs.isi)));
+    }
+    function belumMasuk(){ return R.tugas.filter(function(t){ return sisa(t) > 0; }).map(function(t){ return { t: t, n: sisa(t), sebab: SJ.sebabSisa(M, P, t.id, 1) }; }); }
+    function laporSusun(Hs, Q){
+      var L = belumMasuk(), J = tanpaJaga(), n = jumlahSisa(), g = R.tugas.filter(function(t){ return !t.g.length; }).length;
+      var beda = n ? [] : R.tugas.filter(function(t){ var L = R.isi.filter(function(y){ return y.i === t.id; }).map(function(y){ return y.l; }); return L.sort().join() !== (t.pola && t.pola.length ? t.pola.slice() : SJ.polaBaku(t.n)).sort().join(); });
+      modal(n ? n + ' jam belum bisa ditempatkan' : 'Jadwal selesai disusun', h('div', null, n ? h('p', null, semuaJam() - n + ' dari ' + semuaJam() + ' jam sudah masuk tanpa guru yang bentrok. Yang ini belum, dan sengaja tidak dipaksakan:') : h('p', null, 'Semua ' + semuaJam() + ' jam sudah masuk dan tidak ada guru yang bentrok.'), n ? daftarBelum(L) : null,
+        beda.length ? h('p', { class:'small' }, 'Supaya semuanya muat, pertemuan ' + beda.length + ' pelajaran dibagi berbeda dari yang diminta: ' + perMapel(beda) + '.') : null, J.length ? h('p', { class:'rmerah' }, J.length + ' pelajaran Zoom belum ada penjaganya karena semua guru sedang mengajar di jam itu.') : null, g ? h('p', { class:'small' }, g + ' pelajaran belum ada gurunya. Tempatnya sudah ada; pilih gurunya di Pembagian Guru.') : null, Q && Q.ganti.length ? h('p', { class:'small' }, Q.ganti.length + ' tugas jaga lantai diserahkan ke guru yang kosong, karena gurunya sekarang mengajar di jam itu.') : null, Q && Q.gagal ? h('p', { class:'small' }, Q.gagal + ' tugas jaga lantai masih perlu pengganti: tidak ada guru yang kosong di jam itu.') : null), [{ label:'Lihat jadwalnya', cls:'primary', value:1 }]);
+    }
+    function daftarBelum(L){ return h('ul', { class:'small' }, L.map(function(x){ return h('li', null, h('b', null, x.t.t + ' ' + JDW.kelasTeks(x.t.kelas)), (x.t.g.length ? ' (' + guruTeks(x.t.g) + ')' : '') + ', ' + x.n + ' jam. ' + x.sebab); })); }
+
+    // ======================== 4. jadwal guru ========================
+    function langkahGuru(){
+      var JT = jagaTabrak(); function kena(h0, x){ return JT.some(function(y){ return y.g === guru && y.h === h0 && y.m === x.m && y.t === x.t; }); }
+      var J = SJ.keJadwal(R, P), per = perGuru(J), G = R.guru.slice().sort(function(a, b){ return JDW.namaInti(a.nama).localeCompare(JDW.namaInti(b.nama)); }); if (!G.length) { isi.appendChild(h('div', { class:'card empty' }, 'Belum ada guru.')); return; } if (!G.some(function(g){ return g.k === guru; })) guru = G[0].k;
+      isi.appendChild(h('p', { class:'small muted' }, 'Jadwal guru terisi sendiri dari jadwal kelas. Angkanya jam mengajar; “+ jaga” berarti menjaga kelas yang belajar lewat Zoom. Ketuk nama guru untuk melihat jadwalnya.'));
+      var maks = Math.max.apply(null, [1].concat(G.map(function(g){ return Math.max.apply(null, hitungHari(g.k)); })));
+      isi.appendChild(h('div', { class:'tblwrap mb', 'data-gulir':'beban' }, h('table', { class:'t sjbeban' }, h('thead', null, h('tr', null, h('th', null, 'Guru'), h('th', { class:'num' }, 'Seminggu'), JDW.HARI.map(function(x){ return h('th', { class:'num' }, x.slice(0, 3)); }))), h('tbody', null, G.map(function(g){ var L = hitungHari(g.k); return h('tr', { class: g.k === guru ? 'on' : '', onclick: function(){ guru = g.k; gambar(); var e = $('sjJadwalGuru'); if (e && e.scrollIntoView) e.scrollIntoView({ block:'start', behavior:'smooth' }); } }, h('th', { scope:'row' }, h('button', { type:'button', class:'sjkolom' }, h('span', null, g.nama), g.luar ? h('small', null, g.luar === 2 ? 'Lewat Zoom' : 'Guru luar') : null)), h('td', { class:'num' }, h('b', null, L.reduce(function(a, b){ return a + b; }, 0)), jagaZoom(g.k) ? h('div', { class:'small muted' }, '+ jaga ' + jagaZoom(g.k)) : null), L.map(function(n){ return h('td', { class:'num' }, n || h('span', { class:'muted' }, '–'), h('div', { class:'bar' }, h('i', { style:{ width: Math.round(n / maks * 100) + '%' } }))); })); })))));
+      var g = G.filter(function(x){ return x.k === guru; })[0];
+      isi.appendChild(h('div', { class:'row mb', id:'sjJadwalGuru' }, h('div', { class:'grow' }, field('Jadwal guru', sel(G.map(function(x){ return { value:x.k, label:x.nama }; }), guru, function(v){ guru = v; gambar(); }))), h('button', { class:'btn', onclick: function(){ ubahLain(null); } }, '+ Tugas di luar kelas'), h('button', { class:'btn', onclick: function(){ ubahGuru(g); } }, 'Atur ' + g.nama)));
+      isi.appendChild(JDW.kolom(per[guru].map(function(L, h0){ return L.map(function(x){ var k = x.o && kena(h0, x); return { m: x.m, s: x.s, t: x.t, o: k ? 0 : x.o, sub: k ? 'Perlu pengganti, sedang mengajar' : x.kelas.length ? JDW.kelasTeks(x.kelas) : '' }; }); }), { hariIni: '2026-12-27' }));   // hari Minggu: rancangan tidak perlu tanda Hari ini
+      var T = R.lain.map(function(x, i){ return { x: x, i: i }; }).filter(function(y){ return y.x.g === guru; }).sort(function(a, b){ return a.x.h - b.x.h || JDW.menit(a.x.m) - JDW.menit(b.x.m); });
+      if (T.length) isi.appendChild(h('details', { class:'card mt rdet' }, h('summary', null, h('b', null, 'Tugas di luar kelas'), ' (' + T.length + ')'), T.map(function(y){ return h('div', { class:'row jdwtugas' }, h('span', { class:'grow' }, JDW.HARI[y.x.h] + ' ' + JDW.rentang(y.x) + ': ' + y.x.t, JT.indexOf(y.x) >= 0 ? h('span', { class:'badge warn' }, 'Perlu pengganti') : y.x.o ? h('span', { class:'badge' }, 'Bisa diganti') : null), h('button', { class:'btn sm', onclick: function(){ ubahLain(y.i); } }, 'Ubah'), h('button', { class:'btn sm danger', onclick: function(){ ubah(function(){ R.lain.splice(y.i, 1); }, 'Tugas dihapus. Bisa diurungkan.'); } }, 'Hapus')); })));
+      isi.appendChild(lanjut(5, 'Lanjut ke Periksa dan Pakai'));
+    }
+    /** Jam mengajar per hari (kelas gabungan dihitung sekali), termasuk menjaga kelas Zoom. */
+    function hitungHari(k){ return [0, 1, 2, 3, 4].map(function(hr){ return P.sibuk[k][hr].filter(function(q){ return !q.jaga; }).length; }); }   // mengajar saja, sama dengan di Pembagian Guru
+    function jagaZoom(k){ return P.sibuk[k].reduce(function(a, L){ return a + L.filter(function(q){ return q.jaga; }).length; }, 0); }
+    function perGuru(J){
+      var out = {}; R.guru.forEach(function(g){ out[g.k] = [[], [], [], [], []]; });
+      function masuk(k, hr, m, s, t, kl, o){ var L = out[k] && out[k][hr]; if (!L) return; var a = L.filter(function(x){ return x.m === m && x.s === s && x.t === t && kl && x.kelas.length; })[0]; if (a) { a.kelas.push(kl); return; } L.push({ m: m, s: s, t: t, kelas: kl ? [kl] : [], o: o }); }
+      kelasAda().forEach(function(kl){ var d = J.kelas[kl]; d.jam.forEach(function(j, r){ d.isi[r].forEach(function(x, hr){ (x && x.g || []).forEach(function(k){ masuk(k, hr, j.m, j.s, x.t, kl); }); (x && x.j || []).forEach(function(k){ masuk(k, hr, j.m, j.s, 'Jaga ' + x.t + ' (Zoom)', kl); }); }); }); }); J.tugas.forEach(function(x){ masuk(x.g, x.h, x.m, x.s, x.t, '', x.o); });
+      Object.keys(out).forEach(function(k){ out[k] = out[k].map(function(L){ return L.sort(function(a, b){ return JDW.menit(a.m) - JDW.menit(b.m); }).reduce(function(o, x){ var a = o[o.length - 1]; if (a && a.s && a.s === x.m && a.t === x.t && a.kelas.join() === x.kelas.join()) a.s = x.s; else o.push(x); return o; }, []); }); }); return out;
+    }
+    function ubahLain(i){
+      var x = i === null ? { h: 0, m:'', s:'', t:'', g: guru } : R.lain[i], hr = JDW.HARI.map(function(_, n){ return h('input', { type:'checkbox', checked: i !== null && n === x.h }); }), m = h('input', { type:'text', maxlength:5, placeholder:'08.30' }), s = h('input', { type:'text', maxlength:5, placeholder:'09.15' }), t = h('input', { type:'text', maxlength:160, placeholder:'Contoh: Klub basket' }), o = h('input', { type:'checkbox', checked: !!x.o }); m.value = x.m; s.value = x.s; t.value = x.t; t.addEventListener('change', function(){ if (JDW.GANTI.test(t.value)) o.checked = true; });
+      modal((i === null ? 'Tugas baru ' : 'Tugas ') + guruNama(guru), h('div', null, field('Tugas', t), h('div', { class:'f' }, h('span', null, 'Hari'), h('div', { class:'row small' }, JDW.HARI.map(function(n, k){ return h('label', { class:'row' }, hr[k], n); }))), h('div', { class:'row' }, field('Mulai', m), field('Selesai', s)), h('label', { class:'row small' }, o, 'Bisa diganti guru lain, jadi tidak menghalangi jam mengajar')), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: function(){
+        var a = bacaJam(m.value), b = bacaJam(s.value), n = JDW.rapi(t.value), H = [0, 1, 2, 3, 4].filter(function(k){ return hr[k].checked; }); if (!n) throw new Error('Isi nama tugasnya.'); if (!H.length) throw new Error('Pilih harinya.'); if (JDW.menit(b) <= JDW.menit(a)) throw new Error('Jam selesai harus sesudah jam mulai.');
+        ubah(function(){ var L = H.map(function(k){ var y = { h: k, m: a, s: b, t: n, g: x.g }; if (o.checked) y.o = 1; return y; }); if (i === null) R.lain = R.lain.concat(L); else R.lain.splice.apply(R.lain, [i, 1].concat(L)); }, 'Tugas tersimpan.'); } }]);
+    }
+
+    // ======================== 5. periksa dan pakai ========================
+    var semPilih = '';   // pilihan semester tetap walau halaman digambar ulang
+    function langkahPakai(){
+      var L = belumMasuk(), n = jumlahSisa(), tg = R.tugas.filter(function(t){ return !t.g.length; }), J = tanpaJaga(), K = SJ.kebutuhan(R), kosong = Object.keys(K).filter(function(k){ return K[k].ada > K[k].perlu; }), out = SJ.keJadwal(R, P), tb = SJ.tabrakTugas(R, M), jg = jagaTabrak().filter(function(x){ return !ASISTEN.test(x.t); }), as = R.lain.filter(function(x){ return ASISTEN.test(x.t); }), zoom = P.blok.filter(function(b){ return b.x && b.T.t.z; }).length;
+      function butir(ok, teks, isiB, ke1){ return h('div', { class:'sjbutir' }, h('span', { class:'badge ' + (ok === 1 ? 'ok' : ok ? '' : 'warn') }, ok === 1 ? '✓' : ok ? 'i' : '!'), h('div', { class:'grow' }, h('div', null, teks), isiB), ke1 && ok !== 1 ? h('button', { class:'btn sm', onclick: function(){ ke(ke1); } }, 'Buka') : null); }
+      isi.appendChild(h('div', { class:'card mb' }, h('h3', null, 'Pemeriksaan'),
+        butir(n || !semuaJam() ? 0 : 1, !semuaJam() ? 'Belum ada pelajaran di rancangan ini' : n ? n + ' jam pelajaran belum ditempatkan' : 'Semua ' + semuaJam() + ' jam pelajaran sudah ditempatkan', n ? daftarBelum(L) : null, 3), butir(tb.bentrok.length ? 0 : 1, tb.bentrok.length ? tb.bentrok.length + ' tugas guru bertabrakan' : 'Tidak ada guru yang bentrok', tb.bentrok.length ? h('ul', { class:'small muted' }, tb.bentrok.slice(0, 8).map(function(x){ return h('li', null, x); })) : null, 4),
+        tb.luar.length ? butir(2, 'Ada kegiatan di waktu gurunya tidak bisa mengajar', h('div', { class:'small muted' }, tb.luar.slice(0, 6).join('; ') + (tb.luar.length > 6 ? '; dan ' + (tb.luar.length - 6) + ' lagi' : '') + '.'), 4) : null,
+        butir(tg.length ? 0 : 1, tg.length ? tg.length + ' pelajaran belum ada gurunya' : 'Semua pelajaran sudah ada gurunya', tg.length ? h('div', { class:'small muted' }, perMapel(tg)) : null, 2),
+        zoom ? butir(J.length ? 0 : 1, J.length ? J.length + ' pelajaran Zoom belum ada penjaganya' : 'Semua pelajaran Zoom sudah ada penjaganya', J.length ? h('div', { class:'small muted' }, J.map(function(b){ return b.T.t.t + ' ' + JDW.kelasTeks(b.T.t.kelas) + ', ' + JDW.HARI[b.x.h] + ' ' + b.x.m; }).join('; ')) : null, 3) : null,
+        kosong.length ? butir(2, 'Masih ada jam pelajaran yang kosong', h('div', { class:'small muted' }, kosong.map(function(k){ return k + ' ' + (K[k].ada - K[k].perlu) + ' jam'; }).join(', ')), 2) : null,
+        jg.length ? butir(2, jg.length + ' tugas jaga perlu pengganti', h('div', { class:'small muted' }, 'Gurunya sekarang mengajar di jam itu: ' + daftarTugas(jg), h('div', { class:'mt' }, h('button', { class:'btn sm', onclick: gantiJagaLantai }, 'Carikan pengganti otomatis'))), 4) : null,
+        as.length ? butir(2, 'Periksa jam tugas asisten', h('div', { class:'small muted' }, 'Tugas ini tidak ikut pindah sendiri. Ubah kalau pelajarannya sudah pindah jam: ' + daftarTugas(as)), 4) : null));
+      var S1 = D.semester.slice().sort(function(a, b){ return (b.ta === ta ? 1 : 0) - (a.ta === ta ? 1 : 0) || (b.aktif ? 1 : 0) - (a.aktif ? 1 : 0) || (a.ta === b.ta ? (a.label < b.label ? -1 : 1) : (a.label < b.label ? 1 : -1)); }), cocok = S1.some(function(x){ return x.ta === ta; }), s = sel((cocok ? [] : [{ value:'', label:'Pilih semester' }]).concat(S1.map(function(x){ return { value:x.id, label:x.label + (x.aktif ? ' (sedang dipakai)' : '') }; })), S1.some(function(x){ return x.id === semPilih; }) ? semPilih : cocok ? S1[0].id : '', function(){ semPilih = s.value; ket(); }), kt = h('p', { class:'small' });
+      function ket(){ var x = D.semester.filter(function(q){ return q.id === s.value; })[0]; clear(kt); if (!x) return; add(kt, x.kelas ? 'Jadwal ' + x.label + ' yang sekarang (' + x.kelas + ' kelas) akan diganti. Yang lama disimpan dulu dan bisa dikembalikan.' : 'Semester ini belum punya jadwal.'); if (diubahLangsung(x)) add(kt, h('b', null, ' Sejak rancangan ini dipakai, jadwalnya sudah diubah lagi di Jadwal Pelajaran. Perubahan itu ikut diganti.')); if (hilang(x).length) add(kt, h('b', null, ' Kelas ' + JDW.kelasTeks(hilang(x)) + ' tidak ada di rancangan ini, jadi jadwalnya menjadi kosong.')); if (x.aktif) add(kt, h('b', null, ' Semua guru langsung melihat jadwal yang baru.')); if (x.ta !== ta) add(kt, h('span', { class:'rmerah' }, ' Perhatikan: rancangan ini untuk ' + ta + '.')); }
+      function diubahLangsung(x){ return X.dipakai === x.id && X.dipakaiPada && x.diubah > X.dipakaiPada; }
+      function hilang(x){ return (x.adaKelas || []).filter(function(k){ return !out.kelas[k]; }); }
+      ket();
+      isi.appendChild(h('div', { class:'card' }, h('h3', null, 'Pakai jadwal ini'), !cocok ? h('div', { class:'note mb' }, 'Tahun ajaran ' + ta + ' belum dibuat di website. Rancangan ini tetap tersimpan. Buat dulu di Data Sekolah, Tahun Ajaran, lalu kembali ke sini.') : null, S1.length ? [field('Untuk semester', s), kt, h('button', { class:'btn' + (cocok ? ' primary' : ''), onclick: async function(){
+        var x = D.semester.filter(function(q){ return q.id === s.value; })[0]; if (!semuaJam()) { toast('Rancangan ini belum berisi pelajaran. Isi dulu di Pembagian Guru.', true); return; } if (!x) { toast('Pilih semesternya dulu.', true); return; }
+        try { await pastikan(); if (berhenti) return; D = await api('rancanganDaftar', {}, { pesan:'Memeriksa jadwal yang sekarang…' }); } catch (e) { toast(e.message, true); return; }   // orang lain bisa mengubah jadwal sejak halaman ini dibuka
+        x = D.semester.filter(function(q){ return q.id === x.id; })[0]; if (!x) { toast('Semester ini sudah dihapus.', true); gambar(); return; } var tanya = 'Pakai rancangan "' + judul + '" untuk ' + x.label + '?' + (x.kelas ? '\nJadwal yang sekarang (' + x.kelas + ' kelas) akan diganti. Yang lama disimpan dan bisa dikembalikan.' : '') + (diubahLangsung(x) ? '\nPerubahan yang dibuat langsung di Jadwal Pelajaran sejak rancangan ini terakhir dipakai ikut diganti.' : '') + (hilang(x).length ? '\nJadwal ' + JDW.kelasTeks(hilang(x)) + ' menjadi kosong karena kelasnya tidak ada di rancangan ini.' : '') + (x.aktif ? '\nSemua guru langsung melihat jadwal yang baru.' : '') + (x.ta !== ta ? '\n\nPerhatikan: rancangan ini untuk tahun ajaran ' + ta + ', bukan ' + x.ta + '.' : '') + (n ? '\n\nMasih ada ' + n + ' jam yang belum ditempatkan. Jam itu akan tampil kosong.' : '');
+        if (!(await confirmBox(tanya, 'Pakai jadwal ini', true))) return; try { await pastikan(); var r = await api('rancanganPakai', { id: id, versi: versi, periodeId: x.id, kelas: out.kelas, guru: out.guru, tugas: out.tugas }, { pesan:'Memasang jadwal…' }); versi = r.versi; X.dipakai = x.id; X.dipakaiPada = r.dipakaiPada; D = await api('rancanganDaftar', {}, { silent:true }); gambar();
+          modal('Jadwal sudah dipakai', h('p', null, 'Jadwal ' + r.label + ' sekarang memakai rancangan ini.' + (r.arsip ? ' Jadwal yang lama tersimpan di Semua rancangan, Jadwal lama yang bisa dikembalikan.' : '')), [{ label:'Tutup', value:null }, { label:'Lihat Jadwal Pelajaran', cls:'primary', action: function(){ go('jadwal', { periodeId: x.id }); } }]); } catch (e) { toast(e.message, true); } } }, 'Pakai jadwal ini')] : null));
+    }
+    /** Mapel yang kelasnya sama digabung: "MORAL, GAMES (TK A, TK B)". */
+    function perMapel(L){ var o = {}, q = {}; L.forEach(function(t){ (o[t.t] = o[t.t] || []).push(JDW.kelasTeks(t.kelas)); }); Object.keys(o).forEach(function(k){ var x = o[k].join(', '); (q[x] = q[x] || []).push(k); }); return Object.keys(q).map(function(x){ return q[x].join(', ') + ' (' + x + ')'; }).join('; '); }
+    function daftarTugas(L){ var x = L.map(function(x){ return guruNama(x.g) + ' ' + JDW.HARI[x.h] + ' ' + x.m; }); return x.slice(0, 5).join(', ') + (x.length > 5 ? ', dan ' + (x.length - 5) + ' lagi' : '') + '.'; }
+    var ASISTEN = /\bASISTEN\b/i;   // asisten ikut jam pelajarannya, jadi tidak dicarikan pengganti
+    /** Jaga lantai yang gurunya sekarang mengajar diserahkan ke guru sekolah lain yang kosong, yang jaganya paling sedikit. */
+    function serahkanJaga(R, P){
+      var ganti = [], gagal = 0; jagaTabrak(R, P).filter(function(x){ return !ASISTEN.test(x.t); }).forEach(function(x){ var a = JDW.menit(x.m), b = JDW.menit(x.s);
+        var L = R.guru.filter(function(g){ return !g.luar && P.hadir(g.k, x.h) && !SJ.halangGuru(M, g.k, x.h, a, b) && !P.sibuk[g.k][x.h].some(function(q){ return SJ.tumpuk(q.w[0], q.w[1], a, b); }) && !R.lain.some(function(y){ return y !== x && y.g === g.k && y.h === x.h && y.s && SJ.tumpuk(JDW.menit(y.m), JDW.menit(y.s), a, b); }); });
+        function n(k){ return R.lain.filter(function(y){ return y.g === k && y.o && !ASISTEN.test(y.t); }).length * 2 + P.beban(k, x.h); } L.sort(function(p, q){ return n(p.k) - n(q.k); }); if (!L.length) { gagal++; return; } ganti.push(JDW.HARI[x.h] + ' ' + x.m + ': ' + guruNama(x.g) + ' diganti ' + L[0].nama); x.g = L[0].k; });
+      return { ganti: ganti, gagal: gagal };
+    }
+    function gantiJagaLantai(){
+      var Q; ubah(function(){ Q = serahkanJaga(R, P); });
+      modal(Q.ganti.length ? Q.ganti.length + ' tugas jaga sudah ada penggantinya' : 'Belum ada pengganti', h('div', null, Q.ganti.length ? h('ul', { class:'small' }, Q.ganti.map(function(t){ return h('li', null, t); })) : null, Q.gagal ? h('p', { class:'small' }, Q.gagal + ' tugas jaga belum ada pengganti karena semua guru sekolah mengajar di jam itu.') : null));
+    }
+    /** Pasang isi jadwal hasil susunan, lalu tugas jaga lantai yang gurunya menjadi mengajar langsung dicarikan pengganti. Satu kali Urungkan mengembalikan keduanya. */
+    function pasangIsi(isiBaru, pesan){ var Q; ubah(function(){ R.isi = isiBaru; Q = serahkanJaga(R, SJ.muat(R, M)); }, pesan); return Q; }
+    /** Jaga yang bisa diganti, tetapi gurunya sekarang mengajar di jam itu. */
+    function jagaTabrak(R1, P1){ var R0 = R1 || R, P0 = P1 || P; return R0.lain.filter(function(x){ return x.o && x.s && P0.sibuk[x.g] && P0.sibuk[x.g][x.h].some(function(q){ return SJ.tumpuk(q.w[0], q.w[1], JDW.menit(x.m), JDW.menit(x.s)); }); }); }
+
+    if (LANGKAH.every(function(x){ return x[0] !== langkah; })) langkah = '1';
+    gambar(); if (awalKeluar.length) { tandaiKotor(); kabarKeluar(awalKeluar, true); } if (SUSUN.uji) SUSUN.uji({ R: function(){ return R; }, P: function(){ return P; }, simpan: simpan, susun: jalankan, ke: ke, kelas: function(k){ kelas = k; gambar(); }, ketuk: function(i, r){ ketuk(i, r, P.sel[kelas][i][r]); }, kartu: pilihKartu, pilih: function(){ return pilih; }, ubah: ubah, urung: urung });
+  }
+}
+var LANGKAH = [['1', 'Jam Pelajaran', 'Jam masuk, istirahat, dan jam pelajaran tiap jenjang. Bisa berbeda tiap tahun.'], ['2', 'Pembagian Guru', 'Siapa mengajar apa, di kelas mana, berapa jam seminggu.'], ['3', 'Jadwal Kelas', 'Disusun otomatis, lalu Anda rapikan. Guru yang bentrok ditolak.'], ['4', 'Jadwal Guru', 'Terisi sendiri dari jadwal kelas.'], ['5', 'Periksa dan Pakai', 'Jadwal baru dilihat guru sesudah Anda menekan Pakai jadwal ini.']];
+/** Rancangan kosong: jam umum sekolah, tanpa guru dan pelajaran. */
+SJ.kosong = function(kelas){
+  function b(m, s, t){ var o = { m: m, s: s, isi: [] }; for (var i = 0; i < 5; i++) o.isi.push(t ? { t: t } : 1); return o; }
+  var paud = [b('08.00', '08.30', 'DOA DAN SYAIR'), b('08.30', '09.00'), b('09.00', '09.30', 'SNACK TIME'), b('09.30', '10.00', 'SYAIR'), b('10.00', '10.15', 'ISTIRAHAT'), b('10.15', '10.45'), b('10.45', '11.00', 'ISTIRAHAT'), b('11.00', '11.30'), b('11.30', '12.00', 'SYAIR'), b('12.00', '', 'PULANG')],
+    lain = [b('07.30', '08.00', 'DOA DAN SYAIR'), b('08.00', '08.30', 'SYAIR'), b('08.30', '09.15'), b('09.15', '09.35', 'SNACK TIME'), b('09.35', '10.20'), b('10.20', '10.30', 'ISTIRAHAT'), b('10.30', '11.15'), b('11.15', '11.25', 'ISTIRAHAT'), b('11.25', '11.55', 'SYAIR'), b('11.55', '12.30', 'MAKAN SIANG'), b('12.30', '13.15'), b('13.15', '14.00'), b('14.00', '', 'PULANG')];
+  var P = kelas.filter(function(k){ return SJ.jenjang(k) === 'PAUD'; }), S1 = kelas.filter(function(k){ return SJ.jenjang(k) === 'SD'; }), S2 = kelas.filter(function(k){ return SJ.jenjang(k) === 'SMP'; });
+  return { v: 1, jam: [['PAUD', P, paud], ['SD', S1, lain], ['SMP', S2, lain]].filter(function(x){ return x[1].length; }).map(function(x, i){ return { id: 'j' + (i + 1), nama: x[0], kelas: x[1], baris: SJ.salin(x[2]) }; }), guru: [], tugas: [], isi: [], lain: [], ket: {} };
+};
+/* SUSUN_SELESAI */
 
 /* AGENDA_MULAI */
 var AGD = {
@@ -7061,6 +8048,7 @@ function kartuJadwalSaya(B){
   if (!J) return B.jadwalBelum ? h('div', { class:'card mb' }, h('h3', null, 'Jadwal mengajar Anda'), h('div', { class:'small' }, 'Belum ada jadwal atas nama akun Anda. Kalau Anda mengajar, minta Admin Website menghubungkan nama Anda di jadwal dengan akun ini.')) : null;
   var isi = h('div'), judul = h('h3', { class:'grow', style:{ margin:0 } }), seg = {}, mode = store('jdwBeranda') === 'minggu' ? 'minggu' : 'hari';
   function sub(x){ return { m: x.m, s: x.s, t: x.t, o: x.o, sub: x.kelas.length ? JDW.kelasTeks(x.kelas) : '' }; }
+  function batas(n){ return (J.batas || [])[n] || { mulai:'', sampai: J.sampai }; }
   /** Yang sedang berlangsung dan yang berikutnya diberi tanda; dihitung ulang tiap menit selama Beranda terbuka. */
   function hari(){
     var n = JDW.hariIni(J.tanggal), kini = J.hariIni ? JDW.sekarang() : -1, dekat = false;
@@ -7071,9 +8059,9 @@ function kartuJadwalSaya(B){
     J.libur.forEach(function(t){ isi.appendChild(h('div', { class:'mb' }, h('span', { class:'badge red' }, 'Libur'), ' ' + t)); });
     J.daftar.forEach(function(x){ var y = sub(x), a = JDW.menit(x.m), b = x.s ? JDW.menit(x.s) : a + 30; if (kini >= 0) { if (a <= kini && kini < b) y.kini = ['Sekarang', 'ok']; else if (a > kini && !dekat) { dekat = true; y.kini = ['Berikutnya', 'blue']; } } var el = JDW.baris(y); if (kini >= b) el.className += ' lewat'; isi.appendChild(el); });
     if (!J.daftar.length && !J.libur.length) isi.appendChild(h('div', { class:'small' }, 'Tidak ada jam mengajar.'));
-    if (!J.z && (!J.libur.length || J.daftar.length)) { var t = JDW.kosongTeks(J.daftar, J.jam[n], J.sampai); if (t) isi.appendChild(h('div', { class:'small muted mt' }, t)); }
+    if (!J.z && (!J.libur.length || J.daftar.length)) { var b0 = batas(n), t = b0.absen ? '' : JDW.kosongTeks(J.daftar, J.jam[n], b0.sampai, b0.mulai); if (t) isi.appendChild(h('div', { class:'small muted mt' }, t)); }
   }
-  function minggu(){ isi.appendChild(JDW.kolom(J.minggu.map(function(q){ return q.daftar.map(sub); }), { mulaiKini: true, hariIni: J.tanggal === B.hariIni ? B.hariIni : '2000-01-01', libur: J.minggu.map(function(q){ return q.libur.length ? 'Libur: ' + q.libur.join(', ') : ''; }), kaki: J.minggu.map(function(q, i){ return J.z || (q.libur.length && !q.daftar.length) ? '' : JDW.kosongTeks(q.daftar, J.jam[i], J.sampai); }) })); }
+  function minggu(){ isi.appendChild(JDW.kolom(J.minggu.map(function(q){ return q.daftar.map(sub); }), { mulaiKini: true, hariIni: J.tanggal === B.hariIni ? B.hariIni : '2000-01-01', libur: J.minggu.map(function(q){ return q.libur.length ? 'Libur: ' + q.libur.join(', ') : ''; }), kaki: J.minggu.map(function(q, i){ return J.z || (q.libur.length && !q.daftar.length) || batas(i).absen ? '' : JDW.kosongTeks(q.daftar, J.jam[i], batas(i).sampai, batas(i).mulai); }) })); }
   function gambar(){ clear(isi); judul.textContent = mode === 'minggu' ? 'Jadwal Anda seminggu' : J.hariIni ? 'Jadwal Anda hari ini' : 'Jadwal Anda ' + J.hari; if (mode === 'minggu') minggu(); else hari(); Object.keys(seg).forEach(function(k){ seg[k].className = k === mode ? 'on' : ''; seg[k].setAttribute('aria-pressed', k === mode ? 'true' : 'false'); }); }
   [['hari', J.hariIni ? 'Hari ini' : 'Hari ' + J.hari], ['minggu', 'Seminggu']].forEach(function(p){ seg[p[0]] = h('button', { type:'button', onclick: function(){ mode = p[0]; store('jdwBeranda', mode); gambar(); } }, p[1]); });
   var k = h('div', { class:'card mb' }, h('div', { class:'row' }, judul, h('div', { class:'rseg', role:'group', 'aria-label':'Tampilan jadwal' }, seg.hari, seg.minggu)), h('div', { class:'small muted mb' }, J.hari + ', ' + fmtTanggal(J.tanggal)), isi);
@@ -9166,6 +10154,7 @@ var IKON = {
   rubrik: [['rect', { x:3, y:3, width:18, height:18, rx:2 }], ['path', { d:'M3 9h18' }], ['path', { d:'M9 21V9' }], ['path', { d:'m13 15 2 2 3-4' }]],
   riwayat: [['path', { d:'M3 12a9 9 0 1 0 3-6.7L3 8' }], ['path', { d:'M3 3v5h5' }], ['path', { d:'M12 7v5l4 2' }]],
   kejadian: [['path', { d:'M9 2h6v4H9z' }], ['path', { d:'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2' }], ['path', { d:'M12 10v4' }], ['path', { d:'M12 17h.01' }]],
+  susun: [['rect', { x:3, y:3, width:7, height:7, rx:1 }], ['rect', { x:14, y:3, width:7, height:7, rx:1 }], ['rect', { x:3, y:14, width:7, height:7, rx:1 }], ['path', { d:'M17.5 14v7M14 17.5h7' }]],
   jadwal: [['circle', { cx:12, cy:12, r:9 }], ['path', { d:'M12 7v5l3 2' }]],
   bintang: [['polygon', { points:'12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]]
 };
@@ -9187,6 +10176,7 @@ var PAGES = [
   { id:'rubrik', label:'Rubrik', ico:'rubrik', grp:'', jenjang:'SEMUA', rubrik:true, render: pageRubrik },   // v1.36.0: rubrik pelajaran & kegiatan sekolah
   // jadwal dan agenda punya kelompok menu sendiri (permintaan Panji, 24 Des 2026)
   { id:'jadwal', label:'Jadwal Pelajaran', ico:'jadwal', grp:'Jadwal & Agenda', semua:true, render: pageJadwal },
+  { id:'susun', label:'Susun Jadwal', ico:'susun', grp:'Jadwal & Agenda', admin:true, render: pageSusun },
   { id:'agenda', label:'Agenda Sekolah', ico:'periode', grp:'Jadwal & Agenda', semua:true, render: pageAgenda },
   { id:'kaldik', label:'Cetak Kaldik', ico:'cetakSd', grp:'Jadwal & Agenda', semua:true, render: pageKaldik },   // kalender akademik satu halaman
   // v1.40.0: Kuis & Tes jadi kelompok menu sendiri
