@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DdJzJvAY6+i0Fm4KzTxBcbXPQgRMD2on023DEqtFvQ8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YPlIt6Sxl6ekM8jXxhJVJURi7CCxUiKA+LGHeWicoOg=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VERSI UJI · data tiruan · Sistem Informasi Guang Ming</title>
@@ -141,6 +141,7 @@ button.chip.redup{opacity:.45}
 .badge.sempurna{background:#fef3c7;color:#92400e}
 @media print{.badge.pd0,.badge.pd1,.badge.pd2,.badge.pd3{background:none!important;color:inherit!important}}
 .empty{padding:30px;text-align:center;color:var(--redup)}
+/* v1.50.0 */ .note.nlain{border-left:5px solid #b45309}
 .note{background:var(--kuning);border:1px solid var(--d-notegaris,#f1dfae);padding:10px 12px;border-radius:8px;font-size:14px}
 .hadir{border-radius:8px;padding:8px 12px;font-size:14px;margin-top:8px;border:1px solid #c9d8f5;background:#eef4ff;color:#1e3a8a}
 .hadir.warn{border-color:#f0b45a;background:#fff4e0;color:#7a4b00}
@@ -609,7 +610,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.49.0';
+var APP_VERSION = '1.50.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -4773,7 +4774,7 @@ function rDaftarMasalah(c){
     el.appendChild(h('details', { class:'rdet' }, h('summary', null, h('span', { class:'badge ' + b[2] }, list.length), ' ', b[1]),
       h('ul', { class:'small' }, list.slice(0, 200).map(function(x){ return h('li', null, x); }))));
   });
-  if (!el.childNodes.length) el.appendChild(c && c.siswa === 0 ? h('div', { class:'muted' }, 'Belum ada siswa di kelas ini.') : h('div', { class:'badge ok' }, 'Semua lengkap'));
+  if (!el.childNodes.length) el.appendChild(c && c.siswa === 0 ? h('div', { class:'muted' }, teksTanpaSiswa(c.tidakTercetak)) : h('div', { class:'badge ok' }, 'Semua lengkap'));
   return el;
 }
 
@@ -5124,16 +5125,46 @@ var PAUD = {
 };
 function fotoSimpanan(){ if (typeof SB === 'undefined' || !SB.foto) throw new Error('Foto hanya bisa dipakai di website versi database baru.'); return SB.foto; }
 function pdBlobUrl(blob){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.onerror = function(){ rej(new Error('Foto gagal dibaca.')); }; r.readAsDataURL(blob); }); }
+/** v1.50.0: pilihan semester yang sama di Rapor PAUD, Cetak Rapor PAUD, SD, dan SMP. Hanya Admin Website; akun lain selalu semester aktif. */
+/** Id semester yang tertulis di layar, untuk dikirim ke server: tab lama tetap menampilkan semester yang disebutnya walau semester aktif sudah diganti di tempat lain. */
+function semesterKirim(pid){ return pid || (isAdmin() ? S.boot.periodeAktifId : ''); }
+function semesterPilihan(arg){ var id = isAdmin() && arg && arg.periodeId; return id && id !== S.boot.periodeAktifId && periodeById(id) ? id : ''; }
+function pilihSemester(pid, pindah){ return isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, pindah)) : null; }
+/** Tanda jelas bahwa yang dibuka bukan semester aktif, dengan tombol untuk kembali. null = semester aktif. isian = halaman ini menyimpan data. Nama semesternya selalu ditulis lengkap, supaya tidak tertukar. */
+function notaSemester(pid, pindah, isian){
+  if (!pid) return null; var p = periodeById(pid), a = periodeById(S.boot.periodeAktifId), urut = function(x){ return x ? x.tahunAjaran + x.semester : ''; }, apa = urut(p) > urut(a) ? 'semester yang belum dimulai: ' : 'semester lalu: ';
+  return h('div', { class:'note mb nlain', role:'status' }, h('b', null, (isian ? 'Hati-hati, ini data ' : 'Ini rapor ') + apa + p.label + '.'), ' ',
+    isian ? 'Yang Anda simpan di halaman ini masuk ke ' + p.label + (a ? ', bukan ke ' + a.label : '') + '. ' : 'Anda bisa langsung melihat dan mencetaknya di sini. Guru lain tidak terganggu. ',
+    a ? h('button', { class:'btn sm', onclick: function(){ pindah(a.id); } }, 'Buka lagi ' + a.label) : null);
+}
+/** Langkah Admin untuk mengisi semester lain. Peringatannya di atas, dan nama semesternya ditulis di tiap langkah. */
+function langkahSemester(pid, isi){
+  var p = periodeById(pid), a = periodeById(S.boot.periodeAktifId);
+  return h('div', { class:'small' }, h('p', null, h('b', null, 'Selama langkah ini, semua guru ikut masuk ke ' + p.label + '. Lakukan saat tidak ada guru yang sedang mengisi nilai.')),
+    h('ol', null, h('li', null, 'Buka menu Tahun Ajaran. Di baris ' + p.label + ', tekan Jadikan aktif.'), h('li', null, isi), h('li', null, h('b', null, 'Jangan lupa: '), 'buka menu Tahun Ajaran lagi. Di baris ' + (a ? a.label : '') + ', tekan Jadikan aktif.')));
+}
+/** Siswa yang tidak ikut tercetak di semester lain dan sebabnya. T = { batas, siswa } dari server, null = semester aktif. */
+function notaTidakTercetak(T){
+  var L = (T && T.siswa) || []; if (!L.length) return null;
+  return h('div', { class:'note mb' }, h('b', null, L.length + ' siswa tidak ikut tercetak bersama kelas ini:'), h('ul', null, L.map(function(s){
+    return h('li', null, s.nama + ': ' + (!s.status ? 'rapornya dimatikan di Pengaturan Rapor, bagian Data siswa rapor.' : s.tanggal ? s.status + ' ' + fmtTanggal(s.tanggal) + ', sebelum rapor dibagikan.' : s.status + ', tanggalnya belum diisi. Isi tanggal yang sebenarnya di menu Data Siswa, tombol Biodata.')); })),
+    'Perlu rapornya? Cetak satu per satu dari menu Data Siswa, tombol Biodata.');
+}
+function teksTanpaSiswa(T){ return T && T.siswa && T.siswa.length ? 'Tidak ada rapor yang bisa dicetak di kelas ini. Sebabnya tertulis di atas.' : 'Belum ada siswa di kelas ini.'; }
+/** Isian satu kelas yang masih kosong, kalimatnya sama di PAUD, SD, dan SMP. cara = teks atau langkah untuk mengisinya. */
+function notaKosong(L, cara){ return L.length ? h('div', { class:'note mb' }, h('b', null, 'Yang masih kosong di rapor ini: '), L.join(', ') + '. Rapor tetap bisa dicetak, tetapi bagian itu kosong. ', cara) : null; }
 /** Judul, pilihan kelas, dan pilihan semester yang sama untuk Rapor PAUD dan Cetak Rapor PAUD. null = belum ada kelas. */
-function pdKepala(main, judul, arg, pindah){
+function pdKepala(main, judul, arg, pindah, cetak){
   main.appendChild(h('h2', null, judul));
-  var daftar = S.boot.kelasPaud || [], pid = isAdmin() && arg.periodeId ? arg.periodeId : '';
+  var daftar = S.boot.kelasPaud || [], pid = semesterPilihan(arg);
   if (!daftar.length) { main.appendChild(h('div', { class:'card empty' }, 'Anda belum menjadi wali kelas PG atau TK di semester ini.')); return null; }
   var kelas = daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : daftar.indexOf(store('pdKelas')) >= 0 ? store('pdKelas') : daftar[0]; store('pdKelas', kelas);
+  function keSemester(v){ pindah({ kelas: kelas, periodeId: v }); }
   main.appendChild(h('div', { class:'toolbar row mb' },
     daftar.length > 1 ? field('Kelas', sel(daftar, kelas, function(v){ pindah({ kelas: v, periodeId: pid }); })) : h('b', null, kelas),
-    isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ pindah({ kelas: kelas, periodeId: v }); })) : null));
-  return { kelas: kelas, pid: pid };
+    pilihSemester(pid, keSemester)));
+  add(main, notaSemester(pid, keSemester, !cetak));
+  return { kelas: kelas, pid: semesterKirim(pid) };
 }
 /** v1.42.0: ringkasan Rapor PAUD, susunannya seperti Beranda Rapor SD dan SMP. Hanya membaca. */
 async function pagePaudBeranda(main){
@@ -5200,18 +5231,20 @@ async function pageRaporPaud(main, arg){
 }
 /** v1.41.0: halaman cetak sendiri di menu, seperti Cetak Rapor SD dan SMP. Yang boleh membuka sama dengan Rapor PAUD. */
 async function pagePaudCetak(main, arg){
-  var w = pdKepala(main, 'Cetak Rapor PAUD', arg || {}, function(o){ go('paudCetak', o); });
+  var w = pdKepala(main, 'Cetak Rapor PAUD', arg || {}, function(o){ go('paudCetak', o); }, true);
   if (!w) return;
-  var D = await api('paudKelas', { kelas: w.kelas, periodeId: w.pid }, { pesan:'Memuat rapor PAUD…' }), box = h('div'); main.appendChild(box);
+  var D = await api('paudKelas', { kelas: w.kelas, periodeId: w.pid }, { pesan:'Memuat rapor PAUD…' }), box = h('div'); add(main, notaTidakTercetak(D.tidakTercetak)); main.appendChild(box);
   pdCetak(box, D);
 }
 /** v1.39.0: halaman pengaturan sendiri di menu, susunannya seperti Pengaturan Rapor SD dan SMP. */
 async function pagePaudAtur(main, arg){
   arg = arg || {};
   main.appendChild(h('h2', null, 'Pengaturan Rapor PAUD'));
-  var daftar = S.boot.kelasPaud || [], pid = arg.periodeId || '', tab = ['wali', 'kunci'].indexOf(arg.tab) >= 0 ? arg.tab : 'jadwal';
+  var daftar = S.boot.kelasPaud || [], pid = semesterPilihan(arg), tab = ['wali', 'kunci'].indexOf(arg.tab) >= 0 ? arg.tab : 'jadwal';
   function buka(o){ return go('paudAtur', Object.assign({ tab: tab, periodeId: pid }, o)); }
-  main.appendChild(h('div', { class:'toolbar row mb' }, field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ buka({ periodeId: v }); }))));
+  function keSemester(v){ buka({ periodeId: v }); }
+  main.appendChild(h('div', { class:'toolbar row mb' }, pilihSemester(pid, keSemester)));
+  add(main, notaSemester(pid, keSemester, true)); pid = semesterKirim(pid);
   main.appendChild(rTabs([['jadwal', 'Jadwal & identitas'], ['wali', 'Wali kelas'], ['kunci', 'Kunci rapor']], tab, function(t){ buka({ tab: t }); }));
   var box = h('div'); main.appendChild(box);
   if (tab === 'wali') return pdWali(box, daftar, pid || S.boot.periodeAktifId, buka);
@@ -5392,7 +5425,7 @@ function pdCetak(box, D){
     await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
     var d = await api('paudCetak', { kelas: D.kelas, periodeId: D.periodeId }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
     if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
-    await pvRapor(pvBox, { judul: 'Rapor ' + D.kelas, siswa: d.siswa, awal: awal, labelUnduh: 'Unduh PDF anak ini', unduh: function(s){ return pdUnduh(D, [s.id], 'kelas'); }, buat: async function(s){
+    await pvRapor(pvBox, { judul: 'Rapor ' + D.kelas + (D.periode.aktif ? '' : ', ' + D.periode.label), siswa: d.siswa, awal: awal, labelUnduh: 'Unduh PDF anak ini', unduh: function(s){ return pdUnduh(D, [s.id], 'kelas'); }, buat: async function(s){
       var gagal = [], milik = simpanFoto[s.id];
       if (!milik) {
         var x = Object.assign({}, d); loading(true, 'Mengambil foto…');
@@ -5409,9 +5442,9 @@ function pdCetak(box, D){
     for (var n = 1; n <= 7; n++) { var f = FOTO.urai(x['foto' + n]); if (f) { nFoto++; byte += f.ukuran; } }
     tb.appendChild(h('tr', null, h('td', { class:'num' }, i + 1), h('td', null, s.nama), h('td', null, pdLencana(k)), h('td', { class:'act' }, h('button', { class:'btn sm', 'aria-label':'Tampilkan rapor ' + s.nama, onclick: sibuk(function(){ return tampilkan(s.id); }, 'Menyiapkan…') }, '👁 Tampilkan'), ' ', h('button', { class:'btn sm', onclick: sibuk(function(){ return pdUnduh(D, [s.id], 'kelas'); }, 'Membuat PDF…') }, 'PDF'))));
   });
-  if (!D.siswa.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada siswa di kelas ini.')); return; }
-  var umum = []; if (!D.koku.tema || !D.koku.topik) umum.push('tema atau topik kokurikuler belum diisi'); if (!D.jadwal.tanggalRapor) umum.push('tanggal rapor belum diatur Admin'); if (!D.namaWali) umum.push('wali kelas belum ditugaskan'); if (!D.jadwal.namaKepsek) umum.push('nama Kepala Sekolah PAUD belum ada');
-  if (umum.length) box.appendChild(h('div', { class:'note mb' }, 'Yang masih kosong untuk satu kelas: ' + umum.join(', ') + '.'));
+  if (!D.siswa.length) { box.appendChild(h('div', { class:'card empty' }, teksTanpaSiswa(D.tidakTercetak))); return; }
+  var umum = []; if (!D.koku.tema || !D.koku.topik) umum.push('tema atau topik kokurikuler'); if (!D.jadwal.tanggalRapor) umum.push('tanggal rapor'); if (!D.namaWali) umum.push('nama wali kelas'); if (!D.jadwal.namaKepsek) umum.push('nama kepala sekolah');
+  add(box, notaKosong(umum, isAdmin() ? 'Tema kokurikuler diisi di menu Rapor PAUD, yang lain di menu Pengaturan Rapor PAUD.' : 'Tema kokurikuler diisi wali kelas di menu Rapor PAUD, yang lain oleh Admin Website.'));
   var cara = sel([{ value:'kelas', label:'Satu PDF untuk satu kelas' }, { value:'siswa', label:'Satu PDF per anak (ZIP)' }], store('rcCara') || 'kelas', function(v){ store('rcCara', v); });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('p', { class:'small muted mb' }, 'Tiga halaman A4 per anak. Cetak dengan ukuran asli / 100%. Foto kelas ini: ' + nFoto + ' foto, ' + pdUkuran(byte) + '.'), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); }, D.jadwal.penanda)),
     h('div', { class:'row' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(''); }, 'Menyiapkan…') }, '👁 Tampilkan rapor'), field('Bentuk unduhan', cara), h('button', { class:'btn', onclick: sibuk(async function(){ if (belum && !(await confirmBox(belum + ' anak belum lengkap. Bagian yang kosong tercetak kosong. Tetap buat PDF?', 'Tetap buat'))) return; await pdUnduh(D, null, cara.value); }, 'Membuat PDF…') }, 'Unduh rapor ' + D.kelas))));
@@ -5504,10 +5537,12 @@ async function pageKesehatan(main, arg){
   if (!daftar.length) { main.appendChild(h('div', { class:'card empty' }, 'Anda belum menjadi wali kelas di semester ini.')); return; }
   var kelas = arg && daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : (daftar.indexOf(store('ksKelas')) >= 0 ? store('ksKelas') : daftar[0]);
   store('ksKelas', kelas);
-  var pid = isAdmin() && arg && arg.periodeId ? arg.periodeId : '';
+  var pid = semesterPilihan(arg);
+  function keSemester(v){ go('kesehatan', { kelas:kelas, periodeId:v }); }
+  var labelSimpan = pid ? 'Simpan ke ' + periodeById(pid).label : 'Simpan';
   main.appendChild(h('div', { class:'toolbar row mb' },
-    field('Kelas', sel(daftar.map(function(k){ return { value:k, label:k }; }), kelas, function(v){ go('kesehatan', { kelas:v, periodeId:pid }); })),
-    isAdmin() ? field('Semester', sel(S.boot.periode.map(function(p){ return { value:p.id, label:p.label + (p.aktif ? ' (aktif)' : '') }; }), pid || S.boot.periodeAktifId, function(v){ go('kesehatan', { kelas:kelas, periodeId:v }); })) : null));
+    field('Kelas', sel(daftar.map(function(k){ return { value:k, label:k }; }), kelas, function(v){ go('kesehatan', { kelas:v, periodeId:pid }); })), pilihSemester(pid, keSemester)));
+  add(main, notaSemester(pid, keSemester, true)); pid = semesterKirim(pid);
   var D = await api('kesehatanKelas', { kelas: kelas, periodeId: pid }, { pesan:'Memuat data kesehatan…' });
   main.appendChild(h('div', { class:'note mb' }, 'Diisi setiap semester. Data semester lama tetap tersimpan dan terlihat di Riwayat. Tinggi badan tidak bisa disimpan bila lebih rendah dari tinggi lama.' + (/^SD/.test(kelas) ? ' Isian ini sama dengan yang dicetak di rapor akhir SD.' : '')));
   if (!D.bisaUbah) main.appendChild(h('div', { class:'note mb' }, D.terkunci ? 'Kelas ini sudah dikunci Admin, jadi data hanya bisa dilihat.' : 'Data ini hanya bisa dilihat.'));
@@ -5575,7 +5610,7 @@ async function pageKesehatan(main, arg){
         status.textContent = perubahan().length + ' siswa belum disimpan';
         toast(U.siap.length + ' siswa masuk ke tabel. Periksa lalu tekan Simpan.' + (err.length ? ' ' + err.length + ' baris dilewati: baris ' + err[0].no + ', ' + err[0].pesan : ''), !!err.length); } }], true);
   }
-  if (D.bisaUbah) box.appendChild(h('div', { class:'toolbar row mb' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return simpan(perubahan()); }, 'Menyimpan…') }, 'Simpan'),
+  if (D.bisaUbah) box.appendChild(h('div', { class:'toolbar row mb' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return simpan(perubahan()); }, 'Menyimpan…') }, labelSimpan),
     h('button', { class:'btn', onclick: tempel }, '📋 Tempel dari Excel'), h('button', { class:'btn', onclick: isiBaik }, 'Isi yang kosong dengan "Baik"'), status));
   box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama'), KESEHATAN_KOLOM.map(function(k){ return h('th', null, k[1]); }))), tbody)));
 }
@@ -5583,22 +5618,27 @@ async function pageKesehatan(main, arg){
 /* ---------- CETAK RAPOR SD ---------- */
 async function pageRaporCetak(main, arg){
   await raporBoot();
-  rKepalaHalaman(main, 'Cetak Rapor ' + RS.jenjang);
+  var pid = semesterPilihan(arg), kirim = semesterKirim(pid);   // v1.50.0: pid '' = semester aktif
+  if (pid) main.appendChild(h('h2', null, 'Cetak Rapor ' + RS.jenjang)); else rKepalaHalaman(main, 'Cetak Rapor ' + RS.jenjang);
   var daftar = rKelasWali();
   if (!daftar.length) { main.appendChild(h('div', { class:'card empty' }, 'Cetak rapor hanya untuk wali kelas dan Admin.')); return; }
   var kelas = arg && daftar.indexOf(arg.kelas) >= 0 ? arg.kelas : (daftar.indexOf(store('rwKelas')) >= 0 ? store('rwKelas') : daftar[0]);
   store('rwKelas', kelas);
-  if (daftar.length > 1) main.appendChild(h('div', { class:'toolbar row mb' }, field('Kelas', sel(daftar.map(function(k){ return { value:k, label:'Kelas ' + rRomawi(k) }; }), kelas, function(v){ go('raporCetak', { kelas:v }); }))));
+  function keSemester(v){ go('raporCetak', { kelas: kelas, periodeId: v }); }
+  if (daftar.length > 1) main.appendChild(h('div', { class:'toolbar row mb' }, field('Kelas', sel(daftar.map(function(k){ return { value:k, label:'Kelas ' + rRomawi(k) }; }), kelas, function(v){ go('raporCetak', { kelas:v, periodeId:pid }); })), pilihSemester(pid, keSemester)));
   else main.appendChild(h('div', { class:'mb' }, h('b', null, 'Kelas ' + rRomawi(kelas))));
-  add(main, rNotaKepsek(kelas));
-  var C = (await api('raporKelengkapan', { kelas: kelas }, { pesan:'Memeriksa kelengkapan…' }))[0];
+  add(main, rNotaKepsek(kelas)); add(main, notaSemester(pid, keSemester));
+  // Data rapor semester lain dipegang halaman ini saja; RS.boot tetap semester aktif karena dipakai halaman lain.
+  var R = await Promise.all([api('raporKelengkapan', { kelas: kelas, periodeId: kirim }, { pesan:'Memeriksa kelengkapan…' }), pid ? api('raporBoot', { jenjang: RS.jenjang, periodeId: pid }, { silent:true }) : RS.boot]), C = R[0][0], B = R[1];
+  add(main, notaTidakTercetak(C.tidakTercetak));
+  if (C.siswa) add(main, notaKosong(C.umumKosong || [], !isAdmin() ? 'Minta Admin Website mengisinya.' : pid ? h('details', { class:'rdet' }, h('summary', null, 'Cara mengisinya'), langkahSemester(pid, 'Isi yang kosong di menu Pengaturan Rapor ' + RS.jenjang + '.')) : 'Isi di menu Pengaturan Rapor ' + RS.jenjang + '.'));
   main.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Kelengkapan'), rDaftarMasalah(C)));
   // v1.20.5: kotak yang teksnya terlalu panjang (dicetak lebih kecil / terpotong)
   var hasilPanjang = h('div');
   main.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Teks terlalu panjang'),
     h('p', { class:'small muted mb' }, 'Deskripsi, sikap, saran, prestasi atau catatan yang lebih panjang dari kotaknya dicetak dengan huruf lebih kecil di kotak itu saja; tata letak rapor tidak berubah. Periksa sebelum mencetak supaya bisa diringkas dulu.'),
-    h('button', { class:'btn', onclick: sibuk(function(){ return rPeriksaPanjang(kelas, hasilPanjang); }, 'Memeriksa…') }, 'Periksa teks terlalu panjang'), hasilPanjang));
-  var adaInteg = RS.boot.mapel.some(function(m){ return m.aktif && m.kelompok === 'integratif' && m.kelas.indexOf(kelas) >= 0; });
+    h('button', { class:'btn', onclick: sibuk(function(){ return rPeriksaPanjang(kelas, hasilPanjang, kirim); }, 'Memeriksa…') }, 'Periksa teks terlalu panjang'), hasilPanjang));
+  var adaInteg = B.mapel.some(function(m){ return m.aktif && m.kelompok === 'integratif' && m.kelas.indexOf(kelas) >= 0; });
   var jenis = rSmp() ? [['smpSisipan', 'Rapor sisipan'], ['smpAkhir', 'Rapor akhir semester'], ['smpPameran', 'Rapor pameran']] : [['sisipan', 'Rapor sisipan'], ['akhir', 'Rapor akhir semester'], ['kepribadian', 'Rapor kepribadian']];
   if (adaInteg) jenis.push(['integratif', 'Rapor integratif (IPA)']);
   var cara = sel([{ value:'kelas', label:'Satu PDF untuk satu kelas' }, { value:'siswa', label:'Satu PDF per siswa (ZIP)' }], store('rcCara') || 'kelas', function(v){ store('rcCara', v); });
@@ -5606,38 +5646,38 @@ async function pageRaporCetak(main, arg){
   /** v1.39.0: rapor tampil dulu per siswa. Data satu kelas diambil sekali, digambar hanya untuk siswa yang dipilih. */
   async function tampilkan(j){
     await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-    var d = await api(/isipan$/.test(j[0]) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas, lihat: true }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
-    if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
+    var d = await api(/isipan$/.test(j[0]) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas, periodeId: kirim, lihat: true }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
+    if (!d.siswa.length) throw new Error(teksTanpaSiswa(C.tidakTercetak));
     var tahan = (j[0] === 'akhir' || j[0] === 'smpAkhir') && C.blokir.length;
-    await pvRapor(pvBox, { judul: j[1] + ' kelas ' + d.romawi, siswa: d.siswa, awal: pvSiswa, pindah: function(s){ pvSiswa = s.id; },
+    await pvRapor(pvBox, { judul: j[1] + ' kelas ' + d.romawi + (pid ? ', ' + d.periode.label : ''), siswa: d.siswa, awal: pvSiswa, pindah: function(s){ pvSiswa = s.id; },
       buat: async function(s){ var r = PRATINJAU.buat(j[0], d, s, (S.images && S.images.logo) || '');
         r.catatan = [tahan ? 'Bisa dilihat, tapi belum bisa diunduh: masih ada ' + C.blokir.length + ' nilai di bawah ' + RS.boot.kkm + ' di kelas ini.' : ''];
         if (j[0] === 'smpPameran') { var x = d.isian[s.id] || {}, c = x.pmResponden ? rCekPameran(x, d.smp.pameran) : ['belum diisi']; if (c.length) r.catatan.push('Periksa rapor pameran ' + s.nama + ': ' + c.join(', ') + '.'); }
         return r; },
-      unduh: function(s){ return rUnduhPdf(kelas, j[0], j[1], 'kelas', C, s.id); } });
+      unduh: function(s){ return rUnduhPdf(kelas, j[0], j[1], 'kelas', C, s.id, kirim); } });
   }
   var card = h('div', { class:'card' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('div', { class:'row mb' }, field('Bentuk unduhan', cara)), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); }, C.penanda)),
     h('p', { class:'small muted mb' }, (rSmp() ? 'Tata letak mengikuti rapor SMP sekolah, kertas A4.' : 'Tata letak sama dengan rapor spreadsheet sebelumnya (A4).') + ' Buka PDF lalu cetak dengan ukuran asli / 100%.'));
   jenis.forEach(function(j){
     card.appendChild(h('div', { class:'row mb' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(j); }, 'Menyiapkan…') }, '👁 Tampilkan ' + j[1]),
-      h('button', { class:'btn', onclick: sibuk(function(){ return rUnduhPdf(kelas, j[0], j[1], cara.value, C); }, 'Membuat PDF…') }, 'Unduh ' + j[1])));
+      h('button', { class:'btn', onclick: sibuk(function(){ return rUnduhPdf(kelas, j[0], j[1], cara.value, C, '', kirim); }, 'Membuat PDF…') }, 'Unduh ' + j[1])));
   });
   main.appendChild(card); main.appendChild(pvBox);
-  if (isAdmin()) {
+  if (isAdmin() && !pid) {
     var k = RS.boot.kunci[kelas];
     main.appendChild(h('div', { class:'card mt' }, h('h3', { class:'mb' }, 'Kunci nilai'),
       h('p', { class:'small mb' }, k ? 'Kelas ini terkunci sejak ' + fmtWaktu(k.waktu) + ' (' + k.oleh + '). Guru mapel dan wali kelas tidak bisa mengubah nilai/isian.' : 'Setelah rapor dicetak, kunci nilai agar hanya Admin yang bisa mengubahnya.'),
       h('button', { class:'btn', onclick: sibuk(async function(){
         if (!(await confirmBox(k ? 'Buka kunci kelas ' + rRomawi(kelas) + '? Guru dan wali kelas bisa mengubah lagi selama masa input.' : 'Kunci nilai kelas ' + rRomawi(kelas) + '?', k ? 'Buka kunci' : 'Kunci'))) return;
-        RS.boot = await api('raporKunci', { kelas: kelas, kunci: !k }, { pesan:'Menyimpan…' });
+        RS.boot = await api('raporKunci', { kelas: kelas, periodeId: kirim, kunci: !k }, { pesan:'Menyimpan…' });
         go('raporCetak', { kelas: kelas });
       }) }, k ? 'Buka kunci' : 'Kunci nilai kelas ' + rRomawi(kelas))));
   }
 }
 /** v1.20.5: buat rapor akhir & sisipan di memori (tidak diunduh) lalu tampilkan kotak yang mengecil/terpotong. */
-async function rPeriksaPanjang(kelas, box){
+async function rPeriksaPanjang(kelas, box, pid){
   await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-  var r = await Promise.all([api('raporCetakData', { kelas: kelas }, { pesan:'Mengambil data rapor…' }), api('raporCetakSisipan', { kelas: kelas }, { silent:true }).catch(function(){ return null; })]);
+  var r = await Promise.all([api('raporCetakData', { kelas: kelas, periodeId: pid || '', lihat: true }, { pesan:'Mengambil data rapor…' }), api('raporCetakSisipan', { kelas: kelas, periodeId: pid || '' }, { silent:true }).catch(function(){ return null; })]);
   loading(true, 'Memeriksa panjang teks…'); await jeda();
   var semua = [];
   try {
@@ -5658,12 +5698,14 @@ function rDaftarPanjang(list, kosongPun){
     kecil.length ? h('details', { class:'rdet' }, h('summary', null, h('span', { class:'badge warn' }, kecil.length), ' Dicetak dengan huruf lebih kecil'),
       h('ul', { class:'small' }, kecil.slice(0, 300).map(li))) : null);
 }
-/** hanya = id satu siswa (dari pratinjau); kosong = satu kelas. */
-async function rUnduhPdf(kelas, jenis, label, cara, C, hanya){
-  var akhirKah = jenis === 'akhir' || jenis === 'smpAkhir';
+/** hanya = id satu siswa (dari pratinjau); kosong = satu kelas. pid = semester lain (Admin); kosong = semester aktif. */
+async function rUnduhPdf(kelas, jenis, label, cara, C, hanya, pid){
+  var akhirKah = jenis === 'akhir' || jenis === 'smpAkhir', lama = !!pid && pid !== S.boot.periodeAktifId;
   if (akhirKah && C.blokir.length) {
-    await modal('Rapor akhir belum bisa dicetak', h('div', null, h('p', null, 'Kelas ' + rRomawi(kelas) + ' masih punya ' + C.blokir.length + ' nilai di bawah ' + RS.boot.kkm + '. Nilai di rapor akhir ' + (rSmp() ? 'SMP' : 'kelas IV–VI') + ' tidak boleh di bawah KKM, jadi guru mapel perlu memasukkan nilai remedial dulu:'),
-      h('ul', { class:'small' }, C.blokir.slice(0, 50).map(function(x){ return h('li', null, x); }))));
+    var daftar = h('ul', { class:'small' }, C.blokir.slice(0, 50).map(function(x){ return h('li', null, x); }));
+    await modal('Rapor akhir belum bisa dicetak', lama ? h('div', null, h('p', null, 'Kelas ' + rRomawi(kelas) + ' di ' + periodeById(pid).label + ' punya ' + C.blokir.length + ' nilai di bawah ' + RS.boot.kkm + ':'), daftar,
+      h('p', null, 'Rapor akhir baru bisa dicetak sesudah siswanya remedial dan nilai barunya dimasukkan. Cara memasukkannya:'), langkahSemester(pid, 'Masukkan nilai hasil remedial di menu Input Nilai ' + RS.jenjang + '.'))
+      : h('div', null, h('p', null, 'Kelas ' + rRomawi(kelas) + ' masih punya ' + C.blokir.length + ' nilai di bawah ' + RS.boot.kkm + '. Nilai di rapor akhir ' + (rSmp() ? 'SMP' : 'kelas IV–VI') + ' tidak boleh di bawah KKM, jadi guru mapel perlu memasukkan nilai remedial dulu:'), daftar));
     return;
   }
   var kurang = [];
@@ -5673,9 +5715,9 @@ async function rUnduhPdf(kelas, jenis, label, cara, C, hanya){
   if (jenis === 'integratif' && C.kosong.length) kurang.push('ada nilai yang belum diisi');
   if (kurang.length && !(await confirmBox('Data belum lengkap: ' + kurang.join(', ') + '.\nBagian yang kosong akan tercetak kosong. Tetap buat PDF?', 'Tetap buat'))) return;
   await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-  var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
+  var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas, periodeId: pid || '' }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
   if (hanya) d.siswa = d.siswa.filter(function(s){ return s.id === hanya; });
-  if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
+  if (!d.siswa.length) throw new Error(teksTanpaSiswa(C.tidakTercetak));
   if (jenis === 'smpPameran') {   // v1.34.0
     var aneh = d.siswa.map(function(s){ var x = d.isian[s.id] || {}; return !x.pmResponden ? s.nama + ': belum diisi' : rCekPameran(x, d.smp.pameran).length ? s.nama + ': ' + rCekPameran(x, d.smp.pameran).join(', ') : ''; }).filter(Boolean);
     if (aneh.length && !(await confirmBox('Periksa dulu rapor pameran:\n' + aneh.slice(0, 15).join('\n') + '\nTetap buat PDF?', 'Tetap buat'))) return;
@@ -9495,19 +9537,20 @@ async function pagePeriode(main){
         h('td', null, 'Semester ' + p.semester),
         h('td', null, p.aktif ? h('span', { class:'badge ok' }, '● Aktif') : h('button', { class:'btn sm', onclick: async function(){
           if (!await confirmBox('Jadikan ' + p.label + ' sebagai periode aktif?\nBerlaku untuk semua bagian: data siswa, nilai dan rapor SD, serta ujian syair.')) return;
-          S.boot.periode = await api('setPeriodeAktif', { id: p.id }); S.boot.periodeAktifId = p.id; renderShell(); go('periode'); } }, 'Jadikan aktif')),
+          terimaPeriode(await api('setPeriodeAktif', { id: p.id })); renderShell(); go('periode'); } }, 'Jadikan aktif')),
         h('td', { class:'act' }, semesterSebelum(p.tahunAjaran, p.semester) ? [h('button', { class:'btn sm', onclick: sibuk(function(){ return bawaData(semesterSebelum(p.tahunAjaran, p.semester), p.tahunAjaran, p.semester, p.id); }) }, 'Bawa data'), ' '] : null,
           h('button', { class:'btn sm', onclick: function(){ form(p); } }, 'Ubah'), ' ',
           h('button', { class:'btn sm danger', onclick: sibuk(function(){ return hapus(p); }) }, 'Hapus'))));
     });
     box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran'), h('th', null, 'Semester'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
   }
-  function refreshAktif(){ var a = S.boot.periode.filter(function(p){ return p.aktif; })[0]; S.boot.periodeAktifId = a ? a.id : ''; }
+  /** v1.50.0: data semester sebelumnya yang masih dipegang halaman Beranda dan rapor dibuang, supaya tidak ada yang tertinggal di semester lama. */
+  function terimaPeriode(daftar){ S.boot.periode = daftar; var a = daftar.filter(function(p){ return p.aktif; })[0]; S.boot.periodeAktifId = a ? a.id : ''; lupakanSimpanan(); }
   async function hapus(p){
     var c = await api('deletePeriode', { id: p.id, periksa: true });
     if (!c.bisa) { await modal('Tidak bisa dihapus', h('div', null, c.alasan)); return; }
     if (!await confirmBox('Hapus periode ' + p.label + '?' + (c.siswa ? '\nBelum ada nilai di semester ini. Daftar ' + c.siswa + ' siswa dan tugas gurunya di semester ini ikut terhapus. Data di semester lain, biodata, dan status siswa tidak berubah.' : ''), 'Hapus', true)) return;
-    S.boot.periode = await api('deletePeriode', { id: p.id, denganSiswa: true }); refreshAktif(); draw();
+    terimaPeriode(await api('deletePeriode', { id: p.id, denganSiswa: true })); draw();
     if (typeof SB !== 'undefined' && SB.foto) SB.foto.hapusPeriode(p.id).catch(function(){});   // v1.35.0: foto rapor PAUD semester itu ikut dibuang
   }
   /** Semester tepat sebelum (ta, sem) yang ada di daftar; null bila belum ada. */
@@ -9557,7 +9600,7 @@ async function pagePeriode(main){
       { label: r.tujuan.sudahAda ? 'Bawa data' : 'Buat semester baru', cls:'primary', value:true, action: async function(){
         if (r.belumDiputuskan && !setuju.checked) { toast('Centang dulu bahwa kelas baru sudah diperiksa.', true); return false; }
         var x = await api('siapkanSemester', Object.assign({ coba: false, kelasTujuan: pilih, setujuBelum: setuju.checked }, kirim), { pesan:'Menyiapkan semester baru…' });
-        S.boot.periode = x.periode; refreshAktif(); renderShell(); go('periode');
+        terimaPeriode(x.periode); renderShell(); go('periode');
         toast(x.siswa + ' siswa dan ' + x.tugas + ' tugas guru sudah masuk ke ' + x.tujuan.label + '. Tekan "Jadikan aktif" saat semester dimulai.');
         return true; } }], true);
   }
@@ -9585,8 +9628,8 @@ async function pagePeriode(main){
       { label:'Simpan', cls:'primary', action: async function(){
         var dari = !p && bawa.checked ? semesterSebelum(ta.value.trim(), sem.value) : null;
         if (dari) return await bawaData(dari, ta.value.trim(), sem.value, '') ? undefined : false;
-        S.boot.periode = await api('savePeriode', { id: p ? p.id : '', tahunAjaran: ta.value.trim(), semester: sem.value });
-        refreshAktif(); renderShell(); go('periode'); toast('Tahun ajaran tersimpan.'); } }]);
+        terimaPeriode(await api('savePeriode', { id: p ? p.id : '', tahunAjaran: ta.value.trim(), semester: sem.value }));
+        renderShell(); go('periode'); toast('Tahun ajaran tersimpan.'); } }]);
   }
   draw();
 }
