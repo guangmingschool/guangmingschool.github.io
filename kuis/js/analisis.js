@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=1.51.0a';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=1.51.0a';
-import { LABEL_BS, samakan } from './soal.js?v=1.51.0a';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=1.51.0a';
+import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=1.53.0a';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=1.53.0a';
+import { LABEL_BS, samakan } from './soal.js?v=1.53.0a';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=1.53.0a';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;
@@ -119,8 +119,8 @@ export function pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini, mape
     const dipilih = new Set(), lalu = (s) => (s.lalu?.length ? ` <span class="kecil redup">sebelumnya ${s.lalu.map(angka).join(', ')}</span>` : '');
     const tandaUlang = (s) => (s.mengulang ? '<span class="cap wrn">Sedang mengulang</span>' : s.bolehUlang ? '<span class="cap ok">Sudah boleh mengulang</span>' : '');
     /** Baris siswa di bawah 75, dengan kotak untuk memilih yang boleh mengulang. Tidak ada yang tercentang sebelum guru memilih. */
-    const barisBantu = (s) => `<div class="aulang">${tandaUlang(s) ? '<span></span>' : `<label><input type="checkbox" data-pilih="${e(s.id)}" ${dipilih.has(s.id) ? 'checked' : ''} aria-label="Pilih ${e(s.nama)} untuk mengulang"></label>`}${barisOrang(s)}</div>`;
-    const bisa = h.bantu.filter((s) => !tandaUlang(s));
+    const barisBantu = (s) => `<div class="aulang">${tandaUlang(s) || s.takada ? '<span></span>' : `<label><input type="checkbox" data-pilih="${e(s.id)}" ${dipilih.has(s.id) ? 'checked' : ''} aria-label="Pilih ${e(s.nama)} untuk mengulang"></label>`}${barisOrang(s)}</div>`;
+    const bisa = a.lampau ? [] : h.bantu.filter((s) => !tandaUlang(s) && !s.takada);
     const kakiUlang = () => (bisa.length ? `<div class="baris aulangkaki"><button type="button" class="tb utama" data-izinulang ${dipilih.size ? '' : 'disabled'}>Izinkan mengulang${dipilih.size ? ` (${dipilih.size})` : ''}</button><button type="button" class="tb" data-semuaulang>${dipilih.size === bisa.length ? 'Lepas semua' : 'Centang semua'}</button></div>` : '');
     const barisOrang = (s) => `<button type="button" class="abaris" data-orang="${e(s.id)}"><span class="grow"><b>${e(s.nama)}</b><span class="kecil redup blok">${e(kalimatSiswa(s))}</span>${tandaUlang(s)}${lalu(s)}</span><b class="anilai">${angka(s.nilai)}</b><span class="panah2" aria-hidden="true">›</span></button>`;
     const bagBantu = () => `${h.bantu.length ? `<p>${h.bantu.length} siswa nilainya di bawah ${BATAS_NILAI}. Ketuk namanya untuk melihat jawabannya satu per satu.${bisa.length ? ' Centang yang boleh mengulang, lalu tekan Izinkan mengulang. Yang tidak dicentang tetap seperti sekarang.' : ''}</p><div class="amateri">${h.bantu.map(barisBantu).join('')}</div><div id="kakiulang">${kakiUlang()}</div>` : `<p class="pesan baik">Semua siswa mendapat ${BATAS_NILAI} atau lebih.</p>`}${h.cukup.length ? (h.bantu.length ? lipat(`Siswa lain, nilai ${BATAS_NILAI} atau lebih (${h.cukup.length})`, `<div class="amateri">${h.cukup.map(barisOrang).join('')}</div>`) : `<div class="amateri">${h.cukup.map(barisOrang).join('')}</div>`) : ''}${h.belumMasuk.length ? `<p class="kecil redup"><b>Belum mengerjakan (${h.belumMasuk.length}):</b> ${e(h.belumMasuk.map((s) => s.nama).join(', '))}.</p>` : ''}`;
