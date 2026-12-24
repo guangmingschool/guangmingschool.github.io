@@ -1,7 +1,7 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.48.0a';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.49.0a';
 
 export const ATURAN = '92819010e646';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
