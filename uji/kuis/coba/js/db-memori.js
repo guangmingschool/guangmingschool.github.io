@@ -16,7 +16,8 @@ export function buatDbMemori(d) {
     setelan: () => d.setelan,
     periode: () => d.periode.find((p) => p.aktif) && (({ id, tahun_ajaran, semester }) => ({ id, tahun_ajaran, semester }))(d.periode.find((p) => p.aktif)),
     tugas: (p) => d.tugas.filter((t) => t.periode_id === p.periode && t.profil_id === p.oleh && t.peran === 'mapel').map((t) => ({ mapel_id: t.mapel_id, kelas: t.kelas })),
-    siswa: (p) => d.siswa.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas && ['Aktif', 'Menunggu konfirmasi'].includes(d.status?.[kunciSiswa(s)] || 'Aktif'))
+    'siswa.semua': (p) => op.siswa({ ...p, semua: true }),
+    siswa: (p) => d.siswa.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas && (p.semua || ['Aktif', 'Menunggu konfirmasi'].includes(d.status?.[kunciSiswa(s)] || 'Aktif')))
       .sort((a, b) => (a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : a.id < b.id ? -1 : 1)).map((s) => ({ id: s.id, nama: s.nama, kunci: kunciSiswa(s) })),
     mapel: (p) => { const ada = new Set(d.siswa.filter((s) => s.periode_id === p.periode).map((s) => s.kelas)); return d.setelan.mapel.map((m) => ({ ...m, kelas: m.kelas.filter((k) => ada.has(k)) })).filter((m) => m.kelas.length); },
     pemilik: () => K.tes.find((t) => t.id.startsWith('tesawal'))?.oleh || d.profil.find((x) => x.peran === 'Admin')?.id,
@@ -134,7 +135,7 @@ export function buatDbMemori(d) {
       const k = d.komponen.find((y) => y.periode_id === p.periode && y.kelas === p.kelas && y.mapel_id === p.mapel)?.data.kategori?.find((y) => y.id === p.kat); if (!k || !p.judul || k.judul?.[p.kol] !== p.judul) return false; k.judul[p.kol] = ''; return true;
     },
     'nilai.status': (p) => Object.fromEntries(K.sesi.filter((s) => s.periode_id === p.periode && !(s.isi.jenis === 'ketik' && !s.isi.ketik?.dinilai)).map((s) => {
-      const ada = new Set(op.siswa({ periode: s.periode_id, kelas: s.kelas }).map((x) => x.id)), akhir = {}, h = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0 };
+      const ada = new Set(op.siswa({ periode: s.periode_id, kelas: s.kelas, semua: p.semua }).map((x) => x.id)), akhir = {}, h = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0 };
       for (const c of K.coba.filter((x) => x.sesi_id === s.id && x.kumpul && !K.kejadian.some((e) => e.coba === x.id && e.jenis === 'batal')).sort((a, b) => a.ke - b.ke)) akhir[c.siswa_id] = c;
       for (const c of Object.values(akhir)) if (ada.has(c.siswa_id)) {
         if (c.nilai === null) { h.tunggu++; continue; }
