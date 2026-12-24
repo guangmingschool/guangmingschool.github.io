@@ -1,6 +1,6 @@
 // Cetakan kuis di kertas A4. Tiap halaman disusun sebagai daftar gambar (teks, garis, kotak, foto), lalu dipakai dua kali:
 // ditampilkan di layar sebagai SVG dan ditulis ke PDF, jadi yang dilihat sama dengan yang dicetak. Tidak ada yang disimpan.
-import { e, dialog } from './alat.js?v=1.45.0k2';
+import { e, dialog } from './alat.js?v=1.45.0m';
 export const HAL = [595.92, 842.88];   // A4 dalam pt, sama dengan cetakan rapor
 const bl = (v) => Math.round(v * 100) / 100;
 /** jsPDF: memakai yang sudah dimuat website, selain itu salinan di folder kuis sendiri. */
@@ -50,6 +50,8 @@ export function layarCetak(akar, jsPDF, { judul, hal, nama, ket = '' }) {
   return d;
 }
 
+/** Huruf yang ada di huruf cetak PDF. Tanda di atas huruf dilepas (ć jadi c), aksara lain seperti Mandarin tidak ikut. */
+export const hurufCetak = (t) => [...String(t)].map((h) => (/[\x20-\x7e\xa1-\xff]/.test(h) ? h : /[‘’]/.test(h) ? "'" : h.normalize('NFD').replace(/[^\x20-\x7e]/g, ''))).join('').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
 /** Kartu PIN: 16 kartu selembar (2 lajur, 8 baris) dengan garis potong. siswa = [{ nama, pin }]. */
 export function kartuPin(jsPDF, { siswa, kelas, alamat }) {
   const L = buatLembar(jsPDF), kiri = 28, atas = 33, w = (HAL[0] - 2 * kiri) / 2, t = (HAL[1] - 2 * atas) / 8;
@@ -58,7 +60,7 @@ export function kartuPin(jsPDF, { siswa, kelas, alamat }) {
     L.teks('Potong di garis putus-putus', kiri, atas - 9, 8, { warna: '#666666' });
     isi.forEach((s, i) => {
       const x = kiri + (i % 2) * w, y = atas + Math.floor(i / 2) * t, m = 13, pin = [...String(s.pin)].join(' ');
-      L.teks(s.nama, x + m, y + 25, 13, { tebal: true, muat: w - 2 * m }); L.teks(kelas, x + m, y + 41, 10.5, { warna: '#333333' });
+      L.teks(hurufCetak(s.nama) || 'Nomor ' + (h * 16 + i + 1), x + m, y + 25, 13, { tebal: true, muat: w - 2 * m }); L.teks(kelas, x + m, y + 41, 10.5, { warna: '#333333' });
       L.teks('PIN', x + m, y + 68, 10.5, { warna: '#333333' }); L.teks(pin, x + m + 25, y + 70, 24, { tebal: true });
       L.teks('Kuis Guang Ming', x + w - m, y + 57, 8, { warna: '#555555', rata: 'kanan' }); L.teks(alamat, x + w - m, y + 69, 8.5, { rata: 'kanan', muat: w - 130 });
       L.teks('Simpan kartu ini. Jangan beri tahu PIN-mu ke teman.', x + m, y + 86, 8, { warna: '#555555', muat: w - 2 * m });
