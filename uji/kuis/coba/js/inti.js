@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=analisis4';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=analisis5';
 
-export const ATURAN = '92819010e646';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = 'b351bf6ad260';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -286,6 +286,9 @@ const kelasTes = (t) => t.isi?.kelas || t.kelas || [];
 const terlihat = (L, t) => { const m = L.mapel.find((x) => x.id === t.mapel_id), k = Array.isArray(kelasTes(t)) ? kelasTes(t) : []; return L.admin || (!!m && (!k.length || k.some((x) => m.kelas.includes(x)))); };
 const punyaTes = (L, t) => L.admin || t.oleh === L.g.id;
 const sesiBoleh = (L, s) => L.admin || !!L.mapel.find((m) => m.id === s.mapel_id && m.kelas.includes(s.kelas));
+/** Dulu soal tanpa materi disimpan dengan judul tesnya sebagai topik. Isian itu dikosongkan, supaya judul tidak pernah tampil sebagai materi. */
+const judul80 = (x) => String(x || '').trim().slice(0, 80);
+const materiAsli = (isi, ...judul) => { if (!isi?.soal || isi.materi) return isi; const j = new Set(judul.map(judul80)); return { ...isi, materi: 1, soal: isi.soal.map((s) => (j.has(judul80(s.topik)) ? { ...s, topik: '' } : s)) }; };
 async function milik(ctx, L, op, id) {
   const x = await ctx.db(op, { id: String(id || '') });
   if (!x || !(op === 'tes.ambil' ? terlihat(L, x) : sesiBoleh(L, x))) throw new Galat('Data tidak ditemukan. Mungkin sudah dihapus.', 'TIDAKADA'); return x;
@@ -314,8 +317,8 @@ const ringkasAwas = (ctx, c, k = c.keadaan, kumpul = c.kumpul) => ({ peringatan:
 async function hasilSesi(ctx, s) {
   const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), siswa = await namaKelas(ctx, s), kirim = {};
   for (const k of await ctx.db('kirim.daftar', { sesi: s.id })) kirim[k.siswa_id] = k;
-  const pakai = dinilai(coba), butir = (s.isi.soal || []).map((q) => {
-    const c = Object.values(pakai).filter((x) => q.id in (x.hasil?.rinci || {}));
+  const pakai = dinilai(coba), daftar = new Set(siswa.map((x) => x.id)), butir = (s.isi.soal || []).map((q) => {   // hanya siswa yang ada di tabel, supaya jumlahnya cocok
+    const c = Object.values(pakai).filter((x) => daftar.has(x.siswa_id) && q.id in (x.hasil?.rinci || {}));
     return { id: q.id, teks: q.teks, dijawab: c.length, benar: c.filter((x) => x.hasil.rinci[q.id]).length };
   });
   const { isi, ...sesi } = s;
@@ -342,7 +345,7 @@ const GURU = {
     return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel.map((m) => ({ ...m, awas: awasBawaan(m) })), tes: semua.map(({ oleh, ...t }) => ({ ...t, sumber: tanpaWaktu(t.sumber), milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
       sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null })) };
   },
-  async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, milik: L.admin || oleh === L.g.id }; },
+  async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, isi: materiAsli(t.isi, t.judul), milik: L.admin || oleh === L.g.id }; },
   /** Naskah untuk lembar cetak: dari tes (Buat Soal) atau dari kuis yang pernah dijalankan (Hasil Kuis, soal persis seperti waktu itu).
    *  jalan = kelas yang memakai tes ini dan kuisnya sedang berjalan atau sudah disiapkan, supaya guru diingatkan sebelum mencetak kuncinya. */
   async 'g.soal.cetak'(ctx, d, L) {
@@ -353,12 +356,11 @@ const GURU = {
   },
   async 'g.tes.simpan'(ctx, d, L) {
     cekMapel(L, d.mapel_id); const t = normTes(d);
-    for (const s of t.isi.soal || []) if (!s.topik) s.topik = t.judul.slice(0, 80);
-    const lama = d.id ? await tesSendiri(ctx, L, d.id) : null; if (lama?.isi.kelas) t.isi.kelas = lama.isi.kelas; else if (Array.isArray(d.isi?.kelas) && d.isi.kelas.length) t.isi.kelas = L.mapel.find((m) => m.id === d.mapel_id).kelas.filter((k) => d.isi.kelas.includes(k));
+    const lama = d.id ? await tesSendiri(ctx, L, d.id) : null; t.isi = materiAsli(t.isi, t.judul, lama?.judul); if (lama?.isi.kelas) t.isi.kelas = lama.isi.kelas; else if (Array.isArray(d.isi?.kelas) && d.isi.kelas.length) t.isi.kelas = L.mapel.find((m) => m.id === d.mapel_id).kelas.filter((k) => d.isi.kelas.includes(k));
     if (lama) { for (const k of ['sekolah', 'salinan']) if (lama.isi[k]) t.isi[k] = lama.isi[k]; }
     else if (d.salinan) { const a = await milik(ctx, L, 'tes.ambil', d.salinan), sekolah = !!(await ctx.db('tes.daftar')).find((x) => x.id === a.id)?.sekolah; t.isi.salinan = { id: a.id, sekolah, ...(!sekolah && a.oleh === L.g.id ? { sendiri: true } : {}) }; }   // asal salinan dicatat supaya tidak tertukar dengan aslinya
     if (t.isi.soal?.length) {   // soal dari bank atau salinan yang isinya sudah berubah menjadi soal baru; soal aslinya tidak ikut berubah
-      const inti = (s) => { const { kelas, topik, poin, ...x } = s; return JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)); };
+      const inti = (s) => { const { kelas, topik, poin, materi, ...x } = s; return JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v)); };
       const bank = Object.fromEntries((await ctx.db('bank.ambil', { ids: t.isi.soal.map((s) => s.id) })).map((b) => [b.id, b])), punya = new Set((lama?.isi.soal || []).map((s) => s.id));
       for (const s of t.isi.soal) { const b = bank[s.id]; if (b && (!(L.admin || b.oleh === L.g.id) || !punya.has(s.id)) && inti(b.soal) !== inti(s)) s.id = idBaru('q'); }
       t.bankLain = new Set(Object.values(bank).filter((b) => !L.admin && b.oleh !== L.g.id).map((b) => b.id));
@@ -366,11 +368,12 @@ const GURU = {
     const lewati = t.bankLain || new Set(); delete t.bankLain;
     const id = d.id || idBaru('t'), r = await ctx.db('tes.simpan', { id, ...t, mapel_id: d.mapel_id, oleh: L.g.id, versi: d.id ? Number(d.versi) : null, now: iso(ctx.now()) });
     if (!r) throw new Galat('Tes ini baru saja diubah dari tempat lain. Buka lagi supaya perubahan itu tidak hilang.', 'BENTROK');
-    if (t.isi.soal?.length) await ctx.db('bank.simpan', { oleh: L.g.id, now: iso(ctx.now()), rows: t.isi.soal.filter((s) => !lewati.has(s.id)).map((s) => ({ id: s.id, mapel_id: d.mapel_id, topik: s.topik, soal: t.isi.kelas ? { ...s, kelas: t.isi.kelas } : s })) });
+    if (t.isi.soal?.length) await ctx.db('bank.simpan', { oleh: L.g.id, now: iso(ctx.now()), rows: t.isi.soal.filter((s) => !lewati.has(s.id)).map((s) => ({ id: s.id, mapel_id: d.mapel_id, topik: s.topik || judul80(t.judul), soal: { ...s, materi: 1, ...(t.isi.kelas ? { kelas: t.isi.kelas } : {}) } })) });
     return { id, versi: r.versi, isi: t.isi };
   },
   async 'g.tes.hapus'(ctx, d, L) { await tesSendiri(ctx, L, d.id); return ctx.db('tes.arsip', { id: d.id, now: iso(ctx.now()) }); },
-  async 'g.bank'(ctx, d, L) { const b = await ctx.db('bank.daftar', d.mapel ? { mapel: String(d.mapel) } : {}); return b.filter((x) => terlihat(L, { mapel_id: x.mapel_id, kelas: x.soal.kelas })).map((x) => ({ id: x.id, mapel_id: x.mapel_id, topik: x.topik, soal: x.soal })); },
+  async 'g.bank'(ctx, d, L) { const b = await ctx.db('bank.daftar', d.mapel ? { mapel: String(d.mapel) } : {}), j = new Set((await ctx.db('tes.daftar')).map((t) => judul80(t.judul)));
+    return b.filter((x) => terlihat(L, { mapel_id: x.mapel_id, kelas: x.soal.kelas })).map((x) => { const { materi, ...s } = x.soal; return { id: x.id, mapel_id: x.mapel_id, topik: x.topik, soal: { ...s, topik: !materi && j.has(judul80(s.topik)) ? '' : s.topik || '' } }; }); },
   async 'g.sesi.buat'(ctx, d, L) {
     if (!L.per) throw new Galat('Belum ada semester aktif di website.');
     const t = await milik(ctx, L, 'tes.ambil', d.tes); cekMapel(L, t.mapel_id, d.kelas);
@@ -410,9 +413,9 @@ const GURU = {
   },
   /** Bahan halaman Analisis: semua soal (dengan kunci) dan jawaban tiap siswa yang nilainya dihitung. Hak lihatnya sama dengan g.hasil. hasil: b benar, p benar sebagian, s belum benar, k tidak dijawab. */
   async 'g.hasil.analisis'(ctx, d, L) {
-    const s = await milik(ctx, L, 'sesi.ambil', d.id), i = s.isi; if (i.jenis === 'ketik') throw new Galat('Tes mengetik tidak punya analisis per soal. Kecepatan dan akurasinya ada di hasil kuis.');
+    const s = await milik(ctx, L, 'sesi.ambil', d.id), i = materiAsli(s.isi, s.isi.judul); if (i.jenis === 'ketik') throw new Galat('Tes mengetik tidak punya analisis per soal. Kecepatan dan akurasinya ada di hasil kuis.');
     const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), pakai = dinilai(coba), g = [...new Set(i.soal.flatMap(gambarSoal))];
-    return { judul: i.judul, kelas: s.kelas, mapel_id: s.mapel_id, status: s.status, tanggal: s.dibuka || s.dibuat, acak: !!(i.acakSoal || i.ambil), soal: i.soal.map((q) => ({ ...tinjauSoal(q), topik: q.topik || '' })), gambar: g.length ? await ctx.gambar.tautan(g) : {},
+    return { judul: i.judul, kelas: s.kelas, mapel_id: s.mapel_id, status: s.status, tanggal: s.dibuka || s.dibuat, acak: !!(i.acakSoal || i.ambil), acakOpsi: !!i.acakOpsi, soal: i.soal.map((q) => ({ ...tinjauSoal(q), topik: q.topik || '' })), gambar: g.length ? await ctx.gambar.tautan(g) : {},
       siswa: (await namaKelas(ctx, s)).map((x) => { const c = pakai[x.id]; if (!c) return { id: x.id, nama: x.nama, mengerjakan: !!akhir[x.id] && !akhir[x.id].kumpul };
         const rinci = c.hasil?.rinci || {}, hasil = {}, jawab = {}; for (const q of i.soal) if (q.id in rinci) { const j = c.jawaban?.[q.id]; hasil[q.id] = rinci[q.id] ? 'b' : j === undefined ? 'k' : c.hasil.bagian?.[q.id] ? 'p' : 's'; if (j !== undefined) jawab[q.id] = j; }
         return { id: x.id, nama: x.nama, nilai: c.nilai === null || c.nilai === undefined ? null : Number(c.nilai), hasil, jawab, bagian: c.hasil.bagian, urutan: c.susunan.soal }; }) };

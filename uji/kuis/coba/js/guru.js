@@ -1,12 +1,12 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=analisis4';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=analisis4';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=analisis4';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=analisis4';
-import { pasangSiswa } from './siswa.js?v=analisis4';
-import { pasangSusun } from './susun.js?v=analisis4';
-import { pasangAnalisis } from './analisis.js?v=analisis4';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=analisis4';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=analisis4';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=analisis5';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=analisis5';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=analisis5';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=analisis5';
+import { pasangSiswa } from './siswa.js?v=analisis5';
+import { pasangSusun } from './susun.js?v=analisis5';
+import { pasangAnalisis } from './analisis.js?v=analisis5';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=analisis5';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=analisis5';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -206,7 +206,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function butir({ sesi, siswa, butir: b }) {
     if (sesi.jenis === 'ketik') { const p = $('#butir'); p.hidden = false; tulis(p, caraNilai(sesi, siswa)); return; }
     const p = $('#butir'), d = b.filter((x) => x.dijawab).sort((x, y) => x.benar / x.dijawab - y.benar / y.dijawab); p.hidden = !d.length; if (!d.length) return;
-    p.innerHTML = `<div class="baris antara"><h2>Soal yang paling sulit</h2><button class="tb utama" data-analisis>Analisis jawaban</button></div><p>Analisis menunjukkan materi yang perlu diulang dan siswa yang perlu dibantu.</p>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0;flex:1 1 0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${x.benar} dari ${x.dijawab} benar</b></div><div class="batang benar"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
+    tulis(p, `<div class="baris antara"><h2>Soal yang paling sulit</h2><button class="tb utama" data-analisis>Analisis jawaban</button></div><p>Analisis menunjukkan materi yang perlu diulang dan siswa yang perlu dibantu.</p>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0;flex:1 1 0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${x.benar} dari ${x.dijawab} benar</b></div><div class="batang benar"><i style="width:${n}%"></i></div></div>`; }).join('')}`);
   }
   // ---------- PDF soal ----------
   const ISI = [['soal', 'Soal saja', 'Untuk dikerjakan lagi. Tanpa kunci.'], ['kunci', 'Soal dan kunci', 'Dengan kunci dan pembahasan.'], ['hasil', 'Hasil satu siswa', 'Jawaban siswa, benar atau salah, kunci, dan nilai.']];

@@ -1,8 +1,8 @@
 // Halaman Buat Soal: daftar tes, penyusun soal, bantuan AI, tempelan Word, dan bank soal.
-import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=analisis4';
-import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=analisis4';
-import { idBaru, kocok } from './inti.js?v=analisis4';
-import { tinjau, polos } from './tampil-soal.js?v=analisis4';
+import { e, angka, dialog, tanya, salin, namaKelas } from './alat.js?v=analisis5';
+import { uraiSoal, perintahAI, HURUF, LABEL_BS, normTes, tinjauSoal } from './soal.js?v=analisis5';
+import { idBaru, kocok } from './inti.js?v=analisis5';
+import { tinjau, polos } from './tampil-soal.js?v=analisis5';
 export const JENIS = { pg: 'Pilihan ganda', pgk: 'Jawaban lebih dari satu', bsp: 'Benar atau salah', jodoh: 'Menjodohkan', urut: 'Mengurutkan', isian: 'Isian singkat' };
 const KET = { pg: 'Pilih bulatan di depan jawaban yang benar.', pgk: 'Centang semua jawaban yang benar.', bsp: 'Tentukan jawaban untuk tiap pernyataan.', jodoh: 'Tulis pasangan yang benar di baris yang sama. Urutannya diacak sendiri saat dikerjakan siswa.', urut: 'Tulis dalam urutan yang benar. Urutannya diacak sendiri saat dikerjakan siswa.', isian: 'Pisahkan ejaan lain yang juga benar dengan garis miring yang diapit spasi. Huruf besar dan kecil dianggap sama.' };
 const SEBUT = { pg: 'Pilihan', pgk: 'Pilihan', bsp: 'Pernyataan', jodoh: 'Baris', urut: 'Urutan ke-' };
@@ -10,7 +10,7 @@ const SEBUT = { pg: 'Pilihan', pgk: 'Pilihan', bsp: 'Pernyataan', jodoh: 'Baris'
 export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, cetakTes, siapkanGambar, data, ulang }) {
   let T = null, masalah = {}, terbuka = new Set();
   const soalKosong = (tipe) => ({ id: idBaru('q'), tipe, teks: '', poin: 1, bahas: '', topik: '', ...(tipe === 'isian' ? { kunci: [] } : tipe === 'bsp' ? { opsi: ['', '', ''], kunci: [null, null, null], label: 'bs' } : tipe === 'jodoh' ? { opsi: ['', '', ''], pasangan: ['', '', ''], kunci: [] } : tipe === 'urut' ? { opsi: ['', '', ''], kunci: [] } : { opsi: ['', '', '', ''], kunci: [] }) });
-  const tesKosong = (ketik) => ({ judul: '', mapel_id: data().mapel.find((m) => m.id === S.baca('mapel'))?.id || data().mapel[0].id, jenis: ketik ? 'ketik' : 'soal', isi: ketik ? { petunjuk: 'Pakai sepuluh jari dan jangan melihat papan ketik.', tampil: 'nilai', ketik: { teks: '', detik: 120, dinilai: true, rubrik: { kpm: [15, 12, 9], akurasi: [90, 85, 80], naik: [5, 3, 1] } } } : { petunjuk: '', durasi: 30, acakSoal: true, acakOpsi: true, ambil: 0, tampil: 'bahas', skor: 'sebagian', soal: [] } });
+  const tesKosong = (ketik) => ({ judul: '', mapel_id: data().mapel.find((m) => m.id === S.baca('mapel'))?.id || data().mapel[0].id, jenis: ketik ? 'ketik' : 'soal', isi: ketik ? { petunjuk: 'Pakai sepuluh jari dan jangan melihat papan ketik.', tampil: 'nilai', ketik: { teks: '', detik: 120, dinilai: true, rubrik: { kpm: [15, 12, 9], akurasi: [90, 85, 80], naik: [5, 3, 1] } } } : { petunjuk: '', durasi: 30, acakSoal: true, acakOpsi: true, ambil: 0, tampil: 'bahas', skor: 'sebagian', materi: 1, soal: [] } });
 
   // ---------- daftar ----------
   async function buka(arg = {}) {
@@ -57,14 +57,15 @@ export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pil
   function tambah(tipe) { const s = soalKosong(tipe); T.isi.soal.push(s); terbuka.add(s.id); ubah(); gambarSoal(); const n = T.isi.soal.length - 1; $(`#t${n}`)?.focus?.({ preventScroll: true }); $$('.soal')[n]?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }); }
   const alamat = (g) => GB[g] || '';
   const kepingGambar = (g, a, n, o) => `<span class="keping"><button type="button" data-zoom="${e(g)}" aria-label="Perbesar gambar"><img src="${e(alamat(g))}" alt="gambar"></button><button type="button" class="ik" data-a="${a}" data-n="${n}" data-o="${o}" aria-label="Hapus gambar">✕</button></span>`;
-  /** Soal tanpa materi disimpan server dengan judul tesnya. Itu bukan materi, jadi kotaknya tetap kosong. */
-  const materiSoal = (s) => (s.topik && s.topik !== T.judul.trim().slice(0, 80) ? s.topik : '');
+  const materiSoal = (s) => s.topik || '';
   /** Mengisi materi semua soal sekaligus, tanpa membuka soalnya satu per satu. */
   function isiMateri() {
     if (!T.isi.soal.length) return kabar('Tambahkan soal dulu.', ''); const ada = () => [...new Set(T.isi.soal.map(materiSoal).filter(Boolean))];
-    const d = dialog(akar, `<h2>Materi tiap soal</h2><p>Tulis materi yang diuji tiap soal. Soal dengan materi yang sama dikelompokkan di <b>Analisis jawaban</b>. Siswa tidak melihatnya.</p><datalist id="dmateri">${ada().map((t) => `<option value="${e(t)}">`).join('')}</datalist><div class="tumpukan">${T.isi.soal.map((s, n) => `<label class="f" for="mm${n}"><span class="duabaris">${n + 1}. ${e(polos(s.teks) || 'Belum ada pertanyaan')}</span><input id="mm${n}" list="dmateri" maxlength="80" value="${e(materiSoal(s))}" placeholder="Materi"></label>`).join('')}</div><div class="baris"><button class="tb utama" data-ya>Pakai</button><button class="tb" data-batal>Batal</button></div>`); d.classList.add('lebar');
+    const d = dialog(akar, `<h2>Materi tiap soal</h2><p>Tulis materi yang diuji tiap soal. Soal dengan materi yang sama dikelompokkan di <b>Analisis jawaban</b>. Siswa tidak melihatnya.</p><datalist id="dmateri">${ada().map((t) => `<option value="${e(t)}">`).join('')}</datalist><div class="tumpukan">${T.isi.soal.map((s, n) => `<label class="f" for="mm${n}"><span class="duabaris">${n + 1}. ${e(polos(s.teks) || 'Belum ada pertanyaan')}</span><input id="mm${n}" list="dmateri" maxlength="80" value="${e(materiSoal(s))}" placeholder="Materi"></label>`).join('')}</div><div class="baris"><button class="tb utama" data-batal>Selesai</button></div>`); d.classList.add('lebar');
     d.querySelector('.tumpukan').onchange = () => { d.querySelector('datalist').innerHTML = [...new Set([...d.querySelectorAll('.tumpukan input')].map((x) => x.value.trim()).filter(Boolean))].map((t) => `<option value="${e(t)}">`).join(''); };
-    d.querySelector('[data-ya]').onclick = () => { T.isi.soal.forEach((s, n) => { s.topik = d.querySelector('#mm' + n).value.trim(); }); ubah(); d.close(); gambarSoal(); kabar('Materi sudah diisi. Tekan Simpan supaya tersimpan.'); };
+    // langsung masuk draf selagi diketik: menutup dengan Esc atau pindah halaman tidak membuang isian
+    let berubah = false; d.querySelector('.tumpukan').oninput = (ev) => { const n = Number(ev.target.id.slice(2)); if (T.isi.soal[n]) { T.isi.soal[n].topik = ev.target.value.trim(); berubah = true; ubah(); } };
+    d.addEventListener('close', () => { if (berubah) { gambarSoal(); kabar('Materi sudah diisi. Tekan Simpan supaya tersimpan.'); } });
   }
   function formSoal(s, n) {
     const daftar = s.tipe !== 'isian', L = LABEL_BS[s.label] || LABEL_BS.bs, og = (m, i) => (s[m + 'Gambar']?.[i] ? kepingGambar(s[m + 'Gambar'][i], 'buanggopsi', n, m + '.' + i) : `<button type="button" class="ik" data-a="gopsi" data-n="${n}" data-o="${m}.${i}" aria-label="Beri gambar" title="Beri gambar">Gambar</button>`);
@@ -170,7 +171,7 @@ export function pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pil
     if (!bank.length) return kabar('Bank soal mapel ini masih kosong. Setiap soal yang kamu simpan otomatis masuk ke sana.', '');
     const d = dialog(akar, `<h2>Ambil dari bank soal</h2><fieldset class="gulirpendek"><legend class="kecil">Topik</legend>${topik.map((t, i) => `<label class="c"><input type="checkbox" name="topik" value="${i}" ${topik.length < 6 ? 'checked' : ''}><span>${e(t || 'Tanpa topik')} <span class="redup">(${bank.filter((b) => b.topik === t).length} soal)</span></span></label>`).join('')}</fieldset><label class="f" for="bjumlah" style="max-width:160px">Jumlah soal<input type="number" id="bjumlah" min="1" max="100" value="${Math.min(10, bank.length)}"></label><p class="kecil redup" id="binfo"></p><div class="baris"><button class="tb utama" data-acak>Ambil acak</button><button class="tb" data-daftar>Pilih satu per satu</button><button class="tb" data-batal>Batal</button></div><div id="bdaftar" hidden class="tumpukan"></div>`), q = (x) => d.querySelector(x); d.classList.add('lebar');
     const dipilih = () => { const p = [...d.querySelectorAll('[name=topik]:checked')].map((x) => topik[x.value]); const a = bank.filter((b) => p.includes(b.topik)); q('#binfo').textContent = a.length ? '' : 'Centang dulu topiknya.'; return a; };
-    const masuk = async (a) => { T.isi.soal.push(...a.map((b) => { const { kelas, ...s } = b.soal; return { ...s, topik: b.topik }; })); ubah(); d.close(); await siapkanGambar(T); gambarSoal(); kabar(a.length + ' soal ditambahkan dari bank.'); };
+    const masuk = async (a) => { T.isi.soal.push(...a.map((b) => { const { kelas, ...s } = b.soal; return s; })); ubah(); d.close(); await siapkanGambar(T); gambarSoal(); kabar(a.length + ' soal ditambahkan dari bank.'); };
     q('[data-acak]').onclick = () => { const a = kocok(dipilih()).slice(0, Math.max(1, Number(q('#bjumlah').value) || 1)); if (a.length) masuk(a); };
     q('[data-daftar]').onclick = () => { const a = dipilih(); q('#bdaftar').hidden = !a.length; q('#bdaftar').innerHTML = a.map((b) => `<label class="c"><input type="checkbox" name="s" value="${e(b.id)}"><span>${e(polos(b.soal.teks).slice(0, 180))} <span class="redup kecil">${JENIS[b.soal.tipe]}</span></span></label>`).join('') + '<button class="tb utama" data-ini style="justify-self:start">Tambahkan yang dicentang</button>'; if (a.length) q('[data-ini]').onclick = () => { const p = new Set([...d.querySelectorAll('[name=s]:checked')].map((x) => x.value)); if (p.size) masuk(bank.filter((b) => p.has(b.id))); }; };
   }
