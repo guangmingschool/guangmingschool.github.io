@@ -1,6 +1,8 @@
 // Aturan soal: dipakai server (menyimpan, memeriksa) dan halaman guru (membaca teks tempelan). Tanpa pustaka.
 export class Galat extends Error { constructor(pesan, kode) { super(pesan); this.kode = kode || 'GALAT'; } }
 export const HURUF = 'ABCDEF';
+/** PIN yang terlalu mudah ditebak: angka kembar atau berurutan. */
+export const pinLemah = (pin) => /^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|7890|9876|8765|7654|6543|5432|4321|3210)$/.test(pin);
 const rapi = (s, maks) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, maks);
 export const bulat = (x, d = 0) => Math.round(x * 10 ** d + 1e-9) / 10 ** d;
 
@@ -36,7 +38,8 @@ export function normSoal(s, no) {
     if (new Set(isi).size < isi.length) { if (s.kembar !== true) throw new Galat(di + 'ada dua pilihan yang sama.'); o.kembar = true; }
     o.kunci = [...new Set((Array.isArray(s.kunci) ? s.kunci : []).map(Number))].filter((i) => Number.isInteger(i) && i >= 0 && i < o.opsi.length).sort((a, b) => a - b);
     if (!o.kunci.length) throw new Galat(di + 'kunci jawabannya belum dipilih.');
-    if (s.tipe === 'pg' && o.kunci.length > 1) throw new Galat(di + 'pilihan ganda biasa hanya punya satu kunci.');
+    // salahSatu: siswa tetap memilih satu, tetapi lebih dari satu pilihan memang benar (mis. pecahan senilai)
+    if (s.tipe === 'pg' && o.kunci.length > 1) { if (s.salahSatu !== true) throw new Galat(di + 'pilihan ganda biasa hanya punya satu kunci.'); o.salahSatu = true; }
   } else if (s.tipe === 'bsp') {
     normPilihan(o, s, 'opsi', di, 'pernyataan', 1, 10); o.label = LABEL_BS[s.label] ? s.label : 'bs';
     o.kunci = o.opsi.map((_, i) => { const k = s.kunci?.[i]; return k === 1 || k === true ? 1 : k === 0 || k === false ? 0 : null; });
@@ -56,7 +59,7 @@ export function normSoal(s, no) {
   return o;
 }
 
-const samakan = (x) => {
+export const samakan = (x) => {
   let t = String(x ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim();
   if (/^-?\d+,\d+$/.test(t)) t = t.replace(',', '.');
   return t;
@@ -74,7 +77,7 @@ export function bagianBenar(soal, j, mode = 'penuh') {
     const pilih = [...new Set((Array.isArray(j) ? j : j === undefined || j === null || j === '' ? [] : [j]).map((i) => kembaran(Number(i))))], kena = pilih.filter((i) => soal.kunci.includes(i)).length;
     // pilihan yang salah mengurangi, supaya mencentang semuanya tidak menguntungkan
     x = pilih.length === kena && kena === soal.kunci.length ? 1 : Math.max(0, (kena - (pilih.length - kena)) / soal.kunci.length);
-    if (soal.tipe === 'pg') x = x === 1 ? 1 : 0;
+    if (soal.tipe === 'pg') x = (soal.salahSatu ? pilih.length === 1 && kena === 1 : x === 1) ? 1 : 0;
   }
   return mode === 'sebagian' || x === 1 ? x : 0;
 }
@@ -166,6 +169,7 @@ export function normTes(t) {
   const ambil = Math.round(Number(t.isi?.ambil || 0));
   isi.ambil = ambil > 0 && ambil < isi.soal.length ? ambil : 0;
   isi.skor = t.isi?.skor === 'sebagian' ? 'sebagian' : 'penuh';   // tes lama tanpa pilihan ini tetap 'harus benar semua'
+  if (t.isi?.materi) isi.materi = 1;   // topik tiap soal ditulis sebagai materi; tanpa tanda ini topik yang sama dengan judul hanya isian lama
   if (isi.ambil && new Set(isi.soal.map((s) => s.poin)).size > 1) throw new Galat('Kalau tiap siswa mendapat soal acak berbeda, poin semua soal harus sama.');
   return { judul, jenis, isi };
 }
