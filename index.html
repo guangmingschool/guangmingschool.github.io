@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k5kCwWPRCzCCX/iiewoE+imuOJBRtcYcEdRLjc5ofO0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WZs3k0PvoWHFrpsBi83Cud1alvSfbZeiK0vWfAWZZHU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -581,7 +581,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.46.0';
+var APP_VERSION = '1.47.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -2323,8 +2323,8 @@ var RPDF = (function(){
     return t ? namaPanggil(s) + ' ' + t : '';
   }
   /* v1.46.0 — penanda kecil di kiri bawah tiap halaman rapor, supaya lembar yang tercecer tahu milik siapa.
-     nyala = pilihan kotak centang di halaman cetak (kembali tercentang setiap aplikasi dibuka). */
-  var PENANDA = { nyala: true, x: 36, y: KAKI.garis, ySmp: 824, uk: 7, abu: 110, teks: teksPenanda };
+     v1.47.0: awalnya mengikuti Pengaturan Rapor (tersimpan). pilihan = centang di halaman cetak, hanya untuk cetakan di halaman itu; null = ikut yang tersimpan. */
+  var PENANDA = { pilihan: null, tampil: function(tersimpan){ return PENANDA.pilihan === null ? tersimpan !== false : PENANDA.pilihan; }, x: 36, y: KAKI.garis, ySmp: 824, uk: 7, abu: 110, teks: teksPenanda };
   var ANGKA_ROMAWI = { SD: ['I', 'II', 'III', 'IV', 'V', 'VI'], SMP: ['VII', 'VIII', 'IX'] };
   /** 'Budi S. | VI | NIS 123456 | 2026/2027 Smt 1'. Kata pertama nama utuh, sisanya inisial; bagian yang kosong dilewati. */
   function teksPenanda(nama, kelas, nis, periode){
@@ -2975,7 +2975,7 @@ var RPDF = (function(){
     var doc = new jsPDF({ unit: 'pt', format: HAL, orientation: 'portrait', compress: true });
     doc.setProperties({ title: J.label + ' ' + d.romawi, creator: 'Sistem Informasi Guang Ming' });
     daftarSiswa.forEach(function(s, i){
-      doc.__penanda = PENANDA.nyala || s.contoh ? { teks: teksPenanda(s.nama, d.romawi || d.kelas, s.nis, d.periode), y: /^smp/.test(jenis) ? PENANDA.ySmp : PENANDA.y } : null;
+      doc.__penanda = PENANDA.tampil((d.jadwal || {}).penanda) ? { teks: teksPenanda(s.nama, d.romawi || d.kelas, s.nis, d.periode), y: /^smp/.test(jenis) ? PENANDA.ySmp : PENANDA.y } : null;
       J.fn(doc, d, s, logo, i === 0);
     });
     return doc;
@@ -3060,14 +3060,31 @@ var PRATINJAU = (function(){
   }
   return { perekam: perekam, buat: buat, halaman: halaman };
 })();
-/** v1.46.0: kotak centang penanda di kaki rapor, sama di semua halaman cetak. segar = gambar ulang pratinjau yang sedang terbuka. */
-function pvPenanda(segar){
-  var c = h('input', { type:'checkbox', checked: RPDF.penanda.nyala, onchange: function(){
-    RPDF.penanda.nyala = c.checked;
-    [].slice.call(document.querySelectorAll('.rp-tanda')).forEach(function(e){ e.style.display = c.checked ? '' : 'none'; });   // rapor syair yang sudah tampil
+/** v1.47.0: centang penanda di halaman cetak. Awalnya mengikuti Pengaturan Rapor (tersimpan); mengubahnya di sini hanya untuk cetakan di halaman ini.
+    segar = gambar ulang pratinjau yang sedang terbuka. */
+function pvPenanda(segar, tersimpan){
+  var c = h('input', { type:'checkbox', checked: RPDF.penanda.tampil(tersimpan), onchange: function(){
+    RPDF.penanda.pilihan = c.checked; pvSamakanPenanda();
     if (segar) return segar();
   } });
-  return h('label', { class:'row small pv-penanda' }, c, h('span', null, 'Penanda kecil di kiri bawah lembar rapor (nama singkat, kelas, NIS, semester). Berlaku untuk semua cetakan rapor.'));
+  return h('label', { class:'row small pv-penanda' }, c, h('span', null, h('b', null, PV_PENANDA), ' (nama singkat, kelas, NIS, semester). Di sini hanya untuk cetakan ini; pilihan tetapnya diatur Admin Website di Pengaturan Rapor.'));
+}
+var PV_PENANDA = 'Tampilkan penanda di kiri bawah rapor';
+/** Semua centang dan rapor syair yang sedang tampil disamakan dengan pilihan yang berlaku. tersimpan = yang baru datang dari server. */
+function pvSamakanPenanda(tersimpan){
+  var ya = RPDF.penanda.tampil(tersimpan);
+  [].slice.call(document.querySelectorAll('.pv-penanda')).forEach(function(l){ var c = l.querySelector('input'); c.indeterminate = false; c.checked = ya; });
+  [].slice.call(document.querySelectorAll('.rp-tanda')).forEach(function(e){ e.style.display = ya ? '' : 'none'; });
+}
+/** Isian yang sama di Pengaturan Rapor PAUD, SD, SMP, dan Syair. syair = berlaku di semua semester. { kotak, el } */
+function pvAturPenanda(tersimpan, saatUbah, syair){
+  var c = h('input', { type:'checkbox', checked: tersimpan !== false, onchange: saatUbah || function(){} });
+  return { kotak: c, el: [h('h3', { class:'mb' }, 'Penanda di kaki rapor'), h('label', { class:'row small mb', style:{ gap:'6px' } }, c, PV_PENANDA),
+    h('p', { class:'small muted mb' }, 'Tulisan kecil berisi nama singkat, kelas, NIS, dan semester, supaya lembar yang tercecer mudah dikembalikan. Berlaku untuk semua pengguna setelah disimpan, ' + (syair ? 'di semua semester' : 'untuk semester ini') + '. Di halaman cetak masih bisa diubah untuk satu kali cetak.')] };
+}
+/** Pengaturan rapor syair terbaru dari server; yang tersimpan sejak masuk bisa sudah diganti Admin. Gagal = pakai yang ada. */
+async function segarkanSetelanSyair(){
+  try { var r = await api('latarSertifikat', { rapor: true }, { silent:true }); if (r && r.settings) S.boot.settings = r.settings; } catch (e) { /* offline: yang tersimpan tetap dipakai */ }
 }
 /** Kertas pratinjau + tombol besar/kecil. Mengembalikan { el, isi(hal) }. */
 function pvKertas(){
@@ -3092,7 +3109,7 @@ async function pvRapor(box, o){
   clear(box);
   box.appendChild(h('div', { class:'card mt pv' }, h('div', { class:'row mb' }, h('h3', { class:'grow', style:{ margin:0 } }, o.judul), o.tanpaTutup ? null : h('button', { type:'button', class:'btn sm', onclick: function(){ urut++; box.pvSegar = null; clear(box); } }, 'Tutup')),
     h('div', { class:'row mb' }, n > 1 ? [seb, pil, ber] : h('b', null, o.siswa[0].nama), K.tombol, h('span', { class:'grow' }),
-      o.unduh ? h('button', { type:'button', class:'btn', onclick: sibuk(function(){ return o.unduh(o.siswa[i]); }, 'Membuat PDF…') }, o.labelUnduh || 'Unduh PDF siswa ini') : null), o.penanda ? h('div', { class:'mb' }, pvPenanda(segar)) : null, info, K.el));
+      o.unduh ? h('button', { type:'button', class:'btn', onclick: sibuk(function(){ return o.unduh(o.siswa[i]); }, 'Membuat PDF…') }, o.labelUnduh || 'Unduh PDF siswa ini') : null), o.penanda ? h('div', { class:'mb' }, pvPenanda(segar, o.penanda.tersimpan)) : null, info, K.el));
   async function buka(j){
     if (j < 0 || j >= n) return;
     var ini = ++urut; i = j; pil.value = String(j); seb.disabled = j === 0; ber.disabled = j === n - 1;
@@ -3139,7 +3156,7 @@ function pvDataContoh(jenis, kelas, t){
     o: { jenis: [[nilai, label]], kelas: [..] (boleh kosong), gambar: function(jenis, kelas) → hasil PRATINJAU.buat, bawah: true = selalu di bawah }
     Mengembalikan tempat isian halaman; perubahan isian di dalamnya memicu gambar ulang. */
 function pvContoh(box, o){
-  var kiri = h('div', { class:'pv-isi' }), K = pvKertas(), info = h('div'), tunda = null, urut = 0, terakhir = '';
+  var kiri = h('div', { class:'pv-isi' }), K = pvKertas(), info = h('div'), tunda = null, urut = 0, terakhir = '', kaki = false;
   var jenis = o.jenis[0][0], kelas = o.kelas && o.kelas[0], pilJ = null, pilK = null;
   if (o.jenis.length > 1) pilJ = field('Contoh', sel(o.jenis.map(function(j){ return { value: j[0], label: j[1] }; }), jenis, function(v){ jenis = v; segar(true); }));
   if (o.kelas && o.kelas.length > 1) pilK = field('Kelas', sel(o.kelas.map(function(k){ return { value: k, label: rRomawi(k) }; }), kelas, function(v){ kelas = v; segar(true); }));
@@ -3156,12 +3173,14 @@ function pvContoh(box, o){
       var r = o.gambar(jenis, kelas), kini = r.hal.map(function(s){ return s.outerHTML || s.textContent; }).join('|');
       clear(info).appendChild(pvCatatan(r));
       if (kini === terakhir && K.el.firstChild) return;   // tidak ada yang berubah di kertas: jangan menggeser gulungan
-      terakhir = kini; var atas = K.el.scrollTop; K.isi(r.hal); K.el.scrollTop = atas;
+      terakhir = kini; var atas = K.el.scrollTop, l; K.isi(r.hal); K.el.scrollTop = atas;
+      if (kaki) { kaki = false; l = K.el.firstChild; K.el.scrollTop += l.getBoundingClientRect().bottom - K.el.getBoundingClientRect().bottom + 10; }   // v1.47.0: yang diubah ada di kaki lembar
     } catch (e) { if (ini === urut) pesan('Contoh belum bisa ditampilkan. ' + (e.message || '') + ' ', true); }
   }
   function segar(langsung){ clearTimeout(tunda); if (langsung === true) return gambar(); tunda = setTimeout(gambar, 180); }
   ['input', 'change', 'click'].forEach(function(e){ kiri.addEventListener(e, function(){ segar(); }); });
   kiri.pvSegar = function(){ return segar(true); };
+  kiri.pvKaki = function(){ kaki = true; };   // gambar berikutnya memperlihatkan bagian bawah lembar pertama
   setTimeout(gambar, 0);
   return kiri;
 }
@@ -5072,7 +5091,7 @@ function pdCetak(box, D){
   /** v1.39.0: rapor tampil dulu per anak; foto hanya diambil untuk anak yang sedang dilihat. */
   async function tampilkan(awal){
     await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-    var d = await api('paudCetak', { kelas: D.kelas, periodeId: D.periodeId }, { pesan:'Mengambil data rapor…' });
+    var d = await api('paudCetak', { kelas: D.kelas, periodeId: D.periodeId }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
     if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
     await pvRapor(pvBox, { judul: 'Rapor ' + D.kelas, siswa: d.siswa, awal: awal, labelUnduh: 'Unduh PDF anak ini', unduh: function(s){ return pdUnduh(D, [s.id], 'kelas'); }, buat: async function(s){
       var gagal = [], milik = simpanFoto[s.id];
@@ -5095,7 +5114,7 @@ function pdCetak(box, D){
   var umum = []; if (!D.koku.tema || !D.koku.topik) umum.push('tema atau topik kokurikuler belum diisi'); if (!D.jadwal.tanggalRapor) umum.push('tanggal rapor belum diatur Admin'); if (!D.namaWali) umum.push('wali kelas belum ditugaskan'); if (!D.jadwal.namaKepsek) umum.push('nama Kepala Sekolah PAUD belum ada');
   if (umum.length) box.appendChild(h('div', { class:'note mb' }, 'Yang masih kosong untuk satu kelas: ' + umum.join(', ') + '.'));
   var cara = sel([{ value:'kelas', label:'Satu PDF untuk satu kelas' }, { value:'siswa', label:'Satu PDF per anak (ZIP)' }], store('rcCara') || 'kelas', function(v){ store('rcCara', v); });
-  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('p', { class:'small muted mb' }, 'Tiga halaman A4 per anak. Cetak dengan ukuran asli / 100%. Foto kelas ini: ' + nFoto + ' foto, ' + pdUkuran(byte) + '.'), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); })),
+  box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('p', { class:'small muted mb' }, 'Tiga halaman A4 per anak. Cetak dengan ukuran asli / 100%. Foto kelas ini: ' + nFoto + ' foto, ' + pdUkuran(byte) + '.'), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); }, D.jadwal.penanda)),
     h('div', { class:'row' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(''); }, 'Menyiapkan…') }, '👁 Tampilkan rapor'), field('Bentuk unduhan', cara), h('button', { class:'btn', onclick: sibuk(async function(){ if (belum && !(await confirmBox(belum + ' anak belum lengkap. Bagian yang kosong tercetak kosong. Tetap buat PDF?', 'Tetap buat'))) return; await pdUnduh(D, null, cara.value); }, 'Membuat PDF…') }, 'Unduh rapor ' + D.kelas))));
   box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'No'), h('th', null, 'Nama'), h('th', null, 'Kelengkapan'), h('th', null, ''))), tb)));
   box.appendChild(pvBox);
@@ -5109,7 +5128,7 @@ async function pdAmbilFoto(d, siswa){
 }
 async function pdUnduh(D, ids, cara){
   await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-  var d = await api('paudCetak', { kelas: D.kelas, periodeId: D.periodeId }, { pesan:'Mengambil data rapor…' }), siswa = d.siswa.filter(function(s){ return !ids || ids.indexOf(s.id) >= 0; });
+  var d = await api('paudCetak', { kelas: D.kelas, periodeId: D.periodeId }, { pesan:'Mengambil data rapor…' }), siswa = d.siswa.filter(function(s){ return !ids || ids.indexOf(s.id) >= 0; }); pvSamakanPenanda(d.jadwal.penanda);
   var logo = (S.images && S.images.logo) || '', jsPDF = window.jspdf.jsPDF, dasar = 'Rapor PAUD ' + d.kelas + ' ' + String(d.periode.tahunAjaran).replace('/', '-') + ' S' + d.periode.semester, panjang = [], gagal;
   loading(true, 'Mengambil foto…');
   try {
@@ -5127,10 +5146,10 @@ async function pdUnduh(D, ids, cara){
 
 /* ---------- Pengaturan (Admin) ---------- */
 function pdAtur(luar, D, buka){
-  var j = D.jadwal, f = {}, box = pvContoh(luar, { jenis: Object.keys(j.label).map(function(k){ return [k, k]; }), gambar: function(k){ return pvPaud(D, { kelas: k, jadwal: isianJadwal() }); } });
+  var j = D.jadwal, f = {}, tanda = pvAturPenanda(j.penanda, function(){ box.pvKaki(); }), box = pvContoh(luar, { jenis: Object.keys(j.label).map(function(k){ return [k, k]; }), gambar: function(k){ return pvPaud(D, { kelas: k, jadwal: isianJadwal() }); } });
   /** Isian yang tercetak, belum disimpan. Kotak yang kosong kembali ke isian tersimpan. */
   function isianJadwal(){
-    var o = { tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim() || 'Surabaya', namaKepsek: f.namaKepsek.value.trim() || (j.namaKepsekIsi ? '' : j.namaKepsek), identitas: {}, label: {} };
+    var o = { tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim() || 'Surabaya', namaKepsek: f.namaKepsek.value.trim() || (j.namaKepsekIsi ? '' : j.namaKepsek), penanda: tanda.kotak.checked, identitas: {}, label: {} };
     Object.keys(j.identitas).forEach(function(k){ var v = f['i_' + k].value.trim(); if (v) o.identitas[k] = v; }); Object.keys(j.label).forEach(function(k){ var v = f['l_' + k].value.trim(); if (v) o.label[k] = v; });
     return o;
   }
@@ -5144,9 +5163,10 @@ function pdAtur(luar, D, buka){
   Object.keys(j.label).forEach(function(k){ L.appendChild(field('Tulisan Kelompok/Kelas untuk ' + k, inp('l_' + k, j.label[k], 'text', 60))); });
   [['yayasan', 'Nama yayasan'], ['sekolahKop', 'Nama sekolah'], ['alamat1', 'Alamat baris 1'], ['alamat2', 'Alamat baris 2'], ['telepon', 'Telepon']].forEach(function(x){ I.appendChild(field(x[1], inp('i_' + x[0], j.identitas[x[0]]))); });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Kop dan nama kelompok'), I, L));
+  box.appendChild(h('div', { class:'card mb' }, tanda.el));
   box.appendChild(h('button', { class:'btn primary mb', onclick: sibuk(async function(){
     var lab = {}, idn = {}; Object.keys(j.label).forEach(function(k){ lab[k] = f['l_' + k].value.trim(); }); Object.keys(j.identitas).forEach(function(k){ idn[k] = f['i_' + k].value.trim(); });
-    await api('paudAtur', { jenis:'jadwal', periodeId: D.periodeId, jadwal: { inputMulai: f.inputMulai.value, inputSelesai: f.inputSelesai.value, tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim(), namaKepsek: f.namaKepsek.value.trim(), catatanAdmin: cat.value.trim(), label: lab, identitas: idn } }, { pesan:'Menyimpan…' });
+    await api('paudAtur', { jenis:'jadwal', periodeId: D.periodeId, jadwal: { inputMulai: f.inputMulai.value, inputSelesai: f.inputSelesai.value, tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim(), namaKepsek: f.namaKepsek.value.trim(), catatanAdmin: cat.value.trim(), label: lab, identitas: idn, penanda: tanda.kotak.checked } }, { pesan:'Menyimpan…' });
     toast('Pengaturan rapor PAUD tersimpan.'); buka({});
   }, 'Menyimpan…') }, 'Simpan'));
 }
@@ -5287,7 +5307,7 @@ async function pageRaporCetak(main, arg){
   /** v1.39.0: rapor tampil dulu per siswa. Data satu kelas diambil sekali, digambar hanya untuk siswa yang dipilih. */
   async function tampilkan(j){
     await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-    var d = await api(/isipan$/.test(j[0]) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas, lihat: true }, { pesan:'Mengambil data rapor…' });
+    var d = await api(/isipan$/.test(j[0]) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas, lihat: true }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
     if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
     var tahan = (j[0] === 'akhir' || j[0] === 'smpAkhir') && C.blokir.length;
     await pvRapor(pvBox, { judul: j[1] + ' kelas ' + d.romawi, siswa: d.siswa, awal: pvSiswa, pindah: function(s){ pvSiswa = s.id; },
@@ -5297,7 +5317,7 @@ async function pageRaporCetak(main, arg){
         return r; },
       unduh: function(s){ return rUnduhPdf(kelas, j[0], j[1], 'kelas', C, s.id); } });
   }
-  var card = h('div', { class:'card' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('div', { class:'row mb' }, field('Bentuk unduhan', cara)), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); })),
+  var card = h('div', { class:'card' }, h('h3', { class:'mb' }, 'Tampilkan dan unduh PDF'), h('div', { class:'row mb' }, field('Bentuk unduhan', cara)), h('div', { class:'mb' }, pvPenanda(function(){ return pvBox.pvSegar && pvBox.pvSegar(); }, C.penanda)),
     h('p', { class:'small muted mb' }, (rSmp() ? 'Tata letak mengikuti rapor SMP sekolah, kertas A4.' : 'Tata letak sama dengan rapor spreadsheet sebelumnya (A4).') + ' Buka PDF lalu cetak dengan ukuran asli / 100%.'));
   jenis.forEach(function(j){
     card.appendChild(h('div', { class:'row mb' }, h('button', { class:'btn primary', onclick: sibuk(function(){ return tampilkan(j); }, 'Menyiapkan…') }, '👁 Tampilkan ' + j[1]),
@@ -5354,7 +5374,7 @@ async function rUnduhPdf(kelas, jenis, label, cara, C, hanya){
   if (jenis === 'integratif' && C.kosong.length) kurang.push('ada nilai yang belum diisi');
   if (kurang.length && !(await confirmBox('Data belum lengkap: ' + kurang.join(', ') + '.\nBagian yang kosong akan tercetak kosong. Tetap buat PDF?', 'Tetap buat'))) return;
   await loadScript(JSPDF_URL, 'jspdf', JSPDF_SRI);
-  var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas }, { pesan:'Mengambil data rapor…' });
+  var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { kelas: kelas }, { pesan:'Mengambil data rapor…' }); pvSamakanPenanda(d.jadwal.penanda);
   if (hanya) d.siswa = d.siswa.filter(function(s){ return s.id === hanya; });
   if (!d.siswa.length) throw new Error('Belum ada siswa di kelas ini.');
   if (jenis === 'smpPameran') {   // v1.34.0
@@ -5409,7 +5429,7 @@ async function pageRaporAtur(main, arg){
 function rContohJenis(){ return rSmp() ? [['smpAkhir', 'Rapor akhir semester'], ['smpSisipan', 'Rapor sisipan'], ['smpPameran', 'Rapor pameran']] : [['akhir', 'Rapor akhir semester'], ['kepribadian', 'Rapor kepribadian'], ['sisipan', 'Rapor sisipan'], ['integratif', 'Rapor integratif (IPA I sampai III)']]; }
 function rLogo(){ return (S.images && S.images.logo) || ''; }
 function rAturJadwal(luar){
-  var j = RS.boot.jadwal, I = j.identitas, f = {};
+  var j = RS.boot.jadwal, I = j.identitas, f = {}, tanda = pvAturPenanda(j.penanda, function(){ box.pvKaki(); });
   var box = pvContoh(luar, { jenis: rContohJenis().concat([['naik', rSmp() ? 'Semester 2: naik kelas atau lulus' : 'Semester 2: naik kelas'], ['tinggal', 'Semester 2: tinggal kelas']]), kelas: RS.boot.kelas, gambar: function(jenis, kelas){
     var t = { jadwal: isianJadwal() }, k = jenis === 'integratif' && ['SD 1', 'SD 2', 'SD 3'].indexOf(kelas) < 0 ? 'SD 1' : kelas;
     if (jenis === 'naik' || jenis === 'tinggal') {
@@ -5421,7 +5441,7 @@ function rAturJadwal(luar){
   } });
   /** Isian yang tercetak, belum disimpan. Kotak identitas yang kosong kembali ke isian tersimpan (server memakai bawaannya). */
   function isianJadwal(){
-    var o = { tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim() || 'Surabaya', namaKepsek: f.namaKepsek.value.trim() || (j.namaKepsekIsi ? '' : j.namaKepsek), identitas: {} };
+    var o = { tanggalRapor: f.tanggalRapor.value, kotaRapor: f.kotaRapor.value.trim() || 'Surabaya', namaKepsek: f.namaKepsek.value.trim() || (j.namaKepsekIsi ? '' : j.namaKepsek), penanda: tanda.kotak.checked, identitas: {} };
     if (rSmp()) o.tanggalPameran = f.tanggalPameran.value;
     ID.forEach(function(x){ var v = f['id_' + x[0]].value.trim(); if (v) o.identitas[x[0]] = v; });
     return o;
@@ -5441,6 +5461,7 @@ function rAturJadwal(luar){
   var idBox = h('div', { class:'rform' });
   ID.forEach(function(x){ idBox.appendChild(field(x[1], inp('id_' + x[0], I[x[0]], 'text', 150))); });
   box.appendChild(h('div', { class:'card mb' }, h('h3', { class:'mb' }, 'Identitas sekolah di rapor'), idBox, h('p', { class:'small muted' }, 'Logo memakai logo sekolah yang diatur di ', h('a', { href:'#', onclick: function(e){ e.preventDefault(); go('logo'); } }, 'Data Sekolah → Logo Sekolah'), '.')));
+  box.appendChild(h('div', { class:'card mb' }, tanda.el));
   // v1.33.0: kalimat kenaikan kelas (rapor akhir semester 2)
   var KN = RS.boot.kalimatNaik || {}, KB = RS.boot.kalimatNaikBawaan || {}, kn = {}, knBox = h('div', { class:'rform' });
   (rSmp() ? [['naik', 'Naik kelas (VII dan VIII)'], ['tinggal', 'Tinggal kelas'], ['lulusSmp', 'Lulus (kelas IX)']] : [['naik', 'Naik kelas (I sampai V)'], ['tinggal', 'Tinggal kelas'], ['naikSd6', 'Naik kelas (kelas VI)']]).forEach(function(x){
@@ -5453,7 +5474,7 @@ function rAturJadwal(luar){
   box.appendChild(h('button', { class:'btn primary', onclick: sibuk(async function(){
     var idn = {}, kal = {}; Object.keys(kn).forEach(function(k){ kal[k] = kn[k].value.trim(); }); ID.forEach(function(x){ idn[x[0]] = f['id_' + x[0]].value.trim(); });
     RS.boot = await api('raporAtur', { jenjang: RS.jenjang, jenis:'jadwal', jadwal: { inputMulai: f.inputMulai.value, inputSelesai: f.inputSelesai.value, tanggalRapor: f.tanggalRapor.value, tanggalPameran: rSmp() ? f.tanggalPameran.value : undefined,
-      kotaRapor: f.kotaRapor.value.trim(), namaKepsek: f.namaKepsek.value.trim(), catatanAdmin: cat.value.trim(), identitas: idn, kalimatNaik: kal } }, { pesan:'Menyimpan…' });
+      kotaRapor: f.kotaRapor.value.trim(), namaKepsek: f.namaKepsek.value.trim(), catatanAdmin: cat.value.trim(), identitas: idn, kalimatNaik: kal, penanda: tanda.kotak.checked } }, { pesan:'Menyimpan…' });
     toast('Pengaturan tersimpan.');
   }, 'Menyimpan…') }, 'Simpan'));
 }
@@ -7255,6 +7276,7 @@ async function go(id, arg){
   var p = PAGES.filter(function(x){ return x.id === id && bolehHalaman(x); })[0] || PAGES.filter(function(x){ return x.id === 'beranda'; })[0];
   hadirStop(p.id !== 'penilaian'); rJenjang(p.jenjang);
   ANTRE.lembar = null; if (S.kuis) { S.kuis.hentikan(); S.kuis = null; }
+  RPDF.penanda.pilihan = null;   // v1.47.0: centang di halaman cetak tidak terbawa ke halaman, kelas, atau pengguna lain
   S.page = p.id; store('page', p.id); S.nav = (S.nav || 0) + 1;
   document.querySelectorAll('nav.side a').forEach(function(a){ a.classList.remove('on'); });
   var af = $('navf-' + p.id); if (af) af.classList.add('on');
@@ -7847,7 +7869,7 @@ async function pageRapor(main){
   var siswa = [];
   var tb = h('div', { class:'toolbar' }), pilihBox = h('div', { class:'card' }), prev = h('div');
   main.appendChild(tb); main.appendChild(pilihBox); main.appendChild(prev);
-  async function load(){ siswa = await api('listSiswa', { periodeId: st.periodeId }); st.pilih = {}; drawTb(); drawPilih(); clear(prev); }
+  async function load(){ siswa = (await Promise.all([api('listSiswa', { periodeId: st.periodeId }), segarkanSetelanSyair()]))[0]; st.pilih = {}; drawTb(); drawPilih(); clear(prev); }
   function drawTb(){
     clear(tb);
     tb.appendChild(field('Tahun Ajaran / Semester', sel(periodeOptions(), st.periodeId, function(v){ st.periodeId = v; store('periode', v); load(); })));
@@ -7857,7 +7879,7 @@ async function pageRapor(main){
     tb.appendChild(field('Syair', sel([{ value:'Mandarin', label:'Bahasa Mandarin' }, { value:'Inggris', label:'Bahasa Inggris' }, { value:'Semua', label:'Mandarin + Inggris' }], st.bahasa, function(v){ st.bahasa = v; })));
     tb.appendChild(h('button', { class:'btn primary', onclick: sibuk(tampilkan, 'Menyiapkan rapor…') }, '👁 Tampilkan Rapor'));
     tb.appendChild(h('button', { class:'btn', onclick: sibuk(pilihZip, 'Memproses…'), disabled: !siswa.length }, '🗜 Unduh PDF (ZIP per kelas)'));
-    tb.appendChild(pvPenanda());
+    tb.appendChild(pvPenanda(null, S.boot.settings.penandaSyair !== '0'));
   }
   async function pilihZip(){
     var nKelas = siswa.filter(function(s){ return s.kelas === st.kelas; }).length, nPilih = Object.keys(st.pilih).length;
@@ -7889,7 +7911,7 @@ async function pageRapor(main){
     pilihBox.appendChild(g);
   }
   async function tampilkan(){
-    var d = await api('raporData', { periodeId: st.periodeId, kelas: st.kelas, bahasa: st.bahasa === 'Semua' ? '' : st.bahasa, siswaIds: Object.keys(st.pilih) });
+    var d = await api('raporData', { periodeId: st.periodeId, kelas: st.kelas, bahasa: st.bahasa === 'Semua' ? '' : st.bahasa, siswaIds: Object.keys(st.pilih) }); pvSamakanPenanda(d.settings.penandaSyair !== '0');
     clear(prev);
     if (!d.pages.length) { prev.appendChild(h('div', { class:'card empty' }, 'Tidak ada rapor: pastikan detail syair kelas ini sudah diinput.')); return; }
     prev.appendChild(h('div', { class:'row mb' },
@@ -7940,7 +7962,7 @@ function raporPage(p, periode, set, img){
       h('div', null, set.jabatanTtd),
       h('div', { class:'img' }, img && img.ttd ? h('img', { src: img.ttd }) : null),
       h('div', null, set.namaTtd))),
-    h('div', { class:'rp-tanda', style:{ display: RPDF.penanda.nyala || p.siswa.contoh ? '' : 'none' } }, RPDF.penanda.teks(p.siswa.nama, p.siswa.kelas, p.siswa.nis, periode)));
+    h('div', { class:'rp-tanda', style:{ display: RPDF.penanda.tampil(set.penandaSyair !== '0') ? '' : 'none' } }, RPDF.penanda.teks(p.siswa.nama, p.siswa.kelas, p.siswa.nis, periode)));
 }
 
 /** Bila isi rapor lebih panjang dari 1 halaman A4, isinya diperkecil sedikit agar tetap 1 halaman. */
@@ -7970,7 +7992,7 @@ function tungguGambar(el){
 
 /** Membuat ZIP berisi folder per kelas; tiap siswa 1 file PDF A4 (rapor dirender persis seperti tampilan cetak). */
 async function unduhZipRapor(opt){
-  var d = await api('raporData', { periodeId: opt.periodeId, kelas: opt.kelas, bahasa: opt.bahasa === 'Semua' ? '' : opt.bahasa, siswaIds: opt.siswaIds });
+  var d = await api('raporData', { periodeId: opt.periodeId, kelas: opt.kelas, bahasa: opt.bahasa === 'Semua' ? '' : opt.bahasa, siswaIds: opt.siswaIds }); pvSamakanPenanda(d.settings.penandaSyair !== '0');
   if (!d.pages.length) { toast('Tidak ada rapor: pastikan detail syair sudah diinput untuk kelas tersebut.', true); return; }
   var batal = false, bar = h('i'), info = h('div', { class:'small' }, 'Menyiapkan…');
   var bg = h('div', { class:'modal-bg' }, h('div', { class:'modal' }, h('h3', null, 'Membuat PDF rapor (A4)'),
@@ -8535,7 +8557,7 @@ async function rCetakSatuSiswa(r, jenis, label, lihat){
   var d = await api(/isipan$/.test(jenis) ? 'raporCetakSisipan' : 'raporCetakData', { periodeId: r.periodeId, kelas: r.kelas, siswaId: r.siswaId, lihat: !!lihat }, { pesan:'Mengambil data rapor…' });
   if (!d.siswa || !d.siswa.length) throw new Error('Data rapor siswa ini tidak ditemukan.');
   if (lihat) {   // v1.39.0
-    var isi = h('div'); await pvRapor(isi, { judul: d.siswa[0].nama, siswa: d.siswa, tanpaTutup: true, penanda: true, buat: async function(s){ return PRATINJAU.buat(jenis, d, s, (S.images && S.images.logo) || ''); }, unduh: function(){ return rCetakSatuSiswa(r, jenis, label); }, labelUnduh: 'Unduh PDF' });
+    var isi = h('div'); await pvRapor(isi, { judul: d.siswa[0].nama, siswa: d.siswa, tanpaTutup: true, penanda: { tersimpan: d.jadwal.penanda }, buat: async function(s){ return PRATINJAU.buat(jenis, d, s, (S.images && S.images.logo) || ''); }, unduh: function(){ return rCetakSatuSiswa(r, jenis, label); }, labelUnduh: 'Unduh PDF' });
     modal(label + ' kelas ' + d.romawi + ', ' + r.periode, isi, null, true); return;
   }
   loading(true, 'Membuat PDF…'); await jeda();
@@ -8763,7 +8785,11 @@ async function pageSiswa(main){
         'Siswa tidak tampil di daftar nilai dan rapor semester yang tanggal rapornya sesudah tanggal ini (tanpa tanggal: semua semester). Nilai dan rapor yang sudah ada tetap tersimpan dan bisa dilihat di Riwayat di bawah.';
     }
     gantiStatus();
-    var riw = h('tbody');
+    var riw = h('tbody'), bisaCetak = d.riwayat.filter(function(r){ return d.admin && r.rapor && r.adaNilai; });
+    // v1.47.0: tiap rapor lama mengikuti pengaturan semesternya sendiri, sampai centangnya diubah di sini. Pengaturannya tidak seragam = centang bertanda strip.
+    RPDF.penanda.pilihan = null;
+    var beda = bisaCetak.some(function(r){ return (r.penanda !== false) !== (bisaCetak[0].penanda !== false); }), tandaRiw = bisaCetak.length ? pvPenanda(null, bisaCetak[0].penanda) : null;
+    if (beda) { tandaRiw.querySelector('input').indeterminate = true; tandaRiw.appendChild(h('span', { class:'muted' }, 'Tanda strip: tiap rapor mengikuti pengaturan semesternya.')); }
     d.riwayat.forEach(function(r){
       var aksi = h('td', { class:'act' });
       if (d.admin && r.rapor && r.adaNilai) {
@@ -8813,7 +8839,7 @@ async function pageSiswa(main){
         d.statusDiubah ? h('div', { class:'small muted' }, 'Status terakhir diubah ' + fmtWaktu(d.statusDiubah.waktu) + ' oleh ' + d.statusDiubah.oleh + '.') : null),
       bagian.map(function(b, i){ return h('details', { class:'rdet', open: i === 0 }, h('summary', null, h('b', null, b)), h('div', { class:'biogrid' }, perBagian[b])); }),
       h('details', { class:'rdet', open:true }, h('summary', null, h('b', null, 'Riwayat kelas & rapor')),
-        d.admin && d.riwayat.some(function(r){ return r.rapor && r.adaNilai; }) ? h('div', { class:'mb' }, pvPenanda()) : null,
+        tandaRiw ? h('div', { class:'mb' }, tandaRiw) : null,
         d.riwayat.length ? h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran / Semester'), h('th', null, 'Kelas'), h('th', null, 'Nilai/rapor'), h('th', null, ''))), riw)) : h('div', { class:'muted small' }, 'Belum ada riwayat.'),
         d.admin ? h('div', { class:'small muted mt' }, 'Rapor siswa yang sudah pindah atau keluar tetap bisa dicetak ulang dari sini.') : null));
     await modal('Biodata Siswa', body, [{ label:'Tutup', value:null }, { label:'Simpan', cls:'primary', action: async function(){
@@ -9433,7 +9459,7 @@ async function pageLogo(main){
 
 async function pagePengaturan(main){
   main.appendChild(h('h2', null, 'Pengaturan Rapor Syair'));
-  try { S.images = await api('getImages'); } catch (e) {}
+  await Promise.all([api('getImages').then(function(r){ S.images = r; }).catch(function(){}), segarkanSetelanSyair()]);
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
   function inp(k, label){ inputs[k] = h('input', { type:'text', value: s[k] || '', oninput: preview }); return field(label, inputs[k]); }
@@ -9441,9 +9467,10 @@ async function pagePengaturan(main){
   var contohBhs = sel([{ value:'Mandarin', label:'Contoh rapor Mandarin' }, { value:'Inggris', label:'Contoh rapor Inggris' }], 'Mandarin', function(){ preview(); });
   var predCk = h('input', { type:'checkbox', checked: s.tampilkanPredikat === '1', onchange: preview });
   var klsCk = h('input', { type:'checkbox', checked: s.kelasTerbalik === '1', onchange: preview });
+  var tanda = pvAturPenanda(s.penandaSyair !== '0', function(){ preview(); prevBox.scrollTop = prevBox.scrollHeight; }, true);   // penandanya ada di kaki lembar
   var imgBox = h('div');
   var prevBox = h('div', { class:'preview-wrap' }), jadwalUji = {};
-  function current(){ var o = {}; Object.keys(inputs).forEach(function(k){ o[k] = inputs[k].value; }); o.tampilkanPredikat = predCk.checked ? '1' : '0'; o.kelasTerbalik = klsCk.checked ? '1' : '0'; return o; }
+  function current(){ var o = {}; Object.keys(inputs).forEach(function(k){ o[k] = inputs[k].value; }); o.tampilkanPredikat = predCk.checked ? '1' : '0'; o.kelasTerbalik = klsCk.checked ? '1' : '0'; o.penandaSyair = tanda.kotak.checked ? '1' : '0'; return o; }
   function preview(){
     clear(prevBox);
     var set = Object.assign({}, s, current());
@@ -9469,9 +9496,11 @@ async function pagePengaturan(main){
     });
   }
   main.appendChild(await kartuJadwalSyair(function(){ preview(); }, S.images, function(x){ jadwalUji = x; preview(); }));
-  main.appendChild(h('div', { style:{ display:'grid', gridTemplateColumns:'minmax(280px,420px) 1fr', gap:'14px', alignItems:'start' }, class:'pg-grid' },
-    h('div', { class:'card' },
+  var contohBox = h('div', null, h('div', { class:'row mb', style:{ gap:'8px', alignItems:'center' } }, h('span', { class:'small muted' }, 'Contoh tampilan:'), contohBhs), prevBox), hp = window.innerWidth < 900;
+  main.appendChild(h('div', { style:{ display:'grid', gridTemplateColumns: hp ? 'minmax(0,1fr)' : 'minmax(280px,420px) minmax(0,1fr)', gap:'14px', alignItems:'start' }, class:'pg-grid' },
+    h('div', null, h('div', { class:'card' },
       h('h3', null, 'Kop Rapor'), inp('yayasan', 'Baris 1 (yayasan)'), inp('namaSekolah', 'Baris 2 (nama sekolah)'), inp('alamat', 'Alamat'), inp('telepon', 'Telepon'),
+      h('div', { class:'mt' }, tanda.el),
       h('h3', { class:'mt' }, 'Isi'), inp('judulMandarin', 'Judul tabel Mandarin'), inp('judulInggris', 'Judul tabel Inggris'), inp('labelKolomPoin', 'Judul kolom poin'),
       h('label', { class:'row small mb', style:{ gap:'6px' } }, predCk, 'Tampilkan baris PREDIKAT di bawah TOTAL'),
       h('label', { class:'row small mb', style:{ gap:'6px' } }, klsCk, 'Tulis kelas seperti contoh ("1 SD", bukan "SD 1")'),
@@ -9484,8 +9513,8 @@ async function pagePengaturan(main){
       h('div', { class:'note mt' }, 'Tanggal, warna predikat, dan latar sertifikat diatur di menu ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), '.'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
       h('button', { class:'btn primary', onclick: async function(){ S.boot.settings = await api('saveSettings', current()); toast('Pengaturan rapor disimpan.'); } }, 'Simpan Pengaturan')),
-    h('div', null, h('div', { class:'row mb', style:{ gap:'8px', alignItems:'center' } }, h('span', { class:'small muted' }, 'Contoh tampilan:'), contohBhs), prevBox)));
-  if (window.innerWidth < 900) main.querySelector('.pg-grid').style.gridTemplateColumns = '1fr';
+      hp ? h('div', { class:'pv-lihat' }, h('button', { type:'button', class:'btn primary', onclick: function(){ contohBox.scrollIntoView({ behavior:'smooth', block:'start' }); } }, '👁 Lihat contoh')) : null),
+    contohBox));
   drawImg(); preview();
 }
 
