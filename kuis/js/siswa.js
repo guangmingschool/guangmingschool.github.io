@@ -1,9 +1,9 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.47.0a';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.47.0a';
-import { pinLemah } from './soal.js?v=1.47.0a';
-/** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.47.0d';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.47.0d';
+import { pinLemah } from './soal.js?v=1.47.0d';
+/** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. opsi.latihan = { pin, cara } di halaman latihan. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
-  const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
+  const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : opsi.simpanan || buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
   const $ = (q) => akar.querySelector(q), kini = () => performance.now();
   const berhenti = () => { clearInterval(jamId); clearInterval(tanyaId); clearTimeout(simpanId); clearTimeout(kunciId); jamId = 0; akar.querySelectorAll('dialog').forEach((d) => d.close()); };
   const pesan = (t, jenis = 'salah') => { const p = $('#pesan'); if (p) { p.className = 'pesan ' + jenis; p.textContent = t; p.hidden = !t; } };
@@ -30,21 +30,21 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     if (k.tutup) { akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(k.judul)}</h1><p>${e(namaKelas(k.kelas))}</p></div></div><div class="isi sempit"><div class="kartu"><h2>Kuis ini sudah ditutup</h2><p>Hasil dan pembahasan bisa dilihat di HP atau laptop yang kamu pakai mengerjakan. Kalau hasilnya tidak muncul, tanya gurumu.</p><button type="button" class="tb" data-ganti>Ketik kode lain</button></div></div></div>`; $('[data-ganti]').onclick = () => layarKode(); return; }
     akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(k.judul)}</h1><p>${e(namaKelas(k.kelas))} · ${ringkas(k)}</p></div></div>
       <div class="isi sempit"><div class="kartu"><h2>Ketuk namamu</h2><p id="pesan" class="pesan salah" role="alert" ${teks ? '' : 'hidden'}>${e(teks || '')}</p>${k.siswa.length > 12 ? '<label class="f" for="cari">Cari nama<input id="cari" autocomplete="off" spellcheck="false"></label>' : ''}
-      <div class="nama">${k.siswa.map((s) => `<button type="button" data-id="${e(s.id)}">${e(s.nama)}</button>`).join('')}</div><button type="button" class="tb halus" data-ganti>Bukan kuis ini? Ketik kode lain</button></div></div></div>`;
-    $('[data-ganti]').onclick = () => layarKode(); const c = $('#cari'); if (c) c.oninput = () => akar.querySelectorAll('.nama button').forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(c.value.trim().toLowerCase()); });
+      <div class="nama">${k.siswa.map((s) => `<button type="button" data-id="${e(s.id)}">${e(s.nama)}</button>`).join('')}</div>${opsi.latihan ? '<p class="kecil redup">Di kuis sebenarnya, yang muncul di sini nama teman sekelasmu. Ketuk namamu sendiri.</p>' : '<button type="button" class="tb halus" data-ganti>Bukan kuis ini? Ketik kode lain</button>'}</div></div></div>`;
+    if ($('[data-ganti]')) $('[data-ganti]').onclick = () => layarKode(); const c = $('#cari'); if (c) c.oninput = () => akar.querySelectorAll('.nama button').forEach((b) => { b.hidden = !b.textContent.toLowerCase().includes(c.value.trim().toLowerCase()); });
     $('.nama').onclick = (ev) => { const b = ev.target.closest('button'); if (b) layarSiap(k, k.siswa.find((s) => s.id === b.dataset.id)); };
   }
   function layarSiap(k, siswa) {
     const ketik = k.jenis === 'ketik'; window.scrollTo?.(0, 0);
     akar.innerHTML = `<div class="masuk"><div class="kepala"><div><h1>${e(siswa.nama)}</h1><p>${e(k.judul)} · ${ringkas(k)}</p></div></div>
-      <form class="isi sempit"><div class="kartu">${k.pin ? '<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off"><span class="kecil redup">Baru pertama kali? Pakai PIN yang diberikan gurumu.</span></label>' : ''}
-      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>${ketik ? 'Waktu berjalan setelah hitungan mundur 3, 2, 1.' : 'Waktu mulai berjalan begitu kamu menekan Mulai.'}</li><li>Jawabanmu tersimpan sendiri.</li>${ketik ? '' : '<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun, misalnya dari nomor 15 kembali ke nomor 5.</li>'}${k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
+      <form class="isi sempit"><div class="kartu">${opsi.latihan ? `<p class="pesan">PIN latihan: <b>${e(opsi.latihan.pin)}</b>. Di kuis sebenarnya, PIN hanya diisi kalau gurumu memintanya.</p>` : ''}${k.pin ? `<label class="f" for="pin">PIN 4 angka<input id="pin" inputmode="numeric" maxlength="4" autocomplete="off">${opsi.latihan ? '' : '<span class="kecil redup">Baru pertama kali? Pakai PIN yang diberikan gurumu.</span>'}</label>` : ''}
+      ${k.petunjuk ? `<p>${e(k.petunjuk)}</p>` : ''}<ul class="aturan"><li>${ketik ? 'Waktu berjalan setelah hitungan mundur 3, 2, 1.' : 'Waktu mulai berjalan begitu kamu menekan Mulai.'}</li><li>${opsi.latihan ? 'Jawaban latihan tidak disimpan dan tidak dinilai gurumu. Kalau halaman ditutup, latihan mulai dari awal.' : 'Jawabanmu tersimpan sendiri.'}</li>${ketik ? '' : `<li>Tekan <b>Daftar Soal</b> untuk langsung ke nomor mana pun${k.jumlah >= 15 ? ', misalnya dari nomor 15 kembali ke nomor 5' : ''}.</li>`}${k.awas === 'catat' ? '<li>Layar boleh mati selama kamu menghitung di kertas. Kuismu tidak akan terkunci.</li><li>Gurumu bisa melihat kapan kamu keluar dari halaman ini, jadi jangan membuka aplikasi lain.</li>' : k.awas ? '<li><b>Jangan membuka aplikasi atau halaman lain.</b> Kamu diberi peringatan, dan pada peringatan ketiga kuismu terkunci sampai gurumu membukanya.</li>' : ''}</ul>
       ${ketik && diHP() ? `<p class="pesan" data-hp>Tes ini mengukur mengetik 10 jari, jadi kerjakan di laptop. Buka <b>${e(location.host + location.pathname.replace(/\/$/, ''))}</b> di laptop, lalu ketik kode <b>${kodeTeks(k.kode)}</b>.</p>` : ''}
       <p id="pesan" class="pesan salah" role="alert" hidden></p><button class="tb utama lebar besar">Mulai sebagai ${e(siswa.nama)}</button><button type="button" class="tb halus" data-salah>Itu bukan aku</button>${k.sumber ? `<p class="kecil redup">Sumber soal: ${e(k.sumber)}</p>` : ''}</div></form></div>`;
     $('[data-salah]').onclick = () => layarNama(k);
     $('form').onsubmit = async (ev) => {
       ev.preventDefault(); if ($('[data-hp]') && !(await tanya(akar, 'Kerjakan di HP?', 'Hasil mengetik di HP tidak bisa dibandingkan dengan laptop. Kalau gurumu tidak menyuruh memakai HP, pindahlah ke laptop.', 'Tetap di HP'))) return;
-      if (k.awas) layarPenuh(); const b = $('form button'); b.disabled = true; pesan(''); await mulai(k, siswa, $('#pin')?.value); b.disabled = false;
+      if (k.awas === true) layarPenuh(); const b = $('form button'); b.disabled = true; pesan(''); await mulai(k, siswa, $('#pin')?.value); b.disabled = false;
     };
   }
   /** Masuk pertama kali dengan PIN dari guru: siswa membuat PIN yang diingatnya. Waktu kuis belum berjalan. */
@@ -54,7 +54,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     $('[data-salah]').onclick = () => layarNama(k); $('#pinbaru').focus?.(); $('form').onsubmit = async (ev) => {
       ev.preventDefault(); const a = $('#pinbaru').value.trim(), b = $('#pinulang').value.trim();
       if (!/^\d{4}$/.test(a)) return pesan('PIN harus 4 angka.'); if (pinLemah(a)) return pesan('PIN itu mudah ditebak. Pilih 4 angka lain.'); if (a !== b) return pesan('Kedua isian belum sama. Tulis lagi PIN-nya.');
-      if (k.awas) layarPenuh(); const t = $('form button'); t.disabled = true; pesan(''); await mulai(k, siswa, pin, a); t.disabled = false;
+      if (k.awas === true) layarPenuh(); const t = $('form button'); t.disabled = true; pesan(''); await mulai(k, siswa, pin, a); t.disabled = false;
     };
   }
   async function mulai(k, siswa, pin, pinBaru) {
@@ -63,7 +63,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     const r = await minta('s.mulai', { kode: k.kode, siswa: siswa.id, pin, ...(pinBaru ? { pinBaru } : {}) }); if (mati) return;
     if (!r.ok) { if (r.code === 'DIPAKAI') layarNama(k, r.error); else if (r.code === 'PINBARU' && !pinBaru) layarPinBaru(k, siswa, pin); else if (r.code === 'PERLUPIN' && !k.pin) { layarSiap({ ...k, pin: true }, siswa); pesan(r.error); } else if (r.code === 'PIN' && pinBaru) { layarSiap(k, siswa); pesan(r.error); } else if (r.code === 'JARINGAN' && pinBaru) {   // PIN barunya mungkin sudah tersimpan: jangan sampai diganti lagi sebelum jelas
       pesan('Internet terputus. Begitu tersambung, tekan Simpan lagi dengan PIN yang sama.'); for (const x of akar.querySelectorAll('#pinbaru,#pinulang')) x.readOnly = true; } else pesan(r.error); return; }
-    S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); buka(r.data.token, r.data.tes, true);
+    S.tulis('sesi', { token: r.data.token, kode: k.kode, siswa: siswa.id }); S.tulis('aturan', { k: r.data.token, awas: k.awas }); buka(r.data.token, r.data.tes, true);
   }
 
   // ---------- menjaga layar ----------
@@ -102,11 +102,18 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     st = { token, tes, jawab: pakai ? lokal.jawab : tes.jawaban || {}, versi: pakai ? lokal.versi : tes.versi, terkirim: tes.versi, ragu: (lokal?.token === token && lokal.ragu) || {}, akhir: kini() + tes.sisaMs, no, gagal: 0, gambar: tes.gambar || {} };
     if (tes.terkunci) return layarKunci(); jagaLayar(); if (!opsi.pratinjau && !history.state?.kuis) history.pushState?.({ kuis: 1 }, '', location.href);
     if (tes.jenis === 'ketik') layarKetik(baru); else layarSoal();
+    const tahu = S.baca('aturan'), kiniAwas = modeAwas(tes); S.tulis('aturan', { k: token, awas: kiniAwas }); if (tahu?.k === token && tahu.awas !== undefined) kabarAwas(kiniAwas, tahu.awas);
     if (tes.awas?.baru) peringatan(tes.awas); if (pakai) jadwalkan(0);
+  }
+  const modeAwas = (tes) => (!tes.awas ? false : tes.awas.catat ? 'catat' : true);
+  /** Aturan yang dibaca siswa di awal bisa sudah diganti guru: sebelum menekan Mulai, selama mengerjakan, atau selagi halaman dimuat ulang. */
+  function kabarAwas(baru, lama) {
+    if (baru === lama) return; if (baru === 'catat') return kabarWaktu('Pengawasan diganti gurumu. Kuismu tidak akan terkunci, tetapi gurumu bisa melihat kapan kamu keluar dari halaman ini.'); if (!baru) return kabarWaktu('Gurumu mematikan pengawasan. Kuismu tidak akan terkunci.');
+    dialog(akar, '<h2>Pengawasan sekarang ketat</h2><p>Mulai sekarang jangan membuka aplikasi atau halaman lain. Pada peringatan ketiga, kuismu terkunci sampai gurumu membukanya.</p><button class="tb utama lebar" data-batal>Lanjut mengerjakan</button>');
   }
   const tulisLokal = () => S.tulis('jawab', { token: st.token, versi: st.versi, jawab: st.jawab, ragu: st.ragu, no: st.no });
   function catat() { st.versi++; tulisLokal(); status('Menyimpan'); jadwalkan(500); }
-  function status(t) { const x = $('.simpan'); if (x && !opsi.pratinjau) x.textContent = t; }
+  function status(t) { const x = $('.simpan'); if (x && !opsi.pratinjau && !opsi.latihan) x.textContent = t; }
   function jadwalkan(ms) { clearTimeout(simpanId); simpanId = setTimeout(simpan, ms); }
   async function simpan() {
     if (st.kirim || st.sibuk || st.terkunci || mati) return; if (st.versi <= st.terkirim) return status('Jawaban tersimpan'); const saya = st, v = st.versi; st.sibuk = true;
@@ -130,7 +137,11 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   /** Ditanya berkala ke server selama mengerjakan: tambahan waktu, dikunci, atau ditutup guru langsung terlihat. */
   async function tanyaJam() {
     if (opsi.pratinjau || !mengerjakan() || st.terkunci || st.ketik || document.hidden) return; const saya = st, r = await minta('s.jam', { token: st.token }); if (mati || st !== saya || st.kirim || st.terkunci || !r.ok) return;
-    if (r.data.selesai) return sudahDikumpulkan(); if (r.data.terkunci) return muat(); aturAkhir(r.data.sisaMs);
+    if (r.data.selesai) return sudahDikumpulkan(); if (r.data.terkunci) return muat(); aturAwas(r.data.awas); aturAkhir(r.data.sisaMs);
+  }
+  /** Guru mengganti pengawasan saat kuis berjalan: aturan barunya langsung berlaku dan diberitahukan. */
+  function aturAwas(baru) {
+    const lama = modeAwas(st.tes); if (baru === undefined || baru === lama) return; st.tes.awas = baru === 'catat' ? { catat: true } : baru ? { peringatan: 0 } : null; S.tulis('aturan', { k: st.token, awas: baru }); kabarAwas(baru, lama);
   }
   function detak(sisa) { const j = $('.jam'), s = sisa(); if (j) { j.textContent = st.panjang ? jamPanjang(s) : jamTeks(s); j.classList.toggle('mepet', s < 60000 && !st.ketik); } if (s <= 0) waktuHabis(); }
   /** Sebelum dikumpulkan karena waktu habis, tanyakan sekali lagi: guru mungkin baru saja menambah waktu. */
@@ -157,7 +168,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   // susunan, sebutan, dan warna tombol mengikuti layar TKA, supaya siswa sudah terbiasa
   function layarSoal() {
     const t = st.tes; if (!(st.no >= 0 && st.no < t.soal.length)) st.no = Math.max(0, t.soal.findIndex((q) => !terjawab(q))); st.panjang = true;
-    akar.innerHTML = `<div class="ujian lekat"><div class="ujisi"><div class="ujno"><b id="nosoal"></b><div class="simpan" role="status">${opsi.pratinjau ? 'Pratinjau, jawaban tidak disimpan' : 'Jawaban tersimpan'}</div></div>
+    akar.innerHTML = `<div class="ujian lekat"><div class="ujisi"><div class="ujno"><b id="nosoal"></b><div class="simpan" role="status">${opsi.pratinjau ? 'Pratinjau, jawaban tidak disimpan' : opsi.latihan ? 'Latihan' : 'Jawaban tersimpan'}</div></div>
         <div class="ujuk" role="group" aria-label="Ukuran font soal"><span>Ukuran font soal:</span>${['kecil', 'sedang', 'besar'].map((n, i) => `<button type="button" data-ukuran="${i}" aria-label="Huruf ${n}">A</button>`).join('')}</div>
         <button type="button" class="pil biru info" data-info>Informasi soal</button><span class="pil waktu"><span class="ket">Sisa Waktu</span> <span class="jam" role="timer" aria-label="Sisa waktu"></span></span>
         <button type="button" class="pil biru daftarsoal" data-semua><span class="kisi" aria-hidden="true">${'<i></i>'.repeat(9)}</span>Daftar Soal</button></div><div class="maju" aria-hidden="true"><i></i></div></div>
@@ -183,7 +194,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
   const gambarMaju = () => { const t = st.tes; $('.maju i').style.width = (100 * t.soal.filter((q) => sudahDijawab(q, st.jawab[q.id])).length) / t.soal.length + '%'; };
   function pindah(n) {
     const t = st.tes; if (!(n >= 0 && n < t.soal.length)) return; st.no = n; if (!opsi.pratinjau) tulisLokal(); const q = t.soal[n], akhir = n === t.soal.length - 1;
-    $('#nosoal').textContent = 'Soal nomor ' + (n + 1); $('#soal').innerHTML = kepalaSoal(q, st.gambar, '<div id="jawab"></div>'); $('#ragu').checked = !!st.ragu[q.id];
+    $('#nosoal').textContent = 'Soal nomor ' + (n + 1); $('#soal').innerHTML = (opsi.latihan ? `<p class="pesan caralatihan">${opsi.latihan.cara[q.id] || ''}</p>` : '') + kepalaSoal(q, st.gambar, '<div id="jawab"></div>'); $('#ragu').checked = !!st.ragu[q.id];
     pasangJawab($('#jawab'), q, () => st.jawab[q.id], (j) => { if (Array.isArray(j) ? j.some((x) => x !== null) : String(j).trim()) st.jawab[q.id] = j; else delete st.jawab[q.id]; catat(); gambarMaju(); }, st.gambar);
     const [balik, lanjut] = akar.querySelectorAll('.kaki [data-geser]'); balik.disabled = !n; lanjut.hidden = akhir; $('.kaki [data-kumpul]').hidden = !akhir; gambarMaju(); window.scrollTo?.(0, 0);
     for (const g of [...(t.soal[n + 1]?.gambar || []), ...(t.soal[n + 1]?.opsi || []).map((o) => o.g)]) if (g && st.gambar[g]) new Image().src = st.gambar[g];   // gambar soal berikutnya disiapkan
@@ -223,7 +234,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
         : `<p class="redup">Nilaimu</p><p class="nilaibesar">${angka(h.nilai)}</p><p>${h.benar} dari ${h.jumlah} soal benar${h.sebagian ? `, ${h.sebagian} benar sebagian` : ''}</p>`;
     akar.innerHTML = `<div class="kepala"><div><b>${e(t.judul)}</b><span>${e(t.siswa)}</span></div></div><div class="isi" style="max-width:760px"><div class="kartu">${kepala}
       ${t.cara === 'waktu' ? '<p class="pesan">Waktu habis. Yang dinilai adalah jawaban yang sudah tersimpan.' + (t.jenis === 'ketik' || t.bahas ? '' : ' Kalau gurumu menambah waktu, soalnya terbuka lagi di sini.') + '</p>' : t.cara === 'guru' ? '<p class="pesan">Kuis ditutup guru. Yang dinilai adalah jawaban yang sudah tersimpan.</p>' : ''}
-      ${t.bahasNanti ? '<p class="redup">Pembahasan muncul di sini setelah gurumu menutup kuis.</p>' : ''}<div class="baris"><button class="tb" data-segar>${t.bolehUlang ? 'Kerjakan lagi' : 'Perbarui'}</button>${opsi.pratinjau ? '' : '<button class="tb halus" data-selesai>Keluar</button>'}</div></div>
+      ${t.bahasNanti ? '<p class="redup">Pembahasan muncul di sini setelah gurumu menutup kuis.</p>' : ''}<div class="baris"><button class="tb" data-segar>${opsi.latihan ? 'Ulangi latihan' : t.bolehUlang ? 'Kerjakan lagi' : 'Perbarui'}</button>${opsi.pratinjau || opsi.latihan ? '' : '<button class="tb halus" data-selesai>Keluar</button>'}</div></div>
       ${t.bahas ? `<div class="kartu"><h2>Pembahasan</h2>${t.bahas.map((b, i) => `<div class="bahas"><div class="baris antara"><h3>Soal ${i + 1}</h3>${capHasil(b)}</div>${tinjau(b, st.gambar)}</div>`).join('')}</div>` : ''}</div>`;
     $('[data-segar]').onclick = async (ev) => { if (opsi.pratinjau) return layarKode(opsi.kode); if (t.bolehUlang) { const k = S.baca('sesi')?.kode; S.tulis('sesi', null); return layarKode(k); } ev.target.disabled = true; const r = await minta('s.muat', { token }); if (mati || st !== saya) return; if (r.ok) buka(token, r.data.tes); else { ev.target.disabled = false; ev.target.textContent = 'Belum tersambung, coba lagi'; } };
     // guru masih bisa menambah waktu untuk siswa ini: halaman melihatnya sendiri, tanpa menekan Perbarui

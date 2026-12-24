@@ -1,11 +1,11 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.47.0c';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.47.0c';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.47.0c';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.47.0c';
-import { pasangSiswa } from './siswa.js?v=1.47.0c';
-import { pasangSusun } from './susun.js?v=1.47.0c';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.47.0c';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.47.0c';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.47.0d';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.47.0d';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.47.0d';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.47.0d';
+import { pasangSiswa } from './siswa.js?v=1.47.0d';
+import { pasangSusun } from './susun.js?v=1.47.0d';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.47.0d';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.47.0d';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -54,14 +54,14 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   async function layarMulai(arg = {}) {
     const t = arg.tes && D.tes.find((x) => x.id === arg.tes); if (t) return layarKelas(t); bersih(); window.scrollTo?.(0, 0);
     const jalan = D.sesi.filter((s) => s.status === 'buka'), siap = D.sesi.filter((s) => s.status === 'siap');
-    isi().innerHTML = `<h1>Mulai kuis</h1>${D.periode ? '' : '<p class="pesan salah">Belum ada semester aktif di website.</p>'}
+    isi().innerHTML = `<div class="baris antara"><h1>Mulai kuis</h1>${opsi.alamatSiswa ? '<button class="tb" data-qrlatihan>Latihan untuk siswa</button>' : ''}</div>${D.periode ? '' : '<p class="pesan salah">Belum ada semester aktif di website.</p>'}
       ${[...jalan, ...siap].map((s) => `<div class="berjalan ${s.status}"><div class="grow"><b>${e(s.judul)}</b><div class="kecil">${e(namaKelas(s.kelas))} · ${s.status === 'buka' ? 'sedang berjalan, ' + s.kumpul + ' dari ' + s.mulai + ' sudah mengumpulkan' : 'sudah disiapkan, belum dimulai'}</div></div><button class="tb ${s.status === 'buka' ? 'utama' : ''}" data-sesi="${s.id}">${s.status === 'buka' ? 'Buka layar kuis' : 'Lanjutkan'}</button></div>`).join('')}
       ${langkah(1)}${D.tes.length ? `${cipTes()}${D.tes.length > 8 ? '<input id="cari" type="search" placeholder="Cari judul tes" aria-label="Cari judul tes" autocomplete="off">' : ''}<div class="daftar" id="dtes"></div>` : '<div class="kartu"><h2>Belum ada soal</h2><p>Buat soal dulu. Bisa dibuatkan AI, ditulis sendiri, atau ditempel dari Word.</p></div>'}
-      <button class="tb" data-buat style="justify-self:start">Buat soal baru</button>${opsi.alamatSiswa ? '<section class="kartu" id="latihan"><h2>Latihan untuk siswa</h2><p>Enam soal mudah, satu untuk tiap cara menjawab, supaya siswa terbiasa sebelum kuis sebenarnya. Masuk sebagai Siswa Demo dengan PIN 0000. Tidak dinilai dan tidak disimpan.</p><div class="baris"><button class="tb" data-qrlatihan>Tampilkan QR latihan</button><button class="tb halus" data-salinlatihan>Salin alamat</button></div></section>' : ''}`;
+      <button class="tb" data-buat style="justify-self:start">Buat soal baru</button>`;
     const gambar = () => { const q = $('#dtes'); if (!q) return; const d = tesTersaring(); q.innerHTML = d.map((x) => `<div>${barisTes(x)}<button class="tb" data-lihat="${x.id}">Lihat soal</button><button class="tb utama" data-pakai="${x.id}" ${x.jenis === 'soal' && !x.jumlah ? 'disabled' : ''}>Pilih soal ini</button></div>`).join('') || '<p class="redup" style="padding:14px 16px">Tidak ada tes yang cocok.</p>'; };
     if ($('#cari')) $('#cari').value = saring.q || ''; else saring.q = ''; gambar();
     isi().oninput = (ev) => { if (ev.target.id === 'cari') { saring.q = ev.target.value.trim(); gambar(); } };
-    isi().onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const x = b.dataset; if (x.sesi) return layarSesi(x.sesi); if (tekanCip(b)) return gambar(); if ('qrlatihan' in x) return layarQr({ latihan: true }); if ('salinlatihan' in x) return salin(alamatLatihan(), b); if (x.lihat) return lihatSiswa(x.lihat, b); if ('buat' in x) return pindah('buat'); if (x.pakai) layarKelas(D.tes.find((y) => y.id === x.pakai)); };
+    isi().onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; const x = b.dataset; if (x.sesi) return layarSesi(x.sesi); if (tekanCip(b)) return gambar(); if ('qrlatihan' in x) return layarQr({ latihan: true }); if (x.lihat) return lihatSiswa(x.lihat, b); if ('buat' in x) return pindah('buat'); if (x.pakai) layarKelas(D.tes.find((y) => y.id === x.pakai)); };
   }
   function layarKelas(t) {
     const saya = bersih(), ketik = t.jenis === 'ketik', m = D.mapel.find((x) => x.id === t.mapel_id), kelas = (m?.kelas || []).filter((k) => !t.kelas?.length || t.kelas.includes(k)); window.scrollTo?.(0, 0);
@@ -162,9 +162,10 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   /** QR hanya berisi alamat halaman siswa dan kode kuis; nama tetap dipilih siswa. */
   function layarQr(s) {
     const L = s.latihan, alamat = L ? alamatLatihan() : opsi.alamatSiswa + '#' + s.kode, m = buatQR(alamat), judul = L ? 'Latihan mengerjakan kuis' : s.judul + ' · ' + namaKelas(s.kelas), tempat = L ? alamat.replace(/^https?:\/\//, '') : pendek(), kanvas = () => qrKanvas(m, { judul, kode: L ? 'PIN 0000' : kodeTeks(s.kode), alamat: tempat });
-    const d = dialog(akar, `<div class="lembarqr"><h2>${e(judul)}</h2>${qrSvg(m, 'Kode QR untuk membuka kuis')}<p class="kodeqr">${L ? 'PIN 0000' : kodeTeks(s.kode)}</p><p>Pindai dengan kamera HP, lalu ketuk ${L ? 'Siswa Demo' : 'namamu'}${L || s.pakai_pin ? ' dan isi PIN' : ''}.</p><p class="kecil">Tanpa pindai: buka <b>${e(tempat)}</b>${L ? '' : ' lalu ketik kodenya'}.</p></div>
+    const d = dialog(akar, `<div class="lembarqr"><h2>${e(judul)}</h2>${qrSvg(m, 'Kode QR untuk membuka kuis')}<p class="kodeqr">${L ? 'PIN 0000' : kodeTeks(s.kode)}</p><p>Pindai dengan kamera HP, lalu ketuk ${L ? 'Siswa Demo' : 'namamu'}${L || s.pakai_pin ? ' dan isi PIN' : ''}.</p>${L ? '<p class="kecil">Enam soal mudah, satu untuk tiap cara menjawab. Tidak dinilai dan tidak disimpan.</p>' : ''}<p class="kecil">Tanpa pindai: buka <b>${e(tempat)}</b>${L ? '' : ' lalu ketik kodenya'}.</p></div>
       ${s.jenis === 'ketik' ? '<p class="pesan">Tes mengetik mengukur 10 jari, jadi sebaiknya dikerjakan di laptop. Siswa yang membukanya di HP diberi peringatan.</p>' : ''}
-      <div class="baris tengah"><button class="tb" data-batal>Tutup</button><button class="tb halus" data-unduh>Unduh gambar</button><button class="tb halus" data-cetak>Cetak</button></div>`); d.classList.add('layarqr');
+      <div class="baris tengah"><button class="tb" data-batal>Tutup</button>${L ? '<button class="tb halus" data-salinlatihan>Salin alamat</button>' : ''}<button class="tb halus" data-unduh>Unduh gambar</button><button class="tb halus" data-cetak>Cetak</button></div>`); d.classList.add('layarqr');
+    if (L) d.querySelector('[data-salinlatihan]').onclick = (ev) => salin(alamat, ev.target);
     d.querySelector('[data-unduh]').onclick = () => kanvas().toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'QR ' + judul.replace(/[^\p{L}\p{N} -]+/gu, '').replace(/ +/g, ' ').trim() + (L ? '' : ' ' + s.kode) + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); });
     d.querySelector('[data-cetak]').onclick = () => {   // dicetak dari halaman utama, supaya sama hasilnya di dalam website
       const g = document.createElement('img'), st = document.createElement('style'); g.className = 'cetakqr'; g.src = kanvas().toDataURL('image/png'); st.textContent = '.cetakqr{display:none}@media print{body>*{display:none!important}body>img.cetakqr{display:block!important;width:170mm;margin:10mm auto}}'; document.body.append(st, g);
