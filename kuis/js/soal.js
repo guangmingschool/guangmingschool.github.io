@@ -1,6 +1,8 @@
 // Aturan soal: dipakai server (menyimpan, memeriksa) dan halaman guru (membaca teks tempelan). Tanpa pustaka.
 export class Galat extends Error { constructor(pesan, kode) { super(pesan); this.kode = kode || 'GALAT'; } }
 export const HURUF = 'ABCDEF';
+/** PIN yang terlalu mudah ditebak: angka kembar atau berurutan. */
+export const pinLemah = (pin) => /^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|7890|9876|8765|7654|6543|5432|4321|3210)$/.test(pin);
 const rapi = (s, maks) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, maks);
 export const bulat = (x, d = 0) => Math.round(x * 10 ** d + 1e-9) / 10 ** d;
 

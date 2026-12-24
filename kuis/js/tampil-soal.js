@@ -1,21 +1,23 @@
 // Menampilkan satu soal: dipakai halaman siswa, pratinjau, daftar soal guru, dan pembahasan, supaya yang dilihat guru sama dengan yang dilihat siswa.
-import { e, angka } from './alat.js?v=1.46.0b';
-import { LABEL_BS } from './soal.js?v=1.46.0b';
+import { e, angka } from './alat.js?v=1.47.0a';
+import { LABEL_BS } from './soal.js?v=1.47.0a';
 const H = 'ABCDEFGHIJKLMN';
 
 // ---------- teks: pecahan {3/4}, pangkat m^{2}, tabel "a | b" ----------
 const baris = (t) => e(t).replace(/\{\s*([^{}/|]{1,24}?)\s*\/\s*([^{}/|]{1,24}?)\s*\}/g, '<span class="pecahan"><span>$1</span><span class="per">/</span><span>$2</span></span>').replace(/\^\{([^{}]{1,12})\}/g, '<sup>$1</sup>');
 const sel = (t) => t.replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map((x) => x.trim());
-/** Teks soal menjadi HTML aman. Dua baris atau lebih yang memakai garis tegak menjadi tabel. */
-export function kaya(teks) {
+/** Naskah soal menjadi bagian: { p: [baris, ...] } atau { tabel: [[sel, ...], ...] }. Dua baris atau lebih yang memakai garis tegak menjadi tabel. Dipakai layar dan lembar cetak. */
+export function urai(teks) {
   const b = String(teks ?? '').split('\n'), out = []; let p = [];
-  const tutup = () => { if (p.length) out.push('<p>' + p.join('<br>') + '</p>'); p = []; };
+  const tutup = () => { if (p.length) out.push({ p }); p = []; };
   for (let i = 0; i < b.length; i++) {
     let n = i; while (n < b.length && / \| |^\s*\|.*\|\s*$/.test(b[n]) && (n === i || sel(b[n]).length === sel(b[i]).length)) n++;
-    if (n - i >= 2) { tutup(); out.push('<div class="gulirsoal"><table class="tsoal">' + b.slice(i, n).filter((x) => !/^[\s|:-]+$/.test(x)).map((x, k) => '<tr>' + sel(x).map((s) => (k ? `<td>${baris(s)}</td>` : `<th>${baris(s)}</th>`)).join('') + '</tr>').join('') + '</table></div>'); i = n - 1; } else if (!b[i].trim()) tutup(); else p.push(baris(b[i]));
+    if (n - i >= 2) { tutup(); out.push({ tabel: b.slice(i, n).filter((x) => !/^[\s|:-]+$/.test(x)).map(sel) }); i = n - 1; } else if (!b[i].trim()) tutup(); else p.push(b[i]);
   }
-  tutup(); return out.join('');
+  tutup(); return out;
 }
+/** Teks soal menjadi HTML aman. */
+export const kaya = (teks) => urai(teks).map((x) => (x.p ? '<p>' + x.p.map(baris).join('<br>') + '</p>' : '<div class="gulirsoal"><table class="tsoal">' + x.tabel.map((r, k) => '<tr>' + r.map((s) => (k ? `<td>${baris(s)}</td>` : `<th>${baris(s)}</th>`)).join('') + '</tr>').join('') + '</table></div>')).join('');
 /** Satu baris, untuk pilihan jawaban. */
 export const kayaPendek = (t) => baris(t).replace(/\n/g, '<br>');
 export const polos = (t) => String(t ?? '').replace(/\{\s*([^{}/|]+)\/([^{}/|]+)\}/g, '$1/$2').replace(/\^\{([^{}]+)\}/g, '^$1').replace(/\s+/g, ' ').trim();
@@ -36,6 +38,9 @@ export const PETUNJUK = { pgk: 'Jawaban benar lebih dari satu. Pilih semua yang 
 export const sudahDijawab = (q, j) => (q.tipe === 'isian' ? !!String(j ?? '').trim() : !Array.isArray(j) ? false : q.tipe === 'bsp' || q.tipe === 'jodoh' ? j.filter((x) => x !== null && x !== undefined).length === q.opsi.length : q.tipe === 'urut' ? j.length === q.opsi.length : j.length > 0);
 export const mulaiDijawab = (q, j) => (Array.isArray(j) ? j.some((x) => x !== null && x !== undefined) : !!String(j ?? '').trim());
 
+/** Dua pilihan yang isinya persis sama (naskah asli kadang begitu) dinilai sama, jadi ditampilkan sama juga. */
+export const setara = (a, b) => !!a && !!b && a.t.trim().toLowerCase() === b.t.trim().toLowerCase() && (a.g || '') === (b.g || '');
+export const kunciPilihan = (q) => q.opsi.filter((o) => q.kunci.some((k) => k === o.k || setara(o, q.opsi.find((x) => x.k === k)))).map((o) => o.k);
 /** Tempat menjawab. */
 export function htmlJawab(q, j, gm = {}, buka = -1) {
   if (q.tipe === 'isian') return `<label class="f" for="isian">Jawabanmu<input id="isian" data-isian autocomplete="off" autocorrect="off" spellcheck="false" maxlength="200" value="${e(j ?? '')}"></label>`;
@@ -69,7 +74,7 @@ export function tinjau(q, gm = {}, { jawaban = true } = {}) {
   else if (q.tipe === 'bsp') { const L = LABEL_BS[q.label] || LABEL_BS.bs, n = (v) => (v === 1 ? L[0] : v === 0 ? L[1] : jawaban ? 'tidak dijawab' : 'belum ditentukan'); isi = `<ul class="tjwb">${q.opsi.map((o, i) => `<li class="${jawaban ? (j?.[i] === q.kunci[i] ? 'ok' : 'err') : ''}"><span class="grow">${isiPilihan(o, gm, 'pernyataan')}</span><span class="tnd ok">Kunci: ${n(q.kunci[i])}</span>${jawaban && j?.[i] !== q.kunci[i] ? `<span class="tnd err">Dijawab: ${n(j?.[i])}</span>` : ''}</li>`).join('')}</ul>`; }
   else if (q.tipe === 'jodoh') { const p = (k) => (k === null || k === undefined || !q.pasangan[k] ? 'tidak dijawab' : isiPilihan(q.pasangan[k], gm, 'pasangan')), sama = (i) => j?.[i] === q.kunci[i] || (j?.[i] >= 0 && q.pasangan[j[i]]?.t === q.pasangan[q.kunci[i]]?.t && q.pasangan[j[i]]?.g === q.pasangan[q.kunci[i]]?.g); isi = `<ul class="tjwb">${q.opsi.map((o, i) => `<li class="${jawaban ? (sama(i) ? 'ok' : 'err') : ''}"><span class="grow">${isiPilihan(o, gm, 'baris')}</span><span><b>${p(q.kunci[i])}</b></span>${jawaban && !sama(i) ? `<span class="tnd err">Dijawab: ${p(j?.[i])}</span>` : ''}</li>`).join('')}</ul>`; }
   else if (q.tipe === 'urut') { const o = (k) => q.opsi.find((x) => x.k === k); isi = `<ol class="tjwb">${q.kunci.map((k, i) => `<li class="${jawaban ? (j?.[i] === k ? 'ok' : 'err') : ''}"><b>${i + 1}.</b> <span class="grow">${isiPilihan(o(k), gm, 'langkah')}</span>${jawaban && j?.[i] !== k ? `<span class="tnd err">Dijawab: ${o(j?.[i]) ? isiPilihan(o(j[i]), gm, 'langkah') : 'tidak dijawab'}</span>` : ''}</li>`).join('')}</ol>`; }
-  else isi = `<ul class="tjwb">${q.opsi.map((o, i) => { const k = q.kunci.includes(o.k), y = (j || []).includes(o.k); return `<li class="${k ? 'ok' : jawaban && y ? 'err' : ''}"><b>${H[i]}</b><span class="grow">${isiPilihan(o, gm, 'pilihan ' + H[i])}</span>${tanda(k, y)}</li>`; }).join('')}</ul>${jawaban && !(j || []).length ? '<p class="redup">Tidak dijawab.</p>' : ''}`;
+  else isi = `<ul class="tjwb">${q.opsi.map((o, i) => { const k = kunciPilihan(q).includes(o.k), y = (j || []).includes(o.k); return `<li class="${k ? 'ok' : jawaban && y ? 'err' : ''}"><b>${H[i]}</b><span class="grow">${isiPilihan(o, gm, 'pilihan ' + H[i])}</span>${tanda(k, y)}</li>`; }).join('')}</ul>${jawaban && !(j || []).length ? '<p class="redup">Tidak dijawab.</p>' : ''}`;
   return kepalaSoal(q, gm) + isi + (q.bahas ? `<div class="pembahasan"><b>Pembahasan</b>${kaya(q.bahas)}</div>` : '');
 }
 export const capHasil = (q) => (q.benar ? '<span class="cap ok">Benar</span>' : q.bagian ? `<span class="cap wrn">Benar sebagian (${angka(Math.round(q.bagian * 100))}%)</span>` : `<span class="cap err">${mulaiDijawab(q, q.jawab) ? 'Salah' : 'Tidak dijawab'}</span>`);
