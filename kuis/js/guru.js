@@ -1,11 +1,12 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.47.0d';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.47.0d';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.47.0d';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.47.0d';
-import { pasangSiswa } from './siswa.js?v=1.47.0d';
-import { pasangSusun } from './susun.js?v=1.47.0d';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.47.0d';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.47.0d';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.49.0c';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.49.0c';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.49.0c';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.49.0c';
+import { pasangSiswa } from './siswa.js?v=1.49.0c';
+import { pasangSusun } from './susun.js?v=1.49.0c';
+import { pasangAnalisis } from './analisis.js?v=1.49.0c';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.49.0c';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.49.0c';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -102,7 +103,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     const aksiSiswa = async (a, d, t) => { const r = await minta(a, d); if (r && saya === lihat) { tampil(r); kabar(t); } return !!r; };
     isi().onclick = async (ev) => {
       const b = ev.target.closest('button'); if (!b) return; const x = b.dataset;
-      if ('balik' in x) return pindah('hasil');
+      if ('balik' in x) return pindah('hasil'); if ('analisis' in x) return layarAnalisis(id);
       if (x.status) { const jalan = H.siswa.filter((s) => s.coba && !s.coba.kumpul).length; if (x.status === 'tutup' && !(await tanya(akar, 'Tutup kuis?', (jalan ? `<b>${jalan} siswa masih mengerjakan.</b> Jawaban mereka yang sudah tersimpan langsung dikumpulkan. Jawaban di HP yang internetnya sedang putus belum tentu ikut. ` : '') + 'Setelah ditutup, siswa bisa melihat pembahasan.', 'Tutup kuis'))) return; b.disabled = true; const r = await minta('g.sesi.ubah', { id, status: x.status }); b.disabled = false; if (r) tampil(r); }
       if ('tambahwaktu' in x) pilihWaktu('Tambah waktu untuk semua', 'Berlaku untuk siswa yang masih mengerjakan dan yang baru masuk nanti. Yang sudah terkumpul tidak dibuka lagi; tambahkan lewat namanya kalau perlu.', (menit, ref) => aksiSiswa('g.sesi.waktu', { id, menit, ref }, `Waktu semua siswa ditambah ${menit} menit.`), id);
       if ('qr' in x) layarQr(H.sesi); if ('salinlink' in x) salin(opsi.alamatSiswa + '#' + H.sesi.kode, b);
@@ -138,7 +139,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     const kerja = siswa.filter((x) => x.coba && !x.coba.kumpul).length, kumpul = siswa.filter((x) => x.hasil).length, nilai = siswa.map((x) => x.hasil?.nilai).filter((x) => x !== null && x !== undefined), rata = nilai.length ? Math.round(nilai.reduce((a, b) => a + b, 0) / nilai.length) : null, buka = s.status === 'buka', p = $('.papan');
     p.className = 'papan ' + s.status; const hitung = `<dl><div><dt>Belum masuk</dt><dd>${siswa.filter((x) => !x.coba).length}</dd></div><div><dt>Mengerjakan</dt><dd>${kerja}</dd></div><div><dt>Terkumpul</dt><dd>${kumpul}</dd></div>${rata === null ? '' : `<div><dt>Rata-rata</dt><dd>${rata}</dd></div>`}</dl>`;
     const judul = `<div><h1>${e(s.judul)}</h1><p class="redup">${e(namaKelas(s.kelas))} · ${STATUS[s.status][0].toLowerCase()}${s.jenis === 'ketik' ? '' : ` · waktu ${angka(s.durasi)} menit${s.tambahan ? ` + ${s.tambahan} menit tambahan` : ''}`}</p></div>`;
-    if (!buka) { tulis(p, `${judul}${s.status === 'tutup' ? hitung : '<p>Siswa belum bisa masuk. Tekan Mulai kuis kalau kelas sudah siap, lalu kode QR tampil di sini.</p>'}<div class="baris"><button class="tb ${s.status === 'siap' ? 'utama besar' : ''}" data-status="buka">${s.status === 'siap' ? 'Mulai kuis' : 'Buka lagi'}</button></div>`); return; }
+    if (!buka) { tulis(p, `${judul}${s.status === 'tutup' ? hitung : '<p>Siswa belum bisa masuk. Tekan Mulai kuis kalau kelas sudah siap, lalu kode QR tampil di sini.</p>'}<div class="baris"><button class="tb ${s.status === 'siap' ? 'utama besar' : ''}" data-status="buka">${s.status === 'siap' ? 'Mulai kuis' : 'Buka lagi'}</button>${kumpul && s.jenis !== 'ketik' ? '<button class="tb utama" data-analisis>Analisis jawaban</button>' : ''}</div>`); return; }
     const sudah = p.querySelector('.qrkuis'), qr = sudah && sudah.dataset.kode === s.kode ? sudah.innerHTML : opsi.alamatSiswa ? qrSvg(buatQR(opsi.alamatSiswa + '#' + s.kode), 'Kode QR untuk membuka kuis') : '';   // QR tidak dihitung ulang tiap penyegaran
     tulis(p, `<div class="papandua">${qr ? `<div class="qrkuis" data-kode="${s.kode}">${qr}</div>` : ''}<div class="papanisi">${judul}<ol class="carasiswa"><li>Pindai kode QR dengan kamera HP</li><li>Ketuk namamu${s.pakai_pin ? ', isi PIN' : ''}</li><li>Tekan Mulai</li></ol><p class="kecil redup">Tanpa pindai: buka <b>${e(pendek())}</b> lalu ketik kode</p><div class="kodebesar" aria-label="Kode kuis ${s.kode}">${kodeTeks(s.kode)}</div>${hitung}<div class="baris">${opsi.alamatSiswa ? '<button class="tb utama" data-qr>Tampilkan sebesar layar</button><button class="tb" data-salinlink>Salin tautan</button>' : ''}${s.jenis === 'ketik' ? '' : '<button class="tb" data-tambahwaktu>Tambah waktu</button>'}<button class="tb" data-status="tutup">Tutup kuis</button></div></div></div>`);
   }
@@ -205,7 +206,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function butir({ sesi, siswa, butir: b }) {
     if (sesi.jenis === 'ketik') { const p = $('#butir'); p.hidden = false; tulis(p, caraNilai(sesi, siswa)); return; }
     const p = $('#butir'), d = b.filter((x) => x.dijawab).sort((x, y) => x.benar / x.dijawab - y.benar / y.dijawab); p.hidden = !d.length; if (!d.length) return;
-    p.innerHTML = `<h2>Soal yang paling sulit</h2>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0;flex:1 1 0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${n}% benar</b></div><div class="batang"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
+    tulis(p, `<div class="baris antara"><h2>Soal yang paling sulit</h2><button class="tb utama" data-analisis>Analisis jawaban</button></div><p>Analisis menunjukkan materi yang perlu diulang dan siswa yang perlu dibantu.</p>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0;flex:1 1 0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${x.benar} dari ${x.dijawab} benar</b></div><div class="batang benar"><i style="width:${n}%"></i></div></div>`; }).join('')}`);
   }
   // ---------- PDF soal ----------
   const ISI = [['soal', 'Soal saja', 'Untuk dikerjakan lagi. Tanpa kunci.'], ['kunci', 'Soal dan kunci', 'Dengan kunci dan pembahasan.'], ['hasil', 'Hasil satu siswa', 'Jawaban siswa, benar atau salah, kunci, dan nilai.']];
@@ -257,8 +258,8 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function layarHasil(bagian = 'kuis') {
     bersih(); window.scrollTo?.(0, 0); isi().innerHTML = `<h1>Hasil kuis</h1>${bagian === 'kuis' ? '<p>Daftar kuis yang sudah kamu siapkan atau jalankan, lengkap dengan nilai dan jawaban siswanya. Daftar soalnya ada di <button class="taut" data-kebuat>Buat Soal</button>.</p>' : ''}<div class="cip" role="group" aria-label="Bagian">${[['kuis', 'Semua kuis'], ['rekap', 'Rekap per kelas'], ['pin', 'PIN siswa']].map(([k, t]) => `<button data-bagian="${k}" aria-pressed="${k === bagian}">${t}</button>`).join('')}</div><div id="bagian" class="tumpukan"></div>`;
     $('.cip').onclick = (ev) => { const b = ev.target.closest('button'); if (b) layarHasil(b.dataset.bagian); }; $('[data-kebuat]')?.addEventListener('click', () => pindah('buat')); if (bagian === 'rekap') return layarRekap(); if (bagian === 'pin') return layarPin();
-    $('#bagian').innerHTML = D.sesi.length ? `<div class="daftar">${D.sesi.map((s) => `<div><div class="grow"><b>${e(s.judul)}</b><div class="kecil redup">${e(mapelNama(s.mapel_id))} · ${e(namaKelas(s.kelas))} · ${tgl(s.dibuka || s.dibuat)}</div>${s.penjalan ? `<div class="kecil redup">Dijalankan oleh ${e(s.penjalan)}</div>` : ''}</div><span class="kecil">${s.kumpul} terkumpul${s.mulai > s.kumpul ? ', ' + (s.mulai - s.kumpul) + ' mengerjakan' : ''}</span><span class="cap ${STATUS[s.status][1]}">${STATUS[s.status][0]}</span><button class="tb" data-buka="${s.id}">${s.status === 'tutup' ? 'Lihat hasil' : 'Buka'}</button></div>`).join('')}</div>` : '<div class="kartu"><p>Belum ada kuis yang disiapkan atau dijalankan, jadi belum ada hasilnya.</p><button class="tb utama" data-mulai style="justify-self:start">Mulai kuis pertama</button></div>';
-    isi().onclick = (ev) => { const b = ev.target.closest('button'); if (b?.dataset.buka) layarSesi(b.dataset.buka); else if (b && 'mulai' in b.dataset) pindah('mulai'); };
+    $('#bagian').innerHTML = D.sesi.length ? `<div class="daftar">${D.sesi.map((s) => `<div><div class="grow"><b>${e(s.judul)}</b><div class="kecil redup">${e(mapelNama(s.mapel_id))} · ${e(namaKelas(s.kelas))} · ${tgl(s.dibuka || s.dibuat)}</div>${s.penjalan ? `<div class="kecil redup">Dijalankan oleh ${e(s.penjalan)}</div>` : ''}</div><span class="kecil">${s.kumpul} terkumpul${s.mulai > s.kumpul ? ', ' + (s.mulai - s.kumpul) + ' mengerjakan' : ''}</span><span class="cap ${STATUS[s.status][1]}">${STATUS[s.status][0]}</span>${s.kumpul && s.jenis !== 'ketik' ? `<button class="tb" data-analisis="${s.id}">Analisis</button>` : ''}<button class="tb" data-buka="${s.id}">${s.status === 'tutup' ? 'Lihat hasil' : 'Buka'}</button></div>`).join('')}</div>` : '<div class="kartu"><p>Belum ada kuis yang disiapkan atau dijalankan, jadi belum ada hasilnya.</p><button class="tb utama" data-mulai style="justify-self:start">Mulai kuis pertama</button></div>';
+    isi().onclick = (ev) => { const b = ev.target.closest('button'); if (b?.dataset.buka) layarSesi(b.dataset.buka); else if (b?.dataset.analisis) layarAnalisis(b.dataset.analisis); else if (b && 'mulai' in b.dataset) pindah('mulai'); };
   }
   /** Siswa lupa PIN: PIN sementara tampil besar untuk diberikan ke siswanya, lalu siswa membuat PIN sendiri lagi saat masuk. */
   async function resetPin(kelas, id, nama) {
@@ -291,6 +292,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     $('#bagian').onclick = (ev) => { const b = ev.target.closest('[data-salinrekap]'); if (b) salin([['Nama', ...r.sesi.map((s) => s.judul)], ...r.siswa.map((s) => [s.nama, ...s.nilai.map((n) => angka(n))])].map((x) => x.join('\t')).join('\n'), b); };
   }
 
+  const layarAnalisis = pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini: () => (mati ? -1 : lihat), mapelNama, kabarDekat, kembali: (id) => layarSesi(id) });
   const susun = pasangSusun({ akar, $, $$, isi, minta, kabar, S, GB, bersih, pilihan, mapelNama, ketTes, barisTes, cipTes, tekanCip, tesTersaring, saring, pindah, lihatSiswa, cetakTes, siapkanGambar, data: () => D, ulang: () => ke('buat') });
   akar.dataset.akar = ''; akar.innerHTML = `${opsi.pindah ? '' : `<div class="kepala"><div><b>Kuis & Tes</b><nav class="tab" aria-label="Menu">${HAL.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join('')}${opsi.keluar ? '<button data-keluar>Keluar</button>' : ''}</nav></div></div>`}<div class="wkabar"><div id="kabar" role="status" class="pesan" hidden></div></div><main class="isi"></main>`;
   const nav = $('nav.tab'); if (nav) nav.onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; if ('keluar' in b.dataset) opsi.keluar(); else ke(b.dataset.tab); };
