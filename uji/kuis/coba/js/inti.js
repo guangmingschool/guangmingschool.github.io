@@ -1,8 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=1.45.0c';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=1.45.0k2';
 
+export const ATURAN = '4bfd25f2cbc4';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -306,7 +307,7 @@ const GURU = {
     const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah;
     // buatan sendiri paling atas (terbaru dulu), lalu per mapel dan nomor paket: Paket 2 sebelum Paket 10
     semua.sort((a, b) => saya(b) - saya(a) || (saya(a) ? 0 : (urut[a.mapel_id] ?? 99) - (urut[b.mapel_id] ?? 99) || a.judul.localeCompare(b.judul, 'id', { numeric: true })));
-    return { saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel, tes: semua.map(({ oleh, ...t }) => ({ ...t, milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
+    return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel, tes: semua.map(({ oleh, ...t }) => ({ ...t, milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
       sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null })) };
   },
   async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, milik: L.admin || oleh === L.g.id }; },

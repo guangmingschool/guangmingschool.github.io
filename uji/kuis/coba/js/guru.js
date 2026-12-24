@@ -1,10 +1,10 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.45.0c';
-import { buatPratinjau, idBaru } from './inti.js?v=1.45.0c';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.45.0c';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.45.0c';
-import { pasangSiswa } from './siswa.js?v=1.45.0c';
-import { pasangSusun } from './susun.js?v=1.45.0c';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.45.0c';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.45.0k2';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.45.0k2';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.45.0k2';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.45.0k2';
+import { pasangSiswa } from './siswa.js?v=1.45.0k2';
+import { pasangSusun } from './susun.js?v=1.45.0k2';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.45.0k2';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -45,7 +45,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     hal = h; const saya = bersih(); $$('nav.tab button').forEach((b) => (b.dataset.tab === h ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     $('#kabar').hidden = true; isi().innerHTML = '<p class="redup">Memuat…</p>'; if (!(await muat()) || saya !== lihat || mati) return;
     if (arg?.sesi) await layarSesi(arg.sesi); else if (h === 'buat') await susun.buka(arg); else if (h === 'hasil') layarHasil(arg?.bagian); else await layarMulai(arg);
-    if (arg?.kabar) kabar(arg.kabar);
+    if (arg?.kabar) kabar(arg.kabar); else if (D.aturan !== ATURAN) { kabar('Kuis baru saja diperbarui, dan halaman ini masih versi lama. Muat ulang halaman supaya soal tampil dengan benar.', 'versi'); const m = document.createElement('button'); m.className = 'tb'; m.textContent = 'Muat ulang'; m.onclick = () => location.reload(); $('#kabar').append(' ', m); }
   }
 
   // ================= mulai kuis: pilih soal, pilih kelas, mulai =================
@@ -216,15 +216,15 @@ export function pasangGuru(akar, panggil, opsi = {}) {
 
   // ================= hasil kuis =================
   function layarHasil(bagian = 'kuis') {
-    bersih(); window.scrollTo?.(0, 0); isi().innerHTML = `<h1>Hasil kuis</h1><p>Daftar kuis yang sudah kamu siapkan atau jalankan. Tekan <b>Lihat hasil</b> untuk nilai dan jawaban siswa. Mencari soalnya? Ada di <button class="taut" data-kebuat>Buat Soal</button>.</p><div class="cip" role="group" aria-label="Bagian">${[['kuis', 'Semua kuis'], ['rekap', 'Rekap per kelas'], ['pin', 'PIN siswa']].map(([k, t]) => `<button data-bagian="${k}" aria-pressed="${k === bagian}">${t}</button>`).join('')}</div><div id="bagian" class="tumpukan"></div>`;
-    $('.cip').onclick = (ev) => { const b = ev.target.closest('button'); if (b) layarHasil(b.dataset.bagian); }; $('[data-kebuat]').onclick = () => pindah('buat'); if (bagian === 'rekap') return layarRekap(); if (bagian === 'pin') return layarPin();
+    bersih(); window.scrollTo?.(0, 0); isi().innerHTML = `<h1>Hasil kuis</h1>${bagian === 'kuis' ? '<p>Daftar kuis yang sudah kamu siapkan atau jalankan, lengkap dengan nilai dan jawaban siswanya. Daftar soalnya ada di <button class="taut" data-kebuat>Buat Soal</button>.</p>' : ''}<div class="cip" role="group" aria-label="Bagian">${[['kuis', 'Semua kuis'], ['rekap', 'Rekap per kelas'], ['pin', 'PIN siswa']].map(([k, t]) => `<button data-bagian="${k}" aria-pressed="${k === bagian}">${t}</button>`).join('')}</div><div id="bagian" class="tumpukan"></div>`;
+    $('.cip').onclick = (ev) => { const b = ev.target.closest('button'); if (b) layarHasil(b.dataset.bagian); }; $('[data-kebuat]')?.addEventListener('click', () => pindah('buat')); if (bagian === 'rekap') return layarRekap(); if (bagian === 'pin') return layarPin();
     $('#bagian').innerHTML = D.sesi.length ? `<div class="daftar">${D.sesi.map((s) => `<div><div class="grow"><b>${e(s.judul)}</b><div class="kecil redup">${e(mapelNama(s.mapel_id))} · ${e(namaKelas(s.kelas))} · ${tgl(s.dibuka || s.dibuat)}</div>${s.penjalan ? `<div class="kecil redup">Dijalankan oleh ${e(s.penjalan)}</div>` : ''}</div><span class="kecil">${s.kumpul} terkumpul${s.mulai > s.kumpul ? ', ' + (s.mulai - s.kumpul) + ' mengerjakan' : ''}</span><span class="cap ${STATUS[s.status][1]}">${STATUS[s.status][0]}</span><button class="tb" data-buka="${s.id}">${s.status === 'tutup' ? 'Lihat hasil' : 'Buka'}</button></div>`).join('')}</div>` : '<div class="kartu"><p>Belum ada kuis yang disiapkan atau dijalankan, jadi belum ada hasilnya.</p><button class="tb utama" data-mulai style="justify-self:start">Mulai kuis pertama</button></div>';
     isi().onclick = (ev) => { const b = ev.target.closest('button'); if (b?.dataset.buka) layarSesi(b.dataset.buka); else if (b && 'mulai' in b.dataset) pindah('mulai'); };
   }
   async function layarPin(baru) {
     const kelas = [...new Set(D.mapel.flatMap((m) => m.kelas))]; layarPin.kelas = kelas.includes(layarPin.kelas) ? layarPin.kelas : kelas[0]; const saya = ++lihat;
     const d = (baru || (await minta('g.pin', { kelas: layarPin.kelas })))?.map((s) => ({ ...s, pin: s.pin || PIN[s.id] })); if (!d || saya !== lihat) return; for (const s of d) if (s.pin) PIN[s.id] = s.pin; const kosong = d.filter((s) => !s.punya).length, ada = d.filter((s) => s.pin), nk = namaKelas(layarPin.kelas);
-    $('#bagian').innerHTML = `<p>PIN hanya perlu untuk kuis yang kamu atur memakai PIN. PIN tiap siswa tetap sama untuk semua kuis.</p>${kelas.length > 1 ? `<label class="f" for="pkelas" style="max-width:220px">Kelas<select id="pkelas">${pilihan(kelas.map((k) => [k, namaKelas(k)]), layarPin.kelas)}</select></label>` : ''}
+    $('#bagian').innerHTML = `<p><b>PIN boleh tidak dipakai.</b> Tanpa PIN, siswa cukup memindai kode QR lalu mengetuk namanya. PIN hanya perlu kalau kamu menyalakan "Siswa memakai PIN" di Mulai Kuis, supaya nama tidak bisa dipakai teman. PIN tiap siswa sama untuk semua kuis.</p>${kelas.length > 1 ? `<label class="f" for="pkelas" style="max-width:220px">Kelas<select id="pkelas">${pilihan(kelas.map((k) => [k, namaKelas(k)]), layarPin.kelas)}</select></label>` : ''}
       ${ada.length ? '<p class="pesan"><b>Cetak kartunya sekarang, sebelum pindah menu.</b> Demi keamanan, PIN hanya ditampilkan satu kali. Kalau ada yang lupa, buatkan PIN baru untuk siswa itu.</p>' : ''}
       <div class="baris">${kosong ? `<button class="tb utama" data-kosong>Buat PIN untuk ${kosong} siswa</button>` : ''}${ada.length ? `<button class="tb ${kosong ? '' : 'utama'}" data-kartupin>Cetak ${ada.length} kartu PIN</button><button class="tb" data-salinpin>Salin daftar PIN</button>` : ''}${!kosong && !ada.length && d.length ? '<button class="tb" data-semuapin>Buat ulang PIN sekelas</button>' : ''}</div>${!ada.length && kosong ? '<p class="kecil redup">Setelah PIN dibuat, kartunya bisa langsung dicetak: satu lembar A4 berisi 16 kartu, tinggal dipotong.</p>' : !ada.length && d.length ? '<p class="kecil redup">PIN yang sudah dibuat tidak bisa ditampilkan lagi. Kartunya hilang? Tekan PIN baru di nama siswanya, atau buat ulang sekelas.</p>' : ''}
       <div class="gulir"><table><thead><tr><th>Nama (${e(nk)})</th><th>PIN</th><th></th></tr></thead><tbody>${d.map((s) => `<tr><td>${e(s.nama)}</td><td>${s.pin ? `<b style="font-size:20px;letter-spacing:.15em">${s.pin}</b>` : s.ditahan ? '<span class="cap err">Ditahan, 5 kali salah</span>' : s.punya ? '<span class="cap ok">Sudah punya</span>' : '<span class="cap">Belum ada</span>'}</td><td class="angka">${s.punya ? `<button class="tb" data-ganti="${e(s.id)}" data-nama="${e(s.nama)}">PIN baru</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
