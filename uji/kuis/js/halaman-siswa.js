@@ -1,6 +1,6 @@
-import { KONFIG } from './konfig.js?v=1.49.0c';
-import { buatSambungan } from './sambungan.js?v=1.49.0c';
-import { pasangSiswa } from './siswa.js?v=1.49.0c';
+import { KONFIG } from './konfig.js?v=1.50.0a';
+import { buatSambungan } from './sambungan.js?v=1.50.0a';
+import { pasangSiswa } from './siswa.js?v=1.50.0a';
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG);
 // Pratinjau guru: halaman ini dibuka di dalam halaman guru di alamat yang sama. Soal dan pemeriksaannya hanya ada di browser guru.
 const induk = (() => { try { return location.hash === '#pratinjau' && window.parent !== window && window.parent.KUIS_PRATINJAU; } catch (_) { return null; } })();

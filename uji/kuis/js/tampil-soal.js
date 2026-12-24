@@ -1,6 +1,6 @@
 // Menampilkan satu soal: dipakai halaman siswa, pratinjau, daftar soal guru, dan pembahasan, supaya yang dilihat guru sama dengan yang dilihat siswa.
-import { e, angka } from './alat.js?v=1.49.0c';
-import { LABEL_BS } from './soal.js?v=1.49.0c';
+import { e, angka } from './alat.js?v=1.50.0a';
+import { LABEL_BS } from './soal.js?v=1.50.0a';
 const H = 'ABCDEFGHIJKLMN';
 
 // ---------- teks: pecahan {3/4}, pangkat m^{2}, tabel "a | b" ----------
