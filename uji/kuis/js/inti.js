@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.50.0a';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=1.50.0b';
 
-export const ATURAN = '65582c21f686';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = 'a59673966711';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -69,11 +69,11 @@ async function kumpulkan(ctx, sesi, c, jawaban, cara, ms) {
   if (r.baru) await kirimOtomatis(ctx, sesi, r);
   return r;
 }
-/** Nasib nilai satu siswa: 'masuk' (ada di Input Nilai), 'biar' (guru memilih mempertahankan nilai yang sudah ada), atau 'belum'. Sama dengan kuis.nilai_status di SQL. */
+/** Nasib nilai satu siswa: 'masuk' (ada di Input Nilai), 'biar' (guru memilih mempertahankan nilai yang sudah ada), 'beda' (belum masuk karena di sana ada nilai lain), atau 'belum'. Sama dengan kuis.nilai_status di SQL. */
 export function nasibNilai(sesi, c, k, sekarang = '') {
   if (!c || c.nilai === null || c.nilai === undefined) return ''; const t = sesi.tujuan, sama = (x) => x !== undefined && x !== null && Number(x) === Number(c.nilai);
   if (!t || sekarang === '') return 'belum'; const b = c.keadaan?.biar;
-  return k && k.kat === t.kat && k.kol === t.kol && sama(k.nilai) ? 'masuk' : b && b.ke === t.kat + '.' + t.kol && sama(b.biar) ? 'biar' : 'belum';
+  return k && k.kat === t.kat && k.kol === t.kol && sama(k.nilai) ? 'masuk' : b && b.ke === t.kat + '.' + t.kol && sama(b.biar) ? 'biar' : 'beda';
 }
 /** Nama tes untuk ditulis di atas kolom nilai: paling panjang 40 huruf (batas website). Kalau terlalu panjang, nama mapel dan kelas dibuang dulu, lalu bagian tengahnya. */
 export function labelKolom(judul, mapel = '') {
@@ -82,13 +82,13 @@ export function labelKolom(judul, mapel = '') {
   const kata = t.split(' '); let a = '', z = ''; while (kata.length && (kata[kata.length - 1] + (z && ' ') + z).length <= 14) z = kata.pop() + (z && ' ') + z;
   while (kata.length && (a + (a && ' ') + kata[0]).length <= 37 - z.length) a += (a && ' ') + kata.shift(); return a ? rapi(a + ' … ' + z).slice(0, 40).trim() : t.slice(0, 39) + '…';
 }
-const POLA_KAT = /^(lit|lat|tes|pts|pas|prk|tgs|prs|wrl|buk|c[1-4])$/, MAKS_KOLOM = (id) => (['pts', 'pas'].includes(id) ? 3 : /^c/.test(id) ? 10 : 15);
+const POLA_KAT = /^(lit|lat|tes|pts|pas|prk|tgs|prs|wrl|buk|c[1-4])$/, MAKS_KOLOM = (id) => (/^c/.test(id) ? 10 : 15), bisaTambah = (g) => g.kolom > 0 && g.kolom < MAKS_KOLOM(g.id) && !['pts', 'pas'].includes(g.id);   // kolom PTS dan PAS hanya ditambah guru di Input Nilai
 /** Tempat nilai yang disarankan untuk satu kuis: 'tes.1', '+tes' (kolom baru), atau ''. Kolom yang berisi nilai, dipakai kuis lain, diisi rubrik, atau sudah diberi label lain oleh guru tidak pernah disarankan. */
 export function saranKolom(judul, label, kategori, kolom) {
   const bebas = kolom.filter((x) => !x.rubrik && !x.terisi && !x.dipakai), id = (x) => (x ? x.kat + '.' + x.kol : ''), j = String(judul || '');
   const kode = /\b(Kuis \d+|S\d+)\b/i.exec(j)?.[1].toLowerCase(), cocok = bebas.find((x) => x.judul && x.judul === label) || (kode && bebas.find((x) => (x.judul.toLowerCase() + ' ').replace(',', ' ').startsWith(kode + ' '))); if (cocok) return id(cocok);
   const ada = kategori.filter((g) => g.kolom > 0), cari = (f) => ada.find(f), g = (/\bPTS\b/i.test(j) && cari((x) => x.id === 'pts')) || (/\bPS?AS\b/i.test(j) && cari((x) => x.id === 'pas')) || cari((x) => x.id === 'tes') || cari((x) => /^c/.test(x.id) && /tes|kuis|ulangan/i.test(x.nama)) || cari((x) => x.id === 'tgs') || cari((x) => x.id === 'lat');
-  if (!g) return ''; const k = bebas.find((x) => x.kat === g.id && !x.judul); return id(k) || (g.kolom < MAKS_KOLOM(g.id) ? '+' + g.id : '');
+  if (!g) return ''; const k = bebas.find((x) => x.kat === g.id && !x.judul); return id(k) || (bisaTambah(g) ? '+' + g.id : '');
 }
 /** Menghubungkan kuis ke kolom di Input Nilai. Judul kuis ditulis di atas kolom yang masih kosong; label dan nilai guru tidak diganti. */
 async function siapkanKolom(ctx, L, s, t) {
@@ -349,11 +349,12 @@ async function hasilSesi(ctx, s) {
   const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), siswa = await namaKelas(ctx, s), kirim = {}, nasib = {};
   for (const k of await ctx.db('kirim.daftar', { sesi: s.id })) kirim[k.siswa_id] = k;
   const sel = s.tujuan ? await ctx.db('nilai.sel', { periode: s.periode_id, kelas: s.kelas, mapel: s.mapel_id, ...s.tujuan }) : {};
-  const pakai = dinilai(coba), daftar = new Set(siswa.map((x) => x.id)), hitung = { nilai: 0, masuk: 0, biar: 0, belum: 0 }, butir = (s.isi.soal || []).map((q) => {   // hanya siswa yang ada di tabel, supaya jumlahnya cocok
+  const pakai = dinilai(coba), daftar = new Set(siswa.map((x) => x.id)), hitung = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0, luar: 0 }, butir = (s.isi.soal || []).map((q) => {   // hanya siswa yang ada di tabel, supaya jumlahnya cocok
     const c = Object.values(pakai).filter((x) => daftar.has(x.siswa_id) && q.id in (x.hasil?.rinci || {}));
     return { id: q.id, teks: q.teks, dijawab: c.length, benar: c.filter((x) => x.hasil.rinci[q.id]).length };
   });
-  for (const x of siswa) { const n = (nasib[x.id] = nasibNilai(s, pakai[x.id], kirim[x.id], sel[x.id])); if (n) { hitung.nilai++; hitung[n]++; } }
+  for (const x of siswa) { const n = (nasib[x.id] = nasibNilai(s, pakai[x.id], kirim[x.id], sel[x.id])); if (n) { hitung.nilai++; hitung[n]++; if (n === 'beda') hitung.belum++; } else if (pakai[x.id] && (s.isi.jenis !== 'ketik' || s.isi.ketik.dinilai)) hitung.tunggu++; }
+  hitung.luar = Object.values(pakai).filter((c) => !daftar.has(c.siswa_id) && c.nilai !== null).length;   // pindah kelas atau keluar sesudah mengerjakan
   const { isi, ...sesi } = s;
   return { sesi: { ...sesi, judul: isi.judul, jenis: isi.jenis, durasi: isi.durasi, jumlah: isi.ambil || isi.soal?.length || 0, dinilai: isi.jenis !== 'ketik' || isi.ketik.dinilai, rubrik: isi.ketik?.rubrik, awas: coba.awas, tambahan: coba.tambahan, takmasuk: coba.takmasuk, status_nilai: hitung }, butir,
     siswa: siswa.map((x) => { const c = akhir[x.id], n = pakai[x.id], k = kirim[x.id]; return { id: x.id, nama: x.nama, lalu: nilaiLalu(coba, n),
@@ -368,23 +369,24 @@ async function kolomNilai(ctx, periode, kelas, mapel, { oleh, sesi, judul, namaM
   const x = await ctx.db('nilai.isi', { periode, kelas, mapel, oleh, sesi: sesi || null }), dipakai = Object.fromEntries(x.pakai.map((y) => [y.kat + '.' + y.kol, y.judul])), label = labelKolom(judul, namaMapel);
   const kolom = [];
   for (const g of k.kategori) for (let i = 0; i < g.kolom; i++) kolom.push({ kat: g.id, kol: i, nama: g.nama + ' ' + (i + 1) + (g.judul?.[i] ? ' (' + g.judul[i] + ')' : ''), tag: g.tag?.[i] || '', rubrik: k.rubrik.some((r) => r.kat === g.id && Number(r.kol) === i), nomor: g.nama + ' ' + (i + 1), judul: g.judul?.[i] || '', terisi: x.isi.includes(g.id + '.' + i), dipakai: dipakai[g.id + '.' + i] || '', cetak: g.sisipan?.[i] === true });
-  const baru = k.kategori.filter((g) => g.kolom > 0 && g.kolom < MAKS_KOLOM(g.id) && !['pts', 'pas'].includes(g.id)).map((g) => ({ kat: g.id, nomor: g.nama + ' ' + (g.kolom + 1), tag: g.tag?.[g.kolom - 1] || '' }));
+  const baru = k.kategori.filter(bisaTambah).map((g) => ({ kat: g.id, nomor: g.nama + ' ' + (g.kolom + 1), tag: g.tag?.[g.kolom - 1] || '' }));
   return { ada: kolom.length > 0, kolom, baru, saran: judul && !x.tolak ? saranKolom(judul, label, k.kategori, kolom) : '', label, tolak: x.tolak };
 }
 /** Kuis di semester aktif yang nilainya belum masuk ke Input Nilai. Yang sudah dinyatakan "Tidak masuk ke data nilai" tidak ikut. */
 async function ingatNilai(ctx, L, sesi, nama) {
-  if (!L.per) return []; const st = await ctx.db('nilai.status', { periode: L.per.id }); sesi ||= (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && s.periode_id === L.per.id);
-  const d = sesi.filter((s) => { const x = st[s.id]; return x && !x.takmasuk && (x.belum > 0 || (!s.tujuan && s.status !== 'tutup')); }); nama ||= d.length ? await ctx.db('nama', { ids: [...new Set(d.map((s) => s.oleh))] }) : {};
-  return d.map((s) => ({ id: s.id, judul: s.judul, kelas: s.kelas, mapel: L.mapel.find((m) => m.id === s.mapel_id)?.nama || s.mapel_id, status: s.status, tujuan: !!s.tujuan, belum: st[s.id].belum, nilai: st[s.id].nilai, saya: s.oleh === L.g.id, guru: nama[s.oleh] || null }));
+  if (!L.per) return { daftar: [], st: {} }; const baca = () => ctx.db('nilai.status', { periode: L.per.id, tenggang: TENGGANG, now: iso(ctx.now()) }); let st = await baca(); sesi ||= (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && s.periode_id === L.per.id);
+  const lewat = sesi.filter((s) => st[s.id]?.habis); if (lewat.length) { for (const s of lewat) await rapikanWaktu(ctx, await ctx.db('sesi.ambil', { id: s.id })); st = await baca(); }   // waktunya habis tanpa menekan Kumpulkan: jawabannya dikumpulkan sekarang, bukan menunggu guru membuka kuisnya
+  const d = sesi.filter((s) => { const x = st[s.id]; return x && !x.takmasuk && (x.belum > 0 || x.tunggu > 0 || (!s.tujuan && s.status !== 'tutup')); }); nama ||= d.length ? await ctx.db('nama', { ids: [...new Set(d.map((s) => s.oleh))] }) : {};
+  return { st, daftar: d.map((s) => ({ id: s.id, judul: s.judul, kelas: s.kelas, mapel: L.mapel.find((m) => m.id === s.mapel_id)?.nama || s.mapel_id, status: s.status, tujuan: !!s.tujuan, belum: st[s.id].belum, beda: st[s.id].beda, tunggu: st[s.id].tunggu, nilai: st[s.id].nilai, saya: s.oleh === L.g.id, guru: nama[s.oleh] || null })) };
 }
 const GURU = {
   async 'g.awal'(ctx, d, L) {
     const semua = (await ctx.db('tes.daftar')).filter((t) => terlihat(L, t)), sesi = (await ctx.db('sesi.daftar', {})).filter((s) => sesiBoleh(L, s) && (!L.per || s.periode_id === L.per.id));
-    const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah;
+    const nama = await ctx.db('nama', { ids: [...new Set([...semua, ...sesi].map((x) => x.oleh))] }), urut = Object.fromEntries(L.mapel.map((m, i) => [m.id, i])), saya = (t) => t.oleh === L.g.id && !t.sekolah, ingat = await ingatNilai(ctx, L, sesi, nama);
     // buatan sendiri paling atas (terbaru dulu), lalu per mapel dan nomor paket: Paket 2 sebelum Paket 10
     semua.sort((a, b) => saya(b) - saya(a) || (saya(a) ? 0 : (urut[a.mapel_id] ?? 99) - (urut[b.mapel_id] ?? 99) || a.judul.localeCompare(b.judul, 'id', { numeric: true })));
     return { aturan: ATURAN, saya: { nama: L.g.nama, peran: L.g.peran }, periode: L.per, mapel: L.mapel.map((m) => ({ ...m, awas: awasBawaan(m) })), tes: semua.map(({ oleh, ...t }) => ({ ...t, sumber: tanpaWaktu(t.sumber), milik: L.admin || oleh === L.g.id, saya: saya({ ...t, oleh }), pembuat: t.sekolah ? null : nama[oleh] || null })),
-      sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null })), ingat: await ingatNilai(ctx, L, sesi, nama) };
+      sesi: sesi.map((s) => ({ ...s, penjalan: nama[s.oleh] || null, takmasuk: !!ingat.st[s.id]?.takmasuk })), ingat: ingat.daftar };
   },
   async 'g.tes.ambil'(ctx, d, L) { const { oleh, ...t } = await milik(ctx, L, 'tes.ambil', d.id); return { ...t, isi: materiAsli(t.isi, t.judul), milik: L.admin || oleh === L.g.id }; },
   /** Naskah untuk lembar cetak: dari tes (Buat Soal) atau dari kuis yang pernah dijalankan (Hasil Kuis, soal persis seperti waktu itu).
@@ -449,6 +451,7 @@ const GURU = {
     }
     const baru = await ctx.db('sesi.ubah', u);
     if (u.status === 'tutup') for (const c of await ctx.db('coba.daftar', { sesi: s.id })) if (!c.kumpul) await kumpulkan(ctx, baru, c, c.jawaban, habis(ctx, c) ? 'waktu' : 'guru');
+    if (u.status === 'tutup' && baru.tujuan) try { await siapkanKolom(ctx, L, baru, baru.tujuan); } catch (e) { if (!(e instanceof Galat)) console.error('judul kolom', e?.message); }   // judul di atas kolom ditulis lagi kalau hilang
     if (u.status === 'tutup' && baru.otomatis) { const ada = new Set((await ctx.db('kirim.daftar', { sesi: s.id })).map((k) => k.siswa_id)); for (const c of Object.values(dinilai(await rapikanWaktu(ctx, baru)))) if (!ada.has(c.siswa_id)) await kirimOtomatis(ctx, baru, c); }   // yang dulu gagal karena internet putus dicoba lagi
     return hasilSesi(ctx, baru);
   },
@@ -542,7 +545,7 @@ const GURU = {
     return per ? kolomNilai(ctx, per, s ? s.kelas : d.kelas, m.id, { oleh: L.g.id, sesi: s?.id, judul: s ? s.isi.judul : t?.judul || d.judul, namaMapel: m.nama }).then((h) => ({ ...h, dinilai: i ? i.jenis !== 'ketik' && !i.ketik || !!i.ketik?.dinilai : true })) : { ada: false, kolom: [], baru: [], saran: '', tolak: null };
   },
   /** Kuis yang nilainya belum masuk ke Input Nilai, untuk Beranda dan angka di menu. Admin melihat semua, dengan nama gurunya. */
-  async 'g.ingat'(ctx, d, L) { return ingatNilai(ctx, L); },
+  async 'g.ingat'(ctx, d, L) { return (await ingatNilai(ctx, L)).daftar; },
   async 'g.kirim'(ctx, d, L) {
     const s = await milik(ctx, L, 'sesi.ambil', d.id); if (!s.tujuan) throw new Galat('Pilih dulu kolom nilai tujuannya.');
     const nama = {}, pakai = dinilai(await rapikanWaktu(ctx, s)), timpa = Array.isArray(d.timpa) ? d.timpa : [], biar = Array.isArray(d.biar) ? d.biar : [], h = [];
