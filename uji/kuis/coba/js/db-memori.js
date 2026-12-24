@@ -46,9 +46,10 @@ export function buatDbMemori(d) {
       for (const k of ['tujuan', 'pembanding']) if (k in p) s[k] = p[k];
       return s;
     },
-    'pin.daftar': (p) => p.kunci.filter((k) => K.pin[k]).map((k) => ({ kunci: k, kunci_sampai: K.pin[k].kunci_sampai, diubah: K.pin[k].diubah })),
+    'pin.daftar': (p) => p.kunci.filter((k) => K.pin[k]).map((k) => ({ kunci: k, kunci_sampai: K.pin[k].kunci_sampai, diubah: K.pin[k].diubah, awal: K.pin[k].awal !== false })),
     'pin.ambil': (p) => K.pin[p.kunci],
-    'pin.simpan': (p) => { for (const r of p.rows) K.pin[r.kunci] = { ...r, gagal: 0, kunci_sampai: null, diubah: p.now }; return true; },
+    'pin.simpan': (p) => { for (const r of p.rows) K.pin[r.kunci] = { ...r, gagal: 0, kunci_sampai: null, diubah: p.now, awal: true }; return true; },
+    'pin.ganti': (p) => { const x = K.pin[p.kunci]; if (!x || x.garam !== p.lama || x.awal === false) return false; Object.assign(x, { garam: p.garam, sandi: p.sandi, gagal: 0, kunci_sampai: null, diubah: p.now, awal: false }); return true; },
     'pin.hasil': (p) => {
       const x = K.pin[p.kunci]; if (!x) return null;
       if (p.benar) { x.gagal = 0; x.kunci_sampai = null; } else if (++x.gagal >= 5) { x.gagal = 0; x.kunci_sampai = new Date(T(p.now) + 300000).toISOString(); }

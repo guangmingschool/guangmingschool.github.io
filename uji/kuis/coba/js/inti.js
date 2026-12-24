@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR } from './soal.js?v=pdf1';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=pin1';
 
-export const ATURAN = '17ff43783fe9';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '8eb91c7f7125';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -176,10 +176,17 @@ const SISWA = {
     if (s.pakai_pin) {
       const p = await ctx.db('pin.ambil', { kunci: siswa.kunci });
       if (!p) throw new Galat('PIN untuk namamu belum dibuat. Beri tahu gurumu.', 'PIN');
-      if (p.kunci_sampai && Date.parse(p.kunci_sampai) > ctx.now()) throw new Galat('PIN salah 5 kali. Coba lagi beberapa menit lagi, atau minta PIN baru ke gurumu.', 'PIN');
-      const benar = (await sandiPin(String(d.pin || '').trim(), p.garam)) === p.sandi;
+      if (p.kunci_sampai && Date.parse(p.kunci_sampai) > ctx.now()) throw new Galat('PIN salah 5 kali. Coba lagi beberapa menit lagi, atau minta gurumu mereset PIN-mu.', 'PIN');
+      const isian = String(d.pin || '').trim(), baru = String(d.pinBaru || '').trim();
+      // pengiriman ulang sesudah internet putus: PIN barunya sudah tersimpan, jawabannya yang tidak sampai
+      const benar = (await sandiPin(isian, p.garam)) === p.sandi || (p.awal === false && !!baru && (await sandiPin(baru, p.garam)) === p.sandi);
       if (!benar || p.gagal) await ctx.db('pin.hasil', { kunci: siswa.kunci, benar, now: iso(ctx.now()) });
-      if (!benar) throw new Galat('PIN salah. Cek lagi PIN-mu.', 'PIN');
+      if (!benar) throw new Galat('PIN salah. Cek lagi PIN-mu. Kalau lupa, minta gurumu mereset PIN-mu.', 'PIN');
+      if (p.awal !== false) {   // PIN dari guru hanya untuk masuk pertama kali; kuis dan waktunya belum dimulai sebelum siswa punya PIN sendiri
+        if (!baru) throw new Galat('Buat PIN-mu sendiri dulu. Kalau isiannya belum terlihat, muat ulang halaman ini.', 'PINBARU');
+        if (!/^\d{4}$/.test(baru)) throw new Galat('PIN harus 4 angka.', 'PINBARU'); if (pinLemah(baru)) throw new Galat('PIN itu mudah ditebak. Pilih 4 angka lain.', 'PINBARU'); if (baru === isian) throw new Galat('Pilih PIN yang berbeda dari PIN di kartumu.', 'PINBARU');
+        const garam = idBaru(''); if (!(await ctx.db('pin.ganti', { kunci: siswa.kunci, lama: p.garam, garam, sandi: await sandiPin(baru, garam), now: iso(ctx.now()) }))) throw new Galat('PIN-mu baru saja diganti di perangkat lain. Masuk lagi dengan PIN yang baru.', 'PIN');
+      }
     }
     const token = pilihAcak('abcdefghijklmnopqrstuvwxyz0123456789', 40), h = await sidik(token);
     for (let i = 0; i < 2; i++) {
@@ -438,11 +445,11 @@ const GURU = {
     const baru = {};
     if (d.buat) {
       const siapa = siswa.filter((s) => (d.buat === 'kosong' ? !ada[s.kunci] : Array.isArray(d.buat) && d.buat.includes(s.id))), rows = [], pakai = new Set();
-      for (const s of siapa) { let pin; do pin = pilihAcak('0123456789', 4); while (pakai.has(pin) || /^(\d)\1{3}$|^(0123|1234|2345|3456|4567|5678|6789|4321)$/.test(pin)); pakai.add(pin); const garam = idBaru(''); rows.push({ kunci: s.kunci, garam, sandi: await sandiPin(pin, garam) }); baru[s.id] = pin; }
+      for (const s of siapa) { let pin; do pin = pilihAcak('0123456789', 4); while (pakai.has(pin) || pinLemah(pin)); pakai.add(pin); const garam = idBaru(''); rows.push({ kunci: s.kunci, garam, sandi: await sandiPin(pin, garam) }); baru[s.id] = pin; }
       if (rows.length) await ctx.db('pin.simpan', { rows, now: iso(ctx.now()) });
-      for (const r of rows) ada[r.kunci] = {};
+      for (const r of rows) ada[r.kunci] = { awal: true };
     }
-    return siswa.map((s) => ({ id: s.id, nama: s.nama, punya: !!ada[s.kunci], ditahan: !!ada[s.kunci]?.kunci_sampai && Date.parse(ada[s.kunci].kunci_sampai) > ctx.now(), ...(baru[s.id] ? { pin: baru[s.id] } : {}) }));
+    return siswa.map((s) => ({ id: s.id, nama: s.nama, punya: !!ada[s.kunci], awal: !!ada[s.kunci] && ada[s.kunci].awal !== false, ditahan: !!ada[s.kunci]?.kunci_sampai && Date.parse(ada[s.kunci].kunci_sampai) > ctx.now(), ...(baru[s.id] ? { pin: baru[s.id] } : {}) }));
   },
   async 'g.kolom'(ctx, d, L) { cekMapel(L, d.mapel, d.kelas); return L.per ? kolomNilai(ctx, L.per.id, d.kelas, d.mapel) : { ada: false, kolom: [] }; },
   async 'g.kirim'(ctx, d, L) {
