@@ -1,11 +1,11 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=awas2';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=awas2';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=awas2';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=awas2';
-import { pasangSiswa } from './siswa.js?v=awas2';
-import { pasangSusun } from './susun.js?v=awas2';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=awas2';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=awas2';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=awas3';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=awas3';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=awas3';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=awas3';
+import { pasangSiswa } from './siswa.js?v=awas3';
+import { pasangSusun } from './susun.js?v=awas3';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=awas3';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=awas3';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
