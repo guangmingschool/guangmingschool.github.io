@@ -1,6 +1,6 @@
 // Cetakan kuis di kertas A4. Tiap halaman disusun sebagai daftar gambar (teks, garis, kotak, foto), lalu dipakai dua kali:
 // ditampilkan di layar sebagai SVG dan ditulis ke PDF, jadi yang dilihat sama dengan yang dicetak. Tidak ada yang disimpan.
-import { e, dialog } from './alat.js?v=1.46.0c';
+import { e, dialog } from './alat.js?v=1.46.0d';
 export const HAL = [595.92, 842.88];   // A4 dalam pt, sama dengan cetakan rapor
 const bl = (v) => Math.round(v * 100) / 100;
 /** jsPDF: memakai yang sudah dimuat website, selain itu salinan di folder kuis sendiri. */
@@ -64,7 +64,7 @@ export function kartuPin(jsPDF, { siswa, kelas, alamat }) {
       L.teks(hurufCetak(s.nama) || 'Nomor ' + (h * 16 + i + 1), x + m, y + 25, 13, { tebal: true, muat: w - 2 * m }); L.teks(kelas, x + m, y + 41, 10.5, { warna: '#333333' });
       L.teks('PIN', x + m, y + 68, 10.5, { warna: '#333333' }); L.teks(pin, x + m + 25, y + 70, 24, { tebal: true });
       L.teks('Kuis Guang Ming', x + w - m, y + 57, 8, { warna: '#555555', rata: 'kanan' }); L.teks(alamat, x + w - m, y + 69, 8.5, { rata: 'kanan', muat: w - 130 });
-      L.teks('Simpan kartu ini. Jangan beri tahu PIN-mu ke teman.', x + m, y + 86, 8, { warna: '#555555', muat: w - 2 * m });
+      L.teks('Untuk masuk pertama kali. Setelah itu kamu membuat PIN sendiri.', x + m, y + 86, 8, { warna: '#555555', muat: w - 2 * m });
     });
     const p = { putus: true, warna: '#888888', tebal: 0.6 }, bw = atas + brs * t;
     for (let b = 0; b <= brs; b++) L.garis(kiri, atas + b * t, kiri + 2 * w, atas + b * t, p);
