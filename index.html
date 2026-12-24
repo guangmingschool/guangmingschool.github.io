@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qroufsJDUJ77U4y8szfVacHEOaIk+cTSB1xLXyvcbHE=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ai4K69Gh0dgzJw1mPSaptBUUop3FHkAM7JP3VS65EqQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -799,7 +799,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.58.0';
+var APP_VERSION = '1.58.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -3861,7 +3861,7 @@ var PT = {
   aturan: function(D){
     var b = D.batas, absen = 'alpa ' + b.alpa + ' hari atau lebih, atau sakit, izin, dan alpa berjumlah ' + b.absen + ' hari atau lebih';
     return D.jenjang === 'PAUD' ? ['separuh atau lebih indikator yang sudah dinilai belum BSH', absen]
-      : ['ada nilai di bawah ' + b.kkm, absen, 'ada catatan kejadian selain Prestasi'];
+      : ['ada nilai di bawah ' + b.kkm, absen, 'ada catatan kejadian'];
   },
   svg: function(tag, at){ var el = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(at || {}).forEach(function(k){ el.setAttribute(k, at[k]); }); for (var i = 2; i < arguments.length; i++) add(el, arguments[i]); return el; },
   /** Garis rata-rata nilai per semester. Baru digambar bila ada nilai di sedikitnya dua semester. */
@@ -10009,7 +10009,7 @@ var TAG = {
 function rKejFormulir(D, k, o){
   var t = new Date(), hari = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2), awal = k ? k.siswaId : (o.siswa || '');
   var sis = pilihSiswa((awal ? [] : [{ value:'', label:'Pilih siswa' }]).concat(D.siswa.map(function(s){ return { value:s.id, label:s.nama }; })), awal, null, { class:'rsiswa' });
-  var tgl = h('input', { type:'date', value: k ? k.tanggal : hari, max: hari }), kat = sel(D.kategori, k ? k.kategori : 'Perilaku');
+  var tgl = h('input', { type:'date', value: k ? k.tanggal : hari, max: hari }), kat = sel(D.kategori.concat(k && k.kategori && D.kategori.indexOf(k.kategori) < 0 ? [k.kategori] : []), k ? k.kategori : 'Perilaku');   // catatan lama boleh tetap memakai kategorinya
   var isi = TAG.isian({ teks: k ? k.teks : '', lama: k ? k.tag : [], maks: D.maks, contoh: o.contoh, calon: D.calon || [], kelas: D.kelas });
   return modal(o.judul, h('div', null, h('div', { class:'rform' }, field('Siswa', sis), field('Tanggal', tgl), field('Kategori', kat)), isi.el), [
     { label:'Batal', value:null },
