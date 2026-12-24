@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WZs3k0PvoWHFrpsBi83Cud1alvSfbZeiK0vWfAWZZHU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-C25JsFFzcreceflHfhQCuZziKSYrBVo1bE+6FdlJl7w=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -581,7 +581,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.47.0';
+var APP_VERSION = '1.48.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -1124,8 +1124,9 @@ function namaRapi(s){
   return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100).toLowerCase()
     .replace(/(^|[\s\-'’.(\/])(\S)/g, function(m, p, c){ return p + c.toUpperCase(); });
 }
-function kelasRapor(k){
-  if (S.boot && S.boot.settings.kelasTerbalik !== '1') return k;
+function kelasRapor(k, set){
+  set = set || (S.boot && S.boot.settings);
+  if (set && set.kelasTerbalik !== '1') return k;
   var m = String(k).match(/^(SD|SMP|SMA) (\d)$/);
   return m ? m[2] + ' ' + m[1] : k;
 }
@@ -3084,7 +3085,7 @@ function pvAturPenanda(tersimpan, saatUbah, syair){
 }
 /** Pengaturan rapor syair terbaru dari server; yang tersimpan sejak masuk bisa sudah diganti Admin. Gagal = pakai yang ada. */
 async function segarkanSetelanSyair(){
-  try { var r = await api('latarSertifikat', { rapor: true }, { silent:true }); if (r && r.settings) S.boot.settings = r.settings; } catch (e) { /* offline: yang tersimpan tetap dipakai */ }
+  try { var r = await api('latarSertifikat', { rapor: true }, { silent:true }); if (r && r.settings) S.boot.settings = r.settings; if (r && r.periode) S.boot.periode = r.periode; } catch (e) { /* offline: yang tersimpan tetap dipakai */ }
 }
 /** Kertas pratinjau + tombol besar/kecil. Mengembalikan { el, isi(hal) }. */
 function pvKertas(){
@@ -7930,10 +7931,9 @@ async function pageRapor(main){
   await load();
 }
 
-/** Tanggal rapor per bahasa (Pengaturan Rapor Syair); kosong = tanggal rapor syair semester (kolom Periode.tanggalRapor). */
+/** Tanggal rapor per bahasa, diatur per semester (v1.48.0); kosong = tanggal rapor syair semester (kolom Periode.tanggalRapor). */
 function tanggalRaporBahasa(bahasa, periode, set){
-  set = set || {};
-  var t = String(set['raporTanggal' + bahasa] || '').trim();
+  var t = String(((periode && periode.tanggalSyair) || set || {})['raporTanggal' + bahasa] || '').trim();
   return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : (periode && periode.tanggalRapor) || '';
 }
 function raporPage(p, periode, set, img){
@@ -7952,7 +7952,7 @@ function raporPage(p, periode, set, img){
       h('div', { class:'l3' }, set.alamat), h('div', { class:'l4' }, set.telepon)),
     h('table', { class:'rp-id' }, h('tbody', null,
       h('tr', null, h('td', { style:{ width:'22mm' } }, 'Nama'), h('td', null, ':'), h('td', null, p.siswa.nama)),
-      h('tr', null, h('td', null, 'Kelas'), h('td', null, ':'), h('td', null, '  ' + kelasRapor(p.siswa.kelas))))),
+      h('tr', null, h('td', null, 'Kelas'), h('td', null, ':'), h('td', null, '  ' + kelasRapor(p.siswa.kelas, set))))),
     h('div', { class:'rp-judul' }, judul),
     h('table', { class:'rp' },
       h('thead', null, h('tr', null, h('th', { style:{ width:'14%' } }, 'No.'), h('th', null, 'Daftar Syair'), h('th', { style:{ width:'28%' } }, set.labelKolomPoin || 'Jumlah Poin'))),
@@ -8044,7 +8044,7 @@ async function unduhZipRapor(opt){
 /** "Jakarta, 11 Desember 2026" (Mandarin) / "Jakarta, 10 December, 2026" (Inggris) — seperti contoh. */
 function tanggalSertifikat(bahasa, periode, setUji){
   var set = setUji || (S.boot && S.boot.settings) || {};
-  var iso = (bahasa === 'Mandarin' ? set.sertTanggalMandarin : set.sertTanggalInggris) || (periode && periode.tanggalRapor) || '';
+  var iso = (setUji || (periode && periode.tanggalSyair) || set)['sertTanggal' + bahasa] || (periode && periode.tanggalRapor) || '';   // v1.48.0: per semester
   var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/), d = m ? null : new Date();
   var tgl = m ? Number(m[3]) : d.getDate(), bln = m ? Number(m[2]) - 1 : d.getMonth(), thn = m ? m[1] : String(d.getFullYear());
   var kota = String(set.sertKota || 'Jakarta').trim();
@@ -8115,6 +8115,7 @@ function tempelHiasanPdf(doc, hias){
 async function muatSertifikat(){
   var r = await api('latarSertifikat', { versi: LATAR.versi }, { pesan:'Memuat pengaturan sertifikat…' });
   if (r.set && S.boot) Object.keys(r.set).forEach(function(k){ S.boot.settings[k] = r.set[k]; });
+  if (r.periode) S.boot.periode = r.periode;
   if (!r.sama) LATAR = { versi: r.versi || '', Mandarin: r.Mandarin || '', Inggris: r.Inggris || '' };
   await cekHiasan();
 }
@@ -8292,12 +8293,15 @@ async function pagePengaturanSertifikat(main){
   var warna = {}, bayang = {};
   BHS.forEach(function(b){ warna[b] = daftarWarna(s['sertWarna' + b], SERT_BAWAAN.warna[b]); bayang[b] = daftarWarna(s['sertBayang' + b], SERT_BAWAAN.bayang[b]); });
   var kota = h('input', { type:'text', value: s.sertKota || '', oninput: preview });
-  var tgl = {};
-  BHS.forEach(function(b){ tgl[b] = h('input', { type:'date', value: s['sertTanggal' + b] || '', oninput: preview, onchange: preview }); });
+  // v1.48.0: tanggal sertifikat tersimpan per semester, jadi mengisi semester baru tidak mengubah sertifikat semester lama
+  var tgl = {}, perAktif = periodeById(S.boot.periodeAktifId) || S.boot.periode[0] || {};
+  BHS.forEach(function(b){ tgl[b] = h('input', { type:'date', oninput: preview, onchange: preview }); });
+  function isiTgl(){ BHS.forEach(function(b){ tgl[b].value = (perAktif.tanggalSyair || {})['sertTanggal' + b] || ''; }); }
+  isiTgl();
+  var pilihSem = sel(S.boot.periode.map(function(x){ return { value:x.id, label: x.label + (x.aktif ? ' (aktif)' : '') }; }), perAktif.id || '', function(v){ perAktif = periodeById(v) || {}; isiTgl(); preview(); });
   var tabelBox = h('div'), latarBox = h('div'), prevBox = h('div', { class:'preview-wrap sert kecil' });
   var contohIdx = sel([0, 1, 2, 3].map(function(i){ return { value: String(i), label: PL.Mandarin[i] + ' / ' + PL.Inggris[i] }; }), '0', preview);
   var contohNama = h('input', { type:'text', value:'Audrey Olin Chantanu', oninput: preview });
-  var perAktif = periodeById(S.boot.periodeAktifId) || {};
   function current(){
     var o = { sertKota: kota.value.trim() };
     BHS.forEach(function(b){ o['sertTanggal' + b] = tgl[b].value; o['sertWarna' + b] = warna[b].join(','); o['sertBayang' + b] = bayang[b].join(','); });
@@ -8362,16 +8366,20 @@ async function pagePengaturanSertifikat(main){
     h('div', { class:'card' },
       h('div', { class:'note mb' }, h('b', null, 'Ukuran: A4 tegak (210 × 297 mm). '), 'Saat mencetak pilih kertas A4 dan margin "Tidak ada / None". Unduhan ZIP juga berupa PDF A4.'),
       h('h3', null, 'Tanggal & Kota'),
-      field('Kota', kota), field('Tanggal sertifikat Mandarin', tgl.Mandarin), field('Tanggal sertifikat Inggris', tgl.Inggris),
+      field('Kota', kota), S.boot.periode.length ? field('Tanggal untuk semester', pilihSem) : null, field('Tanggal sertifikat Mandarin', tgl.Mandarin), field('Tanggal sertifikat Inggris', tgl.Inggris),
       h('div', { class:'small muted mb' }, 'Tanggal dikosongkan = memakai tanggal rapor syair semester (Pengaturan Rapor Syair). Contoh hasil: "Jakarta, 11 Desember ' + new Date().getFullYear() + '" dan "Jakarta, 10 December, ' + new Date().getFullYear() + '".'),
       h('h3', { class:'mt' }, 'Warna Predikat'), tabelBox,
       h('button', { class:'btn primary', style:{ marginTop:'12px' }, onclick: sibuk(async function(){
-        S.boot.settings = await api('saveSettings', current(), { pesan:'Menyimpan…' });
+        var o = current(), t = {};
+        BHS.forEach(function(b){ t['sertTanggal' + b] = o['sertTanggal' + b]; delete o['sertTanggal' + b]; });
+        S.boot.settings = await api('saveSettings', o, { pesan:'Menyimpan…' });
+        if (perAktif.id) { S.boot.periode = await api('simpanJadwalSyair', { periodeId: perAktif.id, hanyaTanggal: true, tanggalSyair: t }, { pesan:'Menyimpan…' }); perAktif = periodeById(perAktif.id) || {}; }
         toast('Pengaturan sertifikat disimpan.');
       }, 'Menyimpan…') }, 'Simpan Tanggal & Warna'),
       h('h3', { class:'mt' }, 'Latar (Background)'),
       h('div', { class:'small muted mb' }, 'Latar berisi semua tulisan tetap (logo, judul, kalimat, jabatan, tanda tangan). Nama siswa, predikat, dan tanggal ditulis aplikasi di atasnya, jadi gambar latar harus TANPA ketiganya, dengan posisi seperti desain sekarang. ',
         'Gunakan gambar A4 tegak (PNG/JPG, misalnya 1414 × 2000 atau 2480 × 3508 piksel). Latar langsung tersimpan saat diunggah. Tips: unduh latar sekarang, edit di Canva, lalu unggah lagi.'),
+      h('div', { class:'note mb' }, 'Kota, warna, dan latar berlaku untuk semua semester, termasuk sertifikat semester lama yang dicetak ulang. Sebelum menggantinya, unduh dulu PDF sertifikat semester lama di Cetak Sertifikat.'),
       latarBox),
     h('div', null,
       h('div', { class:'row mb', style:{ gap:'10px', flexWrap:'wrap', alignItems:'flex-end' } },
@@ -9257,9 +9265,12 @@ async function pagePeriode(main){
   }
   async function form(p){
     var y = new Date().getFullYear(), m = new Date().getMonth();
-    var defTa = m >= 6 ? y + '/' + (y + 1) : (y - 1) + '/' + y;
+    var defTa = m >= 6 ? y + '/' + (y + 1) : (y - 1) + '/' + y, defSem = m >= 6 ? '1' : '2';
+    // v1.48.0: semester sesudah yang terakhir di daftar, bukan yang sudah ada
+    var akhir = S.boot.periode.slice().sort(function(a, b){ return (a.tahunAjaran + a.semester).localeCompare(b.tahunAjaran + b.semester); }).pop();
+    if (akhir) { var ay = Number(akhir.tahunAjaran.slice(0, 4)) + (akhir.semester === '2' ? 1 : 0); defTa = ay + '/' + (ay + 1); defSem = akhir.semester === '2' ? '1' : '2'; }
     var ta = h('input', { type:'text', value: p ? p.tahunAjaran : defTa, placeholder:'2025/2026' });
-    var sem = sel([{ value:'1', label:'Semester 1' }, { value:'2', label:'Semester 2' }], p ? p.semester : (m >= 6 ? '1' : '2'));
+    var sem = sel([{ value:'1', label:'Semester 1' }, { value:'2', label:'Semester 2' }], p ? p.semester : defSem);
     var bawa = h('input', { type:'checkbox', checked:true }), kotakBawa = h('div', { class:'mb' });
     function gambarBawa(){
       clear(kotakBawa); if (p) return;
@@ -9463,7 +9474,6 @@ async function pagePengaturan(main){
   var s = Object.assign({}, S.boot.settings);
   var inputs = {};
   function inp(k, label){ inputs[k] = h('input', { type:'text', value: s[k] || '', oninput: preview }); return field(label, inputs[k]); }
-  function tglInp(k, label){ inputs[k] = h('input', { type:'date', value: s[k] || '', oninput: preview, onchange: preview }); return field(label, inputs[k]); }
   var contohBhs = sel([{ value:'Mandarin', label:'Contoh rapor Mandarin' }, { value:'Inggris', label:'Contoh rapor Inggris' }], 'Mandarin', function(){ preview(); });
   var predCk = h('input', { type:'checkbox', checked: s.tampilkanPredikat === '1', onchange: preview });
   var klsCk = h('input', { type:'checkbox', checked: s.kelasTerbalik === '1', onchange: preview });
@@ -9476,6 +9486,7 @@ async function pagePengaturan(main){
     var set = Object.assign({}, s, current());
     // v1.39.0: jadwal & penanda tangan semester di kartu atas ikut terlihat sebelum disimpan (yang kosong memakai isian default)
     if (jadwalUji.namaTtd) set.namaTtd = jadwalUji.namaTtd; if (jadwalUji.jabatanTtd) set.jabatanTtd = jadwalUji.jabatanTtd;
+    Object.assign(set, jadwalUji.tanggalSyair || {});
     prevBox.appendChild(contohRaporSyair(contohBhs.value, set, Object.assign({}, S.images || {}, jadwalUji.ttd ? { ttd: jadwalUji.ttd } : {}), jadwalUji.tanggalRapor || (S.boot.periode.filter(function(p){ return p.aktif; })[0] || {}).tanggalRapor));
   }
   function drawImg(){
@@ -9507,11 +9518,10 @@ async function pagePengaturan(main){
       h('h3', { class:'mt' }, 'Tanda Tangan Default'),
       h('div', { class:'small muted mb' }, 'Dipakai bila semester itu tidak punya penanda tangan sendiri (kotak "Jadwal ujian & rapor syair per semester" di atas).'),
       inp('kota', 'Kota'), inp('jabatanTtd', 'Jabatan default'), inp('namaTtd', 'Nama penanda tangan default'),
-      h('h3', { class:'mt' }, 'Tanggal Rapor'),
-      h('div', { class:'small muted mb' }, 'Tanggal rapor Syair Mandarin dan Syair Inggris boleh berbeda. Dikosongkan = memakai tanggal rapor syair semester (kotak di atas).'),
-      tglInp('raporTanggalMandarin', 'Tanggal rapor Syair Mandarin'), tglInp('raporTanggalInggris', 'Tanggal rapor Syair Inggris'),
+      h('div', { class:'note mt' }, 'Tanggal rapor Syair Mandarin dan Syair Inggris diatur per semester di kotak "Jadwal ujian & rapor syair per semester" di atas.'),
       h('div', { class:'note mt' }, 'Tanggal, warna predikat, dan latar sertifikat diatur di menu ', h('a', { href:'#', onclick: function(ev){ ev.preventDefault(); go('pengaturanSert'); } }, 'Pengaturan Sertifikat'), '.'),
       h('h3', { class:'mt' }, 'Gambar'), imgBox,
+      h('div', { class:'small muted mt', style:{ marginBottom:'8px' } }, 'Kop (kecuali logo), judul, dan tanda tangan default berlaku untuk semester aktif dan sesudahnya. Semester yang sudah lewat tetap memakai pengaturan lamanya.'),
       h('button', { class:'btn primary', onclick: async function(){ S.boot.settings = await api('saveSettings', current()); toast('Pengaturan rapor disimpan.'); } }, 'Simpan Pengaturan')),
       hp ? h('div', { class:'pv-lihat' }, h('button', { type:'button', class:'btn primary', onclick: function(){ contohBox.scrollIntoView({ behavior:'smooth', block:'start' }); } }, '👁 Lihat contoh')) : null),
     contohBox));
@@ -9531,18 +9541,22 @@ async function kartuJadwalSyair(setelahSimpan, gambarAda, saatDiubah){
     var p = S.boot.periode.filter(function(x){ return x.id === pid; })[0] || S.boot.periode[0]; pid = p.id;
     var pilih = sel(S.boot.periode.map(function(x){ return { value:x.id, label: x.label + (x.aktif ? ' (aktif)' : '') }; }), pid, function(v){ pid = v; gambar(); });
     var um = h('input', { type:'date', value: p.ujianMulai || '' }), us = h('input', { type:'date', value: p.ujianSelesai || '' });
-    var tgl = h('input', { type:'date', value: p.tanggalRapor || '' });
+    var tgl = h('input', { type:'date', value: p.tanggalRapor || '' }), ts = p.tanggalSyair || {};
+    var tm = h('input', { type:'date', value: ts.raporTanggalMandarin || '' }), ti = h('input', { type:'date', value: ts.raporTanggalInggris || '' });
+    function tglBhs(){ return { raporTanggalMandarin: tm.value, raporTanggalInggris: ti.value }; }
     var nt = h('input', { type:'text', value: p.namaTtd || '', placeholder: S.boot.settings.namaTtd || '' });
     var jt = h('input', { type:'text', value: p.jabatanTtd || '', placeholder: S.boot.settings.jabatanTtd || '' });
     var ttdAwal = imgs['ttd:' + p.id] || '', ttdUrl = ttdAwal;
     var prev = h('div', { style:{ minHeight:'60px', border:'1px dashed #ccc', borderRadius:'8px', display:'flex', alignItems:'center', justifyContent:'center', padding:'4px', background:'#fff' } });
-    function kabari(){ if (saatDiubah && prev.parentNode) saatDiubah({ tanggalRapor: tgl.value, namaTtd: nt.value.trim(), jabatanTtd: jt.value.trim(), ttd: ttdUrl }); }
-    [tgl, nt, jt].forEach(function(x){ x.addEventListener('input', kabari); x.addEventListener('change', kabari); });
+    function kabari(){ if (saatDiubah && prev.parentNode) saatDiubah({ tanggalRapor: tgl.value, tanggalSyair: tglBhs(), namaTtd: nt.value.trim(), jabatanTtd: jt.value.trim(), ttd: ttdUrl }); }
+    [tgl, tm, ti, nt, jt].forEach(function(x){ x.addEventListener('input', kabari); x.addEventListener('change', kabari); });
     function drawPrev(){ kabari(); clear(prev); if (ttdUrl) prev.appendChild(h('img', { src: ttdUrl, style:{ maxHeight:'70px', maxWidth:'220px' } })); else prev.appendChild(h('span', { class:'muted small' }, 'Belum ada — rapor memakai tanda tangan default')); }
     drawPrev();
     kartu.appendChild(h('div', { class:'small muted mb' }, 'Berlaku untuk rapor dan sertifikat ujian syair pada semester yang dipilih. Tanggal ujian tampil di Beranda.'));
     kartu.appendChild(field('Tahun ajaran / semester', pilih));
-    kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us)), h('div', { class:'grow' }, field('Tanggal yang dicetak di rapor syair', tgl))));
+    kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Tanggal ujian mulai', um)), h('div', { class:'grow' }, field('Tanggal ujian selesai', us)), h('div', { class:'grow' }, field('Tanggal rapor syair', tgl))));
+    kartu.appendChild(h('div', { class:'row' }, h('div', { class:'grow' }, field('Khusus rapor Syair Mandarin', tm)), h('div', { class:'grow' }, field('Khusus rapor Syair Inggris', ti))));
+    kartu.appendChild(h('div', { class:'small muted mb' }, 'Isi dua kotak ini hanya bila tanggal rapor Mandarin dan Inggris berbeda. Dikosongkan = memakai tanggal rapor syair. Semua tanggal di kotak ini hanya berlaku untuk semester yang dipilih.'));
     kartu.appendChild(h('div', { class:'small muted mb' }, 'Nilai, detail syair, dan predikat ujian syair terkunci otomatis 2 minggu setelah tanggal ujian selesai. Admin Website bisa membuka kuncinya sementara.'));
     var kcJ = kunciSyairCatatan(p, function(){ gambar(); });
     if (kcJ) kartu.appendChild(kcJ);
@@ -9555,7 +9569,7 @@ async function kartuJadwalSyair(setelahSimpan, gambarAda, saatDiubah){
       h('button', { class:'btn sm danger', type:'button', onclick: function(){ ttdUrl = ''; drawPrev(); } }, 'Hapus'),
       h('span', { class:'spacer' }),
       h('button', { class:'btn primary', type:'button', onclick: sibuk(async function(){
-        S.boot.periode = await api('simpanJadwalSyair', { periodeId: pid, ujianMulai: um.value, ujianSelesai: us.value, tanggalRapor: tgl.value, namaTtd: nt.value, jabatanTtd: jt.value });
+        S.boot.periode = await api('simpanJadwalSyair', { periodeId: pid, ujianMulai: um.value, ujianSelesai: us.value, tanggalRapor: tgl.value, tanggalSyair: tglBhs(), namaTtd: nt.value, jabatanTtd: jt.value });
         if (ttdUrl !== ttdAwal) { S.images = await api('saveImage', { key: 'ttd:' + pid, dataUrl: ttdUrl }); imgs = S.images; }
         toast('Jadwal & penanda tangan rapor syair tersimpan.'); gambar(); if (setelahSimpan) setelahSimpan(); }, 'Menyimpan…') }, 'Simpan jadwal & penanda tangan')));
     kabari();
@@ -10031,7 +10045,7 @@ async function buatBackupExcel(d){
 
   wsPer.columns = [{ header:'Tahun Ajaran - Semester', width:26 }, { header:'Tahun Ajaran', width:14 }, { header:'Semester', width:10 }, { header:'Aktif', width:8 },
     { header:'Tanggal Ujian', width:34 }, { header:'Tanggal Rapor', width:22 }, { header:'Penanda Tangan', width:28 }, { header:'Jabatan', width:24 }];
-  d.periode.forEach(function(p){ wsPer.addRow([p.label, p.tahunAjaran, p.semester, p.aktif ? 'Ya' : '', ujianTxt(p), p.tanggalRapor ? fmtTanggal(p.tanggalRapor) : '', p.namaTtd || set.namaTtd, p.jabatanTtd || set.jabatanTtd]); });
+  d.periode.forEach(function(p){ wsPer.addRow([p.label, p.tahunAjaran, p.semester, p.aktif ? 'Ya' : '', ujianTxt(p), p.tanggalRapor ? fmtTanggal(p.tanggalRapor) : '', p.namaTtd || (p.setelanSyair || set).namaTtd, p.jabatanTtd || (p.setelanSyair || set).jabatanTtd]); });
   styleHeader(wsPer.getRow(1));
 
 
@@ -10084,6 +10098,7 @@ async function buatBackupExcel(d){
   }
 
   function sheetRapor(ws, p, bhs, ttd){
+    var set = Object.assign({}, d.settings, p.setelanSyair || {});   // v1.48.0: semester lama memakai pengaturan rapor syairnya sendiri
     var lab = L[bhs], tnr = 'Times New Roman', pl = p.label;
     var judul = bhs === 'Mandarin' ? set.judulMandarin : set.judulInggris;
     var maxN = Math.max(5, Object.keys(grpCount).filter(function(g){ return g.indexOf(p.id + '|' + bhs + '|') === 0; }).reduce(function(m, g){ return Math.max(m, grpCount[g]); }, 0));
