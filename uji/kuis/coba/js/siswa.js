@@ -1,5 +1,5 @@
-import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=t1';
-import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=t1';
+import { e, angka, jamTeks, jamPanjang, kodeTeks, buatSimpanan, tanya, dialog, namaKelas } from './alat.js?v=1.45.0a';
+import { kepalaSoal, PETUNJUK, pasangJawab, tinjau, capHasil, sudahDijawab, mulaiDijawab, pasangZoom } from './tampil-soal.js?v=1.45.0a';
 /** Halaman siswa. panggil(aksi, data, {bertahan}) => {ok, data|error, code}; melempar galat bila jaringan putus. opsi.pratinjau = dicoba guru, langsung ke soal. */
 export function pasangSiswa(akar, panggil, opsi = {}) {
   const S = opsi.pratinjau ? { baca: () => null, tulis: () => {} } : buatSimpanan(opsi.awalan || 'kuis_siswa_'); let st = {}, jamId = 0, tanyaId = 0, simpanId = 0, kunciId = 0, mati = false, layar = null, luar = null;
@@ -146,7 +146,7 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
     $('.kaki [data-kumpul]').onclick = tanyaKumpul; akar.querySelectorAll('[data-geser]').forEach((b) => { b.onclick = () => pindah(st.no + Number(b.dataset.geser)); }); $('[data-semua]').onclick = daftarSoal; $('[data-info]').onclick = infoSoal;
     $('.ujuk').onclick = (ev) => { const b = ev.target.closest('button'); if (b) ukuran(Number(b.dataset.ukuran)); }; const u = st.ukuran ?? S.baca('ukuran'); ukuran(UKURAN[u] ? u : 0);
     $('#ragu').onchange = (ev) => { const id = st.tes.soal[st.no].id; if (ev.target.checked) st.ragu[id] = 1; else delete st.ragu[id]; tulisLokal(); };
-    pindah(st.no); jamId = setInterval(() => detak(() => st.akhir - kini()), 250); clearInterval(tanyaId); tanyaId = setInterval(tanyaJam, 15000); detak(() => st.akhir - kini());
+    pindah(st.no); clearInterval(jamId); jamId = setInterval(() => detak(() => st.akhir - kini()), 250); clearInterval(tanyaId); tanyaId = setInterval(tanyaJam, 15000); detak(() => st.akhir - kini());
   }
   function daftarSoal() {
     const d = dialog(akar, `<div class="baris antara"><h2>Daftar Soal</h2><button type="button" class="tb" data-batal>Tutup</button></div><p class="kecil redup">Ketuk nomor untuk langsung ke soal itu.</p>${kotakNomor()}<ul class="tanda"><li><i class="isi1"></i>Sudah dijawab</li><li><i class="ragu"></i>Ragu-ragu</li><li><i></i>Belum dijawab</li><li><i class="separuh"></i>Belum lengkap</li></ul><div class="baris"><button type="button" class="tb" data-kirim>Selesai Tes</button></div>`);
@@ -183,7 +183,14 @@ export function pasangSiswa(akar, panggil, opsi = {}) {
       jamId = setInterval(() => detak(() => penuh - (kini() - mulai)), 200);
       area.oninput = () => { st.jawab = { ketikan: area.value }; st.versi++; S.tulis('jawab', { token: st.token, versi: st.versi, jawab: st.jawab, ragu: {} }); if (!simpanId || kini() - (st.akhirSimpan || 0) > 4000) { st.akhirSimpan = kini(); jadwalkan(300); } gambar(); if (area.value.trim().length >= asli.length && area.value.trim().endsWith(kata[kata.length - 1])) kumpul(); };
     };
-    for (const n of ['paste', 'drop']) area.addEventListener(n, (ev) => { ev.preventDefault(); pesan('Teks harus diketik, tidak bisa ditempel.', ''); });
+    // Teks harus diketik. Selain perintah tempel, teks yang masuk sekaligus (papan klip di papan ketik HP, ganti teks, dikte) juga ditolak.
+    // Ketikan biasa, geser huruf, dan saran satu kata dari papan ketik tetap masuk, begitu juga mengurungkan hapusan.
+    const tolak = () => pesan('Teks harus diketik, tidak bisa ditempel.', ''); let lalu = area.value; const pernah = new Set([lalu, '']);
+    const sekaligus = (dari, ke) => { if (pernah.has(ke)) return false; let a = 0, z = 0; while (a < dari.length && a < ke.length && dari[a] === ke[a]) a++; while (z < dari.length - a && z < ke.length - a && dari[dari.length - 1 - z] === ke[ke.length - 1 - z]) z++; const masuk = ke.slice(a, ke.length - z).trim(); return masuk.length > 30 || /\s/.test(masuk); };
+    for (const n of ['paste', 'drop']) area.addEventListener(n, (ev) => { ev.preventDefault(); tolak(); });
+    area.addEventListener('beforeinput', (ev) => { const t = String(ev.data ?? ev.dataTransfer?.getData?.('text/plain') ?? '').trim(); if (/^insertFrom(Paste|Drop|Yank)/.test(ev.inputType) || (/^insert(ReplacementText|Text)$/.test(ev.inputType) && (t.length > 30 || /\s/.test(t)))) { if (ev.cancelable) { ev.preventDefault(); tolak(); } } });
+    area.addEventListener('input', (ev) => { if (sekaligus(lalu, area.value)) { ev.stopImmediatePropagation(); area.value = lalu; area.setSelectionRange?.(lalu.length, lalu.length); return tolak(); } lalu = area.value; pernah.add(lalu); });
+    for (const n of ['copy', 'contextmenu', 'dragstart']) kotak.addEventListener(n, (ev) => ev.preventDefault());
     if (!baru) return jalan(Math.max(0, penuh + 6000 - t.sisaMs - 3000));
     let n = 3; jamId = setInterval(() => { if (--n > 0) { $('.hitung').textContent = n; return; } clearInterval(jamId); $('.hitung').hidden = true; akar.querySelector('label[for=ketikan]').hidden = false; jalan(0); }, 1000);
   }
