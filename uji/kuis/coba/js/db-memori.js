@@ -16,8 +16,10 @@ export function buatDbMemori(d) {
     setelan: () => d.setelan,
     periode: () => d.periode.find((p) => p.aktif) && (({ id, tahun_ajaran, semester }) => ({ id, tahun_ajaran, semester }))(d.periode.find((p) => p.aktif)),
     tugas: (p) => d.tugas.filter((t) => t.periode_id === p.periode && t.profil_id === p.oleh && t.peran === 'mapel').map((t) => ({ mapel_id: t.mapel_id, kelas: t.kelas })),
-    'siswa.semua': (p) => op.siswa({ ...p, semua: true }),
-    siswa: (p) => d.siswa.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas && (p.semua || ['Aktif', 'Menunggu konfirmasi'].includes(d.status?.[kunciSiswa(s)] || 'Aktif')))
+    'siswa.semua': (p) => { const ikut = new Set(K.coba.filter((c) => c.sesi_id === p.sesi && !K.kejadian.some((e) => e.coba === c.id && e.jenis === 'batal')).map((c) => c.siswa_id));
+      return d.siswa.filter((s) => s.periode_id === p.periode && (s.kelas === p.kelas || ikut.has(s.id))).sort((a, b) => (a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : a.id < b.id ? -1 : 1))
+        .map((s) => ({ id: s.id, nama: s.nama, kunci: kunciSiswa(s), kelas: s.kelas, ikut: ikut.has(s.id), aktif: ['Aktif', 'Menunggu konfirmasi'].includes(d.status?.[kunciSiswa(s)] || 'Aktif') })); },
+    siswa: (p) => d.siswa.filter((s) => s.periode_id === p.periode && s.kelas === p.kelas && (['Aktif', 'Menunggu konfirmasi'].includes(d.status?.[kunciSiswa(s)] || 'Aktif')))
       .sort((a, b) => (a.nama < b.nama ? -1 : a.nama > b.nama ? 1 : a.id < b.id ? -1 : 1)).map((s) => ({ id: s.id, nama: s.nama, kunci: kunciSiswa(s) })),
     mapel: (p) => { const ada = new Set(d.siswa.filter((s) => s.periode_id === p.periode).map((s) => s.kelas)); return d.setelan.mapel.map((m) => ({ ...m, kelas: m.kelas.filter((k) => ada.has(k)) })).filter((m) => m.kelas.length); },
     pemilik: () => K.tes.find((t) => t.id.startsWith('tesawal'))?.oleh || d.profil.find((x) => x.peran === 'Admin')?.id,
@@ -135,12 +137,12 @@ export function buatDbMemori(d) {
       const k = d.komponen.find((y) => y.periode_id === p.periode && y.kelas === p.kelas && y.mapel_id === p.mapel)?.data.kategori?.find((y) => y.id === p.kat); if (!k || !p.judul || k.judul?.[p.kol] !== p.judul) return false; k.judul[p.kol] = ''; return true;
     },
     'nilai.status': (p) => Object.fromEntries(K.sesi.filter((s) => s.periode_id === p.periode && !(s.isi.jenis === 'ketik' && !s.isi.ketik?.dinilai)).map((s) => {
-      const ada = new Set(op.siswa({ periode: s.periode_id, kelas: s.kelas, semua: p.semua }).map((x) => x.id)), akhir = {}, h = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0 };
+      const ada = Object.fromEntries(d.siswa.filter((x) => x.periode_id === s.periode_id).map((x) => [x.id, x])), akhir = {}, h = { nilai: 0, masuk: 0, biar: 0, belum: 0, beda: 0, tunggu: 0, luar: 0 };
       for (const c of K.coba.filter((x) => x.sesi_id === s.id && x.kumpul && !K.kejadian.some((e) => e.coba === x.id && e.jenis === 'batal')).sort((a, b) => a.ke - b.ke)) akhir[c.siswa_id] = c;
-      for (const c of Object.values(akhir)) if (ada.has(c.siswa_id)) {
+      for (const c of Object.values(akhir)) if (ada[c.siswa_id]) {
         if (c.nilai === null) { h.tunggu++; continue; }
         const k = K.kirim.find((x) => x.sesi_id === s.id && x.siswa_id === c.siswa_id), b = K.kejadian.findLast((e) => e.coba === c.id && e.jenis === 'atur' && 'biar' in e.isi);
-        const t = s.tujuan; h.nilai++; const j = !t || isiKolom(s.periode_id, c.siswa_id, s.mapel_id, t.kat, t.kol) === '' ? 'belum' : k && k.kat === t.kat && k.kol === t.kol && Number(k.nilai) === Number(c.nilai) ? 'masuk' : b && b.isi.ke === t.kat + '.' + t.kol && Number(b.isi.biar) === Number(c.nilai) ? 'biar' : 'beda'; if (j === 'beda') h.belum++; h[j]++;
+        const t = s.tujuan, l = K.kejadian.findLast((e) => e.coba === c.id && e.jenis === 'atur' && 'luar' in e.isi); h.nilai++; const j = ada[c.siswa_id].kelas !== s.kelas ? (k && Number(k.nilai) === Number(c.nilai) ? 'masuk' : l && Number(l.isi.luar) === Number(c.nilai) ? 'biar' : 'luar') : !t || isiKolom(s.periode_id, c.siswa_id, s.mapel_id, t.kat, t.kol) === '' ? 'belum' : k && k.kat === t.kat && k.kol === t.kol && Number(k.nilai) === Number(c.nilai) ? 'masuk' : b && b.isi.ke === t.kat + '.' + t.kol && Number(b.isi.biar) === Number(c.nilai) ? 'biar' : 'beda'; if (j === 'beda') h.belum++; h[j]++;
       }
       return [s.id, { takmasuk: !!K.kejadian.findLast((e) => e.sesi === s.id && !e.coba && e.jenis === 'atur' && 'takmasuk' in e.isi)?.isi.takmasuk, ...h, habis: K.coba.some((c) => c.sesi_id === s.id && !c.kumpul && T(c.batas) + (p.tenggang || 0) * 1000 < T(p.now)) }];
     })),
