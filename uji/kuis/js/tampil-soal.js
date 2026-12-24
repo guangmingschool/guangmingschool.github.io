@@ -1,6 +1,6 @@
 // Menampilkan satu soal: dipakai halaman siswa, pratinjau, daftar soal guru, dan pembahasan, supaya yang dilihat guru sama dengan yang dilihat siswa.
-import { e, angka } from './alat.js?v=1.49.0a';
-import { LABEL_BS } from './soal.js?v=1.49.0a';
+import { e, angka } from './alat.js?v=1.49.0b';
+import { LABEL_BS } from './soal.js?v=1.49.0b';
 const H = 'ABCDEFGHIJKLMN';
 
 // ---------- teks: pecahan {3/4}, pangkat m^{2}, tabel "a | b" ----------
@@ -38,8 +38,9 @@ export const PETUNJUK = { pgk: 'Jawaban benar lebih dari satu. Pilih semua yang 
 export const sudahDijawab = (q, j) => (q.tipe === 'isian' ? !!String(j ?? '').trim() : !Array.isArray(j) ? false : q.tipe === 'bsp' || q.tipe === 'jodoh' ? j.filter((x) => x !== null && x !== undefined).length === q.opsi.length : q.tipe === 'urut' ? j.length === q.opsi.length : j.length > 0);
 export const mulaiDijawab = (q, j) => (Array.isArray(j) ? j.some((x) => x !== null && x !== undefined) : !!String(j ?? '').trim());
 
-/** Dua pilihan yang isinya persis sama (naskah asli kadang begitu) dinilai sama, jadi ditampilkan sama juga. */
-export const setara = (a, b) => !!a && !!b && a.t.trim().toLowerCase() === b.t.trim().toLowerCase() && (a.g || '') === (b.g || '');
+/** Huruf besar kecil dibedakan, sama seperti server: di soal huruf kapital "jawa Timur" dan "Jawa Timur" bukan jawaban yang sama.
+ *  Dua pilihan yang isinya persis sama (naskah asli kadang begitu) dinilai sama, jadi ditampilkan sama juga. */
+export const setara = (a, b) => !!a && !!b && (a.t || '').trim() === (b.t || '').trim() && (a.g || '') === (b.g || '');
 export const kunciPilihan = (q) => q.opsi.filter((o) => q.kunci.some((k) => k === o.k || setara(o, q.opsi.find((x) => x.k === k)))).map((o) => o.k);
 /** Tempat menjawab. */
 export function htmlJawab(q, j, gm = {}, buka = -1) {

@@ -59,7 +59,7 @@ export function normSoal(s, no) {
   return o;
 }
 
-const samakan = (x) => {
+export const samakan = (x) => {
   let t = String(x ?? '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\s*\+\s*/g, '+').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim();
   if (/^-?\d+,\d+$/.test(t)) t = t.replace(',', '.');
   return t;
@@ -169,6 +169,7 @@ export function normTes(t) {
   const ambil = Math.round(Number(t.isi?.ambil || 0));
   isi.ambil = ambil > 0 && ambil < isi.soal.length ? ambil : 0;
   isi.skor = t.isi?.skor === 'sebagian' ? 'sebagian' : 'penuh';   // tes lama tanpa pilihan ini tetap 'harus benar semua'
+  if (t.isi?.materi) isi.materi = 1;   // topik tiap soal ditulis sebagai materi; tanpa tanda ini topik yang sama dengan judul hanya isian lama
   if (isi.ambil && new Set(isi.soal.map((s) => s.poin)).size > 1) throw new Galat('Kalau tiap siswa mendapat soal acak berbeda, poin semua soal harus sama.');
   return { judul, jenis, isi };
 }
