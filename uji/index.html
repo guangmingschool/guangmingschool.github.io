@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TN6xsL6Wav3UMcNR7esH82VkpMDdKpou75RxOoqKqFo=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xPPVPZ40v50UciquFT+OyKYdawDpPELcH+QTeJQHms0=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -714,7 +714,7 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.56.0';
+var APP_VERSION = '1.56.1';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -6527,7 +6527,7 @@ window.addEventListener('beforeunload', function(e){ if ($('belumsimpan')) { e.p
 var AGD = {
   JENIS: { ujian: ['Ujian & penilaian', 'warn'], libur: ['Libur', 'red'], acara: ['Acara', 'blue'], guru: ['Kegiatan guru', ''] },
   UNTUK: ['PAUD', 'SD', 'SMP'],
-  SIAPA: { siswa: 'Siswa', guru: 'Guru', staf: 'Staf' },
+  SIAPA: { siswa: 'Siswa', guru: 'Guru', staf: 'Staf', kepsek: 'Kepala sekolah' },
   tanggal: function(a){
     if (a.mulai === a.selesai) return fmtTanggal(a.mulai);
     var x = a.mulai.split('-'), y = a.selesai.split('-');
@@ -6537,11 +6537,11 @@ var AGD = {
   lengkap: function(a){ return (a.mulai === a.selesai ? AGD.hari(a.mulai) + ', ' : tambahHariJs(a.mulai, 5) >= a.selesai ? AGD.hari(a.mulai) + ' sampai ' + AGD.hari(a.selesai) + ', ' : '') + AGD.tanggal(a); },
   hari: function(iso){ return ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date(iso + 'T00:00:00Z').getUTCDay()]; },
   badge: function(a){ var j = AGD.JENIS[a.jenis] || AGD.JENIS.acara; return [h('span', { class:'badge ' + j[1] }, j[0]), a.untuk.length ? h('span', { class:'badge' }, a.untuk.join(', ')) : null,
-    a.peserta.length ? h('span', { class:'badge siapa' }, 'Untuk ' + AGD.siapaTeks(a.peserta)) : isAdmin() ? h('span', { class:'badge warn' }, 'Untuk siapa: perlu dicek') : null]; },
-  siapaTeks: function(L){ return L.length > 1 ? L.slice(0, -1).join(', ') + ' dan ' + L[L.length - 1] : L[0]; },
-  /** Tiga kotak centang siswa, guru, staf. ambil() = daftar yang dicentang. */
+    a.peserta.length ? h('span', { class:'badge siapa' }, (a.peserta.join() === 'kepsek' ? 'Hanya untuk ' : 'Untuk ') + AGD.siapaTeks(a.peserta)) : isAdmin() ? h('span', { class:'badge warn' }, 'Untuk siapa: perlu dicek') : null]; },
+  siapaTeks: function(L){ L = L.map(function(k){ return AGD.SIAPA[k].toLowerCase(); }); return L.length > 1 ? L.slice(0, -1).join(', ') + ' dan ' + L[L.length - 1] : L[0]; },
+  /** Kotak centang siswa, guru, staf, kepala sekolah. ambil() = daftar yang dicentang. */
   siapaPilih: function(nilai, sebut){
-    var C = Object.keys(AGD.SIAPA).map(function(k){ return { k: k, c: h('input', { type:'checkbox', checked: nilai.indexOf(k) >= 0, 'aria-label': 'Untuk ' + k + (sebut ? ': ' + sebut : '') }) }; });
+    var C = Object.keys(AGD.SIAPA).map(function(k){ return { k: k, c: h('input', { type:'checkbox', checked: nilai.indexOf(k) >= 0, 'aria-label': 'Untuk ' + AGD.SIAPA[k].toLowerCase() + (sebut ? ': ' + sebut : '') }) }; });
     return { el: h('div', { class:'agdsiapa' }, C.map(function(x){ return h('label', null, x.c, ' ' + AGD.SIAPA[x.k]); })), ambil: function(){ return C.filter(function(x){ return x.c.checked; }).map(function(x){ return x.k; }); } };
   },
   untukSel: function(nilai){ var L = [[], ['PAUD'], ['SD'], ['SMP'], ['PAUD', 'SD'], ['SD', 'SMP'], ['PAUD', 'SMP']]; return sel(L.map(function(x){ return { value: x.join(','), label: x.length ? x.join(' dan ') : 'Semua' }; }), (nilai || []).join(',')); },
@@ -6587,10 +6587,13 @@ var AGD = {
   /** Kegiatan ini untuk siapa. Yang disebut di nama kegiatan menang; kalau tidak disebut, ikut lembarnya. [] = tidak jelas, perlu dicek. */
   siapa: function(judul, lembar){
     var t = String(judul), o = [];
+    // Panji, 24 Des 2026, tentang Rapat Kepala Sekolah: "Kepala sekolah saja". Kalau ada kata lain di namanya, mungkin ada undangan lain: tetap diperiksa Admin.
+    var rks = /\b(rapat|meeting)\b/i.test(t) && /\bkepala sekolah\b/i.test(t);
+    if (rks && !t.toLowerCase().replace(/\b(rapat|meeting|kepala sekolah|guang ming|indonesia|surabaya|jakarta|ke|semua|seluruh|para|koordinasi|rutin|bulanan|paud|sd|smp|online|offline|zoom|lewat|via|jam|pukul|wib)\b/g, '').replace(/[\d\s().,:\/-]/g, '')) return ['kepsek'];
     if (/^hari guru\b/i.test(t)) return lembar.length ? lembar.slice() : ['siswa', 'guru'];
     if (/\b(siswa|murid)\b/i.test(t)) o.push('siswa'); if (/\bguru\b/i.test(t)) o.push('guru'); if (/\bstaff?\b|\bkaryawan\b/i.test(t)) o.push('staf');
     if (o.length) return o;
-    if (/\brapat\b/i.test(t)) return [];
+    if (rks || /\brapat\b/i.test(t)) return [];
     if (/^proses nilai/i.test(t)) return lembar.indexOf('staf') >= 0 ? ['guru', 'staf'] : ['guru'];
     return lembar.slice();
   },
@@ -6664,12 +6667,12 @@ async function pageAgenda(main, arg){
     if (D.bisaUbah) alat.appendChild(h('div', { class:'toolbar row mb' }, h('button', { class:'btn primary', onclick: function(){ ubah(null); } }, '+ Tambah agenda'), h('button', { class:'btn', onclick: sibuk(unggah, 'Membaca…') }, '⇧ Unggah kalender pendidikan (Excel)')));
     if (!D.agenda.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada agenda.' + (D.bisaUbah ? ' Tambahkan satu per satu, atau unggah kalender pendidikan dari Excel.' : ''))); return; }
     alat.appendChild(h('div', { class:'toolbar row mb' }, field('Tampilkan', sel([{ value:'', label:'Semua jenis' }].concat(Object.keys(AGD.JENIS).map(function(k){ return { value:k, label:AGD.JENIS[k][0] }; })), jenis, function(v){ jenis = v; gambar(); })),
-      field('Untuk siapa', sel([{ value:'', label:'Siswa, guru, dan staf' }].concat(Object.keys(AGD.SIAPA).map(function(k){ return { value:k, label:AGD.SIAPA[k] }; }), D.bisaUbah ? [{ value:'cek', label:'Perlu dicek' }] : []), siapa, function(v){ siapa = v; gambar(); }))));
+      field('Untuk siapa', sel([{ value:'', label:'Semua' }].concat(Object.keys(AGD.SIAPA).filter(function(k){ return k !== 'kepsek' || D.bisaUbah || D.kepsek; }).map(function(k){ return { value:k, label:AGD.SIAPA[k] }; }), D.bisaUbah ? [{ value:'cek', label:'Perlu dicek' }] : []), siapa, function(v){ siapa = v; gambar(); }))));
     // yang belum jelas untuk siapa tetap tampil di pilihan mana pun, supaya tidak ada yang terlewat
     var L = D.agenda.filter(function(a){ return (!jenis || a.jenis === jenis) && (!siapa || !a.peserta.length || a.peserta.indexOf(siapa) >= 0); }), nanti = L.filter(function(a){ return a.selesai >= D.hariIni; }), lalu = L.filter(function(a){ return a.selesai < D.hariIni; });
     if (lalu.length || !semua) box.appendChild(h('div', { class:'mb' }, h('button', { class:'btn sm', onclick: sibuk(async function(){ if (!lama && !semua) { D = await api('agendaLihat', { semua:true }, { silent:true }); semua = true; } lama = !lama; setTimeout(gambar, 0); }, 'Memuat…') }, lama ? 'Sembunyikan yang sudah lewat' : 'Tampilkan yang sudah lewat')));
     var tampil = lama ? lalu.concat(nanti) : nanti, bulan = '', k = null;
-    if (!tampil.length) box.appendChild(h('div', { class:'card empty' }, 'Tidak ada agenda ' + (jenis ? AGD.JENIS[jenis][0].toLowerCase() + ' ' : '') + (siapa === 'cek' ? 'yang perlu dicek ' : siapa ? 'untuk ' + siapa + ' ' : '') + 'mulai hari ini.'));
+    if (!tampil.length) box.appendChild(h('div', { class:'card empty' }, 'Tidak ada agenda ' + (jenis ? AGD.JENIS[jenis][0].toLowerCase() + ' ' : '') + (siapa === 'cek' ? 'yang perlu dicek ' : siapa ? 'untuk ' + AGD.SIAPA[siapa].toLowerCase() + ' ' : '') + 'mulai hari ini.'));
     tampil.forEach(function(a){ var kunci = (a.mulai < D.hariIni && a.selesai >= D.hariIni ? D.hariIni : a.mulai).slice(0, 7); if (kunci !== bulan) { bulan = kunci; k = h('div', { class:'card mb' }, h('h3', null, BULAN[Number(kunci.slice(5)) - 1] + ' ' + kunci.slice(0, 4))); box.appendChild(k); } k.appendChild(baris(a)); });
   }
   function terima(r, pesan, baru){   // baru = agenda yang barusan disimpan: selalu terlihat sesudahnya, walau pilihan di atas tadinya menyembunyikannya
@@ -6679,9 +6682,9 @@ async function pageAgenda(main, arg){
   function ubah(a){
     var x = a || { judul:'', mulai:'', selesai:'', jenis:'acara', untuk:[], peserta:[], ket:'' }, judul = h('input', { type:'text', maxlength:200, placeholder:'Contoh: Perayaan Hari Kartini' }), m = h('input', { type:'date' }), s = h('input', { type:'date' }), j = sel(Object.keys(AGD.JENIS).map(function(k){ return { value:k, label:AGD.JENIS[k][0] }; }), x.jenis), u = AGD.untukSel(x.untuk), sp = AGD.siapaPilih(x.peserta), ket = h('textarea', { rows:2, maxlength:500, style:{ width:'100%' } });
     judul.value = x.judul; m.value = x.mulai; s.value = x.selesai === x.mulai ? '' : x.selesai; ket.value = x.ket;
-    modal(a ? 'Ubah agenda' : 'Tambah agenda', h('div', null, field('Nama kegiatan', judul), h('div', { class:'row' }, field('Tanggal mulai', m), field('Tanggal selesai (kosong bila satu hari)', s)), h('div', { class:'row' }, field('Jenis', j), field('Jenjang', u)), h('div', { class:'mb' }, h('div', { class:'small muted' }, 'Untuk siapa (boleh lebih dari satu)'), sp.el), field('Keterangan (boleh kosong)', ket),
+    modal(a ? 'Ubah agenda' : 'Tambah agenda', h('div', null, field('Nama kegiatan', judul), h('div', { class:'row' }, field('Tanggal mulai', m), field('Tanggal selesai (kosong bila satu hari)', s)), h('div', { class:'row' }, field('Jenis', j), field('Jenjang', u)), h('div', { class:'mb' }, h('div', { class:'small muted' }, 'Untuk siapa (boleh lebih dari satu)'), sp.el, h('div', { class:'small muted' }, 'Kalau yang dicentang hanya Kepala sekolah, hanya kepala sekolah dan Admin Website yang bisa melihat kegiatan ini. Selain itu, semua akun bisa melihatnya.')), field('Keterangan (boleh kosong)', ket),
       h('p', { class:'small muted' }, 'Pada tanggal libur siswa atau guru, jadwal mengajar di Beranda guru tidak ditampilkan. Libur khusus staf tidak mengubahnya.')), [{ label:'Batal', value:null }, { label:'Simpan', cls:'primary', action: async function(){
-      if (!JDW.rapi(judul.value)) { toast('Nama kegiatan wajib diisi.', true); return false; } if (!m.value) { toast('Tanggal mulai wajib diisi.', true); return false; } if (!sp.ambil().length) { toast('Centang dulu untuk siapa: siswa, guru, atau staf.', true); return false; }
+      if (!JDW.rapi(judul.value)) { toast('Nama kegiatan wajib diisi.', true); return false; } if (!m.value) { toast('Tanggal mulai wajib diisi.', true); return false; } if (!sp.ambil().length) { toast('Centang dulu untuk siapa: siswa, guru, staf, atau kepala sekolah.', true); return false; }
       var baru = { id: a ? a.id : '', judul: judul.value, mulai: m.value, selesai: s.value || m.value, jenis: j.value, untuk: u.value.split(',').filter(Boolean), peserta: sp.ambil(), ket: ket.value };
       baru.semua = lama || baru.selesai < D.hariIni; terima(await api('agendaSimpan', baru, { pesan:'Menyimpan…' }), 'Agenda tersimpan.', baru); } }]);
   }
@@ -6710,7 +6713,7 @@ async function pageAgenda(main, arg){
       var ada = sudah[x.asli], c = h('input', { type:'checkbox', checked: x.pilih && !ada, disabled: ada, 'aria-label':'Simpan ' + x.judul, onchange: hitung }), m = h('input', { type:'date', 'aria-label':'Mulai' }), s = h('input', { type:'date', 'aria-label':'Selesai' }), jd = h('input', { type:'text', maxlength:200, 'aria-label':'Kegiatan' }), j = sel(Object.keys(AGD.JENIS).map(function(k){ return { value:k, label:AGD.JENIS[k][0] }; }), x.jenis, null, { 'aria-label':'Jenis' }), u = AGD.untukSel(x.untuk), sp = AGD.siapaPilih(x.peserta, x.judul);
       u.setAttribute('aria-label', 'Jenjang'); m.value = x.mulai; s.value = x.selesai; jd.value = x.judul;
       if (!ada) W.push({ x: x, c: c, ambil: function(){ return { mulai: m.value, selesai: s.value || m.value, judul: jd.value, jenis: j.value, untuk: u.value.split(',').filter(Boolean), peserta: sp.ambil(), ket: x.ket }; } });
-      return h('div', { class:'agdtinjau' + (ada ? ' ada' : '') }, c, h('div', { class:'agdform' }, m, s, jd, j, u, sp.el), ada ? h('div', { class:'small muted agdnota' }, 'Sudah ada di agenda.') : x.ragu || x.lewat || x.ganti || x.kabur ? h('div', { class:'small agdnota' }, x.kabur ? h('div', { class:'rmerah' }, 'Belum jelas untuk siapa. Centang siswa, guru, atau staf.') : null, x.ganti ? h('div', { class:'rmerah' }, 'Di website tercatat "' + x.ganti.judul + '", ' + AGD.tanggal(x.ganti) + '. Centang hanya bila mau diganti dengan isi file.') : null, x.ragu ? h('div', { class:'rmerah' }, x.ragu) : null, x.lewat ? h('div', null, x.lewat + ', jadi belum dicentang.') : null) : null);
+      return h('div', { class:'agdtinjau' + (ada ? ' ada' : '') }, c, h('div', { class:'agdform' }, m, s, jd, j, u, sp.el), ada ? h('div', { class:'small muted agdnota' }, 'Sudah ada di agenda.') : x.ragu || x.lewat || x.ganti || x.kabur ? h('div', { class:'small agdnota' }, x.kabur ? h('div', { class:'rmerah' }, 'Belum jelas untuk siapa. Centang siswa, guru, staf, atau kepala sekolah.') : null, x.ganti ? h('div', { class:'rmerah' }, 'Di website tercatat "' + x.ganti.judul + '", ' + AGD.tanggal(x.ganti) + '. Centang hanya bila mau diganti dengan isi file.') : null, x.ragu ? h('div', { class:'rmerah' }, x.ragu) : null, x.lewat ? h('div', null, x.lewat + ', jadi belum dicentang.') : null) : null);
     }
     var periksa = L.rows.filter(function(x){ return !sudah[x.asli] && (x.ragu || x.lewat || x.ganti || x.kabur); }), lain = L.rows.filter(function(x){ return periksa.indexOf(x) < 0; });
     var buang = hilang.map(function(){ return h('input', { type:'checkbox' }); });
@@ -7021,7 +7024,7 @@ async function pageKaldik(main){
   /** Belum jelas untuk siapa: tidak dicetak di kaldik mana pun sampai Admin menandainya. Tandanya memang disimpan ke Agenda. */
   function kartuDicek(M){
     if (!M.dicek.length) return null;
-    return h('div', { class:'card mb rkejlap' }, h('h3', null, 'Perlu dicek (' + M.dicek.length + ')'), h('p', { class:'small mb' }, 'Kegiatan ini belum jelas untuk siapa, jadi belum dicetak di kaldik mana pun. Centang untuk siapa saja (boleh lebih dari satu), lalu Simpan. Tandanya disimpan di Agenda Sekolah.'),
+    return h('div', { class:'card mb rkejlap' }, h('h3', null, 'Perlu dicek (' + M.dicek.length + ')'), h('p', { class:'small mb' }, 'Kegiatan ini belum jelas untuk siapa, jadi belum dicetak di kaldik mana pun. Centang untuk siapa saja (boleh lebih dari satu), lalu Simpan. Yang hanya untuk kepala sekolah tidak dicetak. Tandanya disimpan di Agenda Sekolah.'),
       M.dicek.map(function(a){
         var P = AGD.siapaPilih(centang[a.id] || [], a.judul); P.el.addEventListener('change', function(){ centang[a.id] = P.ambil(); });
         return h('div', { class:'kdkcek' }, h('div', null, h('b', null, a.judul), h('div', { class:'small muted' }, AGD.tanggal(a))), h('div', { class:'row' }, P.el,
