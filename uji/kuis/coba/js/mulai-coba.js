@@ -1,2 +1,2 @@
-import { mulaiCoba } from './halaman-coba.js?v=awas1';
+import { mulaiCoba } from './halaman-coba.js?v=awas2';
 mulaiCoba(document.getElementById('app'), { cara: location.hash.slice(1) });

@@ -1,10 +1,10 @@
 // Lembar soal A4 untuk dicetak atau diunduh sebagai PDF: soal saja, soal dengan kunci, atau hasil satu siswa.
 // Disusun di atas buatLembar (cetak.mjs), jadi yang ditampilkan di layar sama dengan isi PDF. Hanya tampilan: tidak ada yang disimpan atau dikirim.
-import { angka, namaKelas } from './alat.js?v=awas1';
-import { LABEL_BS, tampilSoal, tinjauSoal } from './soal.js?v=awas1';
-import { tanpaWaktu } from './inti.js?v=awas1';
-import { urai, mulaiDijawab, setara, kunciPilihan } from './tampil-soal.js?v=awas1';
-import { HAL, buatLembar } from './cetak.js?v=awas1';
+import { angka, namaKelas } from './alat.js?v=awas2';
+import { LABEL_BS, tampilSoal, tinjauSoal } from './soal.js?v=awas2';
+import { tanpaWaktu } from './inti.js?v=awas2';
+import { urai, mulaiDijawab, setara, kunciPilihan } from './tampil-soal.js?v=awas2';
+import { HAL, buatLembar } from './cetak.js?v=awas2';
 const H = 'ABCDEFGHIJKLMN', KIRI = 48, ATAS = 46, BAWAH = HAL[1] - 52, W = HAL[0] - 2 * KIRI, MASUK = 24, UK = 10.5, SKALA = 0.36;   // 0,36 pt per titik gambar = kira-kira ukuran di naskah aslinya
 const HIJAU = '#14683a', MERAH = '#b3261e', ABU = '#555555', GARIS = '#8a8a8a', bul = (x) => Math.round(x * 100) / 100;
 
@@ -12,7 +12,7 @@ const HIJAU = '#14683a', MERAH = '#b3261e', ABU = '#555555', GARIS = '#8a8a8a', 
 let F = null;
 /** Huruf cetak dimuat sekali, hanya saat dibutuhkan. Dipasang juga di halaman supaya tampilan di layar memakai huruf yang sama. */
 export async function muatHuruf() {
-  if (F) return F; const m = await import('./huruf.js?v=awas1'), di = (r, c) => r.some(([a, z]) => c >= a && c <= z);
+  if (F) return F; const m = await import('./huruf.js?v=awas2'), di = (r, c) => r.some(([a, z]) => c >= a && c <= z);
   try { for (const [n, b] of Object.entries(m.HURUF_PDF)) { const f = new FontFace(n, Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer, n === 'KuisTebal' ? { weight: '700' } : {}); await f.load(); document.fonts.add(f); } } catch (_) { /* browser lama: tampilan memakai Arial, PDF tetap memakai huruf ini */ }
   F = { pasang: (doc) => { for (const [n, b] of Object.entries(m.HURUF_PDF)) { doc.addFileToVFS(n + '.ttf', b); doc.addFont(n + '.ttf', n, 'normal'); } }, pilih: (c, tebal) => { const k = c.codePointAt(0); return di(m.ADA, k) ? (tebal ? 'KuisTebal' : 'KuisBiasa') : di(m.TANDA, k) ? 'KuisTanda' : ''; } }; return F;
 }
