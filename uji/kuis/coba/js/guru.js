@@ -1,11 +1,11 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=pin2';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=pin2';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=pin2';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=pin2';
-import { pasangSiswa } from './siswa.js?v=pin2';
-import { pasangSusun } from './susun.js?v=pin2';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=pin2';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=pin2';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=pin3';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=pin3';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=pin3';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=pin3';
+import { pasangSiswa } from './siswa.js?v=pin3';
+import { pasangSusun } from './susun.js?v=pin3';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=pin3';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=pin3';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -155,7 +155,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   }
   function bantu(x, s, jalan) {
     if (!x) return; const c = x.coba, id = c.id, b = (k, j, t) => `<button type="button" data-b="${k}"><b>${j}</b><span class="kecil redup">${t}</span></button>`, soal = s.jenis !== 'ketik';
-    const d = dialog(akar, `<h2>${e(x.nama)}</h2>${c.peringatan.length ? `<p>Keluar dari halaman kuis: ${c.peringatan.map((y) => `${jam(y.waktu)} (${y.detik} detik)`).join(', ')}.</p>` : ''}<div class="pilihcara">${!c.kumpul ? (c.terkunci ? b('kunci', 'Buka kunci', 'Siswa lanjut dari soal terakhir dengan 3 kesempatan baru.') : '') + (soal ? b('waktu', 'Tambah waktu', 'Hanya untuk siswa ini.') : '') + b('lanjut', 'Ganti HP atau laptop', 'Nama dilepas. Jawabannya diteruskan di perangkat baru.') + b('salah', 'Salah pilih nama', 'Nama dikembalikan ke pemiliknya, yang mulai dari awal.') + (s.pakai_pin ? b('pin', 'Lupa PIN', 'Kamu mendapat PIN sementara untuk siswa ini. Jawabannya tetap ada.') : '') : (soal && c.cara !== 'siswa' && s.status === 'buka' ? b('waktu', 'Tambah waktu', 'Kuisnya dibuka lagi untuk siswa ini.') : '') + (c.bolehUlang ? '<p>Siswa ini sudah boleh mengerjakan ulang.</p>' : b('ulang', 'Izinkan mengerjakan ulang', 'Dari awal, dengan kode yang sama. Nilai terakhir yang dipakai.'))}</div><button class="tb" data-batal style="justify-self:start">Tutup</button>`);
+    const d = dialog(akar, `<h2>${e(x.nama)}</h2>${c.peringatan.length ? `<p>Keluar dari halaman kuis: ${c.peringatan.map((y) => `${jam(y.waktu)} (${y.detik} detik)`).join(', ')}.</p>` : ''}<div class="pilihcara">${!c.kumpul ? (c.terkunci ? b('kunci', 'Buka kunci', 'Siswa lanjut dari soal terakhir dengan 3 kesempatan baru.') : '') + (soal ? b('waktu', 'Tambah waktu', 'Hanya untuk siswa ini.') : '') + b('lanjut', 'Ganti HP atau laptop', 'Nama dilepas. Jawabannya diteruskan di perangkat baru.') + b('salah', 'Salah pilih nama', 'Nama dikembalikan ke pemiliknya, yang mulai dari awal.') : (soal && c.cara !== 'siswa' && s.status === 'buka' ? b('waktu', 'Tambah waktu', 'Kuisnya dibuka lagi untuk siswa ini.') : '') + (c.bolehUlang ? '<p>Siswa ini sudah boleh mengerjakan ulang.</p>' : b('ulang', 'Izinkan mengerjakan ulang', 'Dari awal, dengan kode yang sama. Nilai terakhir yang dipakai.'))}${s.pakai_pin ? b('pin', 'Lupa PIN', 'Kamu mendapat PIN sementara untuk siswa ini. Jawabannya tetap ada.') : ''}</div><button class="tb" data-batal style="justify-self:start">Tutup</button>`);
     d.querySelector('.pilihcara').onclick = (ev) => { const k = ev.target.closest('button')?.dataset.b; if (!k) return; d.close(); const n = x.nama; if (k === 'pin') resetPin(s.kelas, x.id, n); if (k === 'kunci') jalan('g.coba.buka', { id }, n + ' bisa melanjutkan.'); if (k === 'waktu') pilihWaktu('Tambah waktu ' + n, 'Hanya untuk siswa ini.', (menit, ref) => jalan('g.coba.waktu', { id, menit, ref }, `Waktu ${n} ditambah ${menit} menit.`), id); if (k === 'lanjut') jalan('g.coba.lepas', { id, cara: 'lanjut' }, 'Nama ' + n + ' sudah dilepas. Minta siswa memindai lagi dan memilih namanya.'); if (k === 'salah') jalan('g.coba.lepas', { id, cara: 'ulang' }, 'Nama ' + n + ' bisa dipilih lagi.'); if (k === 'ulang') jalan('g.coba.ulang', { id }, n + ' boleh masuk lagi dengan kode yang sama.'); };
   }
   /** QR hanya berisi alamat halaman siswa dan kode kuis; nama tetap dipilih siswa. */
@@ -212,6 +212,8 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function pilihIsi(b) { const k = b.closest('.kartu,dialog'); k.querySelectorAll('[data-isicetak]').forEach((x) => x.setAttribute('aria-pressed', x === b)); const w = k.querySelector('#wsiswacetak'); if (w) w.hidden = b.dataset.isicetak !== 'hasil'; }
   /** Daftar siswa yang sudah mengumpulkan ikut bertambah selama kuis berjalan; pilihan guru tidak berubah. */
   function siswaCetak({ siswa }) { const p = $('#siswacetak'); if (!p) return; const a = siswa.filter((x) => x.hasil), sidik = a.map((x) => x.hasil.id + x.nama).join('|'); if (p.sidik === sidik) return; const v = p.value; p.innerHTML = a.length ? pilihan(a.map((x) => [x.id, x.nama]), v) : '<option value="">Belum ada yang mengumpulkan</option>'; p.sidik = sidik; }
+  /** Hasil siswa disusun menurut nomor di lembar soal, bukan urutan acak di layarnya. */
+  const urutNaskah = (hasil, naskah) => { const no = Object.fromEntries(naskah.map((s, i) => [s.id, i + 1])); return hasil.map((q) => ({ ...q, no: no[q.id] })).sort((a, b) => (a.no || 999) - (b.no || 999)); };
   const kelasJalan = (a) => [...new Set(a.map((y) => y.kelas))].sort((x, y) => x.localeCompare(y, 'id', { numeric: true })).map(namaKelas).join(' dan ');
   /** sumber: { tes: id } dari Buat Soal, atau { sesi, siswa } dari Hasil Kuis. */
   async function tampilkanCetak(b, sumber) {
@@ -224,7 +226,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       const d = await tanyaServer('g.soal.cetak', sumber.sesi ? { sesi: sumber.sesi.id } : { tes: sumber.tes }), h = x && (await tanyaServer('g.hasil.siswa', { id: x.hasil.id })); if (mati || saya !== lihat) return;
       if (mode !== 'soal' && d.jalan.length) { const k = (st) => kelasJalan(d.jalan.filter((y) => y.status === st)), buka = k('buka'), siap = k('siap'); if (!(await tanya(akar, 'Kuncinya masih dipakai', `${buka ? `Kuis dengan soal ini <b>sedang berjalan di ${e(buka)}</b>. ` : ''}${siap ? `Kuis dengan soal ini <b>sudah disiapkan untuk ${e(siap)}</b> dan belum selesai. ` : ''}Kalau lembar ini sampai ke siswa sekarang, mereka tahu kuncinya.`, 'Tetap tampilkan'))) return; }
       const [J, F, gambar] = await Promise.all([muatPdf(), muatHuruf(), siapkanFoto({ ...d.gambar, ...(h?.gambar || {}) })]); if (mati || saya !== lihat) return;
-      const hal = lembarSoal(J, { mode, ...d, mapel: mapelNama(d.mapel_id), kelas: d.kelas, soal: h ? h.soal : d.soal, gambar, siswa: x && { nama: x.nama, nilai: x.hasil.nilai, benar: x.hasil.benar, waktu: x.coba?.kumpul ? tgl(x.coba.kumpul) : '' } }), nama = { soal: 'Soal', kunci: 'Soal dan kunci', hasil: 'Hasil ' + (x?.nama || '') }[mode] + ' - ' + d.judul;
+      const hal = lembarSoal(J, { mode, ...d, mapel: mapelNama(d.mapel_id), kelas: d.kelas, soal: h ? urutNaskah(h.soal, d.soal) : d.soal, gambar, siswa: x && { nama: x.nama, nilai: x.hasil.nilai, benar: x.hasil.benar, waktu: x.coba?.kumpul ? tgl(x.coba.kumpul) : '' } }), nama = { soal: 'Soal', kunci: 'Soal dan kunci', hasil: 'Hasil ' + (x?.nama || '') }[mode] + ' - ' + d.judul;
       layarCetak(akar, J, { judul: nama, hal, nama, pasangHuruf: F.pasang, ket: mode === 'soal' ? (d.jalan.length ? `Tidak ada kuncinya. Kuis dengan soal ini belum selesai di ${e(kelasJalan(d.jalan))}, jadi bagikan setelah itu.` : 'Tidak ada kuncinya, jadi bisa dibagikan ke siswa.') : mode === 'kunci' ? 'Ada kuncinya. Bagikan setelah semua kelas selesai mengerjakan.' : 'Ada jawaban siswa ini dan kuncinya. Berikan hanya ke siswa yang bersangkutan.' });
     } catch (y) { gagal(y.message); } finally { b.disabled = false; b.textContent = teks; }
   }
@@ -255,12 +257,12 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   /** Siswa lupa PIN: PIN sementara tampil besar untuk diberikan ke siswanya, lalu siswa membuat PIN sendiri lagi saat masuk. */
   async function resetPin(kelas, id, nama) {
     if (!(await tanya(akar, `Reset PIN ${nama}?`, 'PIN lamanya langsung tidak berlaku. Kamu mendapat PIN sementara untuk diberikan ke siswa ini. Saat masuk, ia langsung membuat PIN baru sendiri.', 'Reset PIN'))) return null;
-    const r = await minta('g.pin', { kelas, buat: [id] }), pin = r?.find((s) => s.id === id)?.pin; if (!pin) return r; PIN[id] = pin;
+    const r = await minta('g.pin', { kelas, buat: [id] }), x = r?.find((s) => s.id === id), pin = x?.pin; if (!pin) return r; PIN[id] = { pin, diubah: x.diubah };
     dialog(akar, `<h2>PIN sementara ${e(nama)}</h2><p class="kodebesar" data-pinsementara>${[...pin].join(' ')}</p><p>Berikan ke ${e(nama)} saja. Begitu masuk, ia diminta membuat PIN sendiri, dan PIN ini tidak berlaku lagi.</p><button class="tb utama" data-batal style="justify-self:start">Selesai</button>`); return r;
   }
   async function layarPin(baru) {
     const kelas = [...new Set(D.mapel.flatMap((m) => m.kelas))]; layarPin.kelas = kelas.includes(layarPin.kelas) ? layarPin.kelas : kelas[0]; const saya = ++lihat;
-    const d = (baru || (await minta('g.pin', { kelas: layarPin.kelas })))?.map((s) => ({ ...s, pin: s.pin || (s.awal ? PIN[s.id] : undefined) })); if (!d || saya !== lihat) return; for (const s of d) if (s.pin) PIN[s.id] = s.pin; const kosong = d.filter((s) => !s.punya).length, ada = d.filter((s) => s.pin), awal = d.filter((s) => s.awal), nk = namaKelas(layarPin.kelas);
+    const d = (baru || (await minta('g.pin', { kelas: layarPin.kelas })))?.map((s) => ({ ...s, pin: s.pin || (s.awal && PIN[s.id]?.diubah === s.diubah ? PIN[s.id].pin : undefined) })); if (!d || saya !== lihat) return; for (const s of d) if (s.pin) PIN[s.id] = { pin: s.pin, diubah: s.diubah }; const kosong = d.filter((s) => !s.punya).length, ada = d.filter((s) => s.pin), awal = d.filter((s) => s.awal), nk = namaKelas(layarPin.kelas);
     $('#bagian').innerHTML = `<p><b>PIN boleh tidak dipakai.</b> Tanpa PIN, siswa cukup memindai kode QR lalu mengetuk namanya. PIN hanya perlu kalau kamu menyalakan "Siswa memakai PIN" di Mulai Kuis, supaya nama tidak bisa dipakai teman. </p><ol><li>Buat PIN, cetak kartunya, lalu bagikan.</li><li>Saat pertama masuk kuis, siswa memakai PIN di kartu lalu langsung membuat PIN sendiri yang diingatnya. PIN itu dipakai untuk semua kuis berikutnya.</li><li>Ada yang lupa? Tekan <b>Reset PIN</b> di namanya. Kamu mendapat PIN sementara untuk siswa itu, dan ia membuat PIN baru lagi.</li></ol>${kelas.length > 1 ? `<label class="f" for="pkelas" style="max-width:220px">Kelas<select id="pkelas">${pilihan(kelas.map((k) => [k, namaKelas(k)]), layarPin.kelas)}</select></label>` : ''}
       ${ada.length ? '<p class="pesan"><b>Cetak kartunya sekarang, sebelum pindah menu.</b> Demi keamanan, PIN hanya ditampilkan satu kali.</p>' : ''}
       <div class="baris">${kosong ? `<button class="tb utama" data-kosong>Buat PIN untuk ${kosong} siswa</button>` : ''}${ada.length ? `<button class="tb ${kosong ? '' : 'utama'}" data-kartupin>Cetak ${ada.length} kartu PIN</button><button class="tb" data-salinpin>Salin daftar PIN</button>` : ''}${!kosong && !ada.length && d.length ? `${awal.length ? `<button class="tb" data-awalpin>Buat ulang ${awal.length} PIN yang belum diganti siswa</button>` : ''}<button class="tb halus" data-semuapin>Reset PIN sekelas</button>` : ''}</div>${!ada.length && kosong ? '<p class="kecil redup">Setelah PIN dibuat, kartunya bisa langsung dicetak: satu lembar A4 berisi 16 kartu, tinggal dipotong.</p>' : !ada.length && d.length ? '<p class="kecil redup">PIN yang sudah dibuat tidak bisa ditampilkan lagi. Kartunya hilang? Tekan Reset PIN di nama siswanya.</p>' : ''}
@@ -271,7 +273,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       if ('kosong' in x) { b.disabled = true; gabung(await minta('g.pin', { kelas: layarPin.kelas, buat: 'kosong' })); } if ('kartupin' in x) { b.disabled = true; try { const J = await muatPdf(); layarCetak(akar, J, { judul: 'Kartu PIN ' + nk, hal: kartuPin(J, { siswa: ada, kelas: nk, alamat: pendek() }), nama: 'Kartu PIN ' + nk, ket: 'Potong di garis putus-putus, lalu bagikan ke siswanya masing-masing. Cetak dengan ukuran asli / 100%.' + (ada.some((s) => /[\u2e80-\u9fff\uf900-\ufaff]/.test(s.nama)) ? ' Huruf Mandarin di nama tidak ikut tercetak.' : '') }); } catch (x2) { kabarDekat(b, x2.message); } b.disabled = false; }
       if ('semuapin' in x && (await tanya(akar, 'Reset PIN sekelas?', `PIN ${d.length} siswa ${e(nk)} langsung tidak berlaku, termasuk ${d.length - awal.length} PIN yang sudah dibuat siswa sendiri. Semua siswa perlu kartu baru.`, 'Reset sekelas'))) gabung(await minta('g.pin', { kelas: layarPin.kelas, buat: d.map((s) => s.id) }));
       if ('salinpin' in x) salin('Nama\tPIN pertama\n' + ada.map((s) => s.nama + '\t' + s.pin).join('\n'), b);
-      if ('awalpin' in x && (await tanya(akar, `Buat ulang ${awal.length} PIN?`, 'Hanya untuk siswa yang belum mengganti PIN-nya. Kartu lama mereka tidak berlaku lagi. PIN buatan siswa lain tetap.', 'Buat ulang'))) gabung(await minta('g.pin', { kelas: layarPin.kelas, buat: awal.map((s) => s.id) }));
+      if ('awalpin' in x && (await tanya(akar, `Buat ulang ${awal.length} PIN?`, 'Hanya untuk siswa yang belum mengganti PIN-nya. Kartu lama mereka tidak berlaku lagi. PIN buatan siswa lain tetap.', 'Buat ulang'))) gabung(await minta('g.pin', { kelas: layarPin.kelas, buat: 'awal' }));
       if (x.ganti) gabung(await resetPin(layarPin.kelas, x.ganti, x.nama));
     };
   }

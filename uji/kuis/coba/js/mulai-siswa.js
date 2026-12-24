@@ -1,4 +1,4 @@
-import { mulaiCoba } from './halaman-coba.js?v=pin2';
-import { pasangSiswa } from './siswa.js?v=pin2';
+import { mulaiCoba } from './halaman-coba.js?v=pin3';
+import { pasangSiswa } from './siswa.js?v=pin3';
 const a = document.getElementById('app'), P = location.hash === '#pratinjau' && window.parent !== window && window.parent.KUIS_PRATINJAU;
 if (P) pasangSiswa(a, P.panggil, { pratinjau: true, kode: P.kode }); else mulaiCoba(a, { cara: 'siswa', kode: location.hash.slice(1, 7) });

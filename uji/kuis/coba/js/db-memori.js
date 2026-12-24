@@ -48,7 +48,7 @@ export function buatDbMemori(d) {
     },
     'pin.daftar': (p) => p.kunci.filter((k) => K.pin[k]).map((k) => ({ kunci: k, kunci_sampai: K.pin[k].kunci_sampai, diubah: K.pin[k].diubah, awal: K.pin[k].awal !== false })),
     'pin.ambil': (p) => K.pin[p.kunci],
-    'pin.simpan': (p) => { for (const r of p.rows) K.pin[r.kunci] = { ...r, gagal: 0, kunci_sampai: null, diubah: p.now, awal: true }; return true; },
+    'pin.simpan': (p) => { const h = []; for (const r of p.rows) if (!p.hanya_awal || K.pin[r.kunci]?.awal !== false) { K.pin[r.kunci] = { ...r, gagal: 0, kunci_sampai: null, diubah: p.now, awal: true }; h.push(r.kunci); } return h; },
     'pin.ganti': (p) => { const x = K.pin[p.kunci]; if (!x || x.garam !== p.lama || x.awal === false) return false; Object.assign(x, { garam: p.garam, sandi: p.sandi, gagal: 0, kunci_sampai: null, diubah: p.now, awal: false }); return true; },
     'pin.hasil': (p) => {
       const x = K.pin[p.kunci]; if (!x) return null;
