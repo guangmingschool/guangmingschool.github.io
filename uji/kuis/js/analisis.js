@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas } from './alat.js?v=1.49.0b';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=1.49.0b';
-import { LABEL_BS, samakan } from './soal.js?v=1.49.0b';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=1.49.0b';
+import { e, angka, dialog, namaKelas } from './alat.js?v=1.49.0c';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=1.49.0c';
+import { LABEL_BS, samakan } from './soal.js?v=1.49.0c';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=1.49.0c';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;
@@ -93,7 +93,7 @@ export function lembarAnalisis(jsPDF, { judul, kelas, mapel, tanggal, h, ket = '
   bab('Perlu diulang di kelas'); const ulang = (h.materi || []).filter((m) => m.ulang), lain = h.soal.filter((s) => lemah(s.bobot, s.dapat) && !ulang.some((m) => m.soal.includes(s))).sort(sulitDulu);
   for (const m of ulang) { tulis(`${m.nama}: ${kalimatMateri(m)}`, 10, { tebal: true }); for (const s of m.soal.filter((s) => s.belum)) satuSoal(s); y += 3; }
   if (lain.length) { if (ulang.length) tulis('Soal lain yang perlu dibahas', 10, { tebal: true }); lain.forEach(satuSoal); } if (!ulang.length && !lain.length) tulis('Tidak ada materi atau soal yang lebih dari separuhnya belum benar.', 10);
-  bab(`Siswa yang perlu dibantu (nilai di bawah ${BATAS_NILAI})`); for (const s of h.bantu) { tulis(`${s.nama}, nilai ${angka(s.nilai)}`, 10, { tebal: true }); tulis(kalimatSiswa(s, 6), 9.5, { masuk: 12 }); y += 2; } if (!h.bantu.length) tulis(`Semua siswa mendapat ${BATAS_NILAI} atau lebih.`, 10);
+  bab(`Siswa yang perlu dibantu (nilai di bawah ${BATAS_NILAI})`); for (const s of h.bantu) { if (y > bawah - 26) { L.tambah(); y = 52; } tulis(`${s.nama}, nilai ${angka(s.nilai)}`, 10, { tebal: true }); tulis(kalimatSiswa(s, 6), 9.5, { masuk: 12 }); y += 2; } if (!h.bantu.length) tulis(`Semua siswa mendapat ${BATAS_NILAI} atau lebih.`, 10);
   if (h.belumMasuk.length) { bab('Belum mengerjakan'); tulis(h.belumMasuk.map((s) => s.nama).join(', ') + '.', 10); }
   if (mandarin) { y += 6; tulis('(Mandarin) = aksara Mandarin tidak ikut tercetak. Lihat di layar.', 8.5, { warna: '#666666' }); }
   return L.hal;
