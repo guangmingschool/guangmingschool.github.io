@@ -1,10 +1,10 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.45.0b';
-import { buatPratinjau, idBaru } from './inti.js?v=1.45.0b';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.45.0b';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.45.0b';
-import { pasangSiswa } from './siswa.js?v=1.45.0b';
-import { pasangSusun } from './susun.js?v=1.45.0b';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.45.0b';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.45.0c';
+import { buatPratinjau, idBaru } from './inti.js?v=1.45.0c';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.45.0c';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.45.0c';
+import { pasangSiswa } from './siswa.js?v=1.45.0c';
+import { pasangSusun } from './susun.js?v=1.45.0c';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.45.0c';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 export function pasangGuru(akar, panggil, opsi = {}) {
@@ -94,9 +94,10 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     const h = await minta('g.hasil', { id }); if (saya !== lihat || mati) return; if (!h) return ke(hal);
     let H = h; const kol = await minta('g.kolom', { mapel: h.sesi.mapel_id, kelas: h.sesi.kelas }, true); if (saya !== lihat || mati) return;
     isi().innerHTML = '<section class="papan"></section><section id="perlu" class="kartu perlu" hidden></section><div class="gulir"><table class="tumpuk" id="siswa"></table></div><section id="butir" class="kartu"></section><section id="nilai" class="kartu"></section><button class="tb halus" data-balik style="justify-self:start">Semua kuis</button>';
-    const tampil = (baru) => { if (baru) H = baru; papan(H); perlu(H); tabel(H); butir(H); tujuan(H, kol); };
+    /** halus = penyegaran otomatis: hanya bagian yang berubah. Sesudah tindakan guru semuanya digambar ulang, supaya pilihan yang ditolak server kembali seperti semula. */
+    const tampil = (baru, halus) => { if (baru) H = baru; if (!halus) $$('.papan,#perlu,#nilai,#butir,#siswa td').forEach((x) => { x.isiLama = null; }); papan(H); perlu(H); tabel(H); butir(H); tujuan(H, kol); };
     const sidik = (x) => JSON.stringify(x, (k, v) => (k === 'sisaMs' ? undefined : v)), sibuk = () => { const f = akar.getRootNode().activeElement; return akar.querySelector('dialog') || (f && /SELECT|INPUT/.test(f.tagName) && $('#siswa')?.contains(f)); };
-    tampil(); segar = setInterval(async () => { if (saya !== lihat || mati) return clearInterval(segar); if (H.sesi.status !== 'buka' || document.hidden || sibuk()) return; const b = await minta('g.hasil', { id }, true); if (!b || saya !== lihat || sibuk()) return; if (sidik(b) !== sidik(H)) tampil(b); else if (b.siswa.some((x) => x.coba?.sisaMs)) tabel((H = b)); }, 5000); // tanpa perubahan, tombol tidak digambar ulang
+    tampil(); segar = setInterval(async () => { if (saya !== lihat || mati) return clearInterval(segar); if (H.sesi.status !== 'buka' || document.hidden || sibuk()) return; const b = await minta('g.hasil', { id }, true); if (!b || saya !== lihat || sibuk()) return; if (sidik(b) !== sidik(H)) tampil(b, true); else if (b.siswa.some((x) => x.coba?.sisaMs)) tabel((H = b)); }, 5000); // tanpa perubahan, tombol tidak digambar ulang
     const aksiSiswa = async (a, d, t) => { const r = await minta(a, d); if (r && saya === lihat) { tampil(r); kabar(t); } };
     isi().onclick = async (ev) => {
       const b = ev.target.closest('button'); if (!b) return; const x = b.dataset;
@@ -125,18 +126,20 @@ export function pasangGuru(akar, panggil, opsi = {}) {
     }
   }
   const pendek = () => (opsi.alamatSiswa || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+  /** Menulis isi hanya kalau berubah. Tombol yang sedang ditekan guru tidak boleh diganti di tengah ketukan oleh penyegaran 5 detik. */
+  const tulis = (el, html) => { if (el.isiLama !== html) { el.innerHTML = html; el.isiLama = html; } };
   function papan({ sesi: s, siswa }) {
     const kerja = siswa.filter((x) => x.coba && !x.coba.kumpul).length, kumpul = siswa.filter((x) => x.hasil).length, nilai = siswa.map((x) => x.hasil?.nilai).filter((x) => x !== null && x !== undefined), rata = nilai.length ? Math.round(nilai.reduce((a, b) => a + b, 0) / nilai.length) : null, buka = s.status === 'buka', p = $('.papan');
     p.className = 'papan ' + s.status; const hitung = `<dl><div><dt>Belum masuk</dt><dd>${siswa.filter((x) => !x.coba).length}</dd></div><div><dt>Mengerjakan</dt><dd>${kerja}</dd></div><div><dt>Terkumpul</dt><dd>${kumpul}</dd></div>${rata === null ? '' : `<div><dt>Rata-rata</dt><dd>${rata}</dd></div>`}</dl>`;
     const judul = `<div><h1>${e(s.judul)}</h1><p class="redup">${e(namaKelas(s.kelas))} · ${STATUS[s.status][0].toLowerCase()}${s.jenis === 'ketik' ? '' : ` · waktu ${angka(s.durasi)} menit${s.tambahan ? ` + ${s.tambahan} menit tambahan` : ''}`}</p></div>`;
-    if (!buka) { p.innerHTML = `${judul}${s.status === 'tutup' ? hitung : '<p>Siswa belum bisa masuk. Tekan Mulai kuis kalau kelas sudah siap, lalu kode QR tampil di sini.</p>'}<div class="baris"><button class="tb ${s.status === 'siap' ? 'utama besar' : ''}" data-status="buka">${s.status === 'siap' ? 'Mulai kuis' : 'Buka lagi'}</button></div>`; return; }
+    if (!buka) { tulis(p, `${judul}${s.status === 'tutup' ? hitung : '<p>Siswa belum bisa masuk. Tekan Mulai kuis kalau kelas sudah siap, lalu kode QR tampil di sini.</p>'}<div class="baris"><button class="tb ${s.status === 'siap' ? 'utama besar' : ''}" data-status="buka">${s.status === 'siap' ? 'Mulai kuis' : 'Buka lagi'}</button></div>`); return; }
     const sudah = p.querySelector('.qrkuis'), qr = sudah && sudah.dataset.kode === s.kode ? sudah.innerHTML : opsi.alamatSiswa ? qrSvg(buatQR(opsi.alamatSiswa + '#' + s.kode), 'Kode QR untuk membuka kuis') : '';   // QR tidak dihitung ulang tiap penyegaran
-    p.innerHTML = `<div class="papandua">${qr ? `<div class="qrkuis" data-kode="${s.kode}">${qr}</div>` : ''}<div class="papanisi">${judul}<ol class="carasiswa"><li>Pindai kode QR dengan kamera HP</li><li>Ketuk namamu${s.pakai_pin ? ', isi PIN' : ''}</li><li>Tekan Mulai</li></ol><p class="kecil redup">Tanpa pindai: buka <b>${e(pendek())}</b> lalu ketik kode</p><div class="kodebesar" aria-label="Kode kuis ${s.kode}">${kodeTeks(s.kode)}</div>${hitung}<div class="baris">${opsi.alamatSiswa ? '<button class="tb utama" data-qr>Tampilkan sebesar layar</button><button class="tb" data-salinlink>Salin tautan</button>' : ''}${s.jenis === 'ketik' ? '' : '<button class="tb" data-tambahwaktu>Tambah waktu</button>'}<button class="tb" data-status="tutup">Tutup kuis</button></div></div></div>`;
+    tulis(p, `<div class="papandua">${qr ? `<div class="qrkuis" data-kode="${s.kode}">${qr}</div>` : ''}<div class="papanisi">${judul}<ol class="carasiswa"><li>Pindai kode QR dengan kamera HP</li><li>Ketuk namamu${s.pakai_pin ? ', isi PIN' : ''}</li><li>Tekan Mulai</li></ol><p class="kecil redup">Tanpa pindai: buka <b>${e(pendek())}</b> lalu ketik kode</p><div class="kodebesar" aria-label="Kode kuis ${s.kode}">${kodeTeks(s.kode)}</div>${hitung}<div class="baris">${opsi.alamatSiswa ? '<button class="tb utama" data-qr>Tampilkan sebesar layar</button><button class="tb" data-salinlink>Salin tautan</button>' : ''}${s.jenis === 'ketik' ? '' : '<button class="tb" data-tambahwaktu>Tambah waktu</button>'}<button class="tb" data-status="tutup">Tutup kuis</button></div></div></div>`);
   }
   /** Siswa yang perlu tindakan guru sekarang. */
   function perlu({ siswa }) {
     const k = siswa.filter((x) => x.coba?.terkunci), t = siswa.filter((x) => x.coba?.ditolak && !x.coba.kumpul && !x.coba.dilepas), p = $('#perlu'); p.hidden = !k.length && !t.length;
-    p.innerHTML = k.map((x) => `<div class="baris antara"><span><b>${e(x.nama)} terkunci.</b> Keluar dari halaman kuis ${x.coba.peringatan.length} kali.</span><button class="tb utama" data-kunci="${x.coba.id}" data-nama="${e(x.nama)}">Buka kunci</button></div>`).join('') + t.map((x) => `<div class="baris antara"><span>Nama <b>${e(x.nama)}</b> dicoba lagi ${x.coba.ditolak} kali dari perangkat lain.</span><button class="tb" data-bantu="${x.coba.id}">Bantu</button></div>`).join('');
+    tulis(p, k.map((x) => `<div class="baris antara"><span><b>${e(x.nama)} terkunci.</b> Keluar dari halaman kuis ${x.coba.peringatan.length} kali.</span><button class="tb utama" data-kunci="${x.coba.id}" data-nama="${e(x.nama)}">Buka kunci</button></div>`).join('') + t.map((x) => `<div class="baris antara"><span>Nama <b>${e(x.nama)}</b> dicoba lagi ${x.coba.ditolak} kali dari perangkat lain.</span><button class="tb" data-bantu="${x.coba.id}">Bantu</button></div>`).join(''));
   }
   /** Pilih 5, 10, 15, atau angka sendiri. ref menandai satu keputusan, supaya tekan dua kali tidak menambah dua kali. */
   function pilihWaktu(judul, ket, jalan) {
@@ -163,23 +166,25 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   }
   function tujuan({ sesi: s, siswa }, kol) {
     const ada = kol?.ada, belum = siswa.filter((x) => x.hasil && x.hasil.nilai !== null && !x.kirim?.sama).length, masuk = siswa.filter((x) => x.kirim?.sama).length, terbuka = $('#aturkuis')?.open;
-    $('#nilai').innerHTML = `<h2>Nilai</h2>${s.dinilai ? '' : '<p>Tes ini hanya mengukur kecepatan, jadi tidak ada nilai yang dimasukkan.</p>'}${s.dinilai && !ada ? '<p class="pesan">Kolom nilai mapel ini belum ada di website. Sementara ini pakai "Salin nilai".</p>' : ''}
+    tulis($('#nilai'), `<h2>Nilai</h2>${s.dinilai ? '' : '<p>Tes ini hanya mengukur kecepatan, jadi tidak ada nilai yang dimasukkan.</p>'}${s.dinilai && !ada ? '<p class="pesan">Kolom nilai mapel ini belum ada di website. Sementara ini pakai "Salin nilai".</p>' : ''}
       ${s.dinilai && ada ? `<label class="f" for="kolom" style="max-width:420px">Masukkan ke kolom Input Nilai<select id="kolom">${pilihan(kol.kolom.filter((x) => !x.rubrik).map((x) => [x.kat + '.' + x.kol, namaKolom(x)]), s.tujuan ? s.tujuan.kat + '.' + s.tujuan.kol : '', 'Jangan dimasukkan dulu')}</select></label>${s.tujuan ? `<label class="c"><input type="checkbox" id="otomatis" ${s.otomatis ? 'checked' : ''}><span>Langsung masukkan nilai begitu siswa mengumpulkan</span></label><p class="kecil redup">${masuk} nilai sudah masuk${belum ? ', ' + belum + ' belum' : ''}.</p>` : ''}` : ''}
       <div class="baris">${s.dinilai && ada && s.tujuan ? `<button class="tb ${belum ? 'utama' : ''}" data-kirim>Masukkan nilai sekarang</button>` : ''}<button class="tb" data-salinnilai>Salin nilai</button></div>
-      ${s.status === 'tutup' ? '' : `<details id="aturkuis" ${terbuka ? 'open' : ''}><summary>Pengaturan kuis ini</summary><div class="kartudalam">${s.jenis === 'ketik' ? '' : `<label class="c"><input type="checkbox" id="pakaiawas" ${s.awas ? 'checked' : ''}><span>Awasi siswa: 3 peringatan kalau keluar dari halaman kuis, lalu terkunci</span></label>`}<label class="c"><input type="checkbox" id="pakaipin" ${s.pakai_pin ? 'checked' : ''}><span>Siswa memakai PIN</span></label></div></details>`}`;
+      ${s.status === 'tutup' ? '' : `<details id="aturkuis" ${terbuka ? 'open' : ''}><summary>Pengaturan kuis ini</summary><div class="kartudalam">${s.jenis === 'ketik' ? '' : `<label class="c"><input type="checkbox" id="pakaiawas" ${s.awas ? 'checked' : ''}><span>Awasi siswa: 3 peringatan kalau keluar dari halaman kuis, lalu terkunci</span></label>`}<label class="c"><input type="checkbox" id="pakaipin" ${s.pakai_pin ? 'checked' : ''}><span>Siswa memakai PIN</span></label></div></details>`}`);
   }
   function tabel({ sesi: s, siswa }) {
     const ketik = s.jenis === 'ketik', awas = !ketik && (s.awas || siswa.some((x) => x.coba?.peringatan.length)), kepala = ketik ? ['Nama', 'Status', 'Kecepatan', 'Akurasi', ...(s.dinilai ? ['Pre-test', 'Teknik', 'Nilai'] : []), ''] : ['Nama', 'Status', ...(awas ? ['Keluar halaman'] : []), 'Benar', 'Nilai', ''];
     const TEK = [[4, '4: semua tepat'], [3, '3: 1 butir belum'], [2, '2: 2 butir belum'], [1, '1: 3-4 butir belum']];
-    $('#siswa').innerHTML = `<thead><tr>${kepala.map((k) => `<th>${k || '<span class="redup">Tindakan</span>'}</th>`).join('')}</tr></thead><tbody>${siswa.map((x) => {
+    const T = $('#siswa'), baris = siswa.map((x) => {
       const c = x.coba, h = x.hasil; let st = '<span class="cap">Belum masuk</span>';
       if (c && !c.kumpul) st = (c.terkunci ? '<span class="cap err">Terkunci</span>' : c.diluar ? `<span class="cap err">Di luar halaman sejak ${jam(c.diluar)}</span>` : c.dilepas ? '<span class="cap wrn">Nama dilepas, menunggu masuk lagi</span>' : '<span class="cap wrn">Mengerjakan</span>') + ` <span class="kecil redup">${ketik ? '' : c.terjawab + ' dari ' + s.jumlah + ' dijawab, '}sisa ${jamTeks(c.sisaMs)}</span>`; else if (c) st = `<span class="cap ok">Terkumpul</span>${c.cara === 'waktu' ? ' <span class="kecil redup">waktu habis</span>' : c.cara === 'guru' ? ' <span class="kecil redup">saat kuis ditutup</span>' : ''}${c.bolehUlang ? ' <span class="kecil redup">boleh ulang</span>' : ''}`;
       const sel = [e(x.nama), st];
       if (ketik) { sel.push(h ? h.kpm + ' kpm' : '', h ? h.akurasi + '%' : ''); if (s.dinilai) sel.push(h ? `<input type="number" min="0" max="200" data-awal="${h.id}" value="${h.penilaian?.awal ?? ''}" aria-label="Kecepatan pre-test ${e(x.nama)}" style="width:84px">` : '', h ? `<select data-teknik="${h.id}" aria-label="Skor teknik ${e(x.nama)}">${pilihan(TEK, h.penilaian?.teknik, 'Pilih')}</select>` : '', h ? `<b>${h.nilai === null ? 'menunggu' : angka(h.nilai)}</b>` : ''); }
       else { if (awas) sel.push(c?.peringatan.length ? `${c.peringatan.length} kali <span class="kecil redup">${c.peringatan.slice(-3).map((y) => jam(y.waktu)).join(', ')}</span>` : ''); sel.push(h ? `${h.benar} dari ${s.jumlah}` : '', h ? `<b>${angka(h.nilai)}</b>` : ''); }
       sel.push(c ? `<span class="baris" style="gap:6px">${c.terkunci ? `<button class="tb utama" data-kunci="${c.id}" data-nama="${e(x.nama)}">Buka kunci</button>` : ''}${h ? `<button class="tb" data-jawaban="${h.id}" data-nama="${e(x.nama)}">Jawaban</button>` : ''}${s.status === 'buka' ? `<button class="tb" data-bantu="${c.id}" aria-label="Bantu ${e(x.nama)}">Bantu</button>` : ''}</span>` : '');
-      return `<tr>${sel.map((v, i) => `<td data-l="${kepala[i]}">${v}</td>`).join('')}</tr>`;
-    }).join('')}</tbody>`;
+      return sel;
+    }), kunci = kepala.join() + siswa.map((x) => x.id).join();
+    if (T.kunci !== kunci) { T.kunci = kunci; T.innerHTML = `<thead><tr>${kepala.map((k) => `<th>${k || '<span class="redup">Tindakan</span>'}</th>`).join('')}</tr></thead><tbody>${baris.map((sel) => `<tr>${sel.map((_, i) => `<td data-l="${kepala[i]}"></td>`).join('')}</tr>`).join('')}</tbody>`; }
+    baris.forEach((sel, i) => sel.forEach((v, j) => tulis(T.tBodies[0].rows[i].cells[j], v)));
   }
   /** Cara nilai tes mengetik dihitung, dengan batas skor tes itu sendiri. */
   function caraNilai(s, siswa) {
@@ -190,7 +195,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
       <p class="kecil redup">kpm = kata per menit (5 huruf benar dihitung 1 kata). Teknik ada 4 butir: jari di home row, pembagian jari, tidak melihat keyboard, dan postur. Amati saat siswa mengetik. Menempel teks sudah ditolak.</p>`;
   }
   function butir({ sesi, siswa, butir: b }) {
-    if (sesi.jenis === 'ketik') { const p = $('#butir'); p.hidden = false; p.innerHTML = caraNilai(sesi, siswa); return; }
+    if (sesi.jenis === 'ketik') { const p = $('#butir'); p.hidden = false; tulis(p, caraNilai(sesi, siswa)); return; }
     const p = $('#butir'), d = b.filter((x) => x.dijawab).sort((x, y) => x.benar / x.dijawab - y.benar / y.dijawab); p.hidden = !d.length; if (!d.length) return;
     p.innerHTML = `<h2>Soal yang paling sulit</h2>${d.slice(0, 5).map((x) => { const n = Math.round((100 * x.benar) / x.dijawab), no = b.indexOf(x) + 1; return `<div style="display:grid;gap:5px;grid-template-columns:minmax(0,1fr)"><div class="baris antara" style="flex-wrap:nowrap"><span class="duabaris" style="min-width:0">${no}. ${e(polos(x.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join('\n') || x.teks))}</span><b style="white-space:nowrap">${n}% benar</b></div><div class="batang"><i style="width:${n}%"></i></div></div>`; }).join('')}`;
   }
