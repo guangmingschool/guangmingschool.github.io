@@ -1,2 +1,2 @@
-import { pasangLatihan } from './latihan.js?v=1.58.1';
+import { pasangLatihan } from './latihan.js?v=1.59.0';
 pasangLatihan(document.getElementById('app'));
