@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas } from './alat.js?v=analisis3';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=analisis3';
-import { LABEL_BS } from './soal.js?v=analisis3';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=analisis3';
+import { e, angka, dialog, namaKelas } from './alat.js?v=analisis4';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=analisis4';
+import { LABEL_BS } from './soal.js?v=analisis4';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=analisis4';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;
@@ -78,7 +78,7 @@ export function lembarAnalisis(jsPDF, { judul, kelas, mapel, tanggal, h }) {
   tulis('Analisis jawaban: ' + judul, 15, { tebal: true }); tulis([mapel, kelas, tanggal, h.orang.length + ' siswa'].filter(Boolean).join(', '), 10, { warna: '#555555' });
   const cek = h.soal.filter((s) => s.cek); if (cek.length) { bab('Coba cek kuncinya dulu'); for (const s of cek) tulis(`Soal ${s.no}: ${s.cek}`, 10); }
   bab('Perlu diulang di kelas'); const ulang = h.materi ? h.materi.filter((m) => m.ulang) : null, sulit = h.soal.filter((s) => lemah(s.benar, s.dapat)).sort((a, b) => a.benar / a.dapat - b.benar / b.dapat);
-  if (ulang) { for (const m of ulang) { const n = c(m.nama); tulis(`${n || 'Soal ' + m.soal.map((s) => s.no).join(', ')}: ${m.benar} dari ${m.dapat} jawaban benar`, 10, { tebal: true }); for (const s of m.soal.filter((s) => s.belum).slice(0, 4)) tulis(s.teks, 9.5, { masuk: 12 }); y += 2; } const x = sulit.filter((s) => !ulang.some((m) => m.soal.includes(s))); if (x.length) { tulis('Soal lain yang perlu dibahas', 10, { tebal: true }); for (const s of x) tulis(s.teks, 9.5, { masuk: 12 }); } if (!ulang.length && !x.length) tulis('Tidak ada materi yang lebih dari separuh jawabannya belum benar.', 10); }
+  if (ulang) { for (const m of ulang) { const n = c(m.nama); tulis(`${n || 'Soal ' + m.soal.map((s) => s.no).join(', ')}: ${m.dapat - m.benar} dari ${m.dapat} jawaban belum benar`, 10, { tebal: true }); for (const s of m.soal.filter((s) => s.belum).slice(0, 4)) tulis(s.teks, 9.5, { masuk: 12 }); y += 2; } const x = sulit.filter((s) => !ulang.some((m) => m.soal.includes(s))); if (x.length) { tulis('Soal lain yang perlu dibahas', 10, { tebal: true }); for (const s of x) tulis(s.teks, 9.5, { masuk: 12 }); } if (!ulang.length && !x.length) tulis('Tidak ada materi yang lebih dari separuh jawabannya belum benar.', 10); }
   else { for (const s of sulit) tulis(s.teks, 10); if (!sulit.length) tulis('Tidak ada soal yang lebih dari separuh siswanya belum benar.', 10); }
   bab(`Siswa yang perlu dibantu (nilai di bawah ${BATAS_NILAI})`); for (const s of h.bantu) { tulis(`${s.nama}, nilai ${angka(s.nilai)}`, 10, { tebal: true }); tulis(kalimatSiswa(s, 6), 9.5, { masuk: 12 }); y += 2; } if (!h.bantu.length) tulis(`Semua siswa mendapat ${BATAS_NILAI} atau lebih.`, 10);
   if (h.belumMasuk.length) { bab('Belum mengerjakan'); tulis(h.belumMasuk.map((s) => s.nama).join(', ') + '.', 10); }
@@ -88,13 +88,13 @@ export function lembarAnalisis(jsPDF, { judul, kelas, mapel, tanggal, h }) {
 // ================= halaman =================
 const CAP = { b: ['✓', 'benar'], p: ['½', 'benar sebagian'], s: ['✗', 'belum benar'], k: ['–', 'tidak dijawab'] };
 export function pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini, mapelNama, kabarDekat, kembali }) {
-  const batang = (b, d) => `<div class="batang benar" aria-hidden="true"><i style="width:${d ? Math.round((100 * b) / d) : 0}%"></i></div>`;
+  const batang = (b, d) => `<div class="batang isi2" aria-hidden="true"><i class="baik" style="width:${d ? (100 * b) / d : 0}%"></i><i class="buruk" style="width:${d ? (100 * (d - b)) / d : 0}%"></i></div>`;
   return async function layarAnalisis(id, tab = 'ulang') {
     const saya = bersih(); isi().innerHTML = '<p class="redup">Memuat…</p>'; window.scrollTo?.(0, 0);
     const a = await minta('g.hasil.analisis', { id }); if (saya !== kini()) return; if (!a) return kembali(id); Object.assign(GB, a.gambar || {});
     const h = hitungAnalisis(a), urut = { siswa: 'rendah', soal: 'nomor' }, n = h.orang.length, soalNo = (no) => h.soal[no - 1];
     const barisSoal = (s) => `<button type="button" class="abaris" data-soal="${s.no}"><span class="grow">${e(s.teks)}${s.cek ? ' <span class="cap wrn">Coba cek kuncinya</span>' : ''}<span class="kecil redup duabaris">${e(polos(s.q.teks.split('\n').filter((l) => !/^\s*\|?.*\|.*$/.test(l)).join(' ') || s.q.teks))}</span></span><span class="panah2" aria-hidden="true">›</span></button>`;
-    const kartuMateri = (m) => `<div class="amateri"><div class="baris antara"><h3>${e(m.nama)}</h3>${m.ulang ? '<span class="cap err">Perlu diulang</span>' : ''}</div><p class="kecil redup">${m.benar} dari ${m.dapat} jawaban benar</p>${batang(m.benar, m.dapat)}${m.soal.map(barisSoal).join('')}</div>`;
+    const kartuMateri = (m) => `<div class="amateri"><div class="baris antara"><h3>${e(m.nama)}</h3>${m.ulang ? '<span class="cap err">Perlu diulang</span>' : ''}</div><p class="kecil redup">${m.dapat - m.benar} dari ${m.dapat} jawaban belum benar</p>${batang(m.benar, m.dapat)}${m.soal.map(barisSoal).join('')}</div>`;
     const lipat = (judul, html) => (html ? `<details class="alipat"><summary>${judul}</summary><div class="tumpukan">${html}</div></details>` : '');
     const bagUlang = () => {
       const cek = h.soal.filter((s) => s.cek), atas = cek.length ? `<div class="pesan">${cek.map((s) => `<p><b>Soal ${s.no}, coba cek kuncinya.</b> ${e(s.cek)} Bisa jadi kuncinya sudah benar dan soalnya memang menjebak. <button type="button" class="taut" data-soal="${s.no}">Lihat soalnya</button></p>`).join('')}</div>` : '';
@@ -120,7 +120,7 @@ export function pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini, mape
     function lihatSoal(no) {
       const s = soalNo(no), q = s.q, sr = s.daftar, belum = h.orang.filter((x) => x.hasil[q.id] && x.hasil[q.id] !== 'b'), L = LABEL_BS[q.label] || LABEL_BS.bs, isiTeks = (x) => (x.teks ? kayaPendek(x.teks) : x.g ? 'gambar' : '');
       const d = dialog(akar, `<div class="baris antara"><h2>Soal ${no}${s.topik ? ` <span class="redup kecil">${e(s.topik)}</span>` : ''}</h2><button class="tb" data-batal>Tutup</button></div><p><b>${e(s.teks)}</b></p>${s.cek ? `<p class="pesan"><b>Coba cek kuncinya.</b> ${e(s.cek)} Bisa jadi kuncinya sudah benar dan soalnya memang menjebak.</p>` : ''}<div class="bahas">${tinjau(q, GB, { jawaban: false })}</div>
-        <h3>${sr[0]?.baris ? `Yang keliru di tiap ${q.tipe === 'jodoh' ? 'baris' : 'pernyataan'}` : 'Jawaban siswa'}</h3><div class="asebar">${sr.map((x) => `<div class="${x.kunci ? 'ok' : ''}"><div class="baris antara"><span>${x.label ? `<b>${x.label}</b> ` : ''}${isiTeks(x)}${x.baris && q.tipe === 'bsp' ? ` <span class="kecil redup">(kunci: ${L[q.kunci[x.label - 1] ? 0 : 1]})</span>` : ''}${x.kunci ? ' <span class="cap ok">Kunci</span>' : ''}</span><b class="utuh">${x.siswa.length} siswa</b></div><div class="batang ${x.kunci ? 'benar' : ''}" aria-hidden="true"><i style="width:${s.dapat ? Math.round((100 * x.siswa.length) / s.dapat) : 0}%"></i></div>${x.kunci ? '' : nama(x.siswa)}</div>`).join('')}${s.kosong ? `<div><div class="baris antara"><span>Tidak menjawab</span><b class="utuh">${s.kosong} siswa</b></div>${nama(h.orang.filter((x) => x.hasil[q.id] === 'k'))}</div>` : ''}</div>
+        <h3>${sr[0]?.baris ? `Yang keliru di tiap ${q.tipe === 'jodoh' ? 'baris' : 'pernyataan'}` : 'Jawaban siswa'}</h3><div class="asebar">${sr.map((x) => `<div class="${x.kunci ? 'ok' : ''}"><div class="baris antara"><span>${x.label ? `<b>${x.label}</b> ` : ''}${isiTeks(x)}${x.baris && q.tipe === 'bsp' ? ` <span class="kecil redup">(kunci: ${L[q.kunci[x.label - 1] ? 0 : 1]})</span>` : ''}${x.kunci ? ' <span class="cap ok">Kunci</span>' : ''}</span><b class="utuh">${x.siswa.length} siswa</b></div><div class="batang" aria-hidden="true"><i class="${x.kunci ? 'baik' : 'buruk'}" style="width:${s.dapat ? Math.round((100 * x.siswa.length) / s.dapat) : 0}%"></i></div>${x.kunci ? '' : nama(x.siswa)}</div>`).join('')}${s.kosong ? `<div><div class="baris antara"><span>Tidak menjawab</span><b class="utuh">${s.kosong} siswa</b></div>${nama(h.orang.filter((x) => x.hasil[q.id] === 'k'))}</div>` : ''}</div>
         ${sr[0]?.baris || q.tipe === 'pgk' ? `<h3>Belum benar (${belum.length} siswa)</h3>${nama(belum) || '<p class="redup">Tidak ada.</p>'}` : ''}${belum.length ? '<p class="kecil redup">Ketuk namanya untuk melihat semua jawabannya.</p>' : ''}`);
       d.classList.add('lebar'); d.addEventListener('click', (ev) => { const b = ev.target.closest('[data-orang]'); if (b) lihatOrang(b.dataset.orang); });
     }
