@@ -1,9 +1,9 @@
 // Inti aplikasi kuis. Tidak tahu soal HTTP atau Supabase: semua lewat ctx, jadi bisa diuji di Node dan dipakai di versi coba.
 // ctx = { db: (op, p) => hasil, now: () => ms, ip: string, guru: null | {id, username, nama, peran, guru, buka},
 //         gambar: { tautan(daftar) => {nama: url}, simpan(nama, base64, tipe), ada(nama) => bool } }
-import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=awas3';
+import { Galat, normTes, periksa, hasilKetik, nilaiKetik, tampilSoal, tinjauSoal, keAsli, keSiswa, gambarSoal, RE_GAMBAR, pinLemah } from './soal.js?v=analisis1';
 
-export const ATURAN = '731fd005f347';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
+export const ATURAN = '92819010e646';             // diganti sidik soal.mjs + inti.mjs saat dibangun; halaman dan server harus sama
 export const TENGGANG = 60;               // detik setelah waktu habis untuk koneksi lambat
 export const JEDA_AWAS = 7;               // detik di luar halaman sebelum dihitung peringatan (muat ulang dan notifikasi singkat tidak dihitung)
 export const BATAS_AWAS = 3;              // peringatan ke-3 mengunci kuis sampai guru membukanya
@@ -407,6 +407,15 @@ const GURU = {
     if (sesi.isi.jenis === 'ketik') return { ketikan: c.jawaban.ketikan || '', teks: sesi.isi.ketik.teks, hasil: c.hasil };
     const d2 = soalSiswa(sesi.isi, c.susunan), g = [...new Set(d2.flatMap(gambarSoal))];
     return { soal: d2.map((s) => ({ ...tinjauSoal(s, undefined, c.jawaban[s.id]), benar: c.hasil?.rinci?.[s.id] ?? null, bagian: c.hasil?.bagian?.[s.id] })), gambar: g.length ? await ctx.gambar.tautan(g) : {} };
+  },
+  /** Bahan halaman Analisis: semua soal (dengan kunci) dan jawaban tiap siswa yang nilainya dihitung. Hak lihatnya sama dengan g.hasil. hasil: b benar, p benar sebagian, s belum benar, k tidak dijawab. */
+  async 'g.hasil.analisis'(ctx, d, L) {
+    const s = await milik(ctx, L, 'sesi.ambil', d.id), i = s.isi; if (i.jenis === 'ketik') throw new Galat('Tes mengetik tidak punya analisis per soal. Kecepatan dan akurasinya ada di hasil kuis.');
+    const coba = await rapikanWaktu(ctx, s), akhir = terakhir(sah(coba)), pakai = dinilai(coba), g = [...new Set(i.soal.flatMap(gambarSoal))];
+    return { judul: i.judul, kelas: s.kelas, mapel_id: s.mapel_id, status: s.status, tanggal: s.dibuka || s.dibuat, acak: !!(i.acakSoal || i.ambil), soal: i.soal.map((q) => ({ ...tinjauSoal(q), topik: q.topik || '' })), gambar: g.length ? await ctx.gambar.tautan(g) : {},
+      siswa: (await namaKelas(ctx, s)).map((x) => { const c = pakai[x.id]; if (!c) return { id: x.id, nama: x.nama, mengerjakan: !!akhir[x.id] && !akhir[x.id].kumpul };
+        const rinci = c.hasil?.rinci || {}, hasil = {}, jawab = {}; for (const q of i.soal) if (q.id in rinci) { const j = c.jawaban?.[q.id]; hasil[q.id] = rinci[q.id] ? 'b' : j === undefined ? 'k' : c.hasil.bagian?.[q.id] ? 'p' : 's'; if (j !== undefined) jawab[q.id] = j; }
+        return { id: x.id, nama: x.nama, nilai: c.nilai === null || c.nilai === undefined ? null : Number(c.nilai), hasil, jawab, bagian: c.hasil.bagian, urutan: c.susunan.soal }; }) };
   },
   /** Tambah waktu untuk semua siswa yang masih mengerjakan dan yang baru masuk sesudahnya. Yang sudah terkumpul tidak dibuka lagi. */
   async 'g.sesi.waktu'(ctx, d, L) {
