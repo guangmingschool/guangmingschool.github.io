@@ -15,9 +15,10 @@ export function dialog(akar, isi) {
   const d = document.createElement('dialog'); d.innerHTML = '<div>' + isi + '</div>'; akar.append(d);
   d.addEventListener('close', () => d.remove()); d.addEventListener('click', (ev) => { if (ev.target.closest('[data-batal]')) d.close(); }); d.showModal(); return d;
 }
-export function tanya(akar, judul, teks, ya, tidak = 'Batal') {
+/** hati = pilihan yang jarang benar: tombol amannya di depan dan yang langsung terpilih. */
+export function tanya(akar, judul, teks, ya, tidak = 'Batal', hati = false) {
   return new Promise((ok) => {
-    const d = dialog(akar, `<h2>${e(judul)}</h2><p>${teks}</p><div class="baris"><button class="tb utama" data-ya>${e(ya)}</button><button class="tb" data-batal>${e(tidak)}</button></div>`); let jawab = false;
+    const d = dialog(akar, `<h2>${e(judul)}</h2><p>${teks}</p><div class="baris">${hati ? `<button class="tb utama" data-batal>${e(tidak)}</button><button class="tb" data-ya>${e(ya)}</button>` : `<button class="tb utama" data-ya>${e(ya)}</button><button class="tb" data-batal>${e(tidak)}</button>`}</div>`); let jawab = false;
     d.querySelector('[data-ya]').onclick = () => { jawab = true; d.close(); }; d.addEventListener('close', () => ok(jawab));
   });
 }

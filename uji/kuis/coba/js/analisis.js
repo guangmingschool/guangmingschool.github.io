@@ -1,9 +1,9 @@
 // Analisis jawaban siswa untuk guru: apa yang perlu diulang di kelas, siapa yang perlu dibantu, dan peta kelas.
 // Bagian atas hanya hitungan (tanpa halaman, diuji sendiri). Datanya dari 'g.hasil.analisis' di server, dengan hak lihat yang sama seperti Hasil Kuis.
-import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=nilai1';
-import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=nilai1';
-import { LABEL_BS, samakan } from './soal.js?v=nilai1';
-import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=nilai1';
+import { e, angka, dialog, namaKelas, kodeTeks } from './alat.js?v=nilai2';
+import { tinjau, capHasil, polos, setara, kunciPilihan, kayaPendek } from './tampil-soal.js?v=nilai2';
+import { LABEL_BS, samakan } from './soal.js?v=nilai2';
+import { buatLembar, muatPdf, layarCetak, hurufCetak } from './cetak.js?v=nilai2';
 const H = 'ABCDEFGHIJKLMN', kunciTeks = (t) => String(t ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
 /** KKM semua mapel. Siswa di bawah nilai ini masuk daftar "perlu dibantu". */
 export const BATAS_NILAI = 75;
@@ -153,7 +153,7 @@ export function pasangAnalisis({ akar, $, $$, isi, minta, GB, bersih, kini, mape
     }
     function izinkan(tombol) {
       const d0 = h.bantu.filter((s) => dipilih.has(s.id)), tutup = a.status === 'tutup'; if (!d0.length) return;
-      const d = dialog(akar, `<h2>Izinkan ${d0.length} siswa mengulang?</h2><p><b>${e(d0.map((s) => s.nama).join(', '))}</b></p><ul class="aturan"><li>Mereka mengerjakan dari awal dengan kode yang sama, ${e(kodeTeks(a.kode))}.</li><li><b>Nilai terakhir yang dipakai</b>, walaupun lebih rendah. Nilai sebelumnya tetap terlihat di Hasil Kuis.</li>${a.tujuan ? '<li>Nilai yang sudah masuk ke Input Nilai tidak berganti sendiri. Kamu yang memilihnya nanti.</li>' : ''}${tutup ? `<li>Kuis ini sudah ditutup, jadi perlu dibuka lagi supaya mereka bisa masuk. Siswa yang belum pernah mengerjakan juga bisa masuk.</li>${a.tampil === 'bahas' ? '<li>Sejak ditutup, siswa sudah bisa melihat kunci dan pembahasannya.</li>' : ''}` : ''}</ul><div class="baris"><button class="tb utama" data-ya>${tutup ? 'Izinkan dan buka kuis' : 'Izinkan mengulang'}</button>${tutup ? '<button class="tb" data-saja>Izinkan saja</button>' : ''}<button class="tb" data-batal>Batal</button></div>`);
+      const d = dialog(akar, `<h2>Izinkan ${d0.length} siswa mengulang?</h2><p><b>${e(d0.map((s) => s.nama).join(', '))}</b></p><ul class="aturan"><li>${d0.length > 1 ? 'Mereka' : 'Siswa ini'} mengerjakan dari awal dengan kode yang sama, ${e(kodeTeks(a.kode))}.</li><li><b>Di Hasil Kuis, nilai terakhir yang dipakai</b>, walaupun lebih rendah. Nilai sebelumnya tetap terlihat.</li>${a.tujuan ? '<li>Di Input Nilai, nilainya tidak berganti sendiri. Setelah mengulang, kamu memilih nilai mana yang dipakai.</li>' : ''}${tutup ? `<li>Kuis ini sudah ditutup, jadi perlu dibuka lagi supaya mereka bisa masuk. Siswa yang belum pernah mengerjakan juga bisa masuk.</li>${a.tampil === 'bahas' ? '<li>Sejak ditutup, siswa sudah bisa melihat kunci dan pembahasannya.</li>' : ''}` : ''}</ul><div class="baris"><button class="tb utama" data-ya>${tutup ? 'Izinkan dan buka kuis' : 'Izinkan mengulang'}</button>${tutup ? '<button class="tb" data-saja>Izinkan saja</button>' : ''}<button class="tb" data-batal>Batal</button></div>`);
       const jalan = async (buka) => { d.close(); tombol.disabled = true; const r = await minta('g.sesi.ulang', { id, siswa: d0.map((s) => s.id), buka }); if (saya !== kini()) return; tombol.disabled = false; if (!r) return; await layarAnalisis(id, 'bantu'); const sisa = d0.length - r.boleh.length; kabar(r.boleh.length ? `${r.boleh.length} siswa boleh mengulang${tutup && !buka ? ' setelah kuisnya kamu buka lagi' : `. Minta mereka membuka lagi kuisnya dengan kode ${kodeTeks(a.kode)}`}.${sisa ? ` ${sisa} lainnya sudah boleh atau sedang mengulang.` : ''}` : 'Siswa yang dipilih sudah boleh atau sedang mengulang.'); };
       d.querySelector('[data-ya]').onclick = () => jalan(tutup); d.querySelector('[data-saja]')?.addEventListener('click', () => jalan(false));
     }
