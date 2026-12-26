@@ -3,7 +3,8 @@ import { buatSambungan } from './sambungan.js?v=1.59.0';
 import { pasangGuru } from './guru.js?v=1.59.0';
 import { e } from './alat.js?v=1.59.0';
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG); let h = null;
-async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') await sambung.keluar(); layarMasuk(typeof teks === 'string' ? teks : ''); }
+async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') sambung.keluar();   // sesinya langsung dihapus dari halaman; server diberi tahu sambil jalan
+  layarMasuk(typeof teks === 'string' ? teks : ''); }
 const dalam = () => { h = pasangGuru(akar, sambung.guru, { awalan: KONFIG.awalan + 'guru_', alamatSiswa: new URL('../', location.href).href.split('#')[0], keluar }); };
 const bingkai = (ket, isi, tombol, teks) => `<div class="masuk"><div class="kepala"><div><h1>Kuis Guang Ming</h1><p>${ket}</p></div></div><form class="isi sempit"><div class="kartu">${isi}
     <p class="pesan salah" role="alert" id="pesan" ${teks ? '' : 'hidden'}>${e(teks || '')}</p><button class="tb utama" style="justify-content:center">${tombol}</button><a href="../">Halaman siswa</a></div></form></div>`;
