@@ -10,15 +10,21 @@ export function buatSambungan(K) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
     try {
       const r = await fetch(K.url + url, { method: 'POST', credentials: 'omit', keepalive: !!x?.bertahan, signal: ctl.signal, body: JSON.stringify(isi), headers: { 'Content-Type': 'application/json', apikey: K.anon, ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) } });
-      const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (_) { /* bukan JSON */ } if (r.status >= 500 || (r.ok && !d)) throw new Error('server'); return { ok: r.ok, data: d };
+      const t = await r.text(); let d = null; try { d = JSON.parse(t); } catch (_) { /* bukan JSON */ } if (r.status >= 500 || (r.ok && !d)) throw new Error('server'); return { ok: r.ok, status: r.status, data: d };
     } finally { clearTimeout(tm); }
   }
   const dariToken = (d) => ({ a: d.access_token, r: d.refresh_token, exp: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600) });
-  const habis = () => { const a = sesi.a; catat(null); kirim('/auth/v1/logout?scope=local', {}, a).catch(() => null); };
+  const SEGAR = '/auth/v1/token?grant_type=refresh_token';
+  /** Sesi dihapus dari halaman dulu, baru ditutup di server. Token yang sudah habis disegarkan supaya permintaannya diterima. */
+  const habis = async () => { const s = sesi; catat(null); try { let a = s.a; if (s.exp * 1000 - Date.now() < 60000) { const r = await kirim(SEGAR, { refresh_token: s.r }); if (!r.ok) return; a = r.data.access_token; } await kirim('/auth/v1/logout?scope=local', {}, a); } catch (_) { /* halaman sudah kosong */ } };
   async function token() {
     if (sesi && lewat()) habis();
     if (!sesi) return null; if (sesi.exp * 1000 - Date.now() > 60000) return sesi.a;
-    segar ||= kirim('/auth/v1/token?grant_type=refresh_token', { refresh_token: sesi.r }).then((r) => { catat(r.ok ? dariToken(r.data) : null); return sesi?.a || null; }).finally(() => { segar = null; }); return segar;
+    const tanda = sesi.r;
+    segar ||= kirim(SEGAR, { refresh_token: tanda }).then((r) => {
+      if (sesi?.r !== tanda) return sesi?.a || null;   // sudah keluar selagi menunggu
+      if (r.status === 429) throw new Error('server');   // server sibuk bukan berarti sesinya berakhir
+      catat(r.ok ? dariToken(r.data) : null); return sesi?.a || null; }).finally(() => { segar = null; }); return segar;
   }
   const SALAH = 'Username atau password salah.';
   /** Hanya situs uji: memasang Kode HP pertama kali di halaman ini. */
@@ -51,6 +57,6 @@ export function buatSambungan(K) {
       }
       return { ok: false, error: 'Kode HP salah atau sudah berganti. Coba kode yang baru.' };
     },
-    async keluar() { const t = sesi?.a; catat(null); if (t) await kirim('/auth/v1/logout?scope=local', {}, t).catch(() => null); },
+    keluar: async () => { if (sesi) await habis(); },
   };
 }

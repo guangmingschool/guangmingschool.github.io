@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RM29mZUPNfa08HPpLuiiDUZiUTZB00S+U0b5FqimGYQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r/3m+DYx0mj0q0oTuU3W36c/0WNrhE5MuFUuj3YW6Yc=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -906,7 +906,9 @@ var SB = {
     if (!SB.sesi) return '';
     if (SB.sesi.expires_at * 1000 - Date.now() > 90000) return SB.sesi.access_token;
     if (!SB.janjiSegar) SB.janjiSegar = (async function(){
-      var r = await SB.auth('/token?grant_type=refresh_token', 'POST', { refresh_token: SB.sesi.refresh_token });
+      var tanda = SB.sesi.refresh_token, r = await SB.auth('/token?grant_type=refresh_token', 'POST', { refresh_token: tanda });
+      // sudah keluar (atau orang lain masuk) selagi menunggu: token barunya tidak dipakai
+      if (!SB.sesi || SB.sesi.refresh_token !== tanda) return SB.sesi ? SB.sesi.access_token : '';
       // server sibuk bukan berarti sesinya berakhir
       if (r.status === 429 || r.status >= 500) { var e = new Error('Server sedang sibuk. Coba lagi sebentar.'); e.jaringan = true; throw e; }
       if (!r.ok) { SB.hapusSesi(); return ''; }
@@ -920,9 +922,12 @@ var SB = {
   verifikasi: async function(fid, kode){
     kode = String(kode || '').replace(/\s+/g, '');
     if (!/^\d{6}$/.test(kode)) return { ok:false, error:'Ketik 6 angka dari aplikasi Authenticator.' };
-    var c = await SB.auth('/factors/' + fid + '/challenge', 'POST', {}, SB.sesi.access_token);
+    var tk = await SB.token(), habis = { ok:false, error:'Sesi berakhir. Silakan masuk lagi.', code:'AUTH' };   // halaman yang lama terbuka: tokennya disegarkan dulu
+    if (!tk) return habis;
+    var c = await SB.auth('/factors/' + fid + '/challenge', 'POST', {}, tk);
     if (!c.ok) return { ok:false, error: c.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : c.status === 401 || c.status === 403 ? 'Sesi Anda sudah ditutup dari tempat lain. Kembali ke halaman login, lalu masuk lagi.' : 'Kode HP belum bisa diperiksa. Coba lagi.' };
-    var v = await SB.auth('/factors/' + fid + '/verify', 'POST', { challenge_id: c.data.id, code: kode }, SB.sesi.access_token);
+    var v = await SB.auth('/factors/' + fid + '/verify', 'POST', { challenge_id: c.data.id, code: kode }, tk);
+    if (!SB.sesi) return habis;   // sudah keluar selagi kodenya diperiksa
     if (!v.ok) return { ok:false, salah: v.status !== 429, error: v.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode salah atau sudah terpakai. Masukkan 6 angka terbaru dari aplikasi (pastikan jam HP diatur otomatis).' };
     return { ok:true, data: v.data };
   },
@@ -1078,11 +1083,29 @@ var SB = {
   },
   /** Sesudah keluar, tidak ada jendela atau rapor siap cetak yang tertinggal untuk orang berikutnya. */
   bersihkanLayar: function(sesiMati){
-    // Sesi mati saat orangnya sedang mengetik di jendela: jendela itu dibiarkan supaya tulisannya masih bisa disalin.
-    var tahan = sesiMati && !DIAM.terkunci ? DIAM.jendela.slice() : [];
+    // Sesi mati saat orangnya sedang mengetik di jendela: jendelanya tetap ditutup, tulisannya saja yang ditampilkan untuk disalin.
+    var tulisan = sesiMati && !DIAM.terkunci ? SB.tulisanDi(DIAM.jendela) : '';
     DIAM.buka(); DIAM.bersih(); DIAM.pita(0);
-    [].slice.call(document.body.children).forEach(function(x){ if (DIAM.tetap.indexOf(x) < 0 && tahan.indexOf(x) < 0 && x.tagName !== 'SCRIPT' && x !== loadingEl) x.remove(); });
+    [].slice.call(document.body.children).forEach(function(x){ if (DIAM.tetap.indexOf(x) < 0 && x.tagName !== 'SCRIPT' && x !== loadingEl) x.remove(); });
     if ($('printArea')) clear($('printArea'));
+    SB.sisaTulisan = null; if (tulisan) SB.tawarkanTulisan(tulisan);
+  },
+  /** Isi kotak teks di jendela-jendela itu, tanpa password dan Kode HP. */
+  tulisanDi: function(jendela){
+    var out = [];
+    jendela.forEach(function(w){ [].forEach.call(w.querySelectorAll('textarea,input,[contenteditable=true]'), function(x){
+      if (x.tagName === 'INPUT' && ['text', 'number', 'search', ''].indexOf(x.getAttribute('type') || '') < 0) return;
+      if (/password|one-time/.test(x.getAttribute('autocomplete') || '') || x.closest('.pwbox')) return;
+      var t = String(x.isContentEditable ? x.innerText : x.value || '').trim(); if (t) out.push(t); }); });
+    return out.join('\n\n');
+  },
+  /** Hilang sendiri sesudah 5 menit, atau begitu ada yang masuk (DIAM.mulai), supaya tidak terbaca orang berikutnya. */
+  tawarkanTulisan: function(tulisan){
+    var t = h('textarea', { rows:'6', readOnly:true, style:{ width:'100%' }, 'aria-label':'Tulisan yang belum tersimpan' }); t.value = tulisan;
+    modal('Tulisan Anda belum tersimpan', h('div', null, h('p', { class:'small' }, 'Sesi Anda berakhir sebelum tulisan ini disimpan. Salin dulu bila masih diperlukan. Tulisan ini hilang sendiri dalam 5 menit.'), t),
+      [{ label:'Tutup', value:null }, { label:'Salin', cls:'primary', action: async function(){ await salinTeks(tulisan, 'Tulisan disalin.'); return false; } }]);
+    var w = SB.sisaTulisan = t.closest('.modal-bg');
+    setTimeout(function(){ w.remove(); }, 5 * 60000);
   },
   panggil: async function(fn, args, sinyal){
     if (fn === 'ping') return SB.fungsi({ aksi:'ping' }, null, sinyal);
@@ -1131,7 +1154,7 @@ var DIAM = {
   berlaku: function(){ return !!(S.token && S.user && SB.sesi && !SB.sesi.ingat && SB.aal() === 'aal2'); },
   terakhir: function(){ var x = 0; try { x = Number(LSN.getItem(DIAM.kunciJam())) || 0; } catch (e) {} return Math.max(DIAM.t, x > DIAM.sekarang() ? 0 : x); },
   /** Baru masuk: hitungan dimulai dari nol, bukan dari jam terakhir orang sebelumnya di komputer ini. */
-  mulai: function(){ DIAM.bersih(); DIAM.tulisan = 0; DIAM.sentuh(); },
+  mulai: function(){ if (SB.sisaTulisan) { SB.sisaTulisan.remove(); SB.sisaTulisan = null; } DIAM.bersih(); DIAM.tulisan = 0; DIAM.sentuh(); },
   bersih: function(){ DIAM.nav = -1; DIAM.jendela = []; DIAM.kembali = false; },
   kuis: function(){ if (!DIAM.terkunci && DIAM.berlaku() && DIAM.sekarang() - DIAM.terakhir() < DIAM.BATAS) DIAM.sentuh(); },
   sentuh: function(){
