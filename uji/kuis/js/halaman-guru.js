@@ -35,6 +35,7 @@ async function layarAktif(kunci) {
     return sambung.password(username, a);
   }, (x) => layarMasuk('', x.langkah)); $('#p1').focus();
 }
+sambung.jaga(keluar);
 const undangan = KONFIG.aktivasi && /^#aktif=([0-9a-f]{64})$/.exec(location.hash);
 if (undangan) layarAktif(undangan[1]); else if (sambung.adaSesi()) dalam(); else layarMasuk('');
 if (KONFIG.aktivasi) addEventListener('hashchange', () => { if (/^#aktif=/.test(location.hash)) location.reload(); });

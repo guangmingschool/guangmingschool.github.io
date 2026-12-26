@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xfltc5FihcpKfX/UhO4gIJN2UfSS9Vq3i+zN5xTMQMU=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RM29mZUPNfa08HPpLuiiDUZiUTZB00S+U0b5FqimGYQ=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -184,6 +184,9 @@ table.t td.act{white-space:nowrap;text-align:right}
 .pwlihat .ik{display:block}
 .pwlihat:hover{background:var(--d-on,#fbe9e9)}
 .loginbox .btn.primary.besar{width:100%;justify-content:center;height:48px;border-radius:12px;font-size:16px;font-weight:600}
+.lupapw{margin-top:14px;text-align:left}.lupapw summary{cursor:pointer;text-align:center;color:var(--merah);padding:10px 0;font-weight:600}.lupapw p{margin:8px 0}
+.pitadiam{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#1f2328;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;z-index:9998;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+.layarkunci{position:fixed;inset:0;z-index:9999;overflow:auto;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;background:var(--d-kartu,#fff)}.dikunci{visibility:hidden!important}.dikunci *{visibility:hidden!important}
 .loginkaki{text-align:center;color:var(--redup);font-size:12px;margin:20px 0 0}
 @media (max-width:480px){
   .loginwrap{align-items:flex-start;padding:0;background:var(--d-kartu,#fff)}
@@ -884,7 +887,7 @@ var SB = {
     try { SSN.setItem('sb_sesi', teks); } catch (e) {}
     try { if (SB.sesi.ingat && SB.aal() === 'aal2') LSN.setItem('sb_sesi', teks); else LSN.removeItem('sb_sesi'); } catch (e) {}
   },
-  hapusSesi: function(){ SB.sesi = null; SB.faktorBaru = null; SB.gantiKode = false; SB.pwMasuk = ''; try { SSN.removeItem('sb_sesi'); LSN.removeItem('sb_sesi'); } catch (e) {} },
+  hapusSesi: function(){ SB.sesi = null; SB.faktorBaru = null; SB.gantiKode = false; SB.pwMasuk = ''; try { SSN.removeItem('sb_sesi'); SSN.removeItem('terkunci'); LSN.removeItem('sb_sesi'); } catch (e) {} },
   klaim: function(){ try { var p = SB.sesi.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; } },
   aal: function(){ return SB.sesi ? SB.klaim().aal : ''; },
   /** Sesi tersimpan (tab ini, atau perangkat yang dicentang "ingat 30 hari") yang sudah lolos Kode HP. */
@@ -894,6 +897,9 @@ var SB = {
     try { SB.sesi = JSON.parse(t); } catch (e) { SB.hapusSesi(); return false; }
     if (SB.sesi.ingat && SB.sesi.ingatSampai && Date.now() > SB.sesi.ingatSampai) { SB.hapusSesi(); return false; }
     if (SB.aal() !== 'aal2') { SB.hapusSesi(); return false; }
+    // tab yang terkunci bisa diduplikat: sesinya tidak ditutup di server, supaya isian di tab aslinya masih bisa dibuka
+    var basi = DIAM.basi();
+    if (basi) { var s = SB.sesi; SB.hapusSesi(); SB.pesanBasi = basi; if (basi !== DIAM.PESAN_MUAT) SB.tutupSesi(s); return false; }
     return true;
   },
   token: async function(){
@@ -901,6 +907,8 @@ var SB = {
     if (SB.sesi.expires_at * 1000 - Date.now() > 90000) return SB.sesi.access_token;
     if (!SB.janjiSegar) SB.janjiSegar = (async function(){
       var r = await SB.auth('/token?grant_type=refresh_token', 'POST', { refresh_token: SB.sesi.refresh_token });
+      // server sibuk bukan berarti sesinya berakhir
+      if (r.status === 429 || r.status >= 500) { var e = new Error('Server sedang sibuk. Coba lagi sebentar.'); e.jaringan = true; throw e; }
       if (!r.ok) { SB.hapusSesi(); return ''; }
       SB.simpanSesi(r.data);
       return SB.sesi.access_token;
@@ -913,11 +921,19 @@ var SB = {
     kode = String(kode || '').replace(/\s+/g, '');
     if (!/^\d{6}$/.test(kode)) return { ok:false, error:'Ketik 6 angka dari aplikasi Authenticator.' };
     var c = await SB.auth('/factors/' + fid + '/challenge', 'POST', {}, SB.sesi.access_token);
-    if (!c.ok) return { ok:false, error: c.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode HP belum bisa diperiksa. Coba lagi.' };
+    if (!c.ok) return { ok:false, error: c.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : c.status === 401 || c.status === 403 ? 'Sesi Anda sudah ditutup dari tempat lain. Kembali ke halaman login, lalu masuk lagi.' : 'Kode HP belum bisa diperiksa. Coba lagi.' };
     var v = await SB.auth('/factors/' + fid + '/verify', 'POST', { challenge_id: c.data.id, code: kode }, SB.sesi.access_token);
-    if (!v.ok) return { ok:false, error: v.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode salah atau sudah terpakai. Masukkan 6 angka terbaru dari aplikasi (pastikan jam HP diatur otomatis).' };
+    if (!v.ok) return { ok:false, salah: v.status !== 429, error: v.status === 429 ? 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.' : 'Kode salah atau sudah terpakai. Masukkan 6 angka terbaru dari aplikasi (pastikan jam HP diatur otomatis).' };
     return { ok:true, data: v.data };
   },
+  /** Kode dicocokkan dengan semua HP yang terpasang: HP utama dan HP cadangan. */
+  verifikasiSemua: async function(kode){
+    var daftar = SB.faktor(), v = { ok:false, error:'Kode HP belum terpasang. Silakan masuk ulang.' };
+    for (var i = 0; i < daftar.length; i++) { v = await SB.verifikasi(daftar[i].id, kode); if (v.ok || !v.salah) return v; }
+    return v;
+  },
+  /** abcd-2345 atau ABCD2345 -> abcd2345; bukan kode cadangan -> ''. */
+  bentukCadangan: function(k){ k = String(k || '').toLowerCase().replace(/[\s-]+/g, ''); return /^[a-z2-9]{8}$/.test(k) ? k : ''; },
   /** v1.35.0: foto rapor PAUD di Storage (bucket privat foto-rapor). Siapa yang boleh diperiksa aturan database, bukan di sini. */
   foto: {
     kirim: async function(metode, jalur, isi, tipe){
@@ -944,6 +960,7 @@ var SB = {
   },
   /** v1.37.0: aplikasi kuis (Edge Function kuis). Halamannya dibuka di dalam website dan memakai sesi ini. */
   kuis: async function(aksi, data){
+    if (aksi === 'g.hasil') DIAM.kuis();   // layar kuis yang sedang berjalan disegarkan tiap 5 detik: guru sedang mengawasi
     var tk = await SB.token(); if (!tk) return { ok:false, code:'AUTH', error:'Sesi berakhir. Muat ulang halaman ini lalu login kembali.' };
     var r = await SB.ambil(SB_KONFIG.url + '/functions/v1/kuis', { method:'POST', credentials:'omit', headers: { 'Content-Type':'application/json', apikey: SB_KONFIG.anon, Authorization: 'Bearer ' + tk }, body: JSON.stringify({ aksi: aksi, data: data || {} }) });
     var d = null; try { d = await r.json(); } catch (e) {}
@@ -953,9 +970,10 @@ var SB = {
   // ---- tiruan fungsi server lama ----
   login: async function(username, pw){
     username = String(username || '').trim().toLowerCase(); pw = String(pw || '');
-    var m = await SB.fungsi({ aksi:'masuk', username: username, password: pw });
+    var m = await SB.fungsi({ aksi:'masuk', username: username, password: pw, sesi: true });
     if (!m.ok) return m;
-    var t = await SB.auth('/token?grant_type=password', 'POST', { email: m.data.email, password: pw });
+    // Password diperiksa server, supaya salah 5 kali dihitung per akun. Tanpa `sesi` (batas server sedang penuh): diperiksa langsung dari sini.
+    var t = m.data.sesi ? { ok:true, status:200, data: m.data.sesi } : await SB.auth('/token?grant_type=password', 'POST', { email: m.data.email, password: pw });
     if (!t.ok) {
       var pesan = t.data && (t.data.error_code || t.data.msg || t.data.message || '') || '';
       if (/banned/i.test(pesan)) return { ok:false, error:'Akun ini diblokir. Hubungi Admin Website.' };
@@ -964,7 +982,7 @@ var SB = {
     }
     SB.simpanSesi(t.data, false);
     SB.pwMasuk = pw; SB.unameMasuk = username;
-    if (SB.faktor().length) return { ok:true, data:{ perluKode:true, tantangan:'sb', cadangan:false, nama: username } };
+    if (SB.faktor().length) return { ok:true, data:{ perluKode:true, tantangan:'sb', cadangan: !!m.data.cadangan, nama: username } };
     // Belum punya Kode HP: pasang dulu (data sekolah baru bisa dibuka setelah Kode HP aktif)
     return { ok:true, data:{ token:'sb', device:'', awal:null, user:{ id:'', username: username, nama: username, role:'Guru', mustChange:false, kodeHP:false, wajibKodeHP:true } } };
   },
@@ -972,21 +990,36 @@ var SB = {
     await SB.apiLangsung('catatMasuk').catch(function(){});
     var me = await SB.apiLangsung('me');
     if (!me.ok) return me;
+    DIAM.mulai();
     var awal = null;
     if (!me.data.mustChange && opsi !== false) { try { var a = await SB.apiLangsung('mulai', opsi || {}); if (a.ok) awal = a.data; } catch (e) {} }
     return { ok:true, data:{ token:'sb', user: me.data, device:'', awal: awal } };
   },
   loginKode: async function(kode, ingat, opsi){
     if (!SB.sesi) return { ok:false, error:'Sesi masuk berakhir. Silakan ulangi.', code:'ULANG' };
-    var f = SB.faktor()[0];
-    if (!f) return { ok:false, error:'Kode HP belum terpasang. Silakan masuk ulang.', code:'ULANG' };
-    var v = await SB.verifikasi(f.id, kode);
+    if (!SB.faktor().length) return { ok:false, error:'Kode HP belum terpasang. Silakan masuk ulang.', code:'ULANG' };
+    if (SB.bentukCadangan(kode)) return SB.pakaiCadangan(kode);
+    var v = await SB.verifikasiSemua(kode);
     if (!v.ok) return v;
     SB.simpanSesi(v.data, !!ingat);
     var hasil = await SB.setelahKode(opsi);
     if (hasil.ok && hasil.data.user.mustChange) S.oldPw = SB.pwMasuk;
     SB.pwMasuk = '';
     return hasil;
+  },
+  /** HP hilang: satu kode cadangan melepas Kode HP lama, lalu layar Pasang Kode HP terbuka untuk HP baru. */
+  pakaiCadangan: async function(kode){
+    var r = await SB.fungsi({ aksi:'pakaiKodeCadangan', data:{ kode: SB.bentukCadangan(kode) } }, await SB.token());
+    if (!r.ok) return r;
+    SB.sesi.user = Object.assign({}, SB.sesi.user, { factors: [] }); SB.simpanSesi(SB.sesi, false);
+    return { ok:true, data:{ token:'sb', device:'', awal:null, sisaCadangan: r.data.sisa, user:{ id:'', username: SB.unameMasuk, nama: SB.unameMasuk, role:'Admin', mustChange:false, kodeHP:false, wajibKodeHP:true } } };
+  },
+  /** Membuat 8 kode cadangan baru (Admin Website). Kode HP diminta lagi. */
+  buatCadangan: async function(kode){
+    var v = await SB.verifikasiSemua(kode);
+    if (!v.ok) return v;
+    SB.simpanSesi(v.data);
+    return SB.apiLangsung('buatKodeCadangan');
   },
   siapkanKode: async function(){
     await SB.segarkanUser();
@@ -1012,12 +1045,17 @@ var SB = {
     if (!hasil.ok) return hasil;
     if (hasil.data.user.mustChange && SB.pwMasuk) S.oldPw = SB.pwMasuk;
     SB.pwMasuk = '';
-    return { ok:true, data:{ user: hasil.data.user, kodeDevice:'', kodeCadangan: [] } };
+    // Admin yang belum punya kode cadangan langsung diberi. Gagal di sini tidak membatalkan Kode HP yang sudah aktif.
+    var cad = [];
+    if (hasil.data.user.role === 'Admin') try {
+      var s = await SB.apiLangsung('sisaKodeCadangan');
+      if (s.ok && s.data.sisa === 0) { var b = await SB.apiLangsung('buatKodeCadangan'); if (b.ok) cad = b.data.kode; }
+    } catch (e) {}
+    return { ok:true, data:{ user: hasil.data.user, kodeDevice:'', kodeCadangan: cad } };
   },
   matikanKode: async function(kode){
-    var f = SB.faktor()[0];
-    if (!f) return { ok:false, error:'Kode HP belum aktif.' };
-    var v = await SB.verifikasi(f.id, kode);
+    if (!SB.faktor().length) return { ok:false, error:'Kode HP belum aktif.' };
+    var v = await SB.verifikasiSemua(kode);
     if (!v.ok) return v;
     SB.simpanSesi(v.data);
     SB.gantiKode = true;   // Kode HP lama baru dihapus setelah Kode HP baru berhasil dipasang
@@ -1031,6 +1069,21 @@ var SB = {
     SB.hapusSesi();
     return r;
   },
+  /** Menutup sesi di server sesudah layarnya dikosongkan. Sesi ini sudah tidak tersimpan di browser. */
+  tutupSesi: async function(s){
+    try {
+      if (s.expires_at * 1000 - Date.now() < 60000) { var r = await SB.auth('/token?grant_type=refresh_token', 'POST', { refresh_token: s.refresh_token }); if (!r.ok) return; s = r.data; }
+      await SB.fungsi({ aksi:'logout', data:{}, versi: APP_VERSION }, s.access_token);
+    } catch (e) {}
+  },
+  /** Sesudah keluar, tidak ada jendela atau rapor siap cetak yang tertinggal untuk orang berikutnya. */
+  bersihkanLayar: function(sesiMati){
+    // Sesi mati saat orangnya sedang mengetik di jendela: jendela itu dibiarkan supaya tulisannya masih bisa disalin.
+    var tahan = sesiMati && !DIAM.terkunci ? DIAM.jendela.slice() : [];
+    DIAM.buka(); DIAM.bersih(); DIAM.pita(0);
+    [].slice.call(document.body.children).forEach(function(x){ if (DIAM.tetap.indexOf(x) < 0 && tahan.indexOf(x) < 0 && x.tagName !== 'SCRIPT' && x !== loadingEl) x.remove(); });
+    if ($('printArea')) clear($('printArea'));
+  },
   panggil: async function(fn, args, sinyal){
     if (fn === 'ping') return SB.fungsi({ aksi:'ping' }, null, sinyal);
     if (fn === 'login') return SB.login(args[0], args[1]);
@@ -1041,12 +1094,152 @@ var SB = {
     if (aksi === 'aktifkanKodeHP') return SB.aktifkanKode(data.kode);
     if (aksi === 'matikanKodeHP') return SB.matikanKode(data.kode);
     if (aksi === 'logout') return SB.logout();
+    if (aksi === 'buatKodeCadangan') return SB.buatCadangan(data.kode);
     if (!SB.sesi) return { ok:false, error:'Sesi berakhir. Silakan login kembali.', code:'AUTH' };
     var tk = await SB.token();
     if (!tk) return { ok:false, error:'Sesi berakhir. Silakan login kembali.', code:'AUTH' };
-    return SB.fungsi({ aksi: aksi, data: data, versi: args[3] }, tk, sinyal);
+    var r = await SB.fungsi({ aksi: aksi, data: data, versi: args[3] }, tk, sinyal);
+    if (aksi === 'statusKodeHP' && r.ok) {
+      r.data.jumlahHP = SB.faktor().length;
+      if (S.user && S.user.role === 'Admin') try { var s = await SB.apiLangsung('sisaKodeCadangan'); if (s.ok) r.data.sisaCadangan = s.data.sisa; } catch (e) {}
+    }
+    return r;
   }
 };
+
+/** Akun Saya > Kode HP (Admin Website): 8 kode cadangan baru. Tampil sekali, untuk dicetak atau disimpan di flashdisk. */
+async function buatKodeCadanganUI(kartu){
+  var k = h('input', { type:'text', class:'kodein', inputmode:'numeric', autocomplete:'one-time-code', maxlength:'7', placeholder:'6 angka' });
+  var r = await modal('Buat kode cadangan', h('div', null,
+    h('p', { class:'small' }, 'Kode cadangan dipakai untuk masuk bila HP Anda hilang. Kode yang baru membatalkan semua kode cadangan lama. Masukkan 6 angka dari aplikasi Authenticator.'), field('Kode HP', k)),
+    [{ label:'Batal', value:null }, { label:'Buat 8 kode', cls:'primary', action: async function(){ return await api('buatKodeCadangan', { kode: k.value }); } }]);
+  if (!r) return;
+  var isi = h('div', { class:'mt' }); kartu.appendChild(isi);
+  tampilKodeCadangan(isi, r.kode, function(){ gambarKartuKode(kartu); }, '✓ Kode cadangan baru sudah aktif. Kode yang lama tidak berlaku lagi.');
+  if (isi.scrollIntoView) isi.scrollIntoView({ block:'nearest' });
+}
+
+/* ---------- KELUAR OTOMATIS ----------
+   Perangkat yang tidak dicentang "Ingat perangkat ini" keluar sendiri setelah 30 menit tidak disentuh. Jam terakhir disentuh dipakai bersama
+   oleh tab-tab dari akun yang sama, jadi tab lain yang sedang dipakai tidak ikut dikeluarkan. Kalau sempat mengetik sesuatu, layarnya dikunci
+   dengan Kode HP, bukan dikeluarkan, supaya isian yang belum disimpan tidak hilang. */
+var DIAM = {
+  BATAS: 30 * 60000, PERINGATAN: 2 * 60000, BATAS_KUNCI: 24 * 3600000, t: 0, tulisan: 0, nav: -1, jendela: [], jalan: false, kembali: false, terkunci: null, sejak: 0,
+  tetap: [].slice.call(document.body.children),   // bagian tetap halaman (sebelum ada jendela apa pun)
+  kunciJam: function(){ return 'aktif_' + (SB.sesi && SB.sesi.user && SB.sesi.user.id || ''); },
+  sekarang: function(){ return Date.now(); },
+  berlaku: function(){ return !!(S.token && S.user && SB.sesi && !SB.sesi.ingat && SB.aal() === 'aal2'); },
+  terakhir: function(){ var x = 0; try { x = Number(LSN.getItem(DIAM.kunciJam())) || 0; } catch (e) {} return Math.max(DIAM.t, x > DIAM.sekarang() ? 0 : x); },
+  /** Baru masuk: hitungan dimulai dari nol, bukan dari jam terakhir orang sebelumnya di komputer ini. */
+  mulai: function(){ DIAM.bersih(); DIAM.tulisan = 0; DIAM.sentuh(); },
+  bersih: function(){ DIAM.nav = -1; DIAM.jendela = []; DIAM.kembali = false; },
+  kuis: function(){ if (!DIAM.terkunci && DIAM.berlaku() && DIAM.sekarang() - DIAM.terakhir() < DIAM.BATAS) DIAM.sentuh(); },
+  sentuh: function(){
+    var n = DIAM.sekarang(); DIAM.t = n;
+    if (n - DIAM.tulisan > 10000) { DIAM.tulisan = n; try { LSN.setItem(DIAM.kunciJam(), String(n)); } catch (e) {} }
+    DIAM.pita(0);
+  },
+  /** Dipanggil tiap ada sentuhan. Kalau batasnya sudah lewat (laptop baru dibuka lagi), sentuhan itu tidak memperpanjang. */
+  aktif: function(e){
+    if (DIAM.terkunci || !DIAM.berlaku()) return;
+    if (e && e.target && (e.type === 'input' || e.type === 'change')) DIAM.diisi(e.target);
+    if (DIAM.jalan) { DIAM.kembali = true; return; }   // kembali saat nilai sedang dikirim: dikunci, bukan dikeluarkan
+    if (DIAM.terakhir() && DIAM.sekarang() - DIAM.terakhir() >= DIAM.BATAS) { DIAM.cek(); return; }
+    DIAM.sentuh();
+  },
+  /** Yang dicatat adalah halaman atau jendela tempat mengetik, bukan kotaknya: kotaknya bisa digambar ulang sementara isian lain masih ada. */
+  diisi: function(el){
+    if (el.closest && el.closest('.loginbox')) return;
+    var w = el.closest && el.closest('.modal-bg');
+    if (!w) DIAM.nav = S.nav || 0; else if (DIAM.jendela.indexOf(w) < 0) DIAM.jendela.push(w);
+  },
+  /** Ada isian yang akan hilang kalau halaman ini ditutup? Nilai syair tidak dihitung: selalu tersimpan di perangkat. */
+  adaIsian: function(){
+    DIAM.jendela = DIAM.jendela.filter(function(w){ return w.isConnected; });
+    return !!(DIAM.nav === (S.nav || 0) || DIAM.jendela.length || RN.tertunda() || rqTertunda() || SUSUN.kotor || $('belumsimpan'));
+  },
+  cek: async function(){
+    if (DIAM.jalan || !DIAM.berlaku()) return;
+    if (DIAM.terkunci) { if (DIAM.sekarang() - DIAM.sejak >= DIAM.BATAS_KUNCI) DIAM.keluar(DIAM.PESAN); return; }
+    if (!DIAM.terakhir()) { DIAM.sentuh(); return; }
+    if (loadingEl) { DIAM.sentuh(); return; }   // sedang menyimpan atau membuat PDF
+    var sisa = DIAM.BATAS - (DIAM.sekarang() - DIAM.terakhir());
+    if (sisa > 0) { DIAM.pita(sisa <= DIAM.PERINGATAN ? sisa : 0); return; }
+    DIAM.pita(0);
+    if (DIAM.adaIsian()) { DIAM.kunci(); return; }
+    if (ANTRE.jumlah()) {   // nilai syair dikirim dulu; yang belum terkirim tetap di perangkat ini
+      DIAM.jalan = true; DIAM.kembali = false;
+      try { await ANTRE.tuntaskan(20000); } catch (e) {} finally { DIAM.jalan = false; }
+      if (!DIAM.berlaku()) return;
+      if (DIAM.kembali || DIAM.adaIsian()) { DIAM.kunci(); return; }
+    }
+    DIAM.keluar(DIAM.PESAN);
+  },
+  /** Layar dikosongkan dulu, baru server diberi tahu: jaringan lambat tidak membuat halaman lama tetap terbuka. */
+  keluar: function(pesan){ var s = SB.sesi; logoutLocal(pesan); if (s) SB.tutupSesi(s); },
+  PESAN_MUAT: 'Halaman dimuat ulang saat layarnya terkunci. Silakan masuk lagi.',
+  PESAN: 'Anda keluar otomatis karena 30 menit tidak dipakai. Silakan masuk lagi.',
+  pita: function(sisa){
+    var p = $('pitaDiam');
+    if (!sisa) { if (p) p.remove(); return; }
+    var menit = Math.max(1, Math.ceil(sisa / 60000));
+    if (!p) { p = h('div', { id:'pitaDiam', class:'pitadiam', role:'status' }); document.body.appendChild(p); }
+    p.textContent = 'Tidak dipakai cukup lama. Keluar otomatis dalam ' + menit + ' menit. Sentuh layar untuk tetap masuk.';
+  },
+  /** Ada isian yang belum disimpan: halaman di belakangnya tetap ada, tetapi tidak bisa dilihat atau dipakai sebelum Kode HP dimasukkan. */
+  kunci: function(){
+    var k = h('input', { type:'text', class:'kodein', inputmode:'numeric', autocomplete:'one-time-code', maxlength:'7', placeholder:'6 angka' });
+    var msg = h('div', { class:'small', role:'alert', style:{ color:'#9b1c1c', minHeight:'20px' } });
+    var btn = h('button', { class:'btn primary besar', type:'submit' }, 'Buka');
+    var form = h('form', { onsubmit: async function(e){
+        e.preventDefault(); if (btn.disabled) return;
+        msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
+        try {
+          if (!(await SB.token())) { logoutLocal('Sesi berakhir. Silakan masuk lagi.'); return; }
+          var v = await SB.verifikasiSemua(k.value);
+          if (!v.ok) { msg.textContent = v.error; k.select(); return; }
+          SB.simpanSesi(v.data); DIAM.buka(); DIAM.sentuh();
+        } catch (err) { msg.textContent = err.message; }
+        finally { btn.disabled = false; btn.textContent = 'Buka'; }
+      } },
+      h('p', { class:'small' }, 'Dikunci karena 30 menit tidak dipakai. Isian yang belum disimpan masih ada. Jangan muat ulang halaman ini. Masukkan Kode HP akun ', h('b', null, S.user.nama), ' untuk melanjutkan.'),
+      field('Kode HP', k), msg, btn,
+      h('p', { class:'small mt' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); DIAM.keluar(); } }, 'Bukan Anda? Keluar (isian yang belum disimpan hilang)')));
+    var anak = [].slice.call(document.body.childNodes).filter(function(x){ return x.nodeType === 1; });
+    anak.forEach(function(x){ x.classList.add('dikunci'); });
+    // <dialog>: tetap paling atas dan bisa dipakai walau halaman kuis sedang membuka dialognya sendiri
+    var d = DIAM.terkunci = h('dialog', { class:'layarkunci', 'aria-label':'Layar dikunci' }, h('div', { class:'loginwrap' }, h('div', { class:'loginbox' }, kepalaLogin('Layar dikunci', 'Sistem Informasi Guang Ming'), form)));
+    d._anak = anak; DIAM.sejak = DIAM.sekarang();
+    try { SSN.setItem('terkunci', '1'); } catch (e) {}
+    document.body.appendChild(d);
+    var tampil = function(){ if (DIAM.terkunci !== d) return; if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', ''); };
+    d.addEventListener('cancel', function(e){ e.preventDefault(); }); d.addEventListener('close', tampil);   // Esc tidak membuka kunci
+    tampil();
+    setTimeout(function(){ k.focus(); }, 50);
+  },
+  buka: function(){
+    if (!DIAM.terkunci) return;
+    var d = DIAM.terkunci; DIAM.terkunci = null;
+    try { SSN.removeItem('terkunci'); } catch (e) {}
+    d._anak.forEach(function(x){ x.classList.remove('dikunci'); });
+    d.remove();
+  },
+  /** Halaman dibuka lagi (dimuat ulang, atau tab lama dipulihkan browser) sesudah batasnya lewat: sesinya tidak dipakai. */
+  basi: function(){
+    if (!SB.sesi || SB.sesi.ingat) return '';
+    try { if (SSN.getItem('terkunci')) return DIAM.PESAN_MUAT; } catch (e) {}
+    var t = DIAM.terakhir(); return t && DIAM.sekarang() - t >= DIAM.BATAS ? DIAM.PESAN : '';
+  },
+  pasang: function(){
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input', 'change'].forEach(function(n){ window.addEventListener(n, DIAM.aktif, { capture:true, passive:true }); });
+    // tombol pintasan halaman di belakang kunci (misalnya urungkan) tidak boleh jalan; Esc juga tidak, karena ikut menutup dialog kuis di belakangnya
+    window.addEventListener('keydown', function(e){ if (DIAM.terkunci && (e.key === 'Escape' || !DIAM.terkunci.contains(e.target))) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+    window.addEventListener('beforeunload', function(e){ if (DIAM.terkunci) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) DIAM.cek(); });
+    setInterval(function(){ DIAM.cek(); }, 20000);
+  }
+};
+DIAM.pasang();
 
 /** Pengganti gsOpsi lama: batas waktu, pembatalan dan indikator jaringan tetap sama. */
 function gsOpsi(fn, args, o){
@@ -1570,7 +1763,7 @@ async function api(action, payload, opts){
     var r = await gsOpsi('api', [S.token, action, payload || {}, APP_VERSION], { timeout: opts.timeout || 0, signal: opts.signal });
     if (!r.ok) {
       var err = new Error(r.error); err.code = r.code;
-      if (r.code === 'AUTH') { logoutLocal(); toast(r.error, true); }
+      if (r.code === 'AUTH' && S.token) { logoutLocal('', true); toast(r.error, true); }
       if (r.code === 'VERSION') versiBaru();
       if (r.code === 'MUST_CHANGE' && S.user) viewGantiPassword(true);
       if (r.code === 'WAJIB_KODE' && S.user) viewPasangKode();
@@ -1846,14 +2039,18 @@ function viewLogin(pesan){
   var p = h('input', { type:'password', autocomplete:'current-password', placeholder:'Password' });
   var msg = h('div', { class:'small', role:'alert', style:{ color:'#9b1c1c', minHeight:'20px', whiteSpace:'pre-line', marginBottom:'8px' } }, pesan || '');
   var btn = h('button', { class:'btn primary besar', type:'submit' }, 'Masuk');
-  var tertunda = antreDiPerangkat();
+  var tertunda = antreDiPerangkat(), salah = 0;
+  var bantu = h('details', { class:'small lupapw' }, h('summary', null, 'Lupa password atau HP hilang?'),
+    h('p', null, h('b', null, 'Lupa password: '), 'minta Admin Website menekan Reset password di menu Pengguna. Anda mendapat password sementara yang berlaku 7 hari dan diganti saat masuk.'),
+    h('p', null, h('b', null, 'HP hilang atau ganti: '), 'minta Admin Website menekan Reset Kode HP di menu Pengguna. Sesudah itu masuk seperti biasa, lalu pasang Kode HP di HP baru.'),
+    h('p', null, h('b', null, 'Admin Website: '), 'masuk dengan password, lalu ketik satu kode cadangan sebagai pengganti Kode HP. Lupa password: minta Admin Website yang lain.'));
   var form = h('form', { onsubmit: async function(e){
       e.preventDefault(); msg.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
       try {
         var uname = u.value.trim().toLowerCase();
         hapusPaket();
         var r = await gs('login', u.value, p.value, APP_VERSION, devGet(uname), opsiMulai(), kdGet(uname));
-        if (!r.ok) { if (r.code === 'VERSION') versiBaru(); msg.textContent = r.error; return; }
+        if (!r.ok) { if (r.code === 'VERSION') versiBaru(); msg.textContent = r.error; if (++salah >= 3 || r.code === 'LOCKED') bantu.open = true; return; }
         if (r.data.perluKode) { viewKode(uname, r.data, p.value); return; }
         await masukBerhasil(uname, r.data, p.value);
       } catch (err) { msg.textContent = err.message; }
@@ -1865,7 +2062,7 @@ function viewLogin(pesan){
     kepalaLogin('Sistem Informasi Guang Ming', 'Masuk dengan akun sekolah Anda'),
     tertunda.length ? h('div', { class:'note small mb' }, '⚠ Ada nilai yang belum terkirim ke server di perangkat ini: ' +
       tertunda.map(function(x){ return x.u + ' (' + x.n + ' nilai)'; }).join(', ') + '. Login dengan akun tersebut di perangkat ini agar nilainya otomatis terkirim.') : null,
-    form,
+    form, bantu,
     h('p', { class:'loginkaki' }, 'Guang Ming School · v' + APP_VERSION))));
   setTimeout(function(){ u.focus(); }, 50);
 }
@@ -1881,7 +2078,7 @@ function kepalaLogin(judul, sub){
 async function masukBerhasil(uname, d, pw){
   S.token = d.token; S.user = d.user; store('tk', S.token); devSet(uname, d.device);
   if (d.kodeDevice !== undefined) kdSet(uname, d.kodeDevice);
-  if (d.sisaCadangan !== undefined) toast('Kode cadangan terpakai. Sisa ' + d.sisaCadangan + ' kode cadangan.' + (d.sisaCadangan <= 2 ? ' Segera pilih "Pasang ulang" di menu Akun Saya untuk mendapat kode cadangan baru.' : ''), d.sisaCadangan <= 2);
+  if (d.sisaCadangan !== undefined) toast('Kode cadangan terpakai. Sisa ' + d.sisaCadangan + ' kode cadangan.' + (d.sisaCadangan <= 2 ? ' Buat kode baru di menu Akun Saya, kartu Kode HP.' : ''), d.sisaCadangan <= 2);
   if (S.user.mustChange) { S.oldPw = pw; viewGantiPassword(true); }
   else if (S.user.wajibKodeHP) viewPasangKode();
   else await mulai(d.awal);
@@ -1891,7 +2088,7 @@ async function masukBerhasil(uname, d, pw){
 function viewKode(uname, d, pw){
   var app = clear($('app'));
   var k = h('input', { type:'text', class:'kodein', inputmode: d.cadangan ? 'text' : 'numeric', autocomplete:'one-time-code', autocapitalize:'none', maxlength:'12', placeholder:'6 angka' });
-  var ingat = h('input', { type:'checkbox', checked:true });
+  var ingat = h('input', { type:'checkbox' });   // sengaja kosong: komputer sekolah dipakai bergantian
   var msg = h('div', { class:'small', style:{ color:'#9b1c1c', minHeight:'20px', whiteSpace:'pre-line' } });
   var btn = h('button', { class:'btn primary besar', type:'submit' }, 'Masuk');
   var form = h('form', { onsubmit: async function(e){
@@ -1912,7 +2109,7 @@ function viewKode(uname, d, pw){
     field('Kode HP', k),
     h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, ingat, 'Ingat perangkat ini 30 hari: tidak perlu password dan Kode HP lagi di perangkat ini (jangan dicentang di komputer bersama)'),
     msg, btn,
-    h('p', { class:'small muted mt' }, d.cadangan ? 'HP hilang atau rusak? Ketik salah satu kode cadangan Anda (contoh: abcd-2345) sebagai pengganti 6 angka.' : 'HP hilang atau ganti HP? Minta Admin Website mereset Kode HP Anda.'),
+    h('p', { class:'small muted mt' }, d.cadangan ? 'HP hilang atau rusak? Ketik salah satu kode cadangan Anda (contoh: abcd-2345) sebagai pengganti 6 angka. Semua Kode HP lama, termasuk di HP cadangan, dilepas, lalu Anda memasang Kode HP di HP baru.' : 'HP hilang atau ganti HP? Minta Admin Website mereset Kode HP Anda.'),
     h('p', { class:'small' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); viewLogin(); } }, '← Kembali')));
   k.addEventListener('input', function(){ if (/^\d{6}$/.test(k.value.replace(/\s+/g, '')) && !btn.disabled && form.requestSubmit) form.requestSubmit(); });
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox' },
@@ -1926,7 +2123,7 @@ function viewPasangKode(){
   var isi = h('div');
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox', style:{ maxWidth:'540px' } },
     h('h1', null, 'Pasang Kode HP'),
-    h('p', { class:'muted small' }, 'Demi keamanan data nilai dan rapor, semua akun sekarang wajib memakai Kode HP: setelah password, Anda memasukkan 6 angka dari aplikasi Google Authenticator di HP Anda. Cukup pasang sekali (± 2 menit). Di laptop/HP yang sudah pernah memasukkan kode, kode hanya diminta sebulan sekali. Bila HP hilang atau ganti HP, minta Admin Website mereset Kode HP Anda.'),
+    h('p', { class:'muted small' }, 'Demi keamanan data nilai dan rapor, semua akun sekarang wajib memakai Kode HP: setelah password, Anda memasukkan 6 angka dari aplikasi Google Authenticator di HP Anda. Cukup pasang sekali (± 2 menit). Kode diminta tiap kali masuk, kecuali di perangkat sendiri yang dicentang "Ingat perangkat ini 30 hari". Bila HP hilang atau ganti HP, minta Admin Website mereset Kode HP Anda.'),
     isi,
     h('p', { class:'small mt' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); logout(); } }, 'Keluar')))));
   formPasangKode(isi, function(){ if (S.user && S.user.mustChange) viewGantiPassword(true); else mulai(); });
@@ -1987,20 +2184,21 @@ function unduhTeks(nama, teks){
 }
 
 /** Kode cadangan Admin hanya ditampilkan sekali. */
-function tampilKodeCadangan(wadah, kode, onDone){
+function tampilKodeCadangan(wadah, kode, onDone, kabar){
   var ck = h('input', { type:'checkbox' });
   var lanjut = h('button', { class:'btn primary', type:'button', disabled:true, onclick: function(){ onDone && onDone(); } }, 'Lanjut');
   ck.onchange = function(){ lanjut.disabled = !ck.checked; };
   var teks = 'Kode cadangan Sistem Informasi Guang Ming — akun ' + S.user.username + '\nDibuat: ' + fmtWaktu(new Date().toISOString()) +
     '\nDipakai bila HP hilang/rusak, sebagai pengganti 6 angka Kode HP. Setiap kode hanya bisa dipakai sekali.\n\n' + kode.join('\n') + '\n';
   clear(wadah).appendChild(h('div', null,
-    h('div', { class:'note mb' }, '✓ Kode HP sudah aktif.'),
+    h('div', { class:'note mb' }, kabar || '✓ Kode HP sudah aktif.'),
     h('h3', null, 'Simpan 8 kode cadangan ini'),
-    h('p', { class:'small' }, 'Bila HP hilang atau rusak, login dengan salah satu kode ini sebagai pengganti 6 angka. Setiap kode hanya bisa dipakai sekali. Catat atau cetak, lalu simpan di tempat aman — jangan di HP yang sama. Kode ini hanya ditampilkan sekarang.'),
+    h('p', { class:'small' }, 'Bila HP hilang atau rusak, login dengan salah satu kode ini sebagai pengganti 6 angka. Setiap kode hanya bisa dipakai sekali. Cetak, catat, atau simpan berkas .txt-nya di flashdisk, lalu taruh di tempat aman, bukan di HP yang sama. Kode ini hanya ditampilkan sekarang.'),
     h('div', { class:'kodecad' }, kode.map(function(k){ return h('div', null, k); })),
     h('div', { class:'row', style:{ margin:'10px 0' } },
       h('button', { class:'btn sm', type:'button', onclick: function(){ salinTeks(teks, 'Kode cadangan disalin.'); } }, 'Salin'),
-      h('button', { class:'btn sm', type:'button', onclick: function(){ unduhTeks('Kode_Cadangan_Ujian_Syair_' + S.user.username + '.txt', teks); } }, 'Unduh .txt')),
+      h('button', { class:'btn sm', type:'button', onclick: function(){ unduhTeks('Kode_Cadangan_Guang_Ming_' + S.user.username + '.txt', teks); } }, 'Unduh .txt'),
+      h('button', { class:'btn sm', type:'button', onclick: function(){ clear($('printArea')).appendChild(h('pre', { style:{ font:'16pt/1.7 monospace', padding:'20mm', whiteSpace:'pre-wrap' } }, teks)); window.addEventListener('afterprint', function(){ clear($('printArea')); }, { once:true }); window.print(); } }, 'Cetak')),
     h('label', { class:'small row', style:{ gap:'6px', marginBottom:'10px' } }, ck, 'Saya sudah menyimpan kode cadangan ini'),
     lanjut));
 }
@@ -2085,7 +2283,7 @@ async function logout(){
   try { await api('logout', {}, { silent:true }); } catch (e) {}
   logoutLocal();
 }
-function logoutLocal(){ SB.hapusSesi(); hadirStop(false); INGAT.lupa(); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(); }
+function logoutLocal(pesan, sesiMati){ SB.hapusSesi(); SB.bersihkanLayar(sesiMati); hadirStop(false); INGAT.lupa(); ANTRE.berhenti(); NET.berhenti(); LATAR = { versi: null, Mandarin: '', Inggris: '' }; hapusPaket(); lupakanSimpanan(); S.token = ''; S.user = null; S.boot = null; store('tk', null); viewLogin(pesan); }
 
 /* RAPOR_TEMPEL_MULAI — membaca teks yang ditempel dari Excel/Google Sheets (tanpa DOM, diuji di node). */
 var RTEMPEL = (function(){
@@ -13347,14 +13545,14 @@ async function gambarKartuKode(kartu){
   var st = await api('statusKodeHP', {}, { silent:true });
   if (st.akses) kartu.appendChild(h('div', { class:'note small mb' }, teksMasaLogin(st.akses)));
   if (st.aktif) {
-    kartu.appendChild(h('p', null, h('span', { class:'badge ok' }, 'Aktif'), ' sejak ' + fmtWaktu(st.sejak) + '.'));
+    kartu.appendChild(h('p', null, h('span', { class:'badge ok' }, 'Aktif'), ' sejak ' + fmtWaktu(st.sejak) + (st.jumlahHP > 1 ? ', di ' + st.jumlahHP + ' HP.' : '.')));
     if (st.sisaCadangan !== null) kartu.appendChild(h('p', { class:'small', style:{ color: st.sisaCadangan <= 2 ? '#9b1c1c' : '' } },
-      'Kode cadangan tersisa: ' + st.sisaCadangan + ' dari 8.' + (st.sisaCadangan <= 2 ? ' Pilih "Pasang ulang" untuk mendapat kode cadangan baru.' : '')));
+      'Kode cadangan tersisa: ' + st.sisaCadangan + ' dari 8.' + (st.sisaCadangan <= 2 ? ' Tekan Buat kode cadangan di bawah untuk mendapat kode baru.' : '')));
     kartu.appendChild(h('p', { class:'small muted' }, isAdmin()
-      ? 'Ganti HP? Pilih Pasang ulang: masukkan kode dari HP lama, lalu pindai kode QR baru dengan HP baru. Supaya tetap bisa masuk bila HP hilang, pasang juga Kode HP di HP kedua lewat Tambah HP cadangan.'
+      ? 'Ganti HP? Pilih Pasang ulang: masukkan kode dari HP lama, lalu pindai kode QR baru dengan HP baru. Supaya tetap bisa masuk bila HP hilang, buat kode cadangan untuk dicetak, atau pasang juga di HP kedua lewat Tambah HP cadangan.'
       : 'Login dari perangkat baru meminta 6 angka dari aplikasi. Bila HP hilang, minta Admin Website mereset Kode HP Anda.'));
     kartu.appendChild(h('button', { class:'btn', onclick: matikan }, isAdmin() || st.wajib ? 'Pasang ulang (ganti HP)' : 'Matikan Kode HP'));
-    if (isAdmin()) { var isiCad = h('div'); kartu.appendChild(h('button', { class:'btn', style:{ marginLeft:'8px' }, onclick: function(ev){ ev.currentTarget.remove(); kartu.appendChild(isiCad); SB.gantiKode = false; formPasangKode(isiCad, function(){ toast('Kode HP di HP cadangan sudah aktif.'); gambarKartuKode(kartu); }); } }, 'Tambah HP cadangan')); }
+    if (isAdmin()) { var isiCad = h('div'); kartu.appendChild(h('button', { class:'btn', style:{ marginLeft:'8px' }, onclick: function(ev){ ev.currentTarget.remove(); kartu.appendChild(isiCad); SB.gantiKode = false; formPasangKode(isiCad, function(){ toast('Kode HP di HP cadangan sudah aktif.'); gambarKartuKode(kartu); }); } }, 'Tambah HP cadangan')); kartu.appendChild(h('button', { class:'btn', style:{ marginLeft:'8px' }, onclick: function(){ buatKodeCadanganUI(kartu); } }, 'Buat kode cadangan')); }
   } else {
     kartu.appendChild(h('p', { class:'small' }, 'Setelah Kode HP dipasang, login dari perangkat baru meminta 6 angka dari aplikasi Google Authenticator di HP Anda.'));
     var isi = h('div');
@@ -13370,7 +13568,7 @@ async function gambarKartuKode(kartu){
       h('p', { class:'small' }, ulang && !isAdmin()
         ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru. Bila HP lama hilang, minta Admin Website mereset Kode HP Anda.'
         : isAdmin()
-        ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru.'
+        ? 'Masukkan 6 angka dari aplikasi di HP lama. Setelah itu Anda langsung diminta memindai kode QR baru dengan HP baru. HP cadangan ikut dilepas dan perlu dipasang lagi; kode cadangan tetap berlaku.'
         : 'Masukkan 6 angka dari aplikasi Authenticator untuk mematikan Kode HP.' + (st.akses && !st.akses.terbuka && !st.akses.dikecualikan ? ' Karena login sedang ditutup Admin Website, Anda akan langsung keluar.' : '')),
       field('Kode HP', k)),
       [{ label:'Batal', value:null }, { label: ulang ? 'Lanjut' : 'Matikan', cls:'primary', action: async function(){ return await api('matikanKodeHP', { kode: k.value }); } }]);
@@ -13813,7 +14011,7 @@ async function buatBackupExcel(d){
       S.token = ''; store('tk', null);
     }
   }
-  viewLogin();
+  viewLogin(SB.pesanBasi || '');
 })();
 </script>
 </body>
