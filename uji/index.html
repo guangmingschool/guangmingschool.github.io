@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wS5w1jaWh9Bo4yeEzgk2XnoK6LPxZSUfEqCk3/70y2M=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XPQ6EH5CYfJ69gZAjlbAV4c1OQZpcDB0xW/AnIdHqt4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -995,12 +995,16 @@ var SB = {
     return { ok:true, data:{ token:'sb', device:'', awal:null, user:{ id:'', username: username, nama: username, role:'Guru', mustChange:false, kodeHP:false, wajibKodeHP:true } } };
   },
   setelahKode: async function(opsi){
+    var sid = SB.sid(), batal = { ok:false, error:'Sesi berakhir. Silakan masuk lagi.' };   // orangnya berganti selagi menunggu: jawabannya dibuang
     await SB.apiLangsung('catatMasuk').catch(function(){});
+    if (SB.sid() !== sid) return batal;
     var me = await SB.apiLangsung('me');
+    if (SB.sid() !== sid) return batal;
     if (!me.ok) return me;
     DIAM.mulai();
     var awal = null;
     if (!me.data.mustChange && opsi !== false) { try { var a = await SB.apiLangsung('mulai', opsi || {}); if (a.ok) awal = a.data; } catch (e) {} }
+    if (SB.sid() !== sid) return batal;
     return { ok:true, data:{ token:'sb', user: me.data, device:'', awal: awal } };
   },
   loginKode: async function(kode, ingat, opsi){
@@ -1017,7 +1021,8 @@ var SB = {
   },
   /** HP hilang: satu kode cadangan melepas Kode HP lama, lalu layar Pasang Kode HP terbuka untuk HP baru. */
   pakaiCadangan: async function(kode){
-    var r = await SB.fungsi({ aksi:'pakaiKodeCadangan', data:{ kode: SB.bentukCadangan(kode) } }, await SB.token());
+    var tk = await SB.token(), sid = SB.sid(), r = await SB.fungsi({ aksi:'pakaiKodeCadangan', data:{ kode: SB.bentukCadangan(kode) } }, tk);
+    if (!SB.sesi || SB.sid() !== sid) return { ok:false, error:'Sesi berakhir. Silakan masuk lagi.' };
     if (!r.ok) return r;
     SB.sesi.user = Object.assign({}, SB.sesi.user, { factors: [] }); SB.simpanSesi(SB.sesi, false);
     return { ok:true, data:{ token:'sb', device:'', awal:null, sisaCadangan: r.data.sisa, user:{ id:'', username: SB.unameMasuk, nama: SB.unameMasuk, role:'Admin', mustChange:false, kodeHP:false, wajibKodeHP:true } } };

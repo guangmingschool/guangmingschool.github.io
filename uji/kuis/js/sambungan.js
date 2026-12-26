@@ -16,7 +16,7 @@ export function buatSambungan(K) {
   const dariToken = (d) => ({ a: d.access_token, r: d.refresh_token, exp: d.expires_at || Math.floor(Date.now() / 1000) + (d.expires_in || 3600) });
   const SEGAR = '/auth/v1/token?grant_type=refresh_token';
   /** Sesi dihapus dari halaman dulu, baru ditutup di server. Token yang sudah habis disegarkan supaya permintaannya diterima. */
-  const habis = async () => { const s = sesi; catat(null); try { let a = s.a; if (s.exp * 1000 - Date.now() < 60000) { const r = await kirim(SEGAR, { refresh_token: s.r }); if (!r.ok) return; a = r.data.access_token; } await kirim('/auth/v1/logout?scope=local', {}, a); } catch (_) { /* halaman sudah kosong */ } };
+  const habis = async () => { const s = sesi; catat(null); try { let a = s.a; if (s.exp * 1000 - Date.now() < 60000) { const r = await kirim(SEGAR, { refresh_token: s.r }, undefined, { bertahan: true }); if (!r.ok) return; a = r.data.access_token; } await kirim('/auth/v1/logout?scope=local', {}, a, { bertahan: true }); } catch (_) { /* halaman sudah kosong */ } };
   async function token() {
     if (sesi && lewat()) habis();
     if (!sesi) return null; if (sesi.exp * 1000 - Date.now() > 60000) return sesi.a;
