@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XPQ6EH5CYfJ69gZAjlbAV4c1OQZpcDB0xW/AnIdHqt4=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IwfcAn3pvoIc6XjNYWEzAUfYd0nnnMpAEKyXINseIV8=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://edhxyftbqhvzgxuxsfqz.supabase.co; font-src 'self'; connect-src https://edhxyftbqhvzgxuxsfqz.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LATIHAN · Sistem Informasi Guang Ming</title>
@@ -888,6 +888,8 @@ var SB = {
     try { if (SB.sesi.ingat && SB.aal() === 'aal2') LSN.setItem('sb_sesi', teks); else LSN.removeItem('sb_sesi'); } catch (e) {}
   },
   hapusSesi: function(){ SB.sesi = null; SB.faktorBaru = null; SB.gantiKode = false; SB.pwMasuk = ''; try { SSN.removeItem('sb_sesi'); SSN.removeItem('terkunci'); LSN.removeItem('sb_sesi'); } catch (e) {} },
+  /** Kembali di layar Kode HP: loginnya batal, juga kalau kodenya sedang diperiksa. */
+  batalMasuk: function(){ var s = SB.sesi; SB.hapusSesi(); if (s) SB.tutupSesi(s); },
   klaim: function(){ try { var p = SB.sesi.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(p)))); } catch (e) { return {}; } },
   aal: function(){ return SB.sesi ? SB.klaim().aal : ''; },
   /** Tanda sesi yang sedang masuk; tetap sama walau tokennya disegarkan. Dipakai untuk membuang jawaban yang datang sesudah orangnya berganti. */
@@ -1051,9 +1053,12 @@ var SB = {
     var v = await SB.verifikasi(SB.faktorBaru, kode);
     if (!v.ok) return v;
     SB.simpanSesi(v.data);
-    if (SB.gantiKode) for (var i = 0; i < lama.length; i++) if (lama[i] !== SB.faktorBaru) await SB.auth('/factors/' + lama[i], 'DELETE', undefined, SB.sesi.access_token);
+    var sid = SB.sid(), tk = SB.sesi.access_token, baru = SB.faktorBaru, ganti = SB.gantiKode, batal = { ok:false, error:'Sesi berakhir. Silakan masuk lagi.' };
     SB.faktorBaru = null; SB.gantiKode = false;
+    if (ganti) for (var i = 0; i < lama.length; i++) if (lama[i] !== baru) await SB.auth('/factors/' + lama[i], 'DELETE', undefined, tk);
+    if (SB.sid() !== sid) return batal;
     await SB.segarkanUser();
+    if (SB.sid() !== sid) return batal;   // orangnya berganti selagi menunggu
     var hasil = await SB.setelahKode(false);
     if (!hasil.ok) return hasil;
     if (hasil.data.user.mustChange && SB.pwMasuk) S.oldPw = SB.pwMasuk;
@@ -1062,7 +1067,7 @@ var SB = {
     var cad = [];
     if (hasil.data.user.role === 'Admin') try {
       var s = await SB.apiLangsung('sisaKodeCadangan');
-      if (s.ok && s.data.sisa === 0) { var b = await SB.apiLangsung('buatKodeCadangan'); if (b.ok) cad = b.data.kode; }
+      if (s.ok && s.data.sisa === 0 && SB.sid() === sid) { var b = await SB.apiLangsung('buatKodeCadangan'); if (b.ok) cad = b.data.kode; }
     } catch (e) {}
     return { ok:true, data:{ user: hasil.data.user, kodeDevice:'', kodeCadangan: cad } };
   },
@@ -2149,7 +2154,7 @@ function viewKode(uname, d, pw){
     h('label', { class:'small row', style:{ gap:'6px', marginBottom:'12px' } }, ingat, 'Ingat perangkat ini 30 hari: tidak perlu password dan Kode HP lagi di perangkat ini (jangan dicentang di komputer bersama)'),
     msg, btn,
     h('p', { class:'small muted mt' }, d.cadangan ? 'HP hilang atau rusak? Ketik salah satu kode cadangan Anda (contoh: abcd-2345) sebagai pengganti 6 angka. Semua Kode HP lama, termasuk di HP cadangan, dilepas, lalu Anda memasang Kode HP di HP baru.' : 'HP hilang atau ganti HP? Minta Admin Website mereset Kode HP Anda.'),
-    h('p', { class:'small' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); viewLogin(); } }, '← Kembali')));
+    h('p', { class:'small' }, h('a', { href:'#', onclick: function(e){ e.preventDefault(); SB.batalMasuk(); viewLogin(); } }, '← Kembali')));
   k.addEventListener('input', function(){ if (/^\d{6}$/.test(k.value.replace(/\s+/g, '')) && !btn.disabled && form.requestSubmit) form.requestSubmit(); });
   app.appendChild(h('div', { class:'loginwrap' }, h('div', { class:'loginbox' },
     kepalaLogin('Masukkan Kode HP', 'Sistem Informasi Guang Ming'), form)));
