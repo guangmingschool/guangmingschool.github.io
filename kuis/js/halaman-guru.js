@@ -1,9 +1,10 @@
-import { KONFIG } from './konfig.js?v=1.59.0';
-import { buatSambungan } from './sambungan.js?v=1.59.0';
-import { pasangGuru } from './guru.js?v=1.59.0';
-import { e } from './alat.js?v=1.59.0';
+import { KONFIG } from './konfig.js?v=1.60.0';
+import { buatSambungan } from './sambungan.js?v=1.60.0';
+import { pasangGuru } from './guru.js?v=1.60.0';
+import { e } from './alat.js?v=1.60.0';
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG); let h = null;
-async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') await sambung.keluar(); layarMasuk(typeof teks === 'string' ? teks : ''); }
+async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') sambung.keluar();   // sesinya langsung dihapus dari halaman; server diberi tahu sambil jalan
+  layarMasuk(typeof teks === 'string' ? teks : ''); }
 const dalam = () => { h = pasangGuru(akar, sambung.guru, { awalan: KONFIG.awalan + 'guru_', alamatSiswa: new URL('../', location.href).href.split('#')[0], keluar }); };
 const bingkai = (ket, isi, tombol, teks) => `<div class="masuk"><div class="kepala"><div><h1>Kuis Guang Ming</h1><p>${ket}</p></div></div><form class="isi sempit"><div class="kartu">${isi}
     <p class="pesan salah" role="alert" id="pesan" ${teks ? '' : 'hidden'}>${e(teks || '')}</p><button class="tb utama" style="justify-content:center">${tombol}</button><a href="../">Halaman siswa</a></div></form></div>`;
@@ -35,6 +36,7 @@ async function layarAktif(kunci) {
     return sambung.password(username, a);
   }, (x) => layarMasuk('', x.langkah)); $('#p1').focus();
 }
+sambung.jaga(keluar);
 const undangan = KONFIG.aktivasi && /^#aktif=([0-9a-f]{64})$/.exec(location.hash);
 if (undangan) layarAktif(undangan[1]); else if (sambung.adaSesi()) dalam(); else layarMasuk('');
 if (KONFIG.aktivasi) addEventListener('hashchange', () => { if (/^#aktif=/.test(location.hash)) location.reload(); });
