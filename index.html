@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NsZENbOwMLGmeEjPR60Atxqmn5AYiuhNLVURKz6QdGs=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-docFKOxMp+hkJj13dD4/+dMeS+lnf100bPnHSretyng=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -13014,13 +13014,20 @@ async function pagePeriode(main){
         h('td', null, 'Semester ' + p.semester),
         h('td', null, p.aktif ? h('span', { class:'badge ok' }, '● Aktif') : h('button', { class:'btn sm', onclick: async function(){
           if (!await kuisSebelumGanti(p)) return;
-          if (!await confirmBox('Jadikan ' + p.label + ' sebagai periode aktif?\nBerlaku untuk semua bagian: data siswa, nilai dan rapor SD, serta ujian syair.')) return;
+          if (!await confirmBox(tanyaAktif(p), 'Jadikan aktif')) return;
           terimaPeriode(await api('setPeriodeAktif', { id: p.id })); renderShell(); go('periode'); } }, 'Jadikan aktif')),
         h('td', { class:'act' }, semesterSebelum(p.tahunAjaran, p.semester) ? [h('button', { class:'btn sm', onclick: sibuk(function(){ return bawaData(semesterSebelum(p.tahunAjaran, p.semester), p.tahunAjaran, p.semester, p.id); }) }, 'Bawa data'), ' '] : null,
           h('button', { class:'btn sm', onclick: function(){ form(p); } }, 'Ubah'), ' ',
           h('button', { class:'btn sm danger', onclick: sibuk(function(){ return hapus(p); }) }, 'Hapus'))));
     });
     box.appendChild(h('div', { class:'tblwrap' }, h('table', { class:'t' }, h('thead', null, h('tr', null, h('th', null, 'Tahun Ajaran'), h('th', null, 'Semester'), h('th', null, 'Status'), h('th', null, ''))), tbody)));
+    if (S.boot.periode.some(function(p){ return semesterSebelum(p.tahunAjaran, p.semester); })) box.appendChild(h('p', { class:'small muted mt' }, h('b', null, 'Bawa data'), ' menyalin siswa aktif, tugas guru, pengaturan rapor, dan jadwal pelajaran dari semester tepat sebelumnya. Nilai tidak ikut, dan semester sebelumnya tidak berubah. Di tahun ajaran baru, siswa naik kelas dan jadwal pelajaran mulai kosong.'));
+  }
+  /** Salah klik 31 Des 2026: yang menekan "Jadikan aktif" harus tahu akibatnya dan cara kembali. */
+  function tanyaAktif(p){
+    var kini = S.boot.periode.filter(function(x){ return x.aktif; })[0];
+    return 'Jadikan ' + p.label + ' sebagai periode aktif?\n\nBerlaku untuk semua pengguna dan semua bagian: data siswa, nilai, rapor, dan ujian syair. Nilai yang diisi sesudah ini masuk ke ' + p.label + '.'
+      + (kini ? '\n\nData ' + kini.label + ' tetap tersimpan. Untuk kembali, tekan "Jadikan aktif" di baris ' + kini.label + '.' : '');
   }
   /** v1.50.0: data semester sebelumnya yang masih dipegang halaman Beranda dan rapor dibuang, supaya tidak ada yang tertinggal di semester lama. */
   function terimaPeriode(daftar){ S.boot.periode = daftar; var a = daftar.filter(function(p){ return p.aktif; })[0]; S.boot.periodeAktifId = a ? a.id : ''; lupakanSimpanan(); }
@@ -13028,9 +13035,22 @@ async function pagePeriode(main){
     var c = await api('deletePeriode', { id: p.id, periksa: true });
     if (c.bisa && INGAT.boleh()) { var k = null; loading(true, 'Memeriksa kuis…'); try { k = await SB.kuis('g.semester', { periode: p.id }); } catch (e) {} finally { loading(false); } if (k && k.ok && k.data.sesi.length) c = { bisa: false, alasan: 'Semester ini sudah berisi ' + k.data.sesi.length + ' kuis, jadi tidak bisa dihapus.' }; }
     if (!c.bisa) { await modal('Tidak bisa dihapus', h('div', null, c.alasan)); return; }
-    if (!await confirmBox('Hapus periode ' + p.label + '?' + (!c.siswa && c.jadwal ? '\nJadwal pelajaran ' + c.jadwal + ' kelas di semester ini ikut terhapus.' : '') + (c.siswa ? '\nBelum ada nilai di semester ini. Daftar ' + c.siswa + ' siswa, tugas guru, dan jadwal pelajaran di semester ini ikut terhapus. Data di semester lain, biodata, dan status siswa tidak berubah.' : ''), 'Hapus', true)) return;
+    if (c.siswa) { if (!await ketikHapus(p, c)) return; }
+    else if (!await confirmBox('Hapus periode ' + p.label + '?' + (c.jadwal ? '\nJadwal pelajaran ' + c.jadwal + ' kelas di semester ini ikut terhapus.' : ''), 'Hapus', true)) return;
     terimaPeriode(await api('deletePeriode', { id: p.id, denganSiswa: true })); draw();
     if (typeof SB !== 'undefined' && SB.foto) SB.foto.hapusPeriode(p.id).catch(function(){});   // v1.35.0: foto rapor PAUD semester itu ikut dibuang
+  }
+  /** Semester yang sudah berisi daftar siswa baru terhapus setelah kata HAPUS diketik, supaya salah klik tidak menghapusnya. */
+  function ketikHapus(p, c){
+    var kata = h('input', { type:'text', autocomplete:'off', autocapitalize:'characters', spellcheck:'false' });
+    var pesan = h('div', { class:'small', role:'alert', style:{ color:'var(--d-bahaya,#b91c1c)', minHeight:'20px' } });
+    return modal('Hapus ' + p.label + '?', h('div', null,
+      h('p', null, 'Daftar ' + c.siswa + ' siswa, tugas guru, dan jadwal pelajaran di semester ini ikut terhapus dan tidak bisa dikembalikan dari halaman ini.'),
+      h('p', { class:'small muted' }, 'Belum ada nilai di semester ini. Data di semester lain, biodata, dan status siswa tidak berubah.'),
+      field('Ketik HAPUS untuk melanjutkan', kata), pesan),
+      [{ label:'Batal', value:false }, { label:'Hapus semester', cls:'primary', value:true, action: function(){
+        if (kata.value.trim().toUpperCase() === 'HAPUS') return true;
+        pesan.textContent = 'Ketik HAPUS dulu di kotak di atas.'; kata.focus(); return false; } }]);
   }
   /** v1.53.0: sesudah semester diganti, guru tidak bisa lagi memasukkan nilai kuis semester ini. Jadi yang tertinggal ditunjukkan dulu. true = lanjut mengganti. */
   async function kuisSebelumGanti(p){
@@ -13337,7 +13357,9 @@ async function pagePengaturan(main){
             var f = await pilihFile('image/png,image/jpeg'); if (!f) return;
             var url = await kecilkanGambar(f, k === 'logo' ? 500 : 700);
             S.images = await api('saveImage', { key:k, dataUrl:url }); drawImg(); preview(); toast('Gambar tersimpan.'); } }, 'Unggah'), ' ',
-          S.images && S.images[k] ? h('button', { class:'btn sm danger', onclick: async function(){ S.images = await api('saveImage', { key:k, dataUrl:'' }); drawImg(); preview(); } }, 'Hapus') : null)));
+          S.images && S.images[k] ? h('button', { class:'btn sm danger', onclick: sibuk(async function(){
+            if (!await confirmBox('Hapus tanda tangan default? Rapor syair di semester yang tidak punya tanda tangan sendiri akan dicetak tanpa tanda tangan.', 'Hapus gambar', true)) return;
+            S.images = await api('saveImage', { key:k, dataUrl:'' }); drawImg(); preview(); toast('Tanda tangan dihapus.'); }) }, 'Hapus') : null)));
     });
   }
   main.appendChild(await kartuJadwalSyair(function(){ preview(); }, S.images, function(x){ jadwalUji = x; preview(); }));
