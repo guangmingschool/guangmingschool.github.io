@@ -82,10 +82,11 @@ export function bagianBenar(soal, j, mode = 'penuh') {
   return mode === 'sebagian' || x === 1 ? x : 0;
 }
 export const jawabanBenar = (soal, j) => bagianBenar(soal, j) === 1;
+/** nilai = bilangan bulat (v1.61.0: 84,5 jadi 85, 84,4 jadi 84), dibulatkan sekali saja dari hasil hitungan penuh. */
 export function periksa(daftar, jawaban, mode = 'penuh') {
   let poin = 0, maks = 0, benar = 0; const rinci = {}, bagian = {};
   for (const s of daftar) { const x = bagianBenar(s, jawaban[s.id], mode); rinci[s.id] = x === 1; maks += s.poin; poin += x * s.poin; if (x === 1) benar++; else if (x) bagian[s.id] = bulat(x, 2); }
-  return { benar, jumlah: daftar.length, poin: bulat(poin, 2), maks: bulat(maks, 2), rinci, ...(Object.keys(bagian).length ? { bagian } : {}), nilai: maks ? bulat((100 * poin) / maks, 2) : 0 };
+  return { benar, jumlah: daftar.length, poin: bulat(poin, 2), maks: bulat(maks, 2), rinci, ...(Object.keys(bagian).length ? { bagian } : {}), nilai: maks ? bulat((100 * poin) / maks) : 0 };
 }
 
 // ---------- soal seperti yang dilihat siswa ----------
@@ -137,12 +138,12 @@ export function hasilKetik(asli, ketikan, ms) {
   return { huruf: b.length, salah, kpm: bulat(benar / 5 / (ms / 60000)), akurasi: bulat((100 * benar) / b.length), detik: bulat(ms / 1000) };
 }
 const skor = (x, batas) => (x >= batas[0] ? 4 : x >= batas[1] ? 3 : x >= batas[2] ? 2 : 1);
-/** Rubrik S2/S6: teknik (guru) + kecepatan + akurasi + kemajuan, total / 16 x 100. */
+/** Rubrik S2/S6: teknik (guru) + kecepatan + akurasi + kemajuan, total / 16 x 100, dibulatkan ke bilangan bulat. */
 export function nilaiKetik(h, rubrik, penilaian) {
   const awal = penilaian.awal, s = { kecepatan: skor(h.kpm, rubrik.kpm), akurasi: skor(h.akurasi, rubrik.akurasi),
     kemajuan: awal === undefined || awal === null ? null : skor(h.kpm - awal, rubrik.naik), teknik: penilaian.teknik || null };
   const semua = Object.values(s);
-  return { skor: s, nilai: semua.some((x) => x === null) ? null : bulat((semua.reduce((x, y) => x + y, 0) / 16) * 100, 2) };
+  return { skor: s, nilai: semua.some((x) => x === null) ? null : bulat((semua.reduce((x, y) => x + y, 0) / 16) * 100) };
 }
 
 // ---------- isi tes ----------

@@ -1,7 +1,7 @@
-import { KONFIG } from './konfig.js?v=1.60.0';
-import { buatSambungan } from './sambungan.js?v=1.60.0';
-import { pasangGuru } from './guru.js?v=1.60.0';
-import { e } from './alat.js?v=1.60.0';
+import { KONFIG } from './konfig.js?v=1.61.0';
+import { buatSambungan } from './sambungan.js?v=1.61.0';
+import { pasangGuru } from './guru.js?v=1.61.0';
+import { e } from './alat.js?v=1.61.0';
 const akar = document.getElementById('app'), sambung = buatSambungan(KONFIG); let h = null;
 async function keluar(teks) { h?.hentikan(); h = null; if (typeof teks !== 'string') sambung.keluar();   // sesinya langsung dihapus dari halaman; server diberi tahu sambil jalan
   layarMasuk(typeof teks === 'string' ? teks : ''); }
