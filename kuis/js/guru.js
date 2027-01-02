@@ -1,12 +1,12 @@
-import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.60.0';
-import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.60.0';
-import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.60.0';
-import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.60.0';
-import { pasangSiswa } from './siswa.js?v=1.60.0';
-import { pasangSusun } from './susun.js?v=1.60.0';
-import { pasangAnalisis } from './analisis.js?v=1.60.0';
-import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.60.0';
-import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.60.0';
+import { e, angka, jamTeks, tgl, kodeTeks, buatSimpanan, dialog, tanya, salin, namaKelas } from './alat.js?v=1.61.0';
+import { buatPratinjau, idBaru, ATURAN } from './inti.js?v=1.61.0';
+import { buatQR, qrSvg, qrKanvas } from './qr.js?v=1.61.0';
+import { tinjau, capHasil, pasangZoom, polos } from './tampil-soal.js?v=1.61.0';
+import { pasangSiswa } from './siswa.js?v=1.61.0';
+import { pasangSusun } from './susun.js?v=1.61.0';
+import { pasangAnalisis } from './analisis.js?v=1.61.0';
+import { muatPdf, layarCetak, kartuPin } from './cetak.js?v=1.61.0';
+import { muatHuruf, siapkanFoto, lembarSoal } from './cetak-soal.js?v=1.61.0';
 /** Halaman guru, tiga halaman: mulai, buat, hasil.
  *  opsi: { awalan, alamatSiswa, keluar(teks), cetak, halaman, arg, pindah(halaman, arg) = dipasang di website (menu di samping kiri), tanpa itu menunya di atas } */
 /** Kabar yang ditampilkan sesudah pindah halaman: pindah menyembunyikan kabar lama, dan di website halamannya dipasang ulang. */
@@ -273,7 +273,7 @@ export function pasangGuru(akar, panggil, opsi = {}) {
   function caraNilai(s, siswa) {
     const r = s.rubrik, a = (x, sat) => `<td>${x[0]}${sat} ke atas</td><td>${x[1]} sampai ${x[0] - 1}${sat}</td><td>${x[2]} sampai ${x[1] - 1}${sat}</td><td>di bawah ${x[2]}${sat}</td>`, n = siswa.filter((x) => x.hasil && !x.hasil.penilaian?.teknik).length, pra = siswa.filter((x) => x.hasil?.penilaian?.teknik && x.hasil.nilai === null).length;
     if (!s.dinilai) return '<h2>Cara nilainya</h2><p>Tes ini hanya mengukur kecepatan dan akurasi, dihitung otomatis. Tidak ada nilai.</p>';
-    return `<h2>Cara nilainya</h2><p>Ada 4 bagian, masing-masing skor 1 sampai 4. <b>Nilai = jumlah skor : 16 x 100.</b> Tiga bagian dihitung otomatis, satu bagian kamu yang menilai.</p>${n || pra ? `<p class="pesan">${n ? `${n} siswa menunggu skor teknik darimu.` : ''}${pra ? ` ${pra} siswa belum punya angka pre-test.` : ''} Nilainya keluar setelah itu diisi di tabel.</p>` : ''}
+    return `<h2>Cara nilainya</h2><p>Ada 4 bagian, masing-masing skor 1 sampai 4. <b>Nilai = jumlah skor : 16 x 100, dibulatkan.</b> Tiga bagian dihitung otomatis, satu bagian kamu yang menilai.</p>${n || pra ? `<p class="pesan">${n ? `${n} siswa menunggu skor teknik darimu.` : ''}${pra ? ` ${pra} siswa belum punya angka pre-test.` : ''} Nilainya keluar setelah itu diisi di tabel.</p>` : ''}
       <div class="gulir"><table><thead><tr><th>Bagian</th><th>Dinilai oleh</th><th>4</th><th>3</th><th>2</th><th>1</th></tr></thead><tbody><tr><td><b>Kecepatan</b></td><td>Otomatis</td>${a(r.kpm, ' kpm')}</tr><tr><td><b>Akurasi</b></td><td>Otomatis</td>${a(r.akurasi, '%')}</tr><tr><td><b>Kemajuan</b></td><td>Otomatis, dari pre-test</td>${['naik ' + r.naik[0] + ' kpm ke atas', 'naik ' + r.naik[1] + ' kpm ke atas', 'naik ' + r.naik[2] + ' kpm ke atas', 'kurang dari itu'].map((x) => `<td>${x}</td>`).join('')}</tr><tr><td><b>Teknik</b></td><td><b>Kamu</b></td><td>semua tepat</td><td>1 belum</td><td>2 belum</td><td>3 atau 4 belum</td></tr></tbody></table></div>
       <p class="kecil redup">kpm = kata per menit (5 huruf benar dihitung 1 kata). Teknik ada 4 butir: jari di home row, pembagian jari, tidak melihat keyboard, dan postur. Amati saat siswa mengetik. Menempel teks sudah ditolak.</p>`;
   }

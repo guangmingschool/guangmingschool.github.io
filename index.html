@@ -3,7 +3,7 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-docFKOxMp+hkJj13dD4/+dMeS+lnf100bPnHSretyng=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-44G7k3PqFcmukwiYt9zmHnH9XofHyipGxHr3vJIZMLk=' https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js 'self'; style-src 'unsafe-inline' 'self'; img-src data: blob: 'self' https://ustccgzsrscpbrlzfilw.supabase.co; font-src 'self'; connect-src https://ustccgzsrscpbrlzfilw.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'self'; worker-src 'none'; manifest-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistem Informasi Guang Ming</title>
@@ -289,7 +289,7 @@ input.kodein{font-size:24px;letter-spacing:6px;text-align:center;font-family:ui-
 @media (max-width:600px){
   .btn{white-space:normal;max-width:100%;text-align:left}
 }
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 #toast div{background:#1f2328;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90vw;white-space:pre-line}
 #toast div.err{background:#9b1c1c}
 .loading{position:fixed;inset:0;background:var(--d-tirai,rgba(255,255,255,.55));z-index:150;display:flex;align-items:center;justify-content:center}
@@ -799,13 +799,13 @@ nav.side .tema button.on{background:var(--d-on,#fbe9e9);color:var(--d-merahteks,
 <body>
 <div id="app"></div>
 <div id="printArea"></div>
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* =====================================================================
    PENILAIAN UJIAN SYAIR — antarmuka (berjalan di browser)
    ===================================================================== */
-var APP_VERSION = '1.60.0';
+var APP_VERSION = '1.61.0';
 // Alamat server (Google Apps Script). Dipakai bila halaman ini dibuka dari luar Google (GitHub Pages).
 var API_URL = '';   // versi Supabase: server Apps Script lama tidak dipanggil lagi
 /* ---------- SUPABASE (versi pindah database) ----------
@@ -1520,7 +1520,9 @@ async function salinTeks(teks, pesan){
 }
 function toast(msg, err){
   var d = h('div', { class: err ? 'err' : '' }, msg);
-  $('toast').appendChild(d);
+  var wadah = $('toast'); wadah.appendChild(d);
+  // paling banyak 3 kabar biasa sekaligus (mengetik nilai dengan cepat); pesan galat tidak ikut tergeser
+  if (!err && wadah.querySelectorAll) { var biasa = wadah.querySelectorAll('div:not(.err)'); for (var i = 0; i < biasa.length - 3; i++) biasa[i].remove(); }
   setTimeout(function(){ d.remove(); }, err ? 7000 : 3000);
 }
 var loadingCount = 0, loadingEl = null;
@@ -2331,15 +2333,16 @@ function logoutLocal(pesan, sesiMati){ SB.hapusSesi(); SB.bersihkanLayar(sesiMat
 var RTEMPEL = (function(){
   function rapi(s){ return String(s === undefined || s === null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
   function kunciNama(s){ return rapi(s).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' '); }
-  /** "82,5" → "82.5". Hasil: { ok, v } — v '' bila kosong. */
+  /** "84,5" → "85", "84,4" → "84" (v1.61.0, sama dengan normNilai_ di Code.gs). Hasil: { ok, v, bulat } — v '' bila kosong; bulat = kalimat pemberitahuan bila angkanya berubah. */
   function bacaNilai(t){
     t = rapi(t);
     if (t === '' || t === '-') return { ok: true, v: '' };
     var x = t.replace(',', '.');
-    if (!/^\d{1,3}(\.\d{1,2})?$/.test(x)) return { ok: false, pesan: '"' + t + '" bukan nilai 0–100' };
+    if (!/^\d{1,3}(\.\d+)?$/.test(x)) return { ok: false, pesan: '"' + t + '" bukan nilai 0–100' };
     var n = Number(x);
     if (n > 100) return { ok: false, pesan: t + ' lebih dari 100' };
-    return { ok: true, v: String(n) };
+    var v = Math.round(n);
+    return { ok: true, v: String(v), bulat: v === n ? '' : x.replace('.', ',') + ' dibulatkan menjadi ' + v };
   }
   function pecahBaris(teks){
     var baris = String(teks || '').replace(/\r\n?/g, '\n').split('\n');
@@ -2370,7 +2373,7 @@ var RTEMPEL = (function(){
     var kkm = opsi.kkm || 75, semua = pecahBaris(teks), hasil = [], dipakai = {};
     var isi = semua.map(function(sel, i){ return { no: i + 1, sel: sel }; })
       .filter(function(r){ return r.sel.some(function(c){ return rapi(c) !== ''; }); });
-    if (!isi.length) return { baris: [], bentuk: '', siap: [] };
+    if (!isi.length) return { baris: [], bentuk: '', siap: [], kabarBulat: '' };
     function identitas(sel){
       var coba = [[0, 1]];
       if (/^\d{1,3}\.?$/.test(rapi(sel[0])) && sel.length > 1) coba.push([1, 2]);        // kolom No.
@@ -2397,7 +2400,7 @@ var RTEMPEL = (function(){
       }
     }
     isi.forEach(function(r, i){
-      var row = { no: r.no, siswa: null, data: {}, status: 'ok', pesan: '' }, catatan = [], mulai = 0;
+      var row = { no: r.no, siswa: null, data: {}, status: 'ok', pesan: '', bulat: 0 }, catatan = [], bulat = [], mulai = 0;
       if (bentuk === 'A') {
         var id = identitas(r.sel);
         if (!id) {
@@ -2422,6 +2425,7 @@ var RTEMPEL = (function(){
           var b = bacaNilai(t);
           if (!b.ok) { salah.push(b.pesan); return; }
           row.data[k.key] = b.v;
+          if (b.bulat) bulat.push((kolom.length > 1 ? (k.label || k.key) + ' ' : '') + b.bulat);
           if (b.v !== '' && Number(b.v) < kkm) catatan.push((k.label || k.key) + ' ' + b.v + ' di bawah KKM, alasan wajib');
         } else if (k.jenis === 'angka') {
           if (t !== '' && !/^\d{1,3}([.,]\d)?$/.test(t)) { salah.push((k.label || k.key) + ' "' + t + '" harus angka'); return; }
@@ -2440,16 +2444,21 @@ var RTEMPEL = (function(){
         }
       });
       if (salah.length) { row.status = 'err'; row.pesan = salah.join('; '); }
-      else if (catatan.length) { row.status = 'warn'; row.pesan = catatan.join('; '); }
+      else {
+        if (catatan.length) row.status = 'warn';
+        row.bulat = bulat.length;
+        row.pesan = catatan.concat(bulat.slice(0, 3), bulat.length > 3 ? [(bulat.length - 3) + ' nilai lain juga dibulatkan'] : []).join('; ');
+      }
       hasil.push(row);
     });
     if (bentuk === 'B') {
       var nData = hasil.filter(function(r){ return r.status !== 'lewat'; }).length;
       if (nData !== siswa.length) hasil.forEach(function(r){
-        if (r.status === 'ok') { r.status = 'warn'; r.pesan = 'jumlah baris (' + nData + ') berbeda dengan jumlah siswa (' + siswa.length + '): periksa urutan'; }
+        if (r.status === 'ok') { r.status = 'warn'; r.pesan = 'jumlah baris (' + nData + ') berbeda dengan jumlah siswa (' + siswa.length + '): periksa urutan' + (r.pesan ? '; ' + r.pesan : ''); }
       });
     }
-    return { baris: hasil, bentuk: bentuk, siap: hasil.filter(function(r){ return r.status === 'ok' || r.status === 'warn'; }) };
+    var siap = hasil.filter(function(r){ return r.status === 'ok' || r.status === 'warn'; }), nBulat = siap.reduce(function(a, r){ return a + (r.bulat || 0); }, 0);
+    return { baris: hasil, bentuk: bentuk, siap: siap, kabarBulat: nBulat ? nBulat + ' nilai berkoma dibulatkan' : '' };
   }
   return { uraikan: uraikan, bacaNilai: bacaNilai, cariSiswa: cariSiswa };
 })();
@@ -4965,11 +4974,13 @@ async function rTabelNilai(box, kelas, m){
           var b = RTEMPEL.bacaNilai(inp.value);
           if (!b.ok) { toast(s.nama + ': ' + b.pesan, true); return; }
           inp.value = b.v; RN.catat(s.id, j.f, b.v);
+          if (b.bulat) toast(s.nama + ': ' + b.bulat + '.');
         });
         inp.addEventListener('keydown', function(e){
           if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault(); var k = semuaInput.indexOf(inp) + (e.key === 'ArrowUp' ? -jenis.length : jenis.length);
             if (semuaInput[k]) { semuaInput[k].focus(); semuaInput[k].select(); }
+            else if (e.key === 'Enter') inp.blur();   // siswa terakhir: nilainya langsung dibulatkan dan disimpan
           }
         });
         semuaInput.push(inp);
@@ -5055,7 +5066,7 @@ function rTempelNilai(kelas, m, D, selesai){
     var n = { ok:0, warn:0, err:0 };
     U.baris.forEach(function(b){ if (n[b.status] !== undefined) n[b.status]++; });
     hasil.appendChild(h('div', { class:'row mb' }, h('span', { class:'badge ok' }, n.ok + ' siap'), h('span', { class:'badge warn' }, n.warn + ' perlu dicek'), h('span', { class:'badge red' }, n.err + ' salah (tidak disimpan)'),
-      h('span', { class:'small muted' }, U.bentuk === 'B' ? 'Dicocokkan menurut urutan siswa di tabel.' : 'Dicocokkan menurut nama/NIS.')));
+      h('span', { class:'small muted' }, U.bentuk === 'B' ? 'Dicocokkan menurut urutan siswa di tabel.' : 'Dicocokkan menurut nama/NIS.'), U.kabarBulat ? h('b', { class:'small' }, U.kabarBulat + '.') : null));
     var tb = h('tbody');
     U.baris.forEach(function(b){
       if (b.status === 'lewat') return;
@@ -5067,7 +5078,7 @@ function rTempelNilai(kelas, m, D, selesai){
   }
   ta.addEventListener('input', function(){ clearTimeout(ta.t); ta.t = setTimeout(periksa, 250); });
   modal('Tempel nilai ' + m.nama + ' kelas ' + rRomawi(kelas), h('div', null,
-    h('p', { class:'small' }, 'Salin kolom dari Excel lalu tempel di sini. Bentuk yang dikenali: ', h('b', null, 'Nama/NIS lalu nilai'), ' (urutan bebas), atau ', h('b', null, 'hanya kolom nilai'), ' sesuai urutan siswa di tabel. Urutan kolom nilai: ', kolom.map(function(k){ return k.label; }).join(', '), '. Koma desimal boleh (82,5).'),
+    h('p', { class:'small' }, 'Salin kolom dari Excel lalu tempel di sini. Bentuk yang dikenali: ', h('b', null, 'Nama/NIS lalu nilai'), ' (urutan bebas), atau ', h('b', null, 'hanya kolom nilai'), ' sesuai urutan siswa di tabel. Urutan kolom nilai: ', kolom.map(function(k){ return k.label; }).join(', '), '. Nilai berkoma dibulatkan: 84,5 menjadi 85, 84,4 menjadi 84.'),
     ta, hasil), [
     { label:'Batal', value:null },
     { label:'Simpan', cls:'primary', action: async function(){
@@ -5078,7 +5089,7 @@ function rTempelNilai(kelas, m, D, selesai){
       var d = await api('raporSimpanNilai', { kelas: kelas, mapelId: m.id, sebab:'tempel', rows: U.siap.map(function(b){ var x = Object.assign({ siswaId: b.siswa.id }, b.data); delete x.sikap; return x; }) }, { pesan:'Menyimpan ' + U.siap.length + ' nilai…' });
       var sk = U.siap.filter(function(b){ return b.data.sikap !== undefined; });
       if (sk.length) { await api('raporSimpanKomponen', { kelas: kelas, mapelId: m.id, rows: sk.map(function(b){ return { siswaId: b.siswa.id, sel: { 'sikap.0': b.data.sikap } }; }) }, { pesan:'Menyimpan sikap…' }); d.sikap = d.sikap || {}; sk.forEach(function(b){ d.sikap[b.siswa.id] = b.data.sikap; }); }
-      toast(U.siap.length + ' nilai tersimpan.'); selesai(d);
+      toast(U.siap.length + ' siswa tersimpan.' + (U.kabarBulat ? ' ' + U.kabarBulat + '.' : '')); selesai(d);
     } }
   ], true);
 }
@@ -5095,6 +5106,7 @@ function rRemedial(kelas, m, s, D, jenis, selesai){
     ket.value = n[j.rem] || '';
   }
   isiInfo();
+  nilai.addEventListener('change', function(){ var b = RTEMPEL.bacaNilai(nilai.value); if (b.ok && b.bulat) { nilai.value = b.v; toast(s.nama + ': ' + b.bulat + '.'); } });
   modal('Remedial · ' + s.nama, h('div', null, field('Nilai', pilih), info, field('Nilai sesudah remedial', nilai), field('Keterangan remedial', ket),
     h('p', { class:'small muted' }, 'Nilai sebelum dan sesudah remedial dicatat di riwayat. Nilai remedial tidak dibatasi ' + RS.boot.kkm + '.')), [
     { label:'Batal', value:null },
@@ -8863,9 +8875,9 @@ var RHARIAN = (function(){
         var w = Number(c[j[2]]) || 0; if (w <= 0) return;
         var arr = data[c.id] || [], tot = 0, n = 0;
         for (var i = 0; i < c.kolom; i++) if (c.tag[i] === j[0] && arr[i] !== undefined && arr[i] !== '') { tot += Number(arr[i]); n++; }
-        if (n) { sw += w; sv += w * bulat(tot / n, 2); }
+        if (n) { sw += w; sv += w * tot / n; }
       });
-      if (sw) out[j[1]] = String(bulat(sv / sw, cfg.desimal));
+      if (sw) out[j[1]] = String(bulat(sv / sw, 0));
     });
     return out;
   }
@@ -8881,7 +8893,7 @@ var RHARIAN = (function(){
     if (!rb.indikator.length) return '';
     var tot = 0;
     for (var i = 0; i < rb.indikator.length; i++) { var v = d[rb.indikator[i].id]; if (v === undefined || v === '') return ''; tot += Number(v); }
-    return String(bulat(tot / ((rb.skala || 5) * rb.indikator.length) * 100, 2));
+    return String(bulat(tot / ((rb.skala || 5) * rb.indikator.length) * 100, 0));
   }
   /** v1.38.0: tiga fungsi ini HARUS sama dengan cfgPts_, belumNA_, rekapNA_ di Code.gs (diuji di rekap_v1380.js). */
   function cfgPts(cfg){
@@ -9122,7 +9134,7 @@ async function rHarian(box, kelas, m){
   }
   function kepala(){
     add(clear(info), [h('div', { class:'rhcara' }, D.bisaUbah ? ['Mau menjelaskan sebuah nilai kepada wali kelas? Ketuk angkanya, lalu tekan ', h('b', null, '+ catatan'), ' di bawah angka itu.'] : 'Tulisan berlatar kuning di bawah angka adalah catatan guru. Ketuk untuk membaca seluruhnya.'),
-      h('span', null, 'Nilai harian dihitung otomatis menjadi NA. ', h('b', null, RHARIAN.rumus(D.cfg, m)), '. Bobot tidak harus berjumlah 100: kategori yang belum ada nilainya tidak ikut dihitung. NA dibulatkan ' + (D.cfg.desimal ? D.cfg.desimal + ' angka di belakang koma' : 'ke bilangan bulat') + '.',
+      h('span', null, 'Nilai harian dihitung otomatis menjadi NA. ', h('b', null, RHARIAN.rumus(D.cfg, m)), '. Bobot tidak harus berjumlah 100: kategori yang belum ada nilainya tidak ikut dihitung. Semua nilai dibulatkan ke bilangan bulat: 84,5 menjadi 85, 84,4 menjadi 84.',
       D.bisaUbah && mode !== 'kolom' ? ' Ketuk nomor kolom untuk memberi label' + (m.p && m.k ? ', ketuk PNG/KTR untuk menggantinya' : '') + '.' : '')]);
     clear(bar);
     if (D.bisaUbah) bar.appendChild(h('button', { class:'btn', onclick: function(){ rAturKomponen(kelas, m, D, function(d){ D = d; gambar(); }); } }, '⚙ Kategori & bobot'));
@@ -9151,10 +9163,11 @@ async function rHarian(box, kelas, m){
       var b = RTEMPEL.bacaNilai(inp.value);
       if (!b.ok) { toast(s.nama + ': ' + b.pesan, true); setLokal(s.id, k.key, inp.aman); segarNA(); segarCat(s.id, k.key); return; }
       inp.value = inp.aman = b.v; setLokal(s.id, k.key, b.v); Q.catat(s.id, k.key, b.v); segarNA(); segarCat(s.id, k.key);
+      if (b.bulat) toast(s.nama + ': ' + b.bulat + '.');
     });
     return inp;
   }
-  function pindah(semua, inp, langkah){ var i = semua.indexOf(inp) + langkah; if (semua[i]) { semua[i].focus(); semua[i].select(); } }
+  function pindah(semua, inp, langkah){ var i = semua.indexOf(inp) + langkah; if (semua[i]) { semua[i].focus(); semua[i].select(); } else inp.blur(); }   // siswa terakhir: nilainya langsung dibulatkan dan disimpan
   /* v1.20.2: tanda PNG/KTR dan label kolom bisa diubah langsung dari judul tabel.
      Disimpan lewat API yang sama dengan dialog "Kategori & bobot" (server tetap memeriksa izin & isian), lalu NA dihitung ulang. */
   async function simpanCfg(ubah, pesanOk){
@@ -9235,6 +9248,7 @@ async function rHarian(box, kelas, m){
                 ev.preventDefault();
                 var col = el.getAttribute('data-c'), turun = ev.key !== 'ArrowUp', cari = semuaT.filter(function(x){ return x.getAttribute('data-c') === col; }), p = cari.indexOf(el) + (turun ? 1 : -1);
                 if (cari[p]) { cari[p].focus(); cari[p].select(); }
+                else if (ev.key === 'Enter') el.blur();
               }
             });
           }
@@ -9288,21 +9302,21 @@ async function rHarian(box, kelas, m){
       U = RTEMPEL.uraikan(ta.value, D.siswa, kolom, { kkm: 0 });
       clear(hasil); if (!U.baris.length) return;
       var nOk = U.siap.length, nErr = U.baris.filter(function(b){ return b.status === 'err'; }).length;
-      hasil.appendChild(h('div', { class:'row mb' }, h('span', { class:'badge ok' }, nOk + ' siap'), h('span', { class:'badge red' }, nErr + ' salah (tidak disimpan)')));
+      hasil.appendChild(h('div', { class:'row mb' }, h('span', { class:'badge ok' }, nOk + ' siap'), h('span', { class:'badge red' }, nErr + ' salah (tidak disimpan)'), U.kabarBulat ? h('b', { class:'small' }, U.kabarBulat + '.') : null));
       hasil.appendChild(h('div', { class:'tblwrap', style:{ maxHeight:'35vh' } }, h('table', { class:'t' }, h('tbody', null, U.baris.filter(function(b){ return b.status !== 'lewat'; }).map(function(b){
         return h('tr', { class:'rt-' + b.status }, h('td', { class:'num' }, b.no), h('td', null, b.siswa ? b.siswa.nama : '-'), h('td', { class:'small' }, b.pesan || Object.keys(b.data || {}).filter(function(k){ return b.data[k] !== ''; }).length + ' nilai'));
       })))));
     }
     ta.addEventListener('input', function(){ clearTimeout(ta.t); ta.t = setTimeout(periksa, 250); });
     modal('Tempel nilai harian ' + m.nama + ' kelas ' + rRomawi(kelas), h('div', null,
-      h('p', { class:'small' }, 'Salin dari Excel lalu tempel. Bentuk: Nama/NIS lalu nilai, atau hanya kolom nilai sesuai urutan siswa. Urutan kolom: ', h('b', null, kolom.map(function(k){ return k.label; }).join(', ')), '. Sel kosong menghapus nilai di kolom itu; kolom yang tidak ikut ditempel tidak berubah.'),
+      h('p', { class:'small' }, 'Salin dari Excel lalu tempel. Bentuk: Nama/NIS lalu nilai, atau hanya kolom nilai sesuai urutan siswa. Urutan kolom: ', h('b', null, kolom.map(function(k){ return k.label; }).join(', ')), '. Sel kosong menghapus nilai di kolom itu; kolom yang tidak ikut ditempel tidak berubah. Nilai berkoma dibulatkan: 84,5 menjadi 85, 84,4 menjadi 84.'),
       ta, hasil), [
       { label:'Batal', value:null },
       { label:'Simpan', cls:'primary', action: async function(){
         periksa();
         if (!U || !U.siap.length) { toast('Belum ada baris yang bisa disimpan.', true); return false; }
         var d = await api('raporSimpanKomponen', { kelas: kelas, mapelId: m.id, rows: U.siap.map(function(b){ return { siswaId: b.siswa.id, sel: b.data }; }) }, { pesan:'Menyimpan ' + U.siap.length + ' baris…' });
-        D = d; gambar(); toast(U.siap.length + ' baris tersimpan.');
+        D = d; gambar(); toast(U.siap.length + ' baris tersimpan.' + (U.kabarBulat ? ' ' + U.kabarBulat + '.' : ''));
       } }], true);
   }
   gambar();
@@ -9401,8 +9415,6 @@ function rAturKomponen(kelas, m, D, selesai){
       cfg.kategori.push({ id:'c' + no, nama:'Praktik', kolom: 1, tag: [m.p ? 'PNG' : 'KTR'], judul: [''], bobotP: m.p ? 10 : 0, bobotK: m.k ? 10 : 0 }); gambar();
     } }, '+ Kategori lain (mis. Praktik)'));
     if (rSmp()) isi.appendChild(gambarPts());
-    var des = sel([{ value:0, label:'Bilangan bulat (82)' }, { value:1, label:'1 desimal (82,4)' }, { value:2, label:'2 desimal (82,35)' }], cfg.desimal, function(v){ cfg.desimal = Number(v); });
-    isi.appendChild(h('div', { class:'row mt' }, field('Pembulatan NA', des)));
     isi.appendChild(h('p', { id:'rkRingkas', class:'small mt' }));
     isi.appendChild(h('p', { class:'small muted' }, (m.p && m.k ? 'PNG = masuk NA pengetahuan, KTR = masuk NA keterampilan. ' : m.p ? 'Mapel ini hanya punya nilai pengetahuan. ' : 'Mapel ini hanya punya nilai keterampilan. ') + 'Rapor sisipan mencetak paling banyak 6 kolom Literasi, Latihan dan Tes serta 3 kolom PTS: centang kolom yang dicetak. Kolom yang tidak dicentang tetap masuk nilai akhir semester. Kolom yang sudah berisi nilai tidak bisa dibuang. Label (mis. "Pecahan") membantu mengingat isi penilaian dan tampil di input nilai, Beranda, serta file Unduh nilai saya.'));
     ringkas();
@@ -9451,7 +9463,7 @@ async function rRubrikDaftar(box, kelas, m, bukaId){
   var D = await api('raporKomponen', { kelas: kelas, mapelId: m.id }, { pesan:'Memuat rubrik…' });
   if (bukaId && D.rubrik.some(function(r){ return r.id === bukaId; })) return rNilaiRubrik(box, kelas, m, bukaId);
   var bisa = D.bisaUbah;
-  box.appendChild(h('p', { class:'small muted mb' }, 'Skor tiap indikator 1–5 atau 1–4, dipilih per rubrik. Nilai = jumlah skor ÷ (skor tertinggi × jumlah indikator) × 100. Rubrik bisa langsung mengisi satu kolom nilai harian. Pada rubrik kelompok, indikator yang ditandai "sama untuk kelompok" cukup dinilai sekali untuk semua anggota, sisanya dinilai per siswa.'));
+  box.appendChild(h('p', { class:'small muted mb' }, 'Skor tiap indikator 1–5 atau 1–4, dipilih per rubrik. Nilai = jumlah skor ÷ (skor tertinggi × jumlah indikator) × 100, dibulatkan. Rubrik bisa langsung mengisi satu kolom nilai harian. Pada rubrik kelompok, indikator yang ditandai "sama untuk kelompok" cukup dinilai sekali untuk semua anggota, sisanya dinilai per siswa.'));
   if (bisa) box.appendChild(h('div', { class:'mb' }, h('button', { class:'btn primary', onclick: function(){ rRubrikEditor(kelas, m, D, null, function(rb){ go('rubrik', { kelas: kelas, mapelId: m.id, tab:'pelajaran', rubrik: rb.id }); }); } }, '+ Rubrik baru')));
   if (bisa && (D.rubrikSiap || []).length) box.appendChild(rKartuRubrikSiap(kelas, m, D.rubrikSiap));   // v1.38.0
   if (!D.rubrik.length) { box.appendChild(h('div', { class:'card empty' }, 'Belum ada rubrik untuk ' + m.nama + ' kelas ' + rRomawi(kelas) + '.')); return; }
@@ -9664,9 +9676,9 @@ function rRincianRubrik(rb, d, skala){
   skala = skala || 5; d = d || {};
   var baris = rb.indikator.map(function(i){ var v = d[i.id]; return { nama: i.nama, bersama: !!i.bersama, skor: v === undefined || v === '' ? '' : String(v) }; });
   var terisi = baris.filter(function(b){ return b.skor !== ''; }), jumlah = terisi.reduce(function(a, b){ return a + Number(b.skor); }, 0);
-  var maks = skala * rb.indikator.length, nilai = RHARIAN.nilaiRubrik(rb, d);
+  var maks = skala * rb.indikator.length, nilai = RHARIAN.nilaiRubrik(rb, d), asal = String(RHARIAN.bulat(jumlah / maks * 100, 2));
   return { baris: baris, jumlah: jumlah, maks: maks, lengkap: nilai !== '', kurang: baris.length - terisi.length, nilai: nilai,
-    rumus: nilai === '' ? '' : jumlah + ' ÷ ' + maks + ' × 100 = ' + nilai };
+    rumus: nilai === '' ? '' : jumlah + ' ÷ ' + maks + ' × 100 = ' + (asal === nilai ? nilai : asal.replace('.', ',') + ', dibulatkan menjadi ' + nilai) };
 }
 /** v1.28.0: jendela "Asal nilai": kenapa siswa mendapat nilai ini dari rubrik. Hanya membaca. */
 async function rAsalNilai(kelas, m, rubrikId, siswaId, labelKolom, umum){
@@ -10059,7 +10071,7 @@ function rUmumRekap(box, D){
     h('button', { class:'btn', onclick: sibuk(async function(){
       var X = await loadExcelJS(), wb = new X.Workbook(), ws = wb.addWorksheet('Rekap', { views:[{ state:'frozen', ySplit:3 }] }), n = 0;
       var kep = ['No', 'Kelas', 'NIS', 'Nama'].concat(kel ? ['Kelompok'] : [], rb.indikator.map(function(i){ return i.nama; }), ['Jumlah skor', 'Nilai']);
-      ws.getCell('A1').value = rb.nama; ws.getCell('A1').font = { bold:true, size:14 }; ws.getCell('A2').value = 'Skor 1 sampai ' + D.skala + '. Nilai = jumlah skor ÷ ' + D.skala * rb.indikator.length + ' × 100.';
+      ws.getCell('A1').value = rb.nama; ws.getCell('A1').font = { bold:true, size:14 }; ws.getCell('A2').value = 'Skor 1 sampai ' + D.skala + '. Nilai = jumlah skor ÷ ' + D.skala * rb.indikator.length + ' × 100, dibulatkan.';
       ws.getRow(3).values = kep; styleHeader(ws.getRow(3)); [5, 8, 12, 30].concat(kel ? [16] : [], rb.indikator.map(function(){ return 14; }), [10, 8]).forEach(function(w, i){ ws.getColumn(i + 1).width = w; });
       ws.getColumn(3).numFmt = '@';
       L.filter(function(b){ return !pilih || b.kelas === pilih; }).forEach(function(b){ var angka = function(v){ return v === '' ? '' : Number(v); };
